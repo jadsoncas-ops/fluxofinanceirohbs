@@ -92,7 +92,6 @@ export interface Client {
     estado: string | null;
   } | null;
   descricao?: string | null;
-  foto?: string | null;
   qualificacao?: QualificacaoJuridica;
   /** Um timestamp por vez que você marcou "já cobrei" esse cliente (WhatsApp ou manual) — histórico
    *  completo (1ª, 2ª, 3ª cobrança...), sem vínculo com parcela específica. Aparece na lista de

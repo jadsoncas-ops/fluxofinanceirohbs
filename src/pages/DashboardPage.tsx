@@ -200,7 +200,7 @@ export default function DashboardPage() {
     const kpisSecundarios = [
       { label: 'Entradas', value: entradasMes, tone: 'success' as const },
       { label: 'Saídas', value: saidasMes, tone: 'destructive' as const },
-      { label: 'Resultado', value: resultadoMes, tone: resultadoMes >= 0 ? 'success' as const : 'destructive' as const },
+      { label: 'Resultado', value: resultadoMes, tone: (resultadoMes >= 0 ? 'success' : 'destructive') as const },
     ];
 
     const atencaoTop = attention.slice(0, 5);
