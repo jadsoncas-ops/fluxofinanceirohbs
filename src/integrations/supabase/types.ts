@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          movimentacoes: NonNullable<Json>
           nome: string
           saldo: number
           tipo: string
@@ -30,6 +31,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          movimentacoes?: NonNullable<Json>
           nome: string
           saldo?: number
           tipo: string
@@ -39,6 +41,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          movimentacoes?: NonNullable<Json>
           nome?: string
           saldo?: number
           tipo?: string
@@ -64,6 +67,130 @@ export type Database = {
         }
         Relationships: []
       }
+      hbs_avaliacoes: {
+        Row: {
+          area_construida: number | null
+          avaliador_nome: string | null
+          avaliador_registro: string | null
+          cidade_assinatura: string | null
+          colaborador_nome: string | null
+          colaborador_registro: string | null
+          comparaveis: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          data_assinatura: string | null
+          data_referencia: string | null
+          destinacao_uso: string | null
+          endereco_imovel: string | null
+          entidade_solicitante: string
+          estado_conservacao: string | null
+          fator_redutor_percent: number
+          finalidade: string | null
+          fotos: NonNullable<Json>
+          fotos_por_pagina: string
+          grau_fundamentacao: string | null
+          id: string
+          logo_url: string | null
+          metodologia_aplicada: string | null
+          municipio_uf: string | null
+          numero_pavimentos: number | null
+          observacoes_adicionais: string | null
+          padrao_construtivo: string | null
+          proprietario: string | null
+          responsavel_nome: string | null
+          responsavel_registro: string | null
+          secretaria_destinataria: string | null
+          secretaria_solicitante: string | null
+          status: string
+          tipo_imovel: string | null
+          tipo_laudo: string
+          tipologia: string | null
+          updated_at: string
+          uso_predominante: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          area_construida?: number | null
+          avaliador_nome?: string | null
+          avaliador_registro?: string | null
+          cidade_assinatura?: string | null
+          colaborador_nome?: string | null
+          colaborador_registro?: string | null
+          comparaveis?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          data_assinatura?: string | null
+          data_referencia?: string | null
+          destinacao_uso?: string | null
+          endereco_imovel?: string | null
+          entidade_solicitante?: string
+          estado_conservacao?: string | null
+          fator_redutor_percent?: number
+          finalidade?: string | null
+          fotos?: NonNullable<Json>
+          fotos_por_pagina?: string
+          grau_fundamentacao?: string | null
+          id?: string
+          logo_url?: string | null
+          metodologia_aplicada?: string | null
+          municipio_uf?: string | null
+          numero_pavimentos?: number | null
+          observacoes_adicionais?: string | null
+          padrao_construtivo?: string | null
+          proprietario?: string | null
+          responsavel_nome?: string | null
+          responsavel_registro?: string | null
+          secretaria_destinataria?: string | null
+          secretaria_solicitante?: string | null
+          status?: string
+          tipo_imovel?: string | null
+          tipo_laudo?: string
+          tipologia?: string | null
+          updated_at?: string
+          uso_predominante?: string | null
+        }
+        Update: {
+          area_construida?: number | null
+          avaliador_nome?: string | null
+          avaliador_registro?: string | null
+          cidade_assinatura?: string | null
+          colaborador_nome?: string | null
+          colaborador_registro?: string | null
+          comparaveis?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          data_assinatura?: string | null
+          data_referencia?: string | null
+          destinacao_uso?: string | null
+          endereco_imovel?: string | null
+          entidade_solicitante?: string
+          estado_conservacao?: string | null
+          fator_redutor_percent?: number
+          finalidade?: string | null
+          fotos?: NonNullable<Json>
+          fotos_por_pagina?: string
+          grau_fundamentacao?: string | null
+          id?: string
+          logo_url?: string | null
+          metodologia_aplicada?: string | null
+          municipio_uf?: string | null
+          numero_pavimentos?: number | null
+          observacoes_adicionais?: string | null
+          padrao_construtivo?: string | null
+          proprietario?: string | null
+          responsavel_nome?: string | null
+          responsavel_registro?: string | null
+          secretaria_destinataria?: string | null
+          secretaria_solicitante?: string | null
+          status?: string
+          tipo_imovel?: string | null
+          tipo_laudo?: string
+          tipologia?: string | null
+          updated_at?: string
+          uso_predominante?: string | null
+        }
+        Relationships: []
+      }
       hbs_clients: {
         Row: {
           created_at: string
@@ -71,7 +198,9 @@ export type Database = {
           descricao: string | null
           documento: string | null
           endereco: Json | null
+          foto: string | null
           id: string
+          lembretes_cobranca: NonNullable<Json>
           nome: string
           qualificacao: Json | null
           telefone: Json | null
@@ -84,7 +213,9 @@ export type Database = {
           descricao?: string | null
           documento?: string | null
           endereco?: Json | null
+          foto?: string | null
           id?: string
+          lembretes_cobranca?: NonNullable<Json>
           nome: string
           qualificacao?: Json | null
           telefone?: Json | null
@@ -96,7 +227,9 @@ export type Database = {
           descricao?: string | null
           documento?: string | null
           endereco?: Json | null
+          foto?: string | null
           id?: string
+          lembretes_cobranca?: NonNullable<Json>
           nome?: string
           qualificacao?: Json | null
           telefone?: Json | null
@@ -104,17 +237,80 @@ export type Database = {
         }
         Relationships: []
       }
+      hbs_compromissos: {
+        Row: {
+          cliente_id: string | null
+          com_quem: string | null
+          cor: string
+          created_at: string
+          created_by: string | null
+          data: string
+          hora_fim: string | null
+          hora_inicio: string | null
+          id: string
+          process_id: string | null
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id?: string | null
+          com_quem?: string | null
+          cor?: string
+          created_at?: string
+          created_by?: string | null
+          data: string
+          hora_fim?: string | null
+          hora_inicio?: string | null
+          id?: string
+          process_id?: string | null
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          cliente_id?: string | null
+          com_quem?: string | null
+          cor?: string
+          created_at?: string
+          created_by?: string | null
+          data?: string
+          hora_fim?: string | null
+          hora_inicio?: string | null
+          id?: string
+          process_id?: string | null
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hbs_compromissos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "hbs_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hbs_compromissos_process_id_fkey"
+            columns: ["process_id"]
+            isOneToOne: false
+            referencedRelation: "hbs_processes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hbs_contratos: {
         Row: {
           assinado_em: string | null
           cliente_id: string
           codigo: string
+          contratantes_adicionais: Json | null
           created_at: string
           created_by: string | null
           id: string
           parcelas: NonNullable<Json>
           proposta_id: string
           status: string
+          texto_personalizado: Json | null
           trabalho_id: string | null
           updated_at: string
           valor: number
@@ -124,12 +320,14 @@ export type Database = {
           assinado_em?: string | null
           cliente_id: string
           codigo: string
+          contratantes_adicionais?: Json | null
           created_at?: string
           created_by?: string | null
           id?: string
           parcelas?: NonNullable<Json>
           proposta_id: string
           status?: string
+          texto_personalizado?: Json | null
           trabalho_id?: string | null
           updated_at?: string
           valor: number
@@ -138,12 +336,14 @@ export type Database = {
           assinado_em?: string | null
           cliente_id?: string
           codigo?: string
+          contratantes_adicionais?: Json | null
           created_at?: string
           created_by?: string | null
           id?: string
           parcelas?: NonNullable<Json>
           proposta_id?: string
           status?: string
+          texto_personalizado?: Json | null
           trabalho_id?: string | null
           updated_at?: string
           valor?: number
@@ -296,6 +496,42 @@ export type Database = {
           },
         ]
       }
+      hbs_participantes: {
+        Row: {
+          contexto_id: string
+          contexto_tipo: string
+          created_at: string
+          id: string
+          papeis: NonNullable<Json>
+          pessoa_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contexto_id: string
+          contexto_tipo: string
+          created_at?: string
+          id?: string
+          papeis?: NonNullable<Json>
+          pessoa_id: string
+        }
+        Update: {
+          contexto_id?: string
+          contexto_tipo?: string
+          created_at?: string
+          id?: string
+          papeis?: NonNullable<Json>
+          pessoa_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hbs_participantes_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "hbs_pessoas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hbs_partners: {
         Row: {
           contato: string | null
@@ -327,14 +563,78 @@ export type Database = {
         }
         Relationships: []
       }
+      hbs_pessoas: {
+        Row: {
+          cliente_id: string | null
+          created_at: string
+          created_by: string | null
+          documento: string | null
+          documento_normalizado: string | null
+          endereco: Json | null
+          foto: string | null
+          id: string
+          nome: string
+          observacoes: string | null
+          qualificacao: Json | null
+          telefone: Json | null
+          tipo: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          documento?: string | null
+          documento_normalizado?: string | null
+          endereco?: Json | null
+          foto?: string | null
+          id?: string
+          nome: string
+          observacoes?: string | null
+          qualificacao?: Json | null
+          telefone?: Json | null
+          tipo?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cliente_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          documento?: string | null
+          documento_normalizado?: string | null
+          endereco?: Json | null
+          foto?: string | null
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          qualificacao?: Json | null
+          telefone?: Json | null
+          tipo?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hbs_pessoas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "hbs_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hbs_processes: {
         Row: {
+          abnt: Json | null
+          anuencia: Json | null
           averbacao: Json | null
+          carta_reforma: Json | null
           cliente_id: string
           contrato_id: string | null
           created_at: string
           created_by: string | null
           data_protocolo: string | null
+          descarte_entulhos: Json | null
           drive_link: string | null
           endereco: string | null
           etapa: string | null
@@ -342,8 +642,11 @@ export type Database = {
           is_archived: boolean
           notas: NonNullable<Json>
           objeto: string
+          observacoes: string | null
           prazo: string | null
+          procuracao: Json | null
           protocolo: string | null
+          registro: Json | null
           status: string
           tecnico: Json | null
           tipo_trabalho: string | null
@@ -352,12 +655,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          abnt?: Json | null
+          anuencia?: Json | null
           averbacao?: Json | null
+          carta_reforma?: Json | null
           cliente_id: string
           contrato_id?: string | null
           created_at?: string
           created_by?: string | null
           data_protocolo?: string | null
+          descarte_entulhos?: Json | null
           drive_link?: string | null
           endereco?: string | null
           etapa?: string | null
@@ -365,8 +672,11 @@ export type Database = {
           is_archived?: boolean
           notas?: NonNullable<Json>
           objeto: string
+          observacoes?: string | null
           prazo?: string | null
+          procuracao?: Json | null
           protocolo?: string | null
+          registro?: Json | null
           status: string
           tecnico?: Json | null
           tipo_trabalho?: string | null
@@ -374,12 +684,16 @@ export type Database = {
           valor_contrato?: number | null
         }
         Update: {
+          abnt?: Json | null
+          anuencia?: Json | null
           averbacao?: Json | null
+          carta_reforma?: Json | null
           cliente_id?: string
           contrato_id?: string | null
           created_at?: string
           created_by?: string | null
           data_protocolo?: string | null
+          descarte_entulhos?: Json | null
           drive_link?: string | null
           endereco?: string | null
           etapa?: string | null
@@ -387,8 +701,11 @@ export type Database = {
           is_archived?: boolean
           notas?: NonNullable<Json>
           objeto?: string
+          observacoes?: string | null
           prazo?: string | null
+          procuracao?: Json | null
           protocolo?: string | null
+          registro?: Json | null
           status?: string
           tecnico?: Json | null
           tipo_trabalho?: string | null
@@ -442,8 +759,12 @@ export type Database = {
           impostos_percent: number
           itens: NonNullable<Json>
           lucro_percent: number
+          observacao_parceiro: string | null
           parcelas_pagamento: Json | null
           prazo_dias: number | null
+          prospect_contato: string | null
+          prospect_documento: string | null
+          prospect_nome: string | null
           resultado: NonNullable<Json>
           status: string
           titulo: string
@@ -465,8 +786,12 @@ export type Database = {
           impostos_percent?: number
           itens?: NonNullable<Json>
           lucro_percent?: number
+          observacao_parceiro?: string | null
           parcelas_pagamento?: Json | null
           prazo_dias?: number | null
+          prospect_contato?: string | null
+          prospect_documento?: string | null
+          prospect_nome?: string | null
           resultado?: NonNullable<Json>
           status?: string
           titulo: string
@@ -487,8 +812,12 @@ export type Database = {
           impostos_percent?: number
           itens?: NonNullable<Json>
           lucro_percent?: number
+          observacao_parceiro?: string | null
           parcelas_pagamento?: Json | null
           prazo_dias?: number | null
+          prospect_contato?: string | null
+          prospect_documento?: string | null
+          prospect_nome?: string | null
           resultado?: NonNullable<Json>
           status?: string
           titulo?: string
@@ -580,6 +909,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           data: string
+          data_conclusao: string | null
           descricao: string
           id: string
           is_repasse: boolean
@@ -600,6 +930,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           data: string
+          data_conclusao?: string | null
           descricao: string
           id?: string
           is_repasse?: boolean
@@ -619,6 +950,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           data?: string
+          data_conclusao?: string | null
           descricao?: string
           id?: string
           is_repasse?: boolean
