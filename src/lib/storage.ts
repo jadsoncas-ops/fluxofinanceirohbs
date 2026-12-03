@@ -110,7 +110,7 @@ function clientToRow(c: Client): Database['public']['Tables']['hbs_clients']['In
   return {
     id: c.id, nome: c.nome, tipo: c.tipo ?? null, documento: c.documento ?? null,
     telefone: c.telefone ?? null, endereco: c.endereco ?? null, descricao: c.descricao ?? null,
-    qualificacao: c.qualificacao ?? null,
+    qualificacao: (c.qualificacao ?? null) as unknown as Database['public']['Tables']['hbs_clients']['Insert']['qualificacao'],
     lembretes_cobranca: (c.lembretesCobranca ?? []) as Database['public']['Tables']['hbs_clients']['Insert']['lembretes_cobranca'],
     foto: c.foto ?? null,
     created_at: c.createdAt ? new Date(c.createdAt).toISOString() : undefined,
@@ -135,7 +135,8 @@ function pessoaToRow(p: Pessoa): Database['public']['Tables']['hbs_pessoas']['In
   return {
     id: p.id, nome: p.nome, tipo: p.tipo ?? null, documento: p.documento ?? null,
     documento_normalizado: normalizarDocumento(p.documento),
-    telefone: p.telefone ?? null, endereco: p.endereco ?? null, qualificacao: p.qualificacao ?? null,
+    telefone: p.telefone ?? null, endereco: p.endereco ?? null,
+    qualificacao: (p.qualificacao ?? null) as unknown as Database['public']['Tables']['hbs_pessoas']['Insert']['qualificacao'],
     foto: p.foto ?? null, observacoes: p.observacoes ?? null, cliente_id: p.clienteId ?? null,
     created_at: p.createdAt ? new Date(p.createdAt).toISOString() : undefined,
     updated_at: new Date().toISOString(),
@@ -163,8 +164,8 @@ function rowToProcess(r: Row<'hbs_processes'>): Process {
     etapa: r.etapa as Process['etapa'], tipoTrabalho: r.tipo_trabalho ?? undefined,
     endereco: r.endereco ?? undefined, prazo: r.prazo ?? undefined, protocolo: r.protocolo ?? undefined,
     dataProtocolo: r.data_protocolo ?? undefined, valorContrato: r.valor_contrato != null ? Number(r.valor_contrato) : undefined,
-    driveLink: r.drive_link ?? undefined, isArchived: r.is_archived, notas: (r.notas as Process['notas']) ?? [],
-    tecnico: r.tecnico as Process['tecnico'], contratoId: r.contrato_id ?? undefined,
+    driveLink: r.drive_link ?? undefined, isArchived: r.is_archived, notas: (r.notas as unknown as Process['notas']) ?? [],
+    tecnico: r.tecnico as unknown as Process['tecnico'], contratoId: r.contrato_id ?? undefined,
     averbacao: r.averbacao as Process['averbacao'],
     procuracao: r.procuracao as Process['procuracao'],
     cartaReforma: r.carta_reforma as Process['cartaReforma'],
@@ -182,8 +183,8 @@ function processToRow(p: Process): Database['public']['Tables']['hbs_processes']
     tipo_trabalho: p.tipoTrabalho ?? null, endereco: p.endereco ?? null, prazo: p.prazo ?? null,
     protocolo: p.protocolo ?? null, data_protocolo: p.dataProtocolo ?? null,
     valor_contrato: p.valorContrato ?? null, drive_link: p.driveLink ?? null, is_archived: !!p.isArchived,
-    notas: (p.notas ?? []) as Database['public']['Tables']['hbs_processes']['Insert']['notas'],
-    tecnico: (p.tecnico ?? null) as Database['public']['Tables']['hbs_processes']['Insert']['tecnico'],
+    notas: (p.notas ?? []) as unknown as Database['public']['Tables']['hbs_processes']['Insert']['notas'],
+    tecnico: (p.tecnico ?? null) as unknown as Database['public']['Tables']['hbs_processes']['Insert']['tecnico'],
     contrato_id: p.contratoId ?? null,
     averbacao: (p.averbacao ?? null) as Database['public']['Tables']['hbs_processes']['Insert']['averbacao'],
     procuracao: (p.procuracao ?? null) as Database['public']['Tables']['hbs_processes']['Insert']['procuracao'],
@@ -219,13 +220,13 @@ function taskToRow(t: Task): Database['public']['Tables']['hbs_tasks']['Insert']
 function rowToAccount(r: Row<'hbs_accounts'>): Account {
   return {
     id: r.id, nome: r.nome, tipo: r.tipo as Account['tipo'], saldo: Number(r.saldo), ativo: r.ativo,
-    createdAt: new Date(r.created_at).getTime(), movimentacoes: (r.movimentacoes as Account['movimentacoes']) ?? [],
+    createdAt: new Date(r.created_at).getTime(), movimentacoes: (r.movimentacoes as unknown as Account['movimentacoes']) ?? [],
   };
 }
 function accountToRow(a: Account): Database['public']['Tables']['hbs_accounts']['Insert'] {
   return {
     id: a.id, nome: a.nome, tipo: a.tipo, saldo: a.saldo, ativo: a.ativo,
-    movimentacoes: (a.movimentacoes ?? []) as Database['public']['Tables']['hbs_accounts']['Insert']['movimentacoes'],
+    movimentacoes: (a.movimentacoes ?? []) as unknown as Database['public']['Tables']['hbs_accounts']['Insert']['movimentacoes'],
     created_at: a.createdAt ? new Date(a.createdAt).toISOString() : undefined,
   };
 }
@@ -258,11 +259,11 @@ function rowToProposta(r: Row<'hbs_propostas'>): Proposta {
   return {
     id: r.id, codigo: r.codigo, clienteId: r.cliente_id, trabalhoId: r.trabalho_id,
     prospect: r.prospect_nome ? { nome: r.prospect_nome, documento: r.prospect_documento ?? undefined, contato: r.prospect_contato ?? undefined } : undefined,
-    titulo: r.titulo, itens: (r.itens as Proposta['itens']) ?? [], custoHoraBase: Number(r.custo_hora_base),
+    titulo: r.titulo, itens: (r.itens as unknown as Proposta['itens']) ?? [], custoHoraBase: Number(r.custo_hora_base),
     lucroPercent: Number(r.lucro_percent), impostosPercent: Number(r.impostos_percent),
-    comissaoPercent: Number(r.comissao_percent), custosProtocolo: r.custos_protocolo as Proposta['custosProtocolo'],
-    resultado: r.resultado as Proposta['resultado'], prazoDias: r.prazo_dias ?? undefined,
-    formaPagamento: r.forma_pagamento ?? undefined, parcelasPagamento: r.parcelas_pagamento as Proposta['parcelasPagamento'],
+    comissaoPercent: Number(r.comissao_percent), custosProtocolo: r.custos_protocolo as unknown as Proposta['custosProtocolo'],
+    resultado: r.resultado as unknown as Proposta['resultado'], prazoDias: r.prazo_dias ?? undefined,
+    formaPagamento: r.forma_pagamento ?? undefined, parcelasPagamento: r.parcelas_pagamento as unknown as Proposta['parcelasPagamento'],
     observacaoParceiro: r.observacao_parceiro ?? undefined,
     status: r.status as Proposta['status'], enviadaEm: r.enviada_em ? new Date(r.enviada_em).getTime() : undefined,
     createdAt: new Date(r.created_at).getTime(), updatedAt: new Date(r.updated_at).getTime(),
@@ -272,13 +273,13 @@ function propostaToRow(p: Proposta): Database['public']['Tables']['hbs_propostas
   return {
     id: p.id, codigo: p.codigo, cliente_id: p.clienteId, trabalho_id: p.trabalhoId ?? null,
     prospect_nome: p.prospect?.nome ?? null, prospect_documento: p.prospect?.documento ?? null, prospect_contato: p.prospect?.contato ?? null,
-    titulo: p.titulo, itens: p.itens as Database['public']['Tables']['hbs_propostas']['Insert']['itens'],
+    titulo: p.titulo, itens: p.itens as unknown as Database['public']['Tables']['hbs_propostas']['Insert']['itens'],
     custo_hora_base: p.custoHoraBase, lucro_percent: p.lucroPercent, impostos_percent: p.impostosPercent,
     comissao_percent: p.comissaoPercent,
-    custos_protocolo: (p.custosProtocolo ?? null) as Database['public']['Tables']['hbs_propostas']['Insert']['custos_protocolo'],
-    resultado: p.resultado as Database['public']['Tables']['hbs_propostas']['Insert']['resultado'],
+    custos_protocolo: (p.custosProtocolo ?? null) as unknown as Database['public']['Tables']['hbs_propostas']['Insert']['custos_protocolo'],
+    resultado: p.resultado as unknown as Database['public']['Tables']['hbs_propostas']['Insert']['resultado'],
     prazo_dias: p.prazoDias ?? null, forma_pagamento: p.formaPagamento ?? null,
-    parcelas_pagamento: (p.parcelasPagamento ?? null) as Database['public']['Tables']['hbs_propostas']['Insert']['parcelas_pagamento'],
+    parcelas_pagamento: (p.parcelasPagamento ?? null) as unknown as Database['public']['Tables']['hbs_propostas']['Insert']['parcelas_pagamento'],
     observacao_parceiro: p.observacaoParceiro ?? null,
     status: p.status, enviada_em: p.enviadaEm ? new Date(p.enviadaEm).toISOString() : null,
     created_at: p.createdAt ? new Date(p.createdAt).toISOString() : undefined,
@@ -289,8 +290,8 @@ function propostaToRow(p: Proposta): Database['public']['Tables']['hbs_propostas
 function rowToContrato(r: Row<'hbs_contratos'>): Contrato {
   return {
     id: r.id, codigo: r.codigo, propostaId: r.proposta_id, clienteId: r.cliente_id, trabalhoId: r.trabalho_id,
-    valor: Number(r.valor), parcelas: (r.parcelas as Contrato['parcelas']) ?? [],
-    contratantesAdicionais: (r.contratantes_adicionais as Contrato['contratantesAdicionais']) ?? undefined,
+    valor: Number(r.valor), parcelas: (r.parcelas as unknown as Contrato['parcelas']) ?? [],
+    contratantesAdicionais: (r.contratantes_adicionais as unknown as Contrato['contratantesAdicionais']) ?? undefined,
     textoPersonalizado: (r.texto_personalizado as Contrato['textoPersonalizado']) ?? undefined,
     status: r.status as Contrato['status'],
     assinadoEm: r.assinado_em ? new Date(r.assinado_em).getTime() : undefined,
@@ -300,11 +301,11 @@ function rowToContrato(r: Row<'hbs_contratos'>): Contrato {
 function contratoToRow(c: Contrato): Database['public']['Tables']['hbs_contratos']['Insert'] {
   return {
     id: c.id, codigo: c.codigo, proposta_id: c.propostaId, cliente_id: c.clienteId, trabalho_id: c.trabalhoId ?? null,
-    valor: c.valor, parcelas: c.parcelas as Database['public']['Tables']['hbs_contratos']['Insert']['parcelas'],
+    valor: c.valor, parcelas: c.parcelas as unknown as Database['public']['Tables']['hbs_contratos']['Insert']['parcelas'],
     // Só envia a coluna quando o contrato tem (ou acabou de limpar) contratantes adicionais — os demais contratos
     // seguem gravando exatamente como antes.
-    ...(c.contratantesAdicionais !== undefined ? { contratantes_adicionais: (c.contratantesAdicionais.length ? c.contratantesAdicionais : null) as Database['public']['Tables']['hbs_contratos']['Insert']['contratantes_adicionais'] } : {}),
-    ...(c.textoPersonalizado !== undefined ? { texto_personalizado: c.textoPersonalizado as Database['public']['Tables']['hbs_contratos']['Insert']['texto_personalizado'] } : {}),
+    ...(c.contratantesAdicionais !== undefined ? { contratantes_adicionais: (c.contratantesAdicionais.length ? c.contratantesAdicionais : null) as unknown as Database['public']['Tables']['hbs_contratos']['Insert']['contratantes_adicionais'] } : {}),
+    ...(c.textoPersonalizado !== undefined ? { texto_personalizado: c.textoPersonalizado as unknown as Database['public']['Tables']['hbs_contratos']['Insert']['texto_personalizado'] } : {}),
     status: c.status, assinado_em: c.assinadoEm ? new Date(c.assinadoEm).toISOString() : null,
     created_at: c.createdAt ? new Date(c.createdAt).toISOString() : undefined,
     updated_at: c.updatedAt ? new Date(c.updatedAt).toISOString() : undefined,
@@ -374,8 +375,8 @@ function rowToAvaliacao(r: Row<'hbs_avaliacoes'>): AvaliacaoAluguel {
     avaliadorNome: r.avaliador_nome ?? undefined,
     avaliadorRegistro: r.avaliador_registro ?? undefined,
     fatorRedutorPercent: r.fator_redutor_percent != null ? Number(r.fator_redutor_percent) : 10,
-    comparaveis: (r.comparaveis as AvaliacaoAluguel['comparaveis']) ?? [],
-    fotos: (r.fotos as AvaliacaoAluguel['fotos']) ?? [],
+    comparaveis: (r.comparaveis as unknown as AvaliacaoAluguel['comparaveis']) ?? [],
+    fotos: (r.fotos as unknown as AvaliacaoAluguel['fotos']) ?? [],
     fotosPorPagina: (r.fotos_por_pagina as AvaliacaoAluguel['fotosPorPagina']) ?? '4',
     cidadeAssinatura: r.cidade_assinatura ?? undefined,
     dataAssinatura: r.data_assinatura ?? undefined,
@@ -414,8 +415,8 @@ function avaliacaoToRow(a: AvaliacaoAluguel): Database['public']['Tables']['hbs_
     avaliador_nome: a.avaliadorNome ?? null,
     avaliador_registro: a.avaliadorRegistro ?? null,
     fator_redutor_percent: a.fatorRedutorPercent,
-    comparaveis: (a.comparaveis ?? []) as Database['public']['Tables']['hbs_avaliacoes']['Insert']['comparaveis'],
-    fotos: (a.fotos ?? []) as Database['public']['Tables']['hbs_avaliacoes']['Insert']['fotos'],
+    comparaveis: (a.comparaveis ?? []) as unknown as Database['public']['Tables']['hbs_avaliacoes']['Insert']['comparaveis'],
+    fotos: (a.fotos ?? []) as unknown as Database['public']['Tables']['hbs_avaliacoes']['Insert']['fotos'],
     fotos_por_pagina: a.fotosPorPagina ?? '4',
     cidade_assinatura: a.cidadeAssinatura ?? null,
     data_assinatura: a.dataAssinatura ?? null,
@@ -588,7 +589,7 @@ async function resyncTable<Name extends keyof Database['public']['Tables'], T ex
   setCache: (rows: T[]) => void,
 ) {
   const { data } = await supabase.from(table).select('*');
-  setCache(((data ?? []) as Row<Name>[]).map(mapRow));
+  setCache(((data ?? []) as unknown as Row<Name>[]).map(mapRow));
   notify();
 }
 
