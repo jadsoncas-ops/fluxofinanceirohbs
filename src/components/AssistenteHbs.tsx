@@ -165,7 +165,7 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
           </div>)}
         </div>}
         </div>
-        <div className="rounded-xl bg-surface-2 p-3 text-[11.5px] text-mute-2 flex items-start gap-2"><Sparkles className="w-4 h-4 text-accent flex-none" /> Você já pode pedir cadastro, proposta, entrada, saída, tarefa ou acompanhamento de trabalho. A IA externa será adicionada depois, com proteção e confirmação antes de qualquer ação.</div>
+        <div className="rounded-xl bg-surface-2 p-3 text-[11.5px] text-mute-2 flex items-start gap-2"><Sparkles className="w-4 h-4 text-accent flex-none" /> Você já pode pedir cadastro, proposta, entrada, saída, tarefa ou acompanhamento de trabalho — a IA responde de verdade, mas sempre abre o formulário certo pra você revisar e confirmar antes de gravar qualquer dado.</div>
       </DialogContent>
     </Dialog>
   );

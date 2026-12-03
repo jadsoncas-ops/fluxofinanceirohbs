@@ -543,7 +543,7 @@ export default function DashboardPage() {
               <div className="text-[9.5px] text-mute-2 truncate">Seu assistente inteligente</div>
             </div>
             <button
-              onClick={() => toast.info('Assistente de IA chega em breve — por enquanto use os atalhos abaixo.')}
+              onClick={() => window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: 'Olá! Como você pode me ajudar hoje?' }))}
               className="h-7 px-2.5 rounded-lg bg-accent text-accent-foreground text-[10.5px] font-semibold hover:opacity-90 transition-opacity flex items-center gap-1 flex-none"
             >
               <MessageCircle className="w-3 h-3" /> Conversar
@@ -610,17 +610,49 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* FUNCIONÁRIOS HBS — entrada direta para os assistentes especializados */}
-      <div className="hbs-dashboard-card bg-card border border-white/80 rounded-2xl px-3 py-2 flex-none -mt-8 relative z-10 shadow-sm">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          {[
-            { nome: 'Financeiro', desc: 'Entradas e caixa', icon: Bot, tone: 'text-success bg-success-soft', pedido: 'Quero organizar meu financeiro' },
-            { nome: 'Comercial', desc: 'Propostas e contratos', icon: BotMessageSquare, tone: 'text-accent bg-accent-soft', pedido: 'Quero criar uma proposta' },
-            { nome: 'Operacional', desc: 'Trabalhos e documentos', icon: Cpu, tone: 'text-warning bg-warning-soft', pedido: 'Quero acompanhar meus trabalhos' },
-            { nome: 'Agenda', desc: 'Prazos e tarefas', icon: CalendarDays, tone: 'text-primary bg-primary/10', pedido: 'O que é urgente hoje?' },
-          ].map(a => <button key={a.nome} onClick={() => window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: a.pedido }))} className="flex items-center gap-2 rounded-xl border border-border bg-surface-2 px-2.5 py-1.5 text-left hover:border-accent/50 hover:bg-card transition-all group">
-            <span className={cn('hbs-agent-float w-8 h-8 rounded-lg grid place-items-center flex-none group-hover:scale-105 transition-transform', a.tone)}><a.icon className="w-4 h-4" /></span><span className="min-w-0"><span className="block text-[11px] font-semibold">HBS {a.nome}</span><span className="block text-[9.5px] text-mute-2 mt-0.5 truncate">{a.desc}</span></span>
-          </button>)}
+      {/* O CÉREBRO HBS — hub central conectado aos 4 setores, cada um com indicador real (mesmos
+          dados já calculados acima: kpisHero, funilComercial, resumoEmpresa — nenhum número novo).
+          Clicar num setor abre o Assistente HBS com o pedido certo, igual já fazia antes. */}
+      <div className="hbs-dashboard-card bg-card border border-white/80 rounded-2xl px-3.5 py-3 flex-none -mt-8 relative z-10 shadow-sm">
+        <div className="flex items-center gap-2 mb-2.5">
+          <span className="text-[10px] uppercase tracking-[.12em] text-accent font-semibold">O Cérebro HBS</span>
+          <span className="text-[10.5px] text-mute-2">conectado aos seus setores, em tempo real</span>
+        </div>
+        <div className="relative flex items-start gap-3">
+          <div className="flex flex-col items-center flex-none w-[60px] z-10">
+            <div className="hbs-cerebro-pulse w-11 h-11 rounded-full bg-accent text-accent-foreground grid place-items-center">
+              <Cpu className="w-5 h-5" />
+            </div>
+            <span className="text-[9px] text-mute-2 mt-1 font-semibold whitespace-nowrap">Cérebro</span>
+          </div>
+
+          {/* Linha-tronco do hub até a área dos cards, e um dreno vertical por card — mesma
+              posição vertical do centro do ícone (22px), só visível a partir de md (onde os 4
+              cards ficam numa única fileira e os x's dos drenos batem com os das colunas). */}
+          <div className="hidden md:block hbs-connector-line absolute left-[30px] right-0 top-[22px] h-px bg-accent pointer-events-none" />
+          <div className="hidden md:grid absolute left-[72px] right-0 top-[22px] grid-cols-4 gap-2 h-[14px] pointer-events-none">
+            {[0, 1, 2, 3].map(i => <div key={i} className="relative"><div className="hbs-connector-line absolute left-1/2 top-0 bottom-0 w-px bg-accent -translate-x-1/2" /></div>)}
+          </div>
+
+          <div className="flex-1 min-w-0 md:pt-[30px]">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              {[
+                { nome: 'Financeiro', desc: 'Entradas e caixa', icon: Bot, tone: 'text-success bg-success-soft', pedido: 'Quero organizar meu financeiro', indicador: fmtMoney(kpisHero[0].value), indicadorLabel: 'Saldo disponível' },
+                { nome: 'Comercial', desc: 'Propostas e contratos', icon: BotMessageSquare, tone: 'text-accent bg-accent-soft', pedido: 'Quero criar uma proposta', indicador: funilComercial.conversao === null ? '—' : `${funilComercial.conversao}%`, indicadorLabel: 'Taxa de conversão' },
+                { nome: 'Operacional', desc: 'Trabalhos e documentos', icon: Layers, tone: 'text-warning bg-warning-soft', pedido: 'Quero acompanhar meus trabalhos', indicador: String(resumoEmpresa.projetosAndamento), indicadorLabel: 'Projetos em andamento' },
+                { nome: 'Agenda', desc: 'Prazos e tarefas', icon: CalendarDays, tone: 'text-primary bg-primary/10', pedido: 'O que é urgente hoje?', indicador: String(resumoEmpresa.tarefasPendentes), indicadorLabel: 'Tarefas pendentes' },
+              ].map(a => <button key={a.nome} onClick={() => window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: a.pedido }))} className="rounded-xl border border-border bg-surface-2 px-2.5 py-1.5 text-left hover:border-accent/50 hover:bg-card transition-all group">
+                <div className="flex items-center gap-2">
+                  <span className={cn('hbs-agent-float w-8 h-8 rounded-lg grid place-items-center flex-none group-hover:scale-105 transition-transform', a.tone)}><a.icon className="w-4 h-4" /></span>
+                  <span className="min-w-0"><span className="block text-[11px] font-semibold">HBS {a.nome}</span><span className="block text-[9.5px] text-mute-2 mt-0.5 truncate">{a.desc}</span></span>
+                </div>
+                <div className="flex items-baseline justify-between gap-1 mt-1.5 pt-1.5 border-t border-3">
+                  <span className="text-[9px] text-mute-2 truncate">{a.indicadorLabel}</span>
+                  <span className="font-mono-hbs text-[12.5px] text-foreground flex-none">{a.indicador}</span>
+                </div>
+              </button>)}
+            </div>
+          </div>
         </div>
       </div>
 
