@@ -97,7 +97,58 @@ export interface Client {
    *  completo (1ª, 2ª, 3ª cobrança...), sem vínculo com parcela específica. Aparece na lista de
    *  atenção e no calendário da Agenda, no dia em que cada lembrete foi enviado. */
   lembretesCobranca?: number[];
+  /** Foto do cliente, já comprimida no navegador antes de salvar (data URI) — mesmo padrão da logo
+   *  da empresa e das fotos de avaliação; sem storage externo. */
+  foto?: string | null;
   createdAt?: number;
+}
+
+/** Papel de uma pessoa num cliente/proposta/contrato/serviço — uma pessoa pode ter vários ao mesmo
+ *  tempo (ex.: contratante E responsável financeiro); nunca presuma que todo participante é
+ *  responsável financeiro ou assinante só por estar na lista. */
+export type PapelParticipante =
+  | 'Contratante'
+  | 'Proprietário'
+  | 'Coproprietário'
+  | 'Representante'
+  | 'Participante'
+  | 'Assinante'
+  | 'Responsável financeiro';
+
+export type ContextoParticipante = 'cliente' | 'proposta' | 'contrato' | 'servico';
+
+/** Pessoa física/jurídica reutilizável entre clientes, propostas, contratos e serviços — ex.:
+ *  cônjuge, sócio, coproprietário, representante legal. Diferente de `Client`: uma `Pessoa` não é
+ *  necessariamente "o cliente" de uma carteira, é só alguém que participa de um ou mais contextos
+ *  com um ou mais papéis (ver `Participante`). Quando a pessoa também é um cliente já cadastrado,
+ *  `clienteId` aponta pra esse cadastro em vez de duplicá-lo (ver `ensurePessoaParaCliente` em
+ *  storage.ts). */
+export interface Pessoa {
+  id: string;
+  nome: string;
+  tipo?: ClientTipo;
+  documento?: string | null;
+  telefone?: Client['telefone'];
+  endereco?: Client['endereco'];
+  qualificacao?: QualificacaoJuridica;
+  foto?: string | null;
+  observacoes?: string | null;
+  /** Preenchido quando esta pessoa também é um Client cadastrado — ponte pra evitar cadastro
+   *  duplicado da mesma pessoa. */
+  clienteId?: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Vínculo de uma Pessoa com um contexto (cliente/proposta/contrato/serviço) e o(s) papel(éis) que
+ *  ela exerce ali. Uma mesma pessoa pode ter várias linhas (uma por contexto em que participa). */
+export interface Participante {
+  id: string;
+  pessoaId: string;
+  contextoTipo: ContextoParticipante;
+  contextoId: string;
+  papeis: PapelParticipante[];
+  createdAt: number;
 }
 
 export type ProcessStatus = 'Levantamento' | 'Protocolo' | 'Exigência' | 'Finalizado';

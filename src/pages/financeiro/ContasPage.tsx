@@ -6,8 +6,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Pencil, Trash2, Landmark, PiggyBank, ArrowDownUp, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { getAccounts, addAccount, updateAccount, deleteAccount, registrarMovimentacaoConta, getCompanyConfig, saveCompanyConfig } from '@/lib/storage';
-import { Account, AccountType, AccountMovimentacaoTipo } from '@/lib/types';
+import { getAccounts, addAccount, updateAccount, deleteAccount, registrarMovimentacaoConta, editarMovimentacaoConta, getCompanyConfig, saveCompanyConfig } from '@/lib/storage';
+import { editarMovimentacao } from '@/lib/contaMovimentacao';
+import { Account, AccountType, AccountMovimentacao, AccountMovimentacaoTipo } from '@/lib/types';
 import { KpiCard } from '@/components/KpiCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import { toast } from 'sonner';
@@ -34,6 +35,7 @@ export default function FinanceiroContasPage() {
   const [ativo, setAtivo] = useState(true);
   const [movOpen, setMovOpen] = useState(false);
   const [movConta, setMovConta] = useState<Account | null>(null);
+  const [movEditId, setMovEditId] = useState<string | null>(null);
   const [movTipo, setMovTipo] = useState<AccountMovimentacaoTipo>('Aporte');
   const [movValor, setMovValor] = useState('');
   const [movData, setMovData] = useState(() => new Date().toISOString().slice(0, 10));
@@ -78,10 +80,21 @@ export default function FinanceiroContasPage() {
 
   function openMovimentar(a: Account) {
     setMovConta(a);
+    setMovEditId(null);
     setMovTipo('Aporte');
     setMovValor('');
     setMovData(new Date().toISOString().slice(0, 10));
     setMovObservacao('');
+    setMovOpen(true);
+  }
+
+  function openEditarMovimentacao(a: Account, m: AccountMovimentacao) {
+    setMovConta(a);
+    setMovEditId(m.id);
+    setMovTipo(m.tipo);
+    setMovValor(String(m.valor));
+    setMovData(m.data);
+    setMovObservacao(m.observacao || '');
     setMovOpen(true);
   }
 
@@ -90,11 +103,23 @@ export default function FinanceiroContasPage() {
     const valor = parseFloat(movValor.replace(',', '.')) || 0;
     if (valor <= 0) { toast.error('Informe um valor.'); return; }
     if (!movData) { toast.error('Selecione a data.'); return; }
-    registrarMovimentacaoConta(movConta.id, movTipo, valor, movData, movObservacao.trim() || undefined);
-    toast.success(movTipo === 'Aporte' ? 'Aporte registrado.' : 'Retirada registrada.');
+    const observacao = movObservacao.trim() || undefined;
+    if (movEditId) {
+      const ok = editarMovimentacaoConta(movConta.id, movEditId, { tipo: movTipo, valor, data: movData, observacao });
+      if (!ok) { toast.error('Não encontrei essa movimentação — a lista pode ter mudado.'); setMovOpen(false); refresh(); return; }
+      toast.success('Movimentação atualizada e saldo ajustado.');
+    } else {
+      registrarMovimentacaoConta(movConta.id, movTipo, valor, movData, observacao);
+      toast.success(movTipo === 'Aporte' ? 'Aporte registrado.' : 'Retirada registrada.');
+    }
     setMovOpen(false);
     refresh();
   }
+
+  const contaEmEdicao = movEditId && movConta ? accounts.find(a => a.id === movConta.id) : undefined;
+  const saldoDepoisDaEdicao = contaEmEdicao && movEditId
+    ? editarMovimentacao(contaEmEdicao, movEditId, { tipo: movTipo, valor: parseFloat(movValor.replace(',', '.')) || 0, data: movData, observacao: movObservacao.trim() || undefined })?.saldo
+    : undefined;
 
   function handleConfirmDelete() {
     if (!deleteTarget) return;
@@ -178,6 +203,7 @@ export default function FinanceiroContasPage() {
                             <div className="flex items-center gap-2 flex-none">
                               <span className="font-mono-hbs">{fmt(m.valor)}</span>
                               <span className="text-mute-3 font-mono-hbs">{new Date(m.data + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
+                              <button onClick={() => openEditarMovimentacao(a, m)} className="h-5 w-5 grid place-items-center rounded hover:bg-surface-3 transition-colors text-mute-3 hover:text-foreground" title="Editar movimentação"><Pencil className="w-3 h-3" /></button>
                             </div>
                           </div>
                         ))}
@@ -220,7 +246,7 @@ export default function FinanceiroContasPage() {
 
       <Dialog open={movOpen} onOpenChange={setMovOpen}>
         <DialogContent className="sm:max-w-sm">
-          <DialogHeader><DialogTitle>Movimentar {movConta?.nome}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{movEditId ? 'Editar movimentação —' : 'Movimentar'} {movConta?.nome}</DialogTitle></DialogHeader>
           <div className="space-y-3.5 py-2">
             <div className="flex bg-surface-2 rounded-lg p-1 gap-1 w-fit">
               <button
@@ -241,10 +267,16 @@ export default function FinanceiroContasPage() {
             <div className="space-y-1.5"><Label>Valor</Label><Input type="number" step="0.01" value={movValor} onChange={e => setMovValor(e.target.value)} placeholder="0,00" autoFocus /></div>
             <div className="space-y-1.5"><Label>Data</Label><Input type="date" value={movData} onChange={e => setMovData(e.target.value)} /></div>
             <div className="space-y-1.5"><Label>Observação (opcional)</Label><Input value={movObservacao} onChange={e => setMovObservacao(e.target.value)} placeholder="Ex: transferência da conta corrente" /></div>
+            {contaEmEdicao && saldoDepoisDaEdicao !== undefined && (
+              <p className="text-[11.5px] text-muted-foreground bg-surface-2 rounded-lg px-3 py-2">
+                Saldo da conta: <span className="font-mono-hbs">{fmt(contaEmEdicao.saldo)}</span>
+                {saldoDepoisDaEdicao !== contaEmEdicao.saldo && <> → <span className="font-mono-hbs text-foreground font-medium">{fmt(saldoDepoisDaEdicao)}</span></>}
+              </p>
+            )}
           </div>
           <DialogFooter>
             <button onClick={() => setMovOpen(false)} className="h-9 px-3.5 border-2 rounded-lg text-[12.5px]">Cancelar</button>
-            <button onClick={handleSalvarMovimentacao} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium">Registrar</button>
+            <button onClick={handleSalvarMovimentacao} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium">{movEditId ? 'Salvar' : 'Registrar'}</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

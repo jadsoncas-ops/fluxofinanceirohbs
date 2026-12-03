@@ -12,58 +12,40 @@ export interface NavItem {
   exact?: boolean;
   /** Chave em ShellContext/sidebarBadges cujo número (se > 0) aparece como badge neste item. */
   badgeKey?: string;
+  /** Prefixos de rota extras que também marcam este item como ativo — usado quando um item do
+   *  menu representa mais de uma página real (ex.: "Projetos e Serviços" cobre /trabalhos,
+   *  /cartorio e /avaliacoes, que continuam rotas/páginas próprias; só a entrada no menu foi
+   *  consolidada numa única linha). */
+  activePrefixes?: string[];
 }
 
 export interface NavGroup {
-  /** null = grupo sem cabeçalho (usado só para "Início"). */
+  /** null = grupo sem cabeçalho. */
   label: string | null;
   items: NavItem[];
 }
 
-/** Fonte única da navegação — sidebar desktop, breadcrumb do header e (parcialmente) a navegação
- *  mobile leem daqui. Antes eram 3 listas hardcoded independentes (AppSidebar, MobileBottomNav,
- *  useRouteMeta); qualquer rota nova precisava ser lembrada em 3 lugares. Consolidado na Fase 2
- *  do redesign HBS 2.0. */
+/** Menu simplificado (HBS 2.2) — um item por área, sem subgrupos nem sub-itens na sidebar, pra
+ *  reduzir a extensão do menu. Cartório e Avaliações viraram abas dentro de "Projetos e Serviços"
+ *  (ver PROJETOS_TABS) e Agenda virou aba dentro de "Tarefas e Equipe" (ver EQUIPE_TABS); o
+ *  Financeiro também passou de 6 itens na sidebar pra abas dentro da própria página (ver
+ *  FINANCEIRO_TABS). Nenhuma rota/página foi removida — só a forma de navegar até elas. */
 export const NAV_GROUPS: NavGroup[] = [
   { label: null, items: [
     { to: '/', label: 'Início', icon: Compass, exact: true },
-  ] },
-  { label: 'RELACIONAMENTO', items: [
-    { to: '/clientes', label: 'Clientes', icon: Users },
-  ] },
-  { label: 'COMERCIAL', items: [
+    { to: '/clientes', label: 'Clientes (CRM)', icon: Users },
+    { to: '/trabalhos', label: 'Projetos e Serviços', icon: Layers, badgeKey: 'projetosAtencao', activePrefixes: ['/cartorio', '/avaliacoes'] },
     { to: '/comercial', label: 'Comercial', icon: Handshake },
-  ] },
-  { label: 'PRODUÇÃO', items: [
-    { to: '/trabalhos', label: 'Trabalhos', icon: Layers, badgeKey: 'trabalhosAtencao' },
-    { to: '/producao', label: 'Produção Técnica', icon: FileStack, badgeKey: 'producaoEmAndamento' },
-  ] },
-  { label: 'FINANCEIRO', items: [
-    { to: '/caixa/visao-geral', label: 'Visão geral', icon: LayoutDashboard, badgeKey: 'caixaAtrasado' },
-    { to: '/caixa/receitas', label: 'Movimentações', icon: ArrowLeftRight },
-    { to: '/caixa/cobranca', label: 'A receber', icon: ArrowDownCircle },
-    { to: '/caixa/apagar', label: 'A pagar', icon: ArrowUpCircle },
-    { to: '/caixa/contas', label: 'Contas', icon: Wallet },
-    { to: '/caixa/parceiros', label: 'Parceiros', icon: UserCog },
-  ] },
-  { label: 'CARTÓRIO', items: [
-    { to: '/cartorio', label: 'Cartório & Registros', icon: ScrollText, badgeKey: 'cartorioAtencao' },
-  ] },
-  // "Tarefas" não apareceu na lista de sidebar aprovada — mantido aqui, agrupado com Agenda, porque
-  // é uma rota real e funcional hoje (/tarefas, lista de tarefas) e removê-la da navegação a
-  // deixaria inacessível, o que contraria a regra de preservar funcionalidades existentes.
-  { label: 'AGENDA', items: [
-    { to: '/agenda', label: 'Agenda', icon: CalendarDays },
-    { to: '/tarefas', label: 'Tarefas', icon: ListTodo },
+    { to: '/producao', label: 'Documentos', icon: FileStack, badgeKey: 'producaoEmAndamento' },
+    { to: '/caixa', label: 'Financeiro', icon: Wallet, badgeKey: 'caixaAtrasado' },
+    { to: '/tarefas', label: 'Minha operação', icon: ListTodo, activePrefixes: ['/agenda'] },
   ] },
 ];
 
-/** Itens de rodapé da sidebar — fora dos grupos principais. "Meu perfil" não virou item próprio
- *  porque não existe uma rota de perfil hoje (só o dropdown do avatar, que já mostra nome + Sair);
- *  criar essa página seria escopo novo, não consolidação de navegação. */
+/** Áreas de apoio ficam agrupadas em "Mais" para manter o menu principal curto. */
 export const NAV_BOTTOM: NavItem[] = [
+  { to: '/caixa/parceiros', label: 'Parceiros', icon: UserCog, exact: true },
   { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
-  { to: '/avaliacoes', label: 'Avaliações', icon: Scale },
   { to: '/configuracoes', label: 'Configurações', icon: SettingsIcon },
 ];
 
@@ -74,13 +56,45 @@ export const ALL_NAV_ITEMS: NavItem[] = [
   ...NAV_BOTTOM,
 ];
 
-/** Acha o item de navegação cujo `to` é o prefixo mais específico (mais longo) que bate com
- *  `pathname` — usado pelo breadcrumb pra derivar o título a partir da mesma fonte da sidebar. */
+/** Acha o item de navegação cujo `to` (ou algum `activePrefixes`) é o prefixo mais específico
+ *  (mais longo) que bate com `pathname` — usado pelo breadcrumb pra derivar o título a partir da
+ *  mesma fonte da sidebar. */
 export function findNavItem(pathname: string): NavItem | null {
   let best: NavItem | null = null;
+  let bestLen = -1;
   for (const item of ALL_NAV_ITEMS) {
-    const matches = item.exact ? pathname === item.to : pathname.startsWith(item.to);
-    if (matches && (!best || item.to.length > best.to.length)) best = item;
+    const prefixes = [item.to, ...(item.activePrefixes || [])];
+    for (const p of prefixes) {
+      const matches = item.exact ? pathname === p : pathname.startsWith(p);
+      if (matches && p.length > bestLen) { best = item; bestLen = p.length; }
+    }
   }
   return best;
 }
+
+/** Abas internas do Financeiro — a sidebar agora tem um único item "Financeiro" (/caixa); esta
+ *  lista só alimenta a faixa de abas dentro de FinanceiroLayout. "Parceiros" saiu daqui (virou
+ *  item próprio na sidebar, ver NAV_GROUPS), por isso são 5 abas agora, não 6. */
+export const FINANCEIRO_TABS: NavItem[] = [
+  { to: '/caixa/visao-geral', label: 'Visão geral', icon: LayoutDashboard },
+  { to: '/caixa/receitas', label: 'Movimentações', icon: ArrowLeftRight },
+  { to: '/caixa/cobranca', label: 'A receber', icon: ArrowDownCircle },
+  { to: '/caixa/apagar', label: 'A pagar', icon: ArrowUpCircle },
+  { to: '/caixa/contas', label: 'Contas', icon: Wallet },
+];
+
+/** Abas de "Projetos e Serviços" — Trabalhos, Cartório & Registros e Avaliações continuam rotas
+ *  próprias (/trabalhos, /cartorio, /avaliacoes); esta lista só alimenta a faixa de abas
+ *  renderizada no topo de cada uma dessas três páginas. */
+export const PROJETOS_TABS: NavItem[] = [
+  { to: '/trabalhos', label: 'Trabalhos', icon: Layers },
+  { to: '/cartorio', label: 'Cartório & Registros', icon: ScrollText },
+  { to: '/avaliacoes', label: 'Avaliações', icon: Scale },
+];
+
+/** Abas de "Minha operação" — Tarefas e Agenda continuam rotas próprias (/tarefas, /agenda);
+ *  esta lista só alimenta a faixa de abas no topo de cada uma. */
+export const EQUIPE_TABS: NavItem[] = [
+  { to: '/tarefas', label: 'Hoje & tarefas', icon: ListTodo },
+  { to: '/agenda', label: 'Agenda', icon: CalendarDays },
+];

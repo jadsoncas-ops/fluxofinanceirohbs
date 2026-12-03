@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { CheckCircle2, XCircle, Send, ArrowRight, Printer, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Client, Proposta, PropostaStatus, Contrato } from '@/lib/types';
 import { getClients, getContratos, getPropostas, updateProposta, deleteProposta, registrarEvento } from '@/lib/storage';
-import { aprovarPropostaEGerarContrato, nomeDaProposta } from '@/lib/comercial/fluxo';
+import { aprovarPropostaEGerarContrato, moverStatusProposta, nomeDaProposta } from '@/lib/comercial/fluxo';
 import { formatBRL } from '@/lib/comercial/precificacao';
 import { NovoTrabalhoDialog } from './NovoTrabalhoDialog';
 import { NovaPropostaDialog } from './NovaPropostaDialog';
@@ -20,6 +21,10 @@ interface Props {
   propostaId: string | null;
   onClose: () => void;
   onChanged: () => void;
+  /** Disparado pelo Kanban Comercial ao soltar um cartão em "Contrato fechado" ou "Negociação
+   *  perdida" — abre este mesmo diálogo já no passo de confirmação correspondente, em vez de duplicar
+   *  a lógica de aprovação/perda em outro lugar. Dispara uma vez só por proposta (ver autoFiredRef). */
+  autoAction?: 'aprovar' | 'perder' | null;
 }
 
 const PROPOSTA_TONE: Record<PropostaStatus, BadgeTone> = {
@@ -30,7 +35,7 @@ const PROPOSTA_TONE: Record<PropostaStatus, BadgeTone> = {
   Perdida: 'destructive',
 };
 
-export function PropostaDetailDialog({ propostaId, onClose, onChanged }: Props) {
+export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoAction }: Props) {
   const navigate = useNavigate();
   const [key, setKey] = useState(0);
   const [novoTrabalhoOpen, setNovoTrabalhoOpen] = useState(false);
@@ -39,9 +44,12 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged }: Props) 
   const [deleteConfirm, setDeleteConfirm] = useState<'proposta' | null>(null);
   const [excluirContratoOpen, setExcluirContratoOpen] = useState(false);
   const [confirmarAprovar, setConfirmarAprovar] = useState(false);
+  const [confirmarPerder, setConfirmarPerder] = useState(false);
+  const [motivoPerda, setMotivoPerda] = useState('');
   const [clienteFormOpen, setClienteFormOpen] = useState(false);
   // Aprovar uma proposta sem cadastro passa pelo cadastro do cliente; depois dele, segue pra confirmação de aprovar.
   const [aprovarAposCadastro, setAprovarAposCadastro] = useState(false);
+  const autoFiredRef = useRef<string | null>(null);
 
   const { proposta, nome, contrato } = useMemo(() => {
     void key;
@@ -53,15 +61,6 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged }: Props) 
     return { proposta: p, nome: nomeDaProposta(p, clientes), contrato };
   }, [propostaId, key]);
 
-  if (!proposta) return null;
-
-  function setStatus(status: PropostaStatus) {
-    updateProposta({ ...proposta!, status, enviadaEm: status === 'Enviada' ? Date.now() : proposta!.enviadaEm, updatedAt: Date.now() });
-    registrarEvento({ modulo: 'Comercial', texto: `Proposta ${proposta!.codigo} marcada como ${status.toLowerCase()}`, clienteId: proposta!.clienteId, propostaId: proposta!.id });
-    setKey(k => k + 1);
-    onChanged();
-  }
-
   function pedirAprovacao() {
     if (!proposta!.clienteId) {
       setAprovarAposCadastro(true);
@@ -69,6 +68,43 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged }: Props) 
       return;
     }
     setConfirmarAprovar(true);
+  }
+
+  function pedirPerda() {
+    setMotivoPerda('');
+    setConfirmarPerder(true);
+  }
+
+  // Arrastar um cartão do Kanban Comercial pra "Contrato fechado"/"Negociação perdida" abre este
+  // diálogo já no passo de confirmação certo, reaproveitando a mesma função/regra de sempre — nunca
+  // um status direto. autoFiredRef garante que dispara uma vez só por proposta+ação.
+  useEffect(() => {
+    if (!proposta || !autoAction) return;
+    const fireKey = `${proposta.id}:${autoAction}`;
+    if (autoFiredRef.current === fireKey) return;
+    autoFiredRef.current = fireKey;
+    if (autoAction === 'aprovar') pedirAprovacao();
+    else pedirPerda();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [proposta, autoAction]);
+
+  if (!proposta) return null;
+
+  function setStatus(status: Exclude<PropostaStatus, 'Aprovada'>) {
+    moverStatusProposta(proposta!, status);
+    setKey(k => k + 1);
+    onChanged();
+  }
+
+  function handlePerder() {
+    moverStatusProposta(proposta!, 'Perdida');
+    if (motivoPerda.trim()) {
+      registrarEvento({ modulo: 'Comercial', texto: `Motivo da perda — proposta ${proposta!.codigo}: ${motivoPerda.trim()}`, clienteId: proposta!.clienteId, propostaId: proposta!.id });
+    }
+    toast.success('Proposta marcada como perdida.');
+    setConfirmarPerder(false);
+    setKey(k => k + 1);
+    onChanged();
   }
 
   function handleClienteCadastrado(novo?: Client) {
@@ -134,6 +170,14 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged }: Props) 
               Esta proposta já gerou o contrato {contrato.codigo}. Alterações aqui não atualizam o valor/parcelas já registrados no contrato — revise o contrato separadamente se o valor mudar.
             </div>
           )}
+
+          <div className="rounded-xl border border-border bg-surface-2 p-3">
+            <div className="text-[10px] uppercase tracking-[.1em] text-accent font-semibold mb-2">Caminho deste negócio</div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[['Proposta', true], ['Contrato', !!contrato], ['Trabalho', !!contrato?.trabalhoId], ['Financeiro', !!contrato?.trabalhoId && contrato.parcelas.length > 0]].map(([label, done]) => <div key={String(label)} className="flex items-center gap-1.5 min-w-0"><span className={done ? 'w-5 h-5 rounded-full bg-success text-success-foreground grid place-items-center text-[10px]' : 'w-5 h-5 rounded-full border border-border text-mute-2 grid place-items-center text-[10px]'}>{done ? '✓' : '·'}</span><span className={done ? 'text-[10.5px] font-semibold truncate' : 'text-[10.5px] text-mute-2 truncate'}>{label}</span></div>)}
+            </div>
+            <div className="text-[11px] text-mute-2 mt-2">{!contrato ? 'A próxima ação é aprovar a proposta para gerar o contrato automaticamente.' : !contrato.trabalhoId ? 'Contrato criado. Agora transforme-o em trabalho e defina as parcelas.' : contrato.parcelas.length === 0 ? 'Trabalho criado. Defina as parcelas para alimentar o financeiro.' : 'Fluxo conectado: execução e recebimentos já estão vinculados.'}</div>
+          </div>
 
           <div className="space-y-4">
             {proposta.clienteId ? (
@@ -211,7 +255,7 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged }: Props) 
                 {(proposta.status === 'Rascunho' || proposta.status === 'Enviada' || proposta.status === 'Em aprovação') && (
                   <>
                     <Button size="sm" className="gap-1.5" onClick={pedirAprovacao}><CheckCircle2 className="w-3.5 h-3.5" /> Aprovar e gerar contrato</Button>
-                    <Button size="sm" variant="ghost" className="gap-1.5 text-destructive hover:text-destructive" onClick={() => setStatus('Perdida')}><XCircle className="w-3.5 h-3.5" /> Marcar como perdida</Button>
+                    <Button size="sm" variant="ghost" className="gap-1.5 text-destructive hover:text-destructive" onClick={pedirPerda}><XCircle className="w-3.5 h-3.5" /> Marcar como perdida</Button>
                   </>
                 )}
               </div>
@@ -286,6 +330,22 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged }: Props) 
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction onClick={handleAprovar}>Aprovar e gerar contrato</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmarPerder} onOpenChange={setConfirmarPerder}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Marcar proposta como perdida</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <p>A proposta {proposta.codigo} ({nome}) vai para "Negociação perdida". Ela continua no histórico — nada é excluído.</p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <Textarea value={motivoPerda} onChange={e => setMotivoPerda(e.target.value)} placeholder="Motivo da perda (opcional)" className="text-[13px] min-h-[80px]" />
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handlePerder} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Marcar como perdida</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -52,26 +52,26 @@ export function KpiCard({ label, value, size = 'default', tone = 'default', subt
       onClick={onClick}
       className={cn(
         'min-w-0 text-left',
-        highlight ? 'bg-primary' : 'bg-card',
-        onClick && (highlight ? 'hover:bg-primary-hover transition-colors' : 'hover:bg-surface-2 transition-colors'),
+        highlight ? 'bg-gold' : 'bg-card',
+        onClick && (highlight ? 'hover:bg-gold-hover transition-colors' : 'hover:bg-surface-2 transition-colors'),
         !highlight && active && 'bg-surface-2',
         s.pad,
         className
       )}
     >
       <div className="flex items-center gap-1 min-w-0">
-        <div className={cn('uppercase tracking-[.07em] truncate', s.label, highlight ? 'text-primary-foreground/75' : 'text-mute-2')}>{label}</div>
+        <div className={cn('uppercase tracking-[.07em] truncate', s.label, highlight ? 'text-gold-foreground/75' : 'text-mute-2')}>{label}</div>
         {info && (
           <Tooltip delayDuration={200}>
-            <TooltipTrigger asChild><Info className={cn('w-3 h-3 flex-none cursor-help', highlight ? 'text-primary-foreground/60' : 'text-mute-3')} /></TooltipTrigger>
+            <TooltipTrigger asChild><Info className={cn('w-3 h-3 flex-none cursor-help', highlight ? 'text-gold-foreground/60' : 'text-mute-3')} /></TooltipTrigger>
             <TooltipContent className="max-w-[260px] text-[11.5px]">{info}</TooltipContent>
           </Tooltip>
         )}
       </div>
-      <div className={cn('font-mono-hbs truncate', s.value, highlight ? 'text-primary-foreground' : TONE_TEXT[tone])}>
+      <div className={cn('font-mono-hbs truncate', s.value, highlight ? 'text-gold-foreground' : TONE_TEXT[tone])}>
         <ValorMonetario value={value} />
       </div>
-      {subtext && <div className={cn('text-[11px] mt-0.5', highlight ? 'text-primary-foreground/70' : 'text-muted-foreground')}>{subtext}</div>}
+      {subtext && <div className={cn('text-[11px] mt-0.5', highlight ? 'text-gold-foreground/70' : 'text-muted-foreground')}>{subtext}</div>}
     </Comp>
   );
 }

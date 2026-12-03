@@ -1,7 +1,7 @@
-import { ClientsList } from '@/components/ClientsList';
+import { ClientesHub } from '@/components/crm/ClientesHub';
 import { useShell } from '@/hooks/use-shell';
 
 export default function ClientesPage() {
   const shell = useShell();
-  return <ClientsList refreshSignal={shell.refreshKey} />;
+  return <ClientesHub refreshSignal={shell.refreshKey} />;
 }

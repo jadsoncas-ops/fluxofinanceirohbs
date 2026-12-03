@@ -17,9 +17,10 @@ import { Transaction, Task, TransactionType } from '@/lib/types';
 import { Search, X, LogOut, Eye, EyeOff, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { signOut } from '@/lib/auth';
+import { cn } from '@/lib/utils';
 import { useValoresOcultos, toggleValoresOcultos } from '@/lib/privacidade';
-import { findNavItem } from '@/lib/navigation';
 import hbsLogo from '@/assets/hbs-logo.png';
+import { AssistenteHbs } from '@/components/AssistenteHbs';
 
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -37,7 +38,7 @@ export interface ShellContext {
   openCompleteTransaction: (tx: Transaction) => void;
   openNovoRecebimento: () => void;
   openNovoTrabalho: () => void;
-  openNovoCliente: () => void;
+  openNovoCliente: (inicial?: { nome?: string; documento?: string }) => void;
   pendingNewTask: Partial<Task> | null;
   consumePendingNewTask: () => void;
   requestNewTask: () => void;
@@ -52,17 +53,25 @@ function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: nu
   if (pathname.startsWith('/trabalhos')) return { title: 'Trabalhos', meta: `${trabalhosAtivos} ativo${trabalhosAtivos !== 1 ? 's' : ''}` };
   if (pathname.startsWith('/producao')) return { title: 'Produção Técnica', meta: null };
   if (pathname.startsWith('/comercial')) return { title: 'Comercial', meta: null };
-  // As 6 sub-páginas do Financeiro agora são itens de sidebar próprios (sem aba horizontal
-  // interna) — o título já reflete a página exata, "Financeiro" no meta dá o contexto do grupo.
+  // A sidebar agora tem um único item "Financeiro" (/caixa) — as 6 sub-telas viraram abas dentro
+  // da página (FinanceiroLayout), então o título do header continua precisando saber qual delas
+  // é a atual, independente da sidebar.
   if (pathname.startsWith('/caixa')) {
-    const item = findNavItem(pathname);
-    return { title: item?.label || 'Fluxo de Caixa', meta: 'Financeiro' };
+    const CAIXA_TITLES: Record<string, string> = {
+      '/caixa/visao-geral': 'Visão geral',
+      '/caixa/receitas': 'Movimentações',
+      '/caixa/cobranca': 'A receber',
+      '/caixa/apagar': 'A pagar',
+      '/caixa/contas': 'Contas',
+      '/caixa/parceiros': 'Parceiros',
+    };
+    return { title: CAIXA_TITLES[pathname] || 'Financeiro', meta: 'Financeiro' };
   }
   if (pathname.startsWith('/relatorios')) return { title: 'Relatórios', meta: null };
   if (pathname.match(/^\/avaliacoes\/[^/]+/)) return { title: 'Avaliações', meta: null };
   if (pathname.startsWith('/avaliacoes')) return { title: 'Avaliações', meta: 'Aluguel — Prefeitura/CIUB' };
-  if (pathname.startsWith('/agenda')) return { title: 'Agenda', meta: null };
-  if (pathname.startsWith('/tarefas')) return { title: 'Tarefas & agenda', meta: null };
+  if (pathname.startsWith('/agenda')) return { title: 'Minha operação', meta: 'Agenda' };
+  if (pathname.startsWith('/tarefas')) return { title: 'Minha operação', meta: 'Hoje & tarefas' };
   if (pathname.startsWith('/cartorio')) return { title: 'Cartório & Registros', meta: null };
   if (pathname.startsWith('/configuracoes')) return { title: 'Configurações', meta: 'HBS Engenharia' };
   return { title: 'HBS Engineering', meta: null };
@@ -83,6 +92,7 @@ export function AppShell() {
   const [completeItem, setCompleteItem] = useState<Transaction | null>(null);
   const [migrationOpen, setMigrationOpen] = useState(false);
   const [clientFormOpen, setClientFormOpen] = useState(false);
+  const [clientFormInicial, setClientFormInicial] = useState<{ nome?: string; documento?: string } | undefined>(undefined);
   const [recebimentoOpen, setRecebimentoOpen] = useState(false);
   const [novoTrabalhoOpen, setNovoTrabalhoOpen] = useState(false);
   const [novoTrabalhoClienteId, setNovoTrabalhoClienteId] = useState<string | undefined>(undefined);
@@ -199,6 +209,9 @@ export function AppShell() {
       producaoEmAndamento: documentosEmProducao > 0 ? documentosEmProducao : undefined,
       caixaAtrasado: caixaAtrasado > 0 ? caixaAtrasado : undefined,
       cartorioAtencao: cartorioAtencao > 0 ? cartorioAtencao : undefined,
+      // "Projetos e Serviços" consolidou Trabalhos + Cartório num único item de menu (HBS 2.2) —
+      // o badge soma os dois, já que o item não distingue mais de qual dos dois vem o alerta.
+      projetosAtencao: (trabalhosAtencao + cartorioAtencao) > 0 ? trabalhosAtencao + cartorioAtencao : undefined,
     };
   }, [attentionItems, documentosEmProducao]);
 
@@ -217,6 +230,7 @@ export function AppShell() {
   // ignoraram esse filtro — mostrar o seletor lá sugeria um filtro que não existia.
   const showMonthFilter = location.pathname.startsWith('/caixa/receitas') || location.pathname.startsWith('/caixa/despesas') || location.pathname.startsWith('/caixa/parceiros');
   const { title, meta } = useRouteMeta(location.pathname, clientCount, trabalhosAtivos);
+  const isDashboard = location.pathname === '/';
 
   const ctx: ShellContext = {
     month, year, setMonth, setYear,
@@ -226,7 +240,7 @@ export function AppShell() {
     openCompleteTransaction: setCompleteItem,
     openNovoRecebimento: () => setRecebimentoOpen(true),
     openNovoTrabalho: () => { setNovoTrabalhoClienteId(undefined); setNovoTrabalhoOpen(true); },
-    openNovoCliente: () => setClientFormOpen(true),
+    openNovoCliente: (inicial) => { setClientFormInicial(inicial); setClientFormOpen(true); },
     pendingNewTask,
     consumePendingNewTask: () => setPendingNewTask(null),
     requestNewTask: () => setPendingNewTask({}),
@@ -270,6 +284,8 @@ export function AppShell() {
             <span className="text-[12.5px] flex-1 whitespace-nowrap overflow-hidden">Buscar ou executar…</span>
             <span className="text-[10px] font-mono-hbs border-2 rounded px-[5px] py-px bg-background">⌘K</span>
           </button>
+
+          <AssistenteHbs shell={ctx} />
 
           <button
             onClick={toggleValoresOcultos}
@@ -326,8 +342,20 @@ export function AppShell() {
           </div>
         )}
 
-        <main className="app-shell-main flex-1 max-w-[1360px] mx-auto w-full px-4 lg:px-[26px] pb-24 lg:pb-10 overflow-y-auto mt-3 lg:mt-4">
-          <Outlet context={ctx} />
+        {/* O Início (Dashboard) é a única tela com a regra de "sem rolagem" — por isso ganha
+            classes próprias aqui (sem padding/margem que roubem altura, flex-col+overflow-hidden
+            pra deixar o DashboardPage preencher exatamente o que sobra). As demais páginas
+            continuam exatamente como eram (overflow-y-auto, respiro de padding/margem). */}
+        <main className={cn(
+          'app-shell-main flex-1 max-w-[1360px] mx-auto w-full',
+          isDashboard
+            // Mobile continua como qualquer outra página (rolagem normal); só a partir de `lg`
+            // (as resoluções de verdade testadas pra essa regra) é que vira flex+overflow-hidden,
+            // deixando o DashboardPage preencher exatamente a altura que sobra, sem rolar.
+            ? 'px-4 pb-24 mt-3 overflow-y-auto lg:px-[18px] lg:pb-2 lg:mt-2 lg:overflow-hidden lg:flex lg:flex-col lg:min-h-0'
+            : 'px-4 lg:px-[26px] pb-24 lg:pb-10 overflow-y-auto mt-3 lg:mt-4'
+        )}>
+          <div key={location.pathname} className="animate-hbs-route min-h-full"><Outlet context={ctx} /></div>
         </main>
 
         <MobileBottomNav />
@@ -348,6 +376,7 @@ export function AppShell() {
       <ClientForm
         open={clientFormOpen}
         onClose={() => setClientFormOpen(false)}
+        inicial={clientFormInicial}
         onSave={(client) => {
           setClientFormOpen(false);
           refresh();
@@ -454,14 +483,14 @@ function MobileBottomNav() {
     { to: '/caixa', label: 'Caixa', icon: Landmark },
   ];
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-sidebar flex px-1 pt-1.5" style={{ paddingBottom: 'calc(6px + env(safe-area-inset-bottom))' }}>
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-card/95 backdrop-blur-xl border-t border-border flex px-1 pt-1.5 shadow-[0_-8px_24px_rgba(16,24,32,.08)]" style={{ paddingBottom: 'calc(6px + env(safe-area-inset-bottom))' }}>
       {items.map(t => (
         <NavLink
           key={t.to}
           to={t.to}
           end={t.exact}
-          className="flex-1 flex flex-col items-center gap-[3px] py-[7px] px-0.5 text-white/50"
-          activeClassName="!text-white"
+          className="flex-1 flex flex-col items-center gap-[3px] py-[7px] px-0.5 text-muted-foreground"
+          activeClassName="!text-primary"
         >
           <t.icon className="w-[15px] h-[15px]" strokeWidth={1.75} />
           <span className="text-[10px] font-medium">{t.label}</span>

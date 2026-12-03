@@ -4,8 +4,10 @@ import type { Database } from '@/integrations/supabase/types';
 import {
   Transaction, Client, Process, Task, Account, AccountMovimentacao, AccountMovimentacaoTipo, Partner, DocumentRecord,
   CompanyConfig, Proposta, Contrato, PrecificacaoConfig, HistoricoEvent, Compromisso, AvaliacaoAluguel,
+  Pessoa, Participante, ContextoParticipante,
 } from './types';
 import { CUSTOS_FIXOS_PADRAO, CUSTOS_VARIAVEIS_PADRAO, INVESTIMENTOS_PADRAO, HORAS_PRODUTIVAS_PADRAO, CUSTOS_PROTOCOLO_PADRAO } from './comercial/precificacao';
+import { editarMovimentacao } from './contaMovimentacao';
 
 // ============================================================================
 // Dados de negócio vivem no Supabase (multi-dispositivo, tempo real). Este
@@ -31,6 +33,8 @@ interface Cache {
   historico: HistoricoEvent[];
   compromissos: Compromisso[];
   avaliacoes: AvaliacaoAluguel[];
+  pessoas: Pessoa[];
+  participantes: Participante[];
   companyConfig: CompanyConfig;
   precificacaoConfig: PrecificacaoConfig | null;
 }
@@ -38,7 +42,7 @@ interface Cache {
 const cache: Cache = {
   transactions: [], clients: [], processes: [], tasks: [], accounts: [],
   partners: [], documents: [], propostas: [], contratos: [], historico: [],
-  compromissos: [], avaliacoes: [], companyConfig: {}, precificacaoConfig: null,
+  compromissos: [], avaliacoes: [], pessoas: [], participantes: [], companyConfig: {}, precificacaoConfig: null,
 };
 
 let bootstrapPromise: Promise<void> | null = null;
@@ -98,6 +102,7 @@ function rowToClient(r: Row<'hbs_clients'>): Client {
     endereco: r.endereco as Client['endereco'], descricao: r.descricao,
     qualificacao: r.qualificacao as Client['qualificacao'],
     lembretesCobranca: (r.lembretes_cobranca as number[] | null) ?? undefined,
+    foto: r.foto ?? undefined,
     createdAt: new Date(r.created_at).getTime(),
   };
 }
@@ -107,7 +112,48 @@ function clientToRow(c: Client): Database['public']['Tables']['hbs_clients']['In
     telefone: c.telefone ?? null, endereco: c.endereco ?? null, descricao: c.descricao ?? null,
     qualificacao: c.qualificacao ?? null,
     lembretes_cobranca: (c.lembretesCobranca ?? []) as Database['public']['Tables']['hbs_clients']['Insert']['lembretes_cobranca'],
+    foto: c.foto ?? null,
     created_at: c.createdAt ? new Date(c.createdAt).toISOString() : undefined,
+  };
+}
+
+function normalizarDocumento(doc?: string | null): string | null {
+  const digits = (doc || '').replace(/\D/g, '');
+  return digits.length > 0 ? digits : null;
+}
+
+function rowToPessoa(r: Row<'hbs_pessoas'>): Pessoa {
+  return {
+    id: r.id, nome: r.nome, tipo: r.tipo as Pessoa['tipo'], documento: r.documento,
+    telefone: r.telefone as Pessoa['telefone'], endereco: r.endereco as Pessoa['endereco'],
+    qualificacao: r.qualificacao as Pessoa['qualificacao'], foto: r.foto ?? undefined,
+    observacoes: r.observacoes ?? undefined, clienteId: r.cliente_id ?? undefined,
+    createdAt: new Date(r.created_at).getTime(), updatedAt: new Date(r.updated_at).getTime(),
+  };
+}
+function pessoaToRow(p: Pessoa): Database['public']['Tables']['hbs_pessoas']['Insert'] {
+  return {
+    id: p.id, nome: p.nome, tipo: p.tipo ?? null, documento: p.documento ?? null,
+    documento_normalizado: normalizarDocumento(p.documento),
+    telefone: p.telefone ?? null, endereco: p.endereco ?? null, qualificacao: p.qualificacao ?? null,
+    foto: p.foto ?? null, observacoes: p.observacoes ?? null, cliente_id: p.clienteId ?? null,
+    created_at: p.createdAt ? new Date(p.createdAt).toISOString() : undefined,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function rowToParticipante(r: Row<'hbs_participantes'>): Participante {
+  return {
+    id: r.id, pessoaId: r.pessoa_id, contextoTipo: r.contexto_tipo as ContextoParticipante,
+    contextoId: r.contexto_id, papeis: (r.papeis as Participante['papeis']) ?? [],
+    createdAt: new Date(r.created_at).getTime(),
+  };
+}
+function participanteToRow(p: Participante): Database['public']['Tables']['hbs_participantes']['Insert'] {
+  return {
+    id: p.id, pessoa_id: p.pessoaId, contexto_tipo: p.contextoTipo, contexto_id: p.contextoId,
+    papeis: p.papeis as unknown as Database['public']['Tables']['hbs_participantes']['Insert']['papeis'],
+    created_at: p.createdAt ? new Date(p.createdAt).toISOString() : undefined,
   };
 }
 
@@ -404,7 +450,7 @@ function defaultPrecificacaoConfig(): PrecificacaoConfig {
 export function bootstrapStorage(): Promise<void> {
   if (bootstrapPromise) return bootstrapPromise;
   bootstrapPromise = (async () => {
-    const [tx, cl, pr, tk, ac, pa, doc, prop, con, hist, settings, comp, aval] = await Promise.all([
+    const [tx, cl, pr, tk, ac, pa, doc, prop, con, hist, settings, comp, aval, pes, part] = await Promise.all([
       supabase.from('hbs_transactions').select('*'),
       supabase.from('hbs_clients').select('*'),
       supabase.from('hbs_processes').select('*'),
@@ -418,6 +464,8 @@ export function bootstrapStorage(): Promise<void> {
       supabase.from('hbs_app_settings').select('*'),
       supabase.from('hbs_compromissos').select('*'),
       supabase.from('hbs_avaliacoes').select('*'),
+      supabase.from('hbs_pessoas').select('*'),
+      supabase.from('hbs_participantes').select('*'),
     ]);
     cache.transactions = (tx.data ?? []).map(rowToTransaction);
     cache.clients = (cl.data ?? []).map(rowToClient);
@@ -431,6 +479,8 @@ export function bootstrapStorage(): Promise<void> {
     cache.historico = (hist.data ?? []).map(rowToHistorico);
     cache.compromissos = (comp.data ?? []).map(rowToCompromisso);
     cache.avaliacoes = (aval.data ?? []).map(rowToAvaliacao);
+    cache.pessoas = (pes.data ?? []).map(rowToPessoa);
+    cache.participantes = (part.data ?? []).map(rowToParticipante);
 
     const settingsMap = new Map((settings.data ?? []).map(s => [s.key, s.value]));
     cache.companyConfig = (settingsMap.get('company_config') as CompanyConfig) ?? {};
@@ -517,6 +567,16 @@ function subscribeRealtime() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'hbs_avaliacoes' }, payload => {
       const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as Row<'hbs_avaliacoes'>;
       cache.avaliacoes = applyChange(cache.avaliacoes, payload.eventType, rowToAvaliacao(row));
+      notify();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'hbs_pessoas' }, payload => {
+      const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as Row<'hbs_pessoas'>;
+      cache.pessoas = applyChange(cache.pessoas, payload.eventType, rowToPessoa(row));
+      notify();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'hbs_participantes' }, payload => {
+      const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as Row<'hbs_participantes'>;
+      cache.participantes = applyChange(cache.participantes, payload.eventType, rowToParticipante(row));
       notify();
     })
     .subscribe();
@@ -738,6 +798,99 @@ export function deleteClient(id: string): void {
 }
 
 // ----------------------------------------------------------------------------
+// Pessoas & Participantes (Fase 1 do CRM — participantes/relacionamentos)
+// ----------------------------------------------------------------------------
+
+export function getPessoas(): Pessoa[] {
+  return [...cache.pessoas].sort((a, b) => a.nome.localeCompare(b.nome));
+}
+
+export function getPessoa(id: string): Pessoa | undefined {
+  return cache.pessoas.find(p => p.id === id);
+}
+
+/** Retorna a Promise da escrita (em vez de disparar e esquecer) porque `hbs_participantes` tem FK
+ *  pra `hbs_pessoas` — quem cria uma pessoa nova pra usar como participante na sequência precisa
+ *  esperar essa escrita confirmar, senão o insert do participante corre risco de chegar primeiro. */
+export async function addPessoa(pessoa: Pessoa): Promise<void> {
+  cache.pessoas = [...cache.pessoas, pessoa];
+  notify();
+  const { error } = await supabase.from('hbs_pessoas').insert(pessoaToRow(pessoa));
+  if (error) { reportError(error, 'Não foi possível salvar a pessoa. Sincronizando novamente…'); await resyncTable('hbs_pessoas', rowToPessoa, v => cache.pessoas = v); }
+}
+
+export function updatePessoa(updated: Pessoa): void {
+  cache.pessoas = cache.pessoas.map(p => p.id === updated.id ? updated : p);
+  notify();
+  void (async () => {
+    const { error } = await supabase.from('hbs_pessoas').update(pessoaToRow(updated)).eq('id', updated.id);
+    if (error) { reportError(error, 'Não foi possível salvar. Sincronizando novamente…'); await resyncTable('hbs_pessoas', rowToPessoa, v => cache.pessoas = v); }
+  })();
+}
+
+/** Só remove a pessoa se ela não tiver nenhum vínculo registrado (ver `getParticipantes`) — quem
+ *  chama decide a UI de bloqueio, igual ao padrão já usado em `deleteClient`. */
+export function deletePessoa(id: string): void {
+  cache.pessoas = cache.pessoas.filter(p => p.id !== id);
+  notify();
+  void (async () => {
+    const { error } = await supabase.from('hbs_pessoas').delete().eq('id', id);
+    if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_pessoas', rowToPessoa, v => cache.pessoas = v); }
+  })();
+}
+
+/** Garante uma `Pessoa` pra um `Client` já cadastrado, sem duplicar — reaproveitada quando alguém
+ *  tenta adicionar como participante uma pessoa que já é cliente (ex.: dois clientes que são sócios
+ *  entre si). Primeira chamada cria a ponte (espelhando os dados do Client); chamadas seguintes só
+ *  retornam a mesma `Pessoa`. */
+export async function ensurePessoaParaCliente(clienteId: string): Promise<Pessoa> {
+  const existente = cache.pessoas.find(p => p.clienteId === clienteId);
+  if (existente) return existente;
+  const client = cache.clients.find(c => c.id === clienteId);
+  if (!client) throw new Error('Cliente não encontrado.');
+  const agora = Date.now();
+  const pessoa: Pessoa = {
+    id: crypto.randomUUID(), nome: client.nome, tipo: client.tipo, documento: client.documento,
+    telefone: client.telefone, endereco: client.endereco, qualificacao: client.qualificacao,
+    foto: client.foto, clienteId: client.id, createdAt: agora, updatedAt: agora,
+  };
+  await addPessoa(pessoa);
+  return pessoa;
+}
+
+export function getParticipantes(contextoTipo?: ContextoParticipante, contextoId?: string): Participante[] {
+  if (!contextoTipo || !contextoId) return [...cache.participantes];
+  return cache.participantes.filter(p => p.contextoTipo === contextoTipo && p.contextoId === contextoId);
+}
+
+export function addParticipante(participante: Participante): void {
+  cache.participantes = [...cache.participantes, participante];
+  notify();
+  void (async () => {
+    const { error } = await supabase.from('hbs_participantes').insert(participanteToRow(participante));
+    if (error) { reportError(error, 'Não foi possível salvar o participante. Sincronizando novamente…'); await resyncTable('hbs_participantes', rowToParticipante, v => cache.participantes = v); }
+  })();
+}
+
+export function updateParticipante(updated: Participante): void {
+  cache.participantes = cache.participantes.map(p => p.id === updated.id ? updated : p);
+  notify();
+  void (async () => {
+    const { error } = await supabase.from('hbs_participantes').update(participanteToRow(updated)).eq('id', updated.id);
+    if (error) { reportError(error, 'Não foi possível salvar. Sincronizando novamente…'); await resyncTable('hbs_participantes', rowToParticipante, v => cache.participantes = v); }
+  })();
+}
+
+export function removeParticipante(id: string): void {
+  cache.participantes = cache.participantes.filter(p => p.id !== id);
+  notify();
+  void (async () => {
+    const { error } = await supabase.from('hbs_participantes').delete().eq('id', id);
+    if (error) { reportError(error, 'Não foi possível remover. Sincronizando novamente…'); await resyncTable('hbs_participantes', rowToParticipante, v => cache.participantes = v); }
+  })();
+}
+
+// ----------------------------------------------------------------------------
 // Processes (Trabalhos)
 // ----------------------------------------------------------------------------
 
@@ -877,6 +1030,16 @@ export function registrarMovimentacaoConta(accountId: string, tipo: AccountMovim
   const movimentacao: AccountMovimentacao = { id: crypto.randomUUID(), tipo, valor, data, observacao: observacao || undefined, createdAt: Date.now() };
   const saldo = tipo === 'Aporte' ? conta.saldo + valor : conta.saldo - valor;
   updateAccount({ ...conta, saldo, movimentacoes: [movimentacao, ...(conta.movimentacoes || [])] });
+}
+
+/** Corrige uma movimentação já registrada (tipo, valor, data, observação) e ajusta Account.saldo
+ *  pela diferença. Devolve false se a conta ou a movimentação não existem mais. */
+export function editarMovimentacaoConta(accountId: string, movId: string, novo: Pick<AccountMovimentacao, 'tipo' | 'valor' | 'data' | 'observacao'>): boolean {
+  const conta = cache.accounts.find(a => a.id === accountId);
+  const atualizada = conta ? editarMovimentacao(conta, movId, novo) : null;
+  if (!atualizada) return false;
+  updateAccount(atualizada);
+  return true;
 }
 
 export function deleteAccount(id: string): void {

@@ -10,6 +10,9 @@ import { ETAPA_DESCRICAO } from '@/lib/etapas';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { SubTabs } from '@/components/SubTabs';
+import { PROJETOS_TABS } from '@/lib/navigation';
+import { OperationContextBar } from '@/components/OperationContextBar';
 
 const COLUNAS: TrabalhoEtapa[] = ['Aguardando cliente', 'Elaboração', 'Tramitando prefeitura', 'Tramitando cartório', 'Pendência/Exigência', 'Concluído'];
 
@@ -42,7 +45,8 @@ function prazoInfo(prazo?: string, etapa?: TrabalhoEtapa): { label: string; tone
 }
 
 export default function TrabalhosPage() {
-  const [view, setView] = useState<'kanban' | 'lista'>('kanban');
+  const [view, setView] = useState<'fluxo' | 'kanban' | 'lista'>('fluxo');
+  const [selectedEtapa, setSelectedEtapa] = useState<TrabalhoEtapa>('Aguardando cliente');
   const [key, setKey] = useState(0);
   const [novoOpen, setNovoOpen] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -100,9 +104,12 @@ export default function TrabalhosPage() {
 
   return (
     <div className="space-y-[18px] pb-10 animate-hbs-in">
+      <SubTabs items={PROJETOS_TABS} />
+      <OperationContextBar eyebrow="Execução" title="Aqui o contrato vira trabalho acompanhado" description="Escolha uma etapa para saber o que está parado e qual cliente precisa de atenção." next="Criar trabalho" onNext={() => setNovoOpen(true)} />
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex gap-1 bg-surface-2 p-1 rounded-xl border border-3">
+            <button onClick={() => setView('fluxo')} className={cn('px-3 py-[6px] rounded-lg text-[12px] font-medium transition-colors', view === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Fluxo</button>
             <button onClick={() => setView('kanban')} className={cn('px-3 py-[6px] rounded-lg text-[12px] font-medium transition-colors', view === 'kanban' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Kanban</button>
             <button onClick={() => setView('lista')} className={cn('px-3 py-[6px] rounded-lg text-[12px] font-medium transition-colors', view === 'lista' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Lista</button>
           </div>
@@ -133,8 +140,64 @@ export default function TrabalhosPage() {
             <Plus className="w-3.5 h-3.5" /> Novo trabalho
           </button>
         </div>
+      ) : view === 'fluxo' ? (
+        <div className="space-y-3">
+          <div className="bg-card border border-border rounded-xl p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            {COLUNAS.map(col => {
+              const count = trabalhosFiltrados.filter(t => (t.etapa || 'Elaboração') === col).length;
+              const active = selectedEtapa === col;
+              return (
+                <button
+                  key={col}
+                  onClick={() => setSelectedEtapa(col)}
+                  className={cn(
+                    'text-left rounded-lg px-3 py-2.5 border transition-all min-w-0',
+                    active ? 'bg-primary text-primary-foreground border-primary shadow-sm' : 'bg-surface-2 border-transparent hover:border-border-hover'
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold truncate">{col}</span>
+                    <span className={cn('text-[11px] font-mono-hbs', active ? 'text-primary-foreground/75' : 'text-mute-2')}>{count}</span>
+                  </div>
+                  <div className={cn('h-1 rounded-full mt-2', active ? 'bg-white/25' : 'bg-border')}>
+                    <div className={cn('h-full rounded-full', active ? 'bg-white/80' : 'bg-accent')} style={{ width: `${count ? Math.max(12, Math.min(100, count * 12)) : 0}%` }} />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <section className="bg-card border border-border rounded-xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-[13px] font-semibold">{selectedEtapa}</h2>
+                <p className="text-[11px] text-mute-2 mt-0.5">Fila de trabalho desta etapa</p>
+              </div>
+              <span className="text-[11px] font-mono-hbs text-mute-2">{trabalhosFiltrados.filter(t => (t.etapa || 'Elaboração') === selectedEtapa).length} itens</span>
+            </div>
+            <div className="divide-y divide-border">
+              {trabalhosFiltrados.filter(t => (t.etapa || 'Elaboração') === selectedEtapa).map(t => {
+                const pi = prazoInfo(t.prazo, selectedEtapa);
+                const proximo = proximoPagamentoPorTrabalho.get(t.id);
+                return (
+                  <button key={t.id} onClick={() => navigate(`/trabalhos/${t.id}`)} className="w-full text-left px-4 py-3 hover:bg-surface-3 transition-colors flex items-center gap-3">
+                    <span className={cn('w-2 h-2 rounded-full flex-none', pi.tone === 'destructive' ? 'bg-destructive' : pi.tone === 'warning' ? 'bg-warning' : pi.tone === 'success' ? 'bg-success' : 'bg-accent')} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[12.5px] font-medium truncate">{t.objeto}</span>
+                      <span className="block text-[11px] text-mute-2 truncate">{clienteNome(t.clienteId)}{t.tipoTrabalho ? ` · ${t.tipoTrabalho}` : ''}</span>
+                    </span>
+                    <span className={cn('hidden sm:block text-[11px] font-mono-hbs flex-none', TONE_TEXT_CLASS[pi.tone])}>{pi.label}</span>
+                    {proximo && <span className="hidden md:block text-[11px] font-mono-hbs text-accent flex-none">Próx. {new Date(proximo.data + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>}
+                    {typeof t.valorContrato === 'number' && <span className="text-[11px] font-mono-hbs text-mute-2 flex-none">{fmt(t.valorContrato)}</span>}
+                  </button>
+                );
+              })}
+              {trabalhosFiltrados.filter(t => (t.etapa || 'Elaboração') === selectedEtapa).length === 0 && <div className="py-12 text-center text-[12px] text-mute-2">Nenhum trabalho nesta etapa.</div>}
+            </div>
+          </section>
+        </div>
       ) : view === 'kanban' ? (
-        <div className="grid gap-3.5 items-start" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(228px, 1fr))' }}>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-3 items-start">
           {COLUNAS.map(col => {
             const items = trabalhosFiltrados.filter(t => (t.etapa || 'Elaboração') === col);
             return (
@@ -142,7 +205,10 @@ export default function TrabalhosPage() {
                 key={col}
                 onDragOver={e => e.preventDefault()}
                 onDrop={() => dragId && moverEtapa(dragId, col)}
-                className="bg-kanban border border-border rounded-xl p-3 flex flex-col max-h-[calc(100vh-280px)] min-h-[160px]"
+                className={cn(
+                  'bg-kanban border border-border rounded-xl p-3 flex flex-col min-h-[160px] transition-colors',
+                  dragId && 'border-accent/60 bg-accent-soft/30'
+                )}
               >
                 <div className="flex items-center justify-between px-1 pb-2.5 flex-none">
                   <Tooltip delayDuration={200}>
@@ -153,10 +219,7 @@ export default function TrabalhosPage() {
                   </Tooltip>
                   <span className="text-[10.5px] font-mono-hbs text-mute-2">{items.length}</span>
                 </div>
-                {/* Só esta lista rola — o cabeçalho da coluna (nome + contador) fica sempre visível,
-                    então dá pra ver todas as colunas ao arrastar um card mesmo quando uma delas tem
-                    muitos itens (ex.: Tramitando). */}
-                <div className="flex flex-col gap-2.5 overflow-y-auto pr-0.5">
+                <div className="flex flex-col gap-2.5">
                   {items.map(t => {
                     const pi = prazoInfo(t.prazo, col);
                     const proximo = proximoPagamentoPorTrabalho.get(t.id);
@@ -167,11 +230,12 @@ export default function TrabalhosPage() {
                         onDragStart={() => setDragId(t.id)}
                         onDragEnd={() => setDragId(null)}
                         onClick={() => navigate(`/trabalhos/${t.id}`)}
+                        aria-label={`Abrir trabalho ${t.objeto}`}
                         className="bg-card border border-border rounded-[9px] p-3 cursor-grab active:cursor-grabbing hover:shadow-card-hover hover:-translate-y-px transition-all"
                       >
                         {t.tipoTrabalho && <div className="text-[10px] uppercase tracking-[.06em] text-mute-2 mb-1">{t.tipoTrabalho}</div>}
-                        <div className="text-[12.5px] font-medium leading-[1.35]">{t.objeto}</div>
-                        <div className="text-[11px] text-mute-2 mt-1">{clienteNome(t.clienteId)}</div>
+                        <div className="text-[12.5px] font-medium leading-[1.35] line-clamp-2">{t.objeto}</div>
+                        <div className="text-[11px] text-mute-2 mt-1 truncate">{clienteNome(t.clienteId)}</div>
                         <div className="flex items-center justify-between mt-2.5">
                           <StatusBadge tone={pi.tone}>{pi.label}</StatusBadge>
                           {typeof t.valorContrato === 'number' && <span className="text-[11px] font-mono-hbs text-mute-2">{fmt(t.valorContrato)}</span>}

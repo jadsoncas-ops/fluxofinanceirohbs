@@ -8,7 +8,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Transaction, TransactionType, TransactionStatus, getCategorias } from '@/lib/types';
 import { updateTransaction, addTransaction, deleteTransaction, getClients, getProcesses } from '@/lib/storage';
 import { toast } from 'sonner';
-import { Trash2 } from 'lucide-react';
+import { Trash2, ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
 
 interface Props {
   open: boolean;
@@ -115,10 +115,10 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
   return (
     <>
       <Dialog open={open} onOpenChange={v => !v && onClose()}>
-        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
             <div className="flex items-center justify-between">
-              <DialogTitle className="text-base font-semibold">{editItem?.id ? 'Editar lançamento' : 'Novo lançamento'}</DialogTitle>
+              <div><DialogTitle className="text-lg font-semibold">{editItem?.id ? 'Editar movimentação' : 'Nova movimentação'}</DialogTitle><p className="text-[12px] text-muted-foreground mt-1">Registre o essencial agora. Os detalhes podem ser ajustados depois.</p></div>
               {editItem?.id && (
                 <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive/70 hover:text-destructive" onClick={() => setShowDeleteConfirm(true)}>
                   <Trash2 className="w-4 h-4" />
@@ -126,10 +126,25 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
               )}
             </div>
           </DialogHeader>
-          <div className="space-y-4 pt-2">
-            <p className="text-xs text-muted-foreground -mt-2">
-              Pra despesa geral do escritório, deixe sem cliente. Se já for de alguém, vincule aqui e evita organizar depois.
-            </p>
+          <div className="space-y-5 pt-2">
+            <div>
+              <div className="text-[11px] uppercase tracking-[.08em] font-semibold text-mute-2 mb-2">O que aconteceu?</div>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => { setTipo('Entrada'); setCategoria(''); }} className={`rounded-xl border-2 p-3 text-left transition-all ${tipo === 'Entrada' || tipo === 'A Receber' ? 'border-success bg-success-soft' : 'border-border bg-card hover:border-success/50'}`}>
+                  <ArrowDownCircle className="w-5 h-5 text-success mb-2" /><div className="text-[13px] font-semibold">Entrou dinheiro</div><div className="text-[11px] text-muted-foreground mt-0.5">Receita ou recebimento</div>
+                </button>
+                <button type="button" onClick={() => { setTipo('Saída'); setCategoria(''); }} className={`rounded-xl border-2 p-3 text-left transition-all ${tipo === 'Saída' || tipo === 'A Pagar' ? 'border-destructive bg-destructive-soft' : 'border-border bg-card hover:border-destructive/50'}`}>
+                  <ArrowUpCircle className="w-5 h-5 text-destructive mb-2" /><div className="text-[13px] font-semibold">Saiu dinheiro</div><div className="text-[11px] text-muted-foreground mt-0.5">Despesa ou pagamento</div>
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-surface-2 border border-border p-3.5">
+              <Label className="text-[11px] uppercase tracking-[.08em] text-mute-2">Quanto?</Label>
+              <div className="flex items-center gap-2 mt-1"><span className="text-xl font-semibold text-mute-2">R$</span><Input type="number" min="0" step="0.01" value={valor} onChange={e => setValor(e.target.value)} placeholder="0,00" className="h-12 border-0 bg-transparent p-0 text-[28px] font-semibold focus-visible:ring-0" autoFocus /></div>
+            </div>
+
+            <div className="text-[11px] uppercase tracking-[.08em] font-semibold text-mute-2 -mb-2">Informações básicas</div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
@@ -155,16 +170,6 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs">Tipo</Label>
-                <Select value={tipo === 'A Receber' ? 'Entrada' : tipo === 'A Pagar' ? 'Saída' : tipo} onValueChange={v => { setTipo(v as TransactionType); setCategoria(''); }}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Entrada">Receita</SelectItem>
-                    <SelectItem value="Saída">Despesa</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Status</Label>
                 <Select value={status} onValueChange={v => setStatus(v as TransactionStatus)}>
@@ -198,12 +203,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
               <Input value={descricao} onChange={e => setDescricao(e.target.value)} placeholder="Ex: Internet do escritório" />
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs">Valor (R$)</Label>
-              <Input type="number" min="0" step="0.01" value={valor} onChange={e => setValor(e.target.value)} placeholder="0,00" />
-            </div>
-
-            <Button onClick={handleSave} className="w-full">{editItem?.id ? 'Salvar alterações' : 'Registrar lançamento'}</Button>
+            <Button onClick={handleSave} className="w-full h-11 rounded-xl text-[13px]">{editItem?.id ? 'Salvar movimentação' : 'Registrar movimentação'}</Button>
           </div>
         </DialogContent>
       </Dialog>

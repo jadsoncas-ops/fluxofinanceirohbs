@@ -10,6 +10,7 @@ import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { OperationContextBar } from '@/components/OperationContextBar';
 
 type Aba = 'Em produção' | 'Recentes' | 'Concluídos' | 'Modelos';
 const ABAS: Aba[] = ['Em produção', 'Recentes', 'Concluídos', 'Modelos'];
@@ -91,54 +92,70 @@ export default function ProducaoPage() {
     return (p.objeto || '').toLowerCase().includes(q) || clienteNome(p.clienteId).toLowerCase().includes(q);
   });
 
+  const grupos = Array.from(new Set(DOCUMENT_REGISTRY.map(f => f.grupo)));
+
   return (
     <div className="space-y-[22px] pb-10 animate-hbs-in">
-      <div>
-        <h1 className="text-2xl font-semibold -tracking-[.02em]">Central de produção</h1>
-        <p className="text-[13px] text-muted-foreground mt-1 max-w-[640px]">Toda a documentação técnica da HBS é produzida aqui. Escolha uma ferramenta, selecione o trabalho e o documento sai pronto para revisão.</p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <div className="text-[10px] uppercase tracking-[.12em] text-accent font-semibold mb-1">Biblioteca HBS</div>
+          <h1 className="text-[24px] font-semibold -tracking-[.03em]">Documentos técnicos</h1>
+          <p className="text-[13px] text-muted-foreground mt-1 max-w-[680px]">Crie documentos padronizados a partir dos dados que já estão no cliente e no trabalho. Você revisa, gera e o sistema organiza tudo automaticamente.</p>
+        </div>
+        <div className="hidden sm:flex items-center gap-2 text-[11px] text-mute-2 bg-card border border-border rounded-xl px-3 py-2.5">
+          <span className="w-2 h-2 rounded-full bg-success" /> {DOCUMENT_REGISTRY.filter(f => f.disponivel).length} modelos disponíveis
+        </div>
       </div>
 
-      <section>
-        <div className="text-[16px] font-semibold mb-3">O que você quer produzir?</div>
-        <div className="grid gap-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(268px, 1fr))' }}>
-          {DOCUMENT_REGISTRY.map(f => (
-            <div key={f.slug} className={cn('bg-card border border-border rounded-[10px] p-4 flex flex-col', !f.disponivel && 'opacity-60')}>
-              <span className="text-[10px] uppercase tracking-[.07em] text-mute-2">{f.grupo}</span>
-              <div className="text-[14px] font-semibold mt-1.5">{f.icon} {f.label}</div>
-              <p className="text-[12px] text-muted-foreground mt-1.5 leading-[1.5] flex-1">{f.descricao}</p>
-              <div className="flex items-center justify-between mt-3.5">
-                <span className="text-[11px] font-mono-hbs text-mute-2">{f.disponivel ? 'Disponível' : 'Em desenvolvimento'}</span>
-                <button
-                  onClick={() => f.disponivel && setEscolhendoTipo(f.slug)}
-                  disabled={!f.disponivel}
-                  className="h-[31px] px-3 rounded-lg border-2 text-[12px] font-medium hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors disabled:opacity-50 disabled:pointer-events-none"
-                >
-                  Criar
-                </button>
+      <OperationContextBar eyebrow="Documentos" title="Gere a peça certa a partir do trabalho" description="Os dados do cliente, proprietários e serviço entram no documento para você revisar antes de gerar." next="Escolher modelo" onNext={() => document.getElementById('modelos-hbs')?.scrollIntoView({ behavior: 'smooth' })} />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {[
+          ['1', 'Escolha o modelo', 'Memorial, requerimento, laudo e outros'],
+          ['2', 'Selecione o trabalho', 'Os dados do cliente entram automaticamente'],
+          ['3', 'Revise e gere', 'Salve uma versão organizada no sistema'],
+        ].map(([n, title, text]) => (
+          <div key={n} className="bg-card border border-border rounded-xl px-3.5 py-3 flex items-start gap-3">
+            <span className="w-7 h-7 rounded-lg bg-accent-soft text-accent grid place-items-center text-[12px] font-semibold flex-none">{n}</span>
+            <div><div className="text-[12px] font-semibold">{title}</div><div className="text-[11px] text-mute-2 mt-0.5 leading-[1.35]">{text}</div></div>
+          </div>
+        ))}
+      </div>
+
+      <section id="modelos-hbs">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div><div className="text-[16px] font-semibold">Escolha um modelo</div><div className="text-[12px] text-mute-2 mt-0.5">Organizados do jeito que você pensa no trabalho.</div></div>
+          <span className="text-[11px] text-mute-2">{DOCUMENT_REGISTRY.length} modelos</span>
+        </div>
+        <div className="space-y-5">
+          {grupos.map(grupo => (
+            <div key={grupo}>
+              <div className="flex items-center gap-2 mb-2"><span className="text-[10px] uppercase tracking-[.1em] font-semibold text-mute-2">{grupo}</span><span className="h-px bg-border flex-1" /></div>
+              <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))' }}>
+                {DOCUMENT_REGISTRY.filter(f => f.grupo === grupo).map(f => (
+                  <div key={f.slug} className={cn('group bg-card border border-border rounded-xl p-4 flex flex-col hover:border-accent/50 hover:shadow-card-hover transition-all', !f.disponivel && 'opacity-60')}>
+                    <div className="flex items-start justify-between gap-3"><span className="w-9 h-9 rounded-lg bg-accent-soft grid place-items-center text-lg">{f.icon}</span><span className={cn('text-[10px] px-2 py-1 rounded-full', f.disponivel ? 'bg-success-soft text-success' : 'bg-surface-2 text-mute-2')}>{f.disponivel ? 'Pronto' : 'Em breve'}</span></div>
+                    <div className="text-[13.5px] font-semibold mt-3">{f.label}</div>
+                    <p className="text-[12px] text-muted-foreground mt-1.5 leading-[1.45] flex-1">{f.descricao}</p>
+                    <button onClick={() => f.disponivel && setEscolhendoTipo(f.slug)} disabled={!f.disponivel} className="mt-4 h-9 w-full rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary-hover transition-colors disabled:bg-surface-2 disabled:text-mute-2 disabled:pointer-events-none">{f.disponivel ? 'Criar documento' : 'Indisponível'}</button>
+                  </div>
+                ))}
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="bg-card border border-border rounded-xl overflow-hidden">
-        <div className="p-3 border-b border-border">
-          <div className="flex gap-1 bg-surface-2 p-1 rounded-xl border border-3 w-fit">
-            {ABAS.map(a => (
-              <button
-                key={a}
-                onClick={() => setAba(a)}
-                className={cn(
-                  'px-3 py-[6px] rounded-lg text-[12px] font-medium transition-colors',
-                  aba === a ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {a} <span className={cn('font-mono-hbs text-[11px]', aba === a ? 'text-primary-foreground/70' : 'text-mute-3')}>({contagem(a)})</span>
-              </button>
-            ))}
-          </div>
-        </div>
+      <div className="bg-card border border-border rounded-xl p-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {ABAS.map(a => (
+          <button key={a} onClick={() => setAba(a)} className={cn('text-left rounded-lg px-3 py-2.5 border transition-all', aba === a ? 'bg-primary text-primary-foreground border-primary shadow-sm' : 'bg-surface-2 border-transparent hover:border-border-hover')}>
+            <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold truncate">{a}</span><span className={cn('text-[11px] font-mono-hbs', aba === a ? 'text-primary-foreground/75' : 'text-mute-2')}>{contagem(a)}</span></div>
+            <div className={cn('h-1 rounded-full mt-2', aba === a ? 'bg-white/25' : 'bg-border')}><div className={cn('h-full rounded-full', aba === a ? 'bg-white/80' : 'bg-accent')} style={{ width: `${contagem(a) ? Math.max(12, Math.min(100, contagem(a) * 12)) : 0}%` }} /></div>
+          </button>
+        ))}
+      </div>
 
+      <section className="bg-card border border-border rounded-xl overflow-hidden">
         {filtrados.length === 0 ? (
           <div className="py-14 text-center">
             <FileStack className="w-8 h-8 mx-auto text-mute-3 mb-3" strokeWidth={1.5} />

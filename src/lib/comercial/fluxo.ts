@@ -1,4 +1,4 @@
-import { Client, Proposta, Contrato, ContratoParcela, Process, Transaction, TrabalhoEtapa } from '@/lib/types';
+import { Client, Proposta, PropostaStatus, Contrato, ContratoParcela, Process, Transaction, TrabalhoEtapa } from '@/lib/types';
 import {
   updateProposta, addContrato, getNextContratoCodigo, getContrato, updateContrato, deleteContrato,
   updateProcess, getProcesses, addTransaction, registrarEvento,
@@ -170,4 +170,13 @@ export function excluirContrato(contrato: Contrato, proposta?: Proposta): void {
 /** Trabalhos que ainda não existem — usado pra saber se um contrato já pode oferecer "Criar Trabalho". */
 export function contratoPodeGerarTrabalho(contrato: Contrato): boolean {
   return !contrato.trabalhoId;
+}
+
+/** Muda o status de uma proposta pra um dos "simples" (Rascunho/Enviada/Em aprovação/Perdida) — nunca
+ *  pra Aprovada, que tem regra própria (ver aprovarPropostaEGerarContrato acima). Extraído do que já era
+ *  `PropostaDetailDialog.setStatus` (Fase 2 do Kanban Comercial) pra o diálogo e o Kanban chamarem a
+ *  mesma função, em vez de duas cópias da mesma regra. */
+export function moverStatusProposta(proposta: Proposta, status: Exclude<PropostaStatus, 'Aprovada'>): void {
+  updateProposta({ ...proposta, status, enviadaEm: status === 'Enviada' ? Date.now() : proposta.enviadaEm, updatedAt: Date.now() });
+  registrarEvento({ modulo: 'Comercial', texto: `Proposta ${proposta.codigo} marcada como ${status.toLowerCase()}`, clienteId: proposta.clienteId, propostaId: proposta.id });
 }

@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useRef } from 'react';
 import { Moon, Download, Upload, Shield, Trash2, Building2, Smartphone, Calculator, Plus, CloudUpload } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
+import { useAuth } from '@/hooks/useAuth';
+import { nomeDoPapel } from '@/lib/permissoes';
 import { getCompanyConfig, saveCompanyConfig, getPrecificacaoConfig, savePrecificacaoConfig, exportBackup, importBackup, clearAllTransactions } from '@/lib/storage';
 import { importarDadosLocaisParaSupabase } from '@/lib/localImport';
 import { calcularCustoOperacionalTotal, calcularHorasProdutivas, calcularCustoHora, formatBRL } from '@/lib/comercial/precificacao';
@@ -55,6 +57,7 @@ function CustoList({ titulo, campo, itens, onAdd, onUpdate, onRemove }: {
 
 export default function ConfiguracoesPage() {
   const shell = useShell();
+  const { profile } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const [config, setConfig] = useState(() => getCompanyConfig());
@@ -197,11 +200,20 @@ export default function ConfiguracoesPage() {
   }
 
   return (
-    <div className="space-y-[18px] pb-10 animate-hbs-in max-w-[720px]">
+    <div className="space-y-[18px] pb-10 animate-hbs-in max-w-[900px]">
       <div>
-        <h2 className="text-[16px] font-semibold">Configurações</h2>
-        <p className="text-[12.5px] text-muted-foreground mt-0.5">Dados da empresa, aparência e backup dos seus dados</p>
+        <h1 className="text-[19px] font-semibold -tracking-[.02em]">Configurações</h1>
+        <p className="text-[12.5px] text-muted-foreground mt-0.5">Deixe o sistema preparado para trabalhar por você.</p>
       </div>
+
+      <section className="bg-card border border-border rounded-2xl p-[17px_18px] shadow-soft">
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-xl bg-success-soft text-success grid place-items-center flex-none"><Shield className="w-4 h-4" /></div>
+          <div className="min-w-0 flex-1"><div className="text-[13.5px] font-semibold">Acesso da equipe</div><p className="text-[11.5px] text-muted-foreground mt-1">O perfil atual controla o que cada pessoa pode administrar no portal.</p>
+            <div className="mt-3 flex flex-wrap gap-2"><span className="rounded-full bg-primary/10 text-primary px-2.5 py-1 text-[11px] font-semibold">{nomeDoPapel(profile?.role)}</span><span className="rounded-full bg-success-soft text-success px-2.5 py-1 text-[11px]">Operação liberada</span>{profile?.role !== 'admin' && <span className="rounded-full bg-neutral-soft text-mute-2 px-2.5 py-1 text-[11px]">Configurações restritas</span>}</div>
+          </div>
+        </div>
+      </section>
 
       <section className="bg-card border border-border rounded-xl p-[17px_18px]">
         <div className="flex items-center gap-2 mb-1">

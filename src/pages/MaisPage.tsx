@@ -6,7 +6,7 @@ export default function MaisPage() {
   const navigate = useNavigate();
 
   const items = [
-    { to: '/tarefas', label: 'Tarefas & Agenda', desc: 'Prazos, follow-ups e checklists', icon: ListTodo },
+    { to: '/tarefas', label: 'Minha operação', desc: 'Prazos, agenda e checklists', icon: ListTodo },
     { to: '/avaliacoes', label: 'Avaliações', desc: 'Laudos de aluguel para a Prefeitura/CIUB', icon: Scale },
     { to: '/configuracoes', label: 'Definições', desc: 'Backup, tema e dados da conta', icon: SettingsIcon },
   ];

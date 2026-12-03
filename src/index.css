@@ -33,9 +33,15 @@
     --popover: 0 0% 100%;
     --popover-foreground: 210 33% 9%;
 
-    --primary: 14 42% 46%;             /* terracota #a8624b — botão primário, marca */
+    --primary: 213 72% 38%;            /* azul institucional — botão primário, marca (HBS Portal 2.0) */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 14 46% 38%;       /* terracota-hover, mais escuro */
+    --primary-hover: 213 75% 30%;      /* azul institucional mais escuro */
+
+    /* Dourado — reservado pra destaques pontuais (ex.: o KPI de maior hierarquia), nunca a cor
+       dominante da interface; o azul institucional (--primary) é quem carrega isso. */
+    --gold: 42 68% 48%;
+    --gold-foreground: 210 33% 9%;
+    --gold-hover: 42 70% 40%;
 
     --secondary: 210 18% 96%;
     --secondary-foreground: 209 10% 40%;
@@ -80,77 +86,88 @@
 
     --avatar: 206 49% 27%;              /* #244a68 — avatar de usuário/cliente */
 
-    /* Sidebar — sempre terracota escuro, independente do tema claro/escuro do canvas */
-    --sidebar-bg: 15 24% 15%;           /* #3d2b23 — terracota escuro e sóbrio */
-    --sidebar-badge: 39 79% 34%;        /* amber por padrão — cor real por badge fica no componente */
+    /* Sidebar — azul institucional escuro (HBS Portal 2.0); o bloco .dark abaixo usa o navy da marca. */
+    --sidebar-bg: 213 55% 14%;          /* azul-marinho institucional escuro */
+    --sidebar-badge: 42 68% 48%;        /* dourado — mesmo tom de --gold */
   }
 
+  /* Dark mode — "centro de comando" navy + dourado (HBS Portal 2.0). Troca só os valores destas
+     variáveis; como todo componente lê cor por token (hsl(var(--x))), o re-skin se propaga
+     sozinho pra sidebar/cards/badges/gráficos sem precisar editar cada página. */
   .dark {
-    --background: 216 12% 8%;
-    --foreground: 45 15% 94%;
+    --background: 222 47% 7%;          /* azul-marinho profundo #0a0f1d */
+    --foreground: 44 22% 95%;          /* branco levemente quente, contrasta bem com dourado */
 
-    --card: 216 12% 11%;
-    --card-foreground: 45 15% 94%;
+    --card: 222 40% 11%;               /* #121a2c */
+    --card-foreground: 44 22% 95%;
 
-    --surface-1: 216 12% 11%;
-    --surface-2: 216 12% 9%;
-    --surface-3: 216 12% 13%;
-    --kanban-bg: 216 12% 9%;
-    --neutral-soft: 216 10% 14%;
-    --bar-track: 216 10% 16%;
+    --surface-1: 222 40% 11%;
+    --surface-2: 222 38% 9%;           /* levemente mais escura — cabeçalho de tabela */
+    --surface-3: 222 34% 15%;          /* levemente mais clara — hover de linha/menu */
+    --kanban-bg: 222 38% 9%;
+    --neutral-soft: 222 28% 16%;
+    --bar-track: 222 28% 17%;
 
     --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.35), 0 4px 16px -4px hsl(0 0% 0% / 0.4);
     --shadow-card-hover: 0 6px 18px hsl(0 0% 0% / 0.4);
     --shadow-popover: 0 18px 44px hsl(0 0% 0% / 0.45);
     --shadow-palette: 0 30px 70px hsl(0 0% 0% / 0.55);
 
-    --popover: 216 12% 11%;
-    --popover-foreground: 45 15% 94%;
+    --popover: 222 40% 11%;
+    --popover-foreground: 44 22% 95%;
 
-    --primary: 16 42% 62%;             /* terracota mais claro, contraste sobre cartão escuro */
-    --primary-foreground: 16 30% 12%;
-    --primary-hover: 16 48% 55%;
+    --primary: 43 74% 52%;             /* dourado #d2a537 — marca/destaque no dark mode */
+    --primary-foreground: 222 45% 10%;
+    --primary-hover: 43 70% 45%;
 
-    --secondary: 216 10% 16%;
-    --secondary-foreground: 45 15% 94%;
+    /* No dark mode o dourado já É o --primary; replicado aqui só pra quem usa --gold diretamente
+       (ex.: KpiCard highlight) continuar funcionando igual nos dois temas. */
+    --gold: 43 74% 52%;
+    --gold-foreground: 222 45% 10%;
+    --gold-hover: 43 70% 45%;
 
-    --muted: 216 10% 16%;
-    --muted-foreground: 40 6% 62%;
-    --muted-foreground-2: 40 6% 55%;
-    --muted-foreground-3: 40 6% 46%;
+    --secondary: 222 22% 17%;
+    --secondary-foreground: 44 22% 95%;
 
-    --accent: 207 55% 58%;
-    --accent-foreground: 216 12% 10%;
-    --accent-hover: 207 60% 68%;
-    --accent-soft: 209 30% 18%;
-    --accent-faded: 207 30% 32%;
+    --muted: 222 22% 17%;
+    --muted-foreground: 220 12% 68%;
+    --muted-foreground-2: 220 10% 56%;
+    --muted-foreground-3: 220 9% 46%;
 
-    --destructive: 4 55% 55%;
+    --accent: 212 85% 62%;             /* azul-informação vivo */
+    --accent-foreground: 222 45% 10%;
+    --accent-hover: 212 85% 70%;
+    --accent-soft: 212 45% 19%;
+    --accent-faded: 212 35% 34%;
+
+    --destructive: 356 72% 56%;        /* vermelho-alerta vivo */
     --destructive-foreground: 0 0% 100%;
-    --destructive-soft: 4 30% 18%;
+    --destructive-soft: 356 40% 19%;
 
-    --border: 216 10% 18%;
-    --border-2: 216 10% 20%;
-    --border-3: 216 10% 16%;
-    --border-hover: 216 8% 28%;
-    --input: 216 10% 20%;
-    --ring: 207 55% 58%;
+    --border: 222 26% 20%;
+    --border-2: 222 26% 24%;
+    --border-3: 222 26% 16%;
+    --border-hover: 222 20% 33%;
+    --input: 222 26% 22%;
+    --ring: 212 85% 62%;
 
-    --success: 152 35% 50%;
-    --success-foreground: 216 12% 10%;
-    --success-soft: 152 20% 16%;
+    --success: 152 55% 44%;            /* verde-resultado vivo */
+    --success-foreground: 0 0% 100%;
+    --success-soft: 152 32% 17%;
 
-    --warning: 42 55% 55%;
-    --warning-foreground: 216 12% 10%;
-    --warning-soft: 42 30% 16%;
-    --warning-border: 42 25% 24%;
+    --warning: 38 92% 56%;             /* amber-atenção vivo */
+    --warning-foreground: 222 45% 10%;
+    --warning-soft: 38 45% 18%;
+    --warning-border: 38 40% 30%;
 
-    --info: 207 55% 58%;
-    --info-foreground: 216 12% 10%;
-    --info-soft: 209 30% 18%;
+    --info: 212 85% 62%;
+    --info-foreground: 222 45% 10%;
+    --info-soft: 212 45% 19%;
 
-    --sidebar-bg: 15 26% 8%;
-    --sidebar-badge: 5 46% 42%;
+    /* Sidebar — mesmo azul-marinho do canvas (levemente mais escura), não o marrom terracota do
+       tema claro: na referência a sidebar e o fundo compõem um bloco único. */
+    --sidebar-bg: 222 50% 6%;          /* #070b14 */
+    --sidebar-badge: 356 70% 50%;      /* urgência — vermelho, não a cor de marca */
   }
 }
 
@@ -179,6 +196,8 @@
 }
 
 @keyframes hbsIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes hbsRouteIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes hbsCardIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes hbsPop { from { opacity: 0; transform: translateY(-6px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes hbsShimmer { 0% { background-position: -200px 0; } 100% { background-position: 240px 0; } }
 
@@ -192,6 +211,9 @@
   .bg-destructive-soft { background-color: hsl(var(--destructive-soft)); }
 
   .animate-hbs-in { animation: hbsIn .2s ease both; }
+  .animate-hbs-route { animation: hbsRouteIn .28s cubic-bezier(.2,.75,.25,1) both; }
+  .hbs-dashboard-card { animation: hbsCardIn .38s cubic-bezier(.2,.75,.25,1) both; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .hbs-dashboard-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); border-color: hsl(var(--border-hover)); }
   .animate-hbs-pop { animation: hbsPop .16s ease both; }
 
   table td.tabular,
@@ -213,4 +235,26 @@
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.4); background-clip: padding-box; }
+}
+
+@keyframes hbs-agent-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes hbs-agent-glow {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--accent) / 0); }
+  50% { box-shadow: 0 0 0 4px hsl(var(--accent) / .06); }
+}
+
+.hbs-agent-float {
+  animation: hbs-agent-float 4s ease-in-out infinite, hbs-agent-glow 4s ease-in-out infinite;
+}
+
+.hbs-agent-float:nth-child(2) { animation-delay: .45s; }
+.hbs-agent-float:nth-child(3) { animation-delay: .9s; }
+.hbs-agent-float:nth-child(4) { animation-delay: 1.35s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hbs-agent-float, .animate-hbs-route, .hbs-dashboard-card { animation: none; transition: none; }
 }

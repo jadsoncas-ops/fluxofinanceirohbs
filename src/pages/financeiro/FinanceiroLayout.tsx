@@ -1,32 +1,17 @@
 import { Outlet } from 'react-router-dom';
-import { NavLink } from '@/components/NavLink';
+import { SubTabs } from '@/components/SubTabs';
 import { useShell } from '@/hooks/use-shell';
-import { NAV_GROUPS } from '@/lib/navigation';
+import { FINANCEIRO_TABS } from '@/lib/navigation';
 
-const items = NAV_GROUPS.find(g => g.label === 'FINANCEIRO')!.items;
-
-/** No desktop a sidebar já lista as 6 sub-páginas do Financeiro (NAV_GROUPS) — repetir isso aqui
- *  como abas horizontais seria navegação duplicada. No mobile a sidebar não existe (só a barra
- *  inferior, com um único item "Caixa"), então essa faixa de abas continua sendo o único jeito de
- *  trocar entre Visão geral/Movimentações/A Receber/A Pagar/Contas/Parceiros lá — por isso fica
- *  visível só até o breakpoint `lg`. */
+/** A sidebar agora tem um único item "Financeiro" (/caixa) — as 6 sub-telas viraram abas aqui
+ *  dentro, visíveis em qualquer tamanho de tela (antes só apareciam no mobile, porque a sidebar
+ *  desktop listava as 6 direto). */
 export default function FinanceiroLayout() {
   const shell = useShell();
 
   return (
-    <div className="flex flex-col gap-[18px]">
-      <div className="lg:hidden flex flex-wrap gap-1 border-b border-border overflow-x-auto">
-        {items.map(item => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className="border-0 bg-transparent px-3 py-[9px] text-[13px] font-medium text-muted-foreground -mb-px border-b-2 border-transparent whitespace-nowrap transition-colors hover:text-foreground"
-            activeClassName="!text-foreground !border-foreground"
-          >
-            {item.label}
-          </NavLink>
-        ))}
-      </div>
+    <div className="flex flex-col gap-[18px] animate-hbs-in pb-10">
+      <SubTabs items={FINANCEIRO_TABS} />
       <Outlet context={shell} />
     </div>
   );

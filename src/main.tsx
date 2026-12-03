@@ -5,7 +5,8 @@ import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import "./index.css";
 import "./styles/documento-print.css";
 
-// Apply saved theme before render to avoid flash
+// Aplica o tema antes do render pra evitar flash — o claro (azul institucional + dourado) é o
+// padrão do HBS Portal 2.0; o escuro é opt-in (ThemeToggle.tsx guarda a escolha em 'theme').
 if (localStorage.getItem('theme') === 'dark') {
   document.documentElement.classList.add('dark');
 }

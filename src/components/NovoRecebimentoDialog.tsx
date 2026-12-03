@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Trash2, Plus } from 'lucide-react';
+import { Trash2, Plus, ArrowDownCircle, CalendarDays, UserRound, BriefcaseBusiness } from 'lucide-react';
 import { toast } from 'sonner';
 import { CATEGORIAS_ENTRADA, Process } from '@/lib/types';
 import { getClients, getProcesses, addTransaction, registrarEvento } from '@/lib/storage';
@@ -146,13 +146,29 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
 
   return (
     <Dialog open={open} onOpenChange={v => !v && (reset(), onClose())}>
-      <DialogContent className="sm:max-w-lg max-h-[88vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>{trabalhoFixo ? `Novo recebimento — ${trabalhoFixo.objeto}` : 'Novo recebimento'}</DialogTitle></DialogHeader>
+      <DialogContent className="sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl">
+        <DialogHeader>
+          <div className="flex items-center gap-3 rounded-2xl bg-success-soft border border-success/25 p-4">
+            <span className="w-11 h-11 rounded-xl bg-success grid place-items-center text-white"><ArrowDownCircle className="w-6 h-6" /></span>
+            <div><DialogTitle className="text-lg font-semibold">Registrar entrada</DialogTitle><p className="text-[12px] text-muted-foreground mt-0.5">Informe o valor e diga de onde veio. O restante fica organizado automaticamente.</p></div>
+          </div>
+        </DialogHeader>
 
-        <div className="space-y-4 py-1">
+        <div className="space-y-5 py-1">
+          <div className="rounded-2xl bg-surface-2 border border-border p-4">
+            <Label className="text-[11px] uppercase tracking-[.08em] text-mute-2">Quanto entrou?</Label>
+            <div className="flex items-center gap-2 mt-1"><span className="text-xl font-semibold text-success">R$</span><Input type="number" value={valorTotal} onChange={e => { setValorTotal(e.target.value); if (modo === 'unico') updateParcela(0, { valor: parseFloat(e.target.value.replace(',', '.')) || 0 }); }} placeholder="0,00" className="h-14 border-0 bg-transparent p-0 text-[32px] font-semibold focus-visible:ring-0" autoFocus /></div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={() => resetParaModo('unico')} className={`rounded-xl border-2 p-3 text-left ${modo === 'unico' ? 'border-success bg-success-soft' : 'border-border'}`}><CalendarDays className="w-4 h-4 text-success mb-1.5" /><div className="text-[12.5px] font-semibold">Pagamento único</div><div className="text-[11px] text-muted-foreground">Recebido de uma vez</div></button>
+            <button onClick={() => resetParaModo('parcelado')} className={`rounded-xl border-2 p-3 text-left ${modo === 'parcelado' ? 'border-success bg-success-soft' : 'border-border'}`}><CalendarDays className="w-4 h-4 text-success mb-1.5" /><div className="text-[12.5px] font-semibold">Parcelado</div><div className="text-[11px] text-muted-foreground">Organizar vencimentos</div></button>
+          </div>
+
+          <div className="text-[11px] uppercase tracking-[.08em] font-semibold text-mute-2">De onde veio?</div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label>Cliente</Label>
+              <Label className="flex items-center gap-1.5"><UserRound className="w-3.5 h-3.5 text-mute-2" /> Cliente</Label>
               {trabalhoFixo ? (
                 <div className="h-10 px-3 rounded-lg border-2 bg-surface-2 text-[13px] flex items-center text-muted-foreground">{clients.find(c => c.id === clienteId)?.nome || '—'}</div>
               ) : (
@@ -163,7 +179,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Trabalho</Label>
+              <Label className="flex items-center gap-1.5"><BriefcaseBusiness className="w-3.5 h-3.5 text-mute-2" /> Trabalho</Label>
               {trabalhoFixo ? (
                 <div className="h-10 px-3 rounded-lg border-2 bg-surface-2 text-[13px] flex items-center text-muted-foreground truncate">{trabalhoFixo.objeto}</div>
               ) : (
@@ -189,17 +205,14 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Valor total (R$)</Label>
-              <Input type="number" value={valorTotal} onChange={e => { setValorTotal(e.target.value); if (modo === 'unico') updateParcela(0, { valor: parseFloat(e.target.value.replace(',', '.')) || 0 }); }} placeholder="0,00" />
+              <Label>Primeiro vencimento</Label>
+              <Input type="date" value={parcelas[0]?.data || todayPlus(0)} onChange={e => updateParcela(0, { data: e.target.value })} />
             </div>
           </div>
 
           <div>
             <Label className="mb-1.5 block">Pagamento</Label>
-            <div className="flex bg-surface-2 p-1 rounded-xl border border-3 w-fit">
-              <button onClick={() => resetParaModo('unico')} className={`px-3.5 py-[7px] rounded-lg text-[12.5px] font-medium transition-colors ${modo === 'unico' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>Único</button>
-              <button onClick={() => resetParaModo('parcelado')} className={`px-3.5 py-[7px] rounded-lg text-[12.5px] font-medium transition-colors ${modo === 'parcelado' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>Parcelado</button>
-            </div>
+            <div className="text-[12px] text-mute-2">{modo === 'unico' ? 'O recebimento será lançado para a data informada.' : 'Cada parcela terá sua própria data e aparecerá no fluxo financeiro.'}</div>
           </div>
 
           {modo === 'parcelado' && (
@@ -257,7 +270,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
 
         <DialogFooter>
           <Button variant="outline" onClick={() => { reset(); onClose(); }}>Cancelar</Button>
-          <Button onClick={handleCreate}>Registrar recebimento</Button>
+          <Button onClick={handleCreate} className="h-11 rounded-xl bg-success hover:bg-success/90">Confirmar entrada</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

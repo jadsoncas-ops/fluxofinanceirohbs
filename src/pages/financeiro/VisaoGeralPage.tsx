@@ -13,6 +13,7 @@ import { DetalheLancamentoDialog } from '@/components/financeiro/DetalheLancamen
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Transaction } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { OperationContextBar } from '@/components/OperationContextBar';
 
 const HORIZONS = [
   { key: '7', label: 'Semana', days: 7 },
@@ -31,6 +32,7 @@ export default function FinanceiroVisaoGeralPage() {
   const navigate = useNavigate();
   const [horizon, setHorizon] = useState<(typeof HORIZONS)[number]>(HORIZONS[2]);
   const [detalhe, setDetalhe] = useState<Transaction | null>(null);
+  const [mostrarAnalise, setMostrarAnalise] = useState(false);
 
   const {
     kpis, points, negativeAlert, clientesMap, partnersMap, lucroTrabalhos, lucroLiquidoRealizadoTotal,
@@ -144,6 +146,7 @@ export default function FinanceiroVisaoGeralPage() {
 
   return (
     <div className="space-y-[18px] pb-10 animate-hbs-in">
+      <OperationContextBar eyebrow="Caixa" title="O financeiro responde: o que entra, o que sai e o que exige ação" description="Registre primeiro. Depois cobre, acompanhe vencimentos e veja o impacto de cada trabalho." next="Registrar entrada" onNext={() => openNovoRecebimento()} />
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-[19px] font-semibold">Financeiro</h1>
@@ -164,6 +167,13 @@ export default function FinanceiroVisaoGeralPage() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button onClick={() => openNovoRecebimento()} className="rounded-xl bg-success-soft border border-success/25 px-3.5 py-3 text-left hover:border-success transition-colors"><ArrowDownCircle className="w-4 h-4 text-success mb-2" /><div className="text-[12px] font-semibold">Registrar entrada</div><div className="text-[10.5px] text-muted-foreground mt-0.5">Recebimento ou receita</div></button>
+        <button onClick={() => openNewTransaction({ tipo: 'Saída' })} className="rounded-xl bg-destructive-soft border border-destructive/25 px-3.5 py-3 text-left hover:border-destructive transition-colors"><ArrowUpCircle className="w-4 h-4 text-destructive mb-2" /><div className="text-[12px] font-semibold">Registrar saída</div><div className="text-[10.5px] text-muted-foreground mt-0.5">Despesa ou pagamento</div></button>
+        <button onClick={() => navigate('/caixa/cobranca')} className="rounded-xl bg-accent-soft border border-accent/25 px-3.5 py-3 text-left hover:border-accent transition-colors"><ArrowRight className="w-4 h-4 text-accent mb-2" /><div className="text-[12px] font-semibold">Cobrar clientes</div><div className="text-[10.5px] text-muted-foreground mt-0.5">Ver recebimentos pendentes</div></button>
+        <button onClick={() => navigate('/caixa/apagar')} className="rounded-xl bg-warning-soft border border-warning/25 px-3.5 py-3 text-left hover:border-warning transition-colors"><ArrowRight className="w-4 h-4 text-warning mb-2" /><div className="text-[12px] font-semibold">Contas a pagar</div><div className="text-[10.5px] text-muted-foreground mt-0.5">Ver compromissos de saída</div></button>
       </div>
 
       {/* KPIs primários — Saldo disponível com destaque visual maior que os outros 3 */}
@@ -216,6 +226,12 @@ export default function FinanceiroVisaoGeralPage() {
           </p>
         </div>
       )}
+
+      <button onClick={() => setMostrarAnalise(v => !v)} className="w-full h-9 rounded-lg border-2 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-hover transition-colors">
+        {mostrarAnalise ? 'Ocultar análise detalhada' : 'Ver análise completa do caixa'}
+      </button>
+
+      {mostrarAnalise && <>
 
       <section className="bg-card border border-border rounded-xl p-[17px_18px]">
         <div className="flex items-center justify-between flex-wrap gap-3">
@@ -310,6 +326,8 @@ export default function FinanceiroVisaoGeralPage() {
           ))}
         </section>
       )}
+
+      </>}
 
       <DetalheLancamentoDialog transaction={detalhe} onClose={() => setDetalhe(null)} />
     </div>

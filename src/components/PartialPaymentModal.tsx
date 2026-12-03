@@ -19,8 +19,8 @@ export function getNext3MonthsOptions(originalDateStr: string) {
   const txDate = new Date(originalDateStr + 'T12:00:00');
   const startRef = txDate > baseDate ? txDate : baseDate;
   
-  let currentMonth = startRef.getMonth();
-  let currentYear = startRef.getFullYear();
+  const currentMonth = startRef.getMonth();
+  const currentYear = startRef.getFullYear();
 
   for (let i = 1; i <= 3; i++) {
     const targetMonth = (currentMonth + i) % 12;

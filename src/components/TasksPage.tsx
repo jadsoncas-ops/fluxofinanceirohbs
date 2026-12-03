@@ -11,6 +11,7 @@ import { Plus, CheckCircle2, Clock3, AlertTriangle, Trash2, Pencil, CalendarDays
 import { KpiCard, type KpiTone } from '@/components/KpiCard';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { cn } from '@/lib/utils';
+import { OperationContextBar } from '@/components/OperationContextBar';
 
 type FilterTab = 'todas' | 'hoje' | 'atrasadas' | 'semana' | 'concluidas';
 
@@ -33,6 +34,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
   const today = new Date().toISOString().slice(0, 10);
   const [refreshKey, setRefreshKey] = useState(0);
   const [filter, setFilter] = useState<FilterTab>('todas');
+  const [viewMode, setViewMode] = useState<'fluxo' | 'lista'>('fluxo');
   const [search, setSearch] = useState('');
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
@@ -225,13 +227,19 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
     <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-[19px] font-semibold -tracking-[.02em] leading-tight">Tarefas & Agenda</h1>
-          <p className="text-[11px] text-mute-2 font-mono-hbs mt-0.5">Prazos, follow-ups e checklists vinculados aos trabalhos</p>
+          <h1 className="text-[19px] font-semibold -tracking-[.02em] leading-tight">Minha operação</h1>
+          <p className="text-[11px] text-mute-2 font-mono-hbs mt-0.5">Tudo que precisa acontecer hoje, nos próximos dias e em cada trabalho</p>
         </div>
-        <button onClick={() => openCreate()} className="h-[34px] px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] hover:bg-primary-hover transition-colors flex items-center gap-1.5">
-          <Plus className="w-3.5 h-3.5" /> Nova tarefa
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="flex gap-0.5 bg-surface-2 p-0.5 rounded-lg border border-3">
+            <button onClick={() => setViewMode('fluxo')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium', viewMode === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>Fluxo</button>
+            <button onClick={() => setViewMode('lista')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium', viewMode === 'lista' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>Lista</button>
+          </div>
+          <button onClick={() => openCreate()} className="h-[34px] px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] hover:bg-primary-hover transition-colors flex items-center gap-1.5"><Plus className="w-3.5 h-3.5" /> Nova tarefa</button>
+        </div>
       </div>
+
+      <OperationContextBar eyebrow="Hoje" title="Uma fila simples para saber o que fazer agora" description="Priorize atrasadas, execute o que vence hoje e deixe o sistema organizar o restante." next="Criar tarefa" onNext={() => openCreate()} />
 
       {/* Stats — também funcionam como filtro, mesmo padrão da KPI strip do Início */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border border border-border rounded-xl overflow-hidden">
@@ -267,6 +275,26 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
           <button onClick={() => openCreate()} className="mt-3 h-8 px-3 rounded-lg border-2 text-[11.5px] font-medium hover:border-hover transition-colors inline-flex items-center gap-1.5">
             <Plus className="w-3.5 h-3.5" /> Nova tarefa
           </button>
+        </div>
+      ) : viewMode === 'fluxo' ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+          {(['Pendente', 'Em Andamento', 'Concluída'] as TaskStatus[]).map(status => {
+            const items = filtered.filter(t => t.status === status);
+            return (
+              <section key={status} className="bg-kanban border border-border rounded-xl p-3 min-h-[180px]">
+                <div className="flex items-center justify-between px-1 pb-2.5"><span className="text-[12px] font-semibold">{status}</span><span className="text-[10.5px] font-mono-hbs text-mute-2">{items.length}</span></div>
+                <div className="flex flex-col gap-2">
+                  {items.map(t => {
+                    const isLate = t.status !== 'Concluída' && !!t.prazo && t.prazo < today;
+                    return <div key={t.id} className={cn('bg-card border border-border rounded-lg p-3 group', isLate && 'border-destructive/40')}>
+                      <div className="flex items-start gap-2"><button onClick={() => toggleComplete(t)} className="mt-0.5 shrink-0" aria-label="Alternar conclusão">{statusIcon(t.status)}</button><div className="min-w-0 flex-1"><p className="text-[12.5px] font-medium leading-[1.35] line-clamp-2">{t.titulo}</p><div className="flex items-center gap-1.5 mt-2 flex-wrap">{t.prioridade && <StatusBadge tone={PRIORIDADE_TONE[t.prioridade]}>{t.prioridade}</StatusBadge>}{t.prazo && <StatusBadge tone={isLate ? 'destructive' : t.prazo === today ? 'accent' : 'neutral'}>{new Date(t.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}</StatusBadge>}</div></div><div className="flex gap-1 opacity-0 group-hover:opacity-100"><button onClick={() => openEdit(t)} className="text-mute-2"><Pencil className="w-3.5 h-3.5" /></button><button onClick={() => setDeleteTarget(t)} className="text-destructive"><Trash2 className="w-3.5 h-3.5" /></button></div></div>
+                    </div>;
+                  })}
+                  {items.length === 0 && <div className="border border-dash border-2 rounded-lg py-6 text-center text-[11px] text-mute-2">Nenhuma tarefa aqui.</div>}
+                </div>
+              </section>
+            );
+          })}
         </div>
       ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden">

@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 
 export function ThemeToggle() {
+  // HBS Portal 2.0 — tema padrão é o claro (azul institucional + dourado nos destaques); o escuro
+  // continua disponível pra quem preferir, e a escolha fica salva aqui.
   const [theme, setTheme] = useState<"light" | "dark">(
     () => (localStorage.getItem("theme") as "light" | "dark") || "light"
   );
@@ -16,14 +18,6 @@ export function ThemeToggle() {
     }
     localStorage.setItem("theme", theme);
   }, [theme]);
-
-  // Handle system theme changes if no preference is set initially
-  useEffect(() => {
-    if (!localStorage.getItem("theme")) {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (prefersDark) setTheme("dark");
-    }
-  }, []);
 
   return (
     <Button

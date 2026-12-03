@@ -37,6 +37,7 @@ export type Database = {
           descricao: string | null
           qualificacao: Json | null
           lembretes_cobranca: Json
+          foto: string | null
           created_at: string
           created_by: string | null
         }
@@ -50,6 +51,7 @@ export type Database = {
           descricao?: string | null
           qualificacao?: Json | null
           lembretes_cobranca?: Json
+          foto?: string | null
           created_at?: string
           created_by?: string | null
         }
@@ -63,8 +65,87 @@ export type Database = {
           descricao?: string | null
           qualificacao?: Json | null
           lembretes_cobranca?: Json
+          foto?: string | null
           created_at?: string
           created_by?: string | null
+        }
+        Relationships: []
+      }
+      hbs_pessoas: {
+        Row: {
+          id: string
+          nome: string
+          tipo: string | null
+          documento: string | null
+          documento_normalizado: string | null
+          telefone: Json | null
+          endereco: Json | null
+          qualificacao: Json | null
+          foto: string | null
+          observacoes: string | null
+          cliente_id: string | null
+          created_at: string
+          updated_at: string
+          created_by: string | null
+        }
+        Insert: {
+          id?: string
+          nome: string
+          tipo?: string | null
+          documento?: string | null
+          documento_normalizado?: string | null
+          telefone?: Json | null
+          endereco?: Json | null
+          qualificacao?: Json | null
+          foto?: string | null
+          observacoes?: string | null
+          cliente_id?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+        }
+        Update: {
+          id?: string
+          nome?: string
+          tipo?: string | null
+          documento?: string | null
+          documento_normalizado?: string | null
+          telefone?: Json | null
+          endereco?: Json | null
+          qualificacao?: Json | null
+          foto?: string | null
+          observacoes?: string | null
+          cliente_id?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+        }
+        Relationships: []
+      }
+      hbs_participantes: {
+        Row: {
+          id: string
+          pessoa_id: string
+          contexto_tipo: string
+          contexto_id: string
+          papeis: Json
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          pessoa_id: string
+          contexto_tipo: string
+          contexto_id: string
+          papeis?: Json
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          pessoa_id?: string
+          contexto_tipo?: string
+          contexto_id?: string
+          papeis?: Json
+          created_at?: string
         }
         Relationships: []
       }
