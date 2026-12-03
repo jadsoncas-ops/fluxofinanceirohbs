@@ -85,6 +85,12 @@ function plural(n: number, sing: string, plur: string) {
 const TIPO_LABEL: Record<AttentionTipo, string> = { Cobranca: 'Cobrança', Cartorio: 'Cartório', Orgao: 'Órgão', Pendencia: 'Pendência' };
 const TIPO_TAG: Record<AttentionTipo, string> = { Cobranca: 'bg-destructive-soft text-destructive', Cartorio: 'bg-accent-soft text-accent', Orgao: 'bg-warning-soft text-warning', Pendencia: 'bg-neutral-soft text-mute-2' };
 const TRABALHO_STATUS_TONE: Record<string, BadgeTone> = { Atrasado: 'destructive', Atenção: 'warning', 'Em andamento': 'accent' };
+const CEREBRO_TONE: Record<'success' | 'accent' | 'warning' | 'primary', { icon: string; fill: string }> = {
+  success: { icon: 'text-success bg-success-soft', fill: 'bg-success' },
+  accent: { icon: 'text-accent bg-accent-soft', fill: 'bg-accent' },
+  warning: { icon: 'text-warning bg-warning-soft', fill: 'bg-warning' },
+  primary: { icon: 'text-primary bg-primary/10', fill: 'bg-primary' },
+};
 
 /** Dashboard — "centro de comando" HBS 2.3. Tela única, sem rolagem vertical em telas ≥ lg (ver
  *  AppShell.tsx — a `<main>` vira flex+overflow-hidden só pra esta rota). Pra isso, Movimentações
@@ -116,7 +122,7 @@ export default function DashboardPage() {
   const {
     attention, cashflow, etapasResumo, saudeEscritorio, reserva,
     statusGeral, kpisHero, atencaoTop, trabalhosAtencao, atividadeRecente,
-    clientCount, trabalhoCount, servicosMes, funilComercial, resumoEmpresa,
+    clientCount, trabalhoCount, servicosMes, funilComercial, resumoEmpresa, cerebroAgentes,
   } = useMemo(() => {
     const accounts = getAccounts();
     const processes = getProcesses();
@@ -269,10 +275,39 @@ export default function DashboardPage() {
 
     const atividadeRecente = getHistorico().slice(0, 5);
 
+    // "O Cérebro HBS" (Início) — atividade e progresso de cada setor, só com números que já
+    // existem em algum lugar do app (nada inventado): inadimplência (mesma de Saúde do
+    // escritório), conversão do funil comercial (mesma de cima), % de trabalhos sem atraso/parado
+    // e % de tarefas concluídas. Clicar abre o Assistente HBS com o pedido certo, como antes.
+    const trabalhosEmDia = trabalhosInfo.filter(t => t.status === 'Em andamento').length;
+    const tarefasConcluidas = tasks.filter(t => t.status === 'Concluída').length;
+    const cerebroAgentes = [
+      {
+        nome: 'Financeiro', cor: 'success' as const, icon: Bot, pedido: 'Quero organizar meu financeiro',
+        atividade: aReceberVencidosN > 0 ? `${aReceberVencidosN} cobrança${plural(aReceberVencidosN, '', 's')} vencida${plural(aReceberVencidosN, '', 's')}` : 'Nenhuma cobrança vencida',
+        progresso: Math.max(0, Math.round(100 - inadimplenciaPct)),
+      },
+      {
+        nome: 'Comercial', cor: 'accent' as const, icon: BotMessageSquare, pedido: 'Quero criar uma proposta',
+        atividade: `${funilComercial.stages[0].qtd} proposta${plural(funilComercial.stages[0].qtd, '', 's')} no funil`,
+        progresso: funilComercial.conversao ?? 0,
+      },
+      {
+        nome: 'Operacional', cor: 'warning' as const, icon: Layers, pedido: 'Quero acompanhar meus trabalhos',
+        atividade: parados14d > 0 ? `${parados14d} trabalho${plural(parados14d, '', 's')} parado${plural(parados14d, '', 's')} há +14d` : `${trabalhosAtivos.length} trabalho${plural(trabalhosAtivos.length, '', 's')} em dia`,
+        progresso: trabalhosAtivos.length > 0 ? Math.round((trabalhosEmDia / trabalhosAtivos.length) * 100) : 100,
+      },
+      {
+        nome: 'Agenda', cor: 'primary' as const, icon: CalendarDays, pedido: 'O que é urgente hoje?',
+        atividade: resumoEmpresa.tarefasPendentes > 0 ? `${resumoEmpresa.tarefasPendentes} tarefa${plural(resumoEmpresa.tarefasPendentes, '', 's')} pendente${plural(resumoEmpresa.tarefasPendentes, '', 's')}` : 'Nenhuma tarefa pendente',
+        progresso: tasks.length > 0 ? Math.round((tarefasConcluidas / tasks.length) * 100) : 100,
+      },
+    ];
+
     return {
       attention, cashflow, etapasResumo, saudeEscritorio, reserva,
       statusGeral, kpisHero, atencaoTop, trabalhosAtencao, atividadeRecente,
-      servicosMes, funilComercial, resumoEmpresa,
+      servicosMes, funilComercial, resumoEmpresa, cerebroAgentes,
       // HBS 2.1 — só pra decidir se mostra o cartão de primeiros passos abaixo; não entra em
       // nenhum cálculo financeiro/KPI existente.
       clientCount: clients.length, trabalhoCount: processes.length,
@@ -384,6 +419,10 @@ export default function DashboardPage() {
         <div className="relative flex flex-wrap items-center gap-2.5 lg:justify-end">
           <div className="rounded-xl bg-black/15 border border-white/10 px-3.5 py-2.5 min-w-[145px]"><div className="text-[10px] text-primary-foreground/65 uppercase tracking-wide">Status da operação</div><div className="flex items-center gap-1.5 text-[13px] font-semibold mt-1"><span className={cn('w-2 h-2 rounded-full', statusGeral.tom === 'critical' ? 'bg-destructive' : statusGeral.tom === 'warning' ? 'bg-warning' : 'bg-success')} />{statusGeral.titulo}</div></div>
           <div className="rounded-xl bg-white/10 px-3.5 py-2.5 min-w-[145px]"><div className="text-[10px] text-primary-foreground/65 uppercase tracking-wide">Próxima atenção</div><div className="text-[11.5px] font-medium mt-1 truncate max-w-[145px]">{atencaoTop[0]?.title || 'Nenhuma pendência crítica'}</div></div>
+          <div className="rounded-full bg-white/10 border border-white/15 pl-2 pr-3 py-1.5 flex items-center gap-1.5 flex-none">
+            <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+            <span className="text-[10.5px] font-semibold whitespace-nowrap">Cérebro HBS ativo 24h</span>
+          </div>
           <span className="hidden xl:block text-[10px] text-primary-foreground/60 font-mono-hbs whitespace-nowrap">{dataPorExtenso()}</span>
         </div>
       </div>
@@ -636,21 +675,31 @@ export default function DashboardPage() {
 
           <div className="flex-1 min-w-0 md:pt-[30px]">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-              {[
-                { nome: 'Financeiro', desc: 'Entradas e caixa', icon: Bot, tone: 'text-success bg-success-soft', pedido: 'Quero organizar meu financeiro', indicador: fmtMoney(kpisHero[0].value), indicadorLabel: 'Saldo disponível' },
-                { nome: 'Comercial', desc: 'Propostas e contratos', icon: BotMessageSquare, tone: 'text-accent bg-accent-soft', pedido: 'Quero criar uma proposta', indicador: funilComercial.conversao === null ? '—' : `${funilComercial.conversao}%`, indicadorLabel: 'Taxa de conversão' },
-                { nome: 'Operacional', desc: 'Trabalhos e documentos', icon: Layers, tone: 'text-warning bg-warning-soft', pedido: 'Quero acompanhar meus trabalhos', indicador: String(resumoEmpresa.projetosAndamento), indicadorLabel: 'Projetos em andamento' },
-                { nome: 'Agenda', desc: 'Prazos e tarefas', icon: CalendarDays, tone: 'text-primary bg-primary/10', pedido: 'O que é urgente hoje?', indicador: String(resumoEmpresa.tarefasPendentes), indicadorLabel: 'Tarefas pendentes' },
-              ].map(a => <button key={a.nome} onClick={() => window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: a.pedido }))} className="rounded-xl border border-border bg-surface-2 px-2.5 py-1.5 text-left hover:border-accent/50 hover:bg-card transition-all group">
-                <div className="flex items-center gap-2">
-                  <span className={cn('hbs-agent-float w-8 h-8 rounded-lg grid place-items-center flex-none group-hover:scale-105 transition-transform', a.tone)}><a.icon className="w-4 h-4" /></span>
-                  <span className="min-w-0"><span className="block text-[11px] font-semibold">HBS {a.nome}</span><span className="block text-[9.5px] text-mute-2 mt-0.5 truncate">{a.desc}</span></span>
-                </div>
-                <div className="flex items-baseline justify-between gap-1 mt-1.5 pt-1.5 border-t border-3">
-                  <span className="text-[9px] text-mute-2 truncate">{a.indicadorLabel}</span>
-                  <span className="font-mono-hbs text-[12.5px] text-foreground flex-none">{a.indicador}</span>
-                </div>
-              </button>)}
+              {cerebroAgentes.map(a => {
+                const tone = CEREBRO_TONE[a.cor];
+                return (
+                  <button key={a.nome} onClick={() => window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: a.pedido }))} className="rounded-xl border border-border bg-surface-2 px-2.5 py-1.5 text-left hover:border-accent/50 hover:bg-card transition-all group">
+                    <div className="flex items-center gap-2">
+                      <span className={cn('hbs-agent-float hbs-cerebro-pulse w-8 h-8 rounded-lg grid place-items-center flex-none group-hover:scale-105 transition-transform', tone.icon)}><a.icon className="w-4 h-4" /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                          <span className="text-[11px] font-semibold truncate max-w-full">HBS {a.nome}</span>
+                          <span className="flex items-center gap-1 text-[8.5px] font-semibold text-success flex-none">
+                            <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" /> Ativo
+                          </span>
+                        </span>
+                        <span className="block text-[9.5px] text-mute-2 mt-0.5 truncate">{a.atividade}</span>
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-3">
+                      <div className="flex-1 h-1 rounded-full bg-surface-3 overflow-hidden">
+                        <div className={cn('h-full rounded-full transition-all duration-700', tone.fill)} style={{ width: `${a.progresso}%` }} />
+                      </div>
+                      <span className="font-mono-hbs text-[9.5px] text-mute-2 flex-none w-6 text-right">{a.progresso}%</span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
