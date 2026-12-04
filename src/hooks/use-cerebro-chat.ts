@@ -204,7 +204,14 @@ export function useCerebroChat(shell: ShellContext) {
     };
     reconhecimentoRef.current = reconhecimento;
     setGravandoVoz(true);
-    reconhecimento.start();
+    try {
+      reconhecimento.start();
+    } catch {
+      // start() pode lançar na hora (ex. já tem uma gravação pendente, ou o navegador recusa de
+      // cara) — sem isso, nenhum onerror/onend dispara e o botão fica preso em "gravando".
+      setGravandoVoz(false);
+      setResposta('Não consegui iniciar o microfone agora. Você ainda pode digitar o pedido.');
+    }
   }
 
   // `reiniciar` existe porque resetConversa() + enviarPedido() chamados em sequência (abrir com
