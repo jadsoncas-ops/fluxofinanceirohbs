@@ -5,7 +5,12 @@ import { interpretarPedido, type FluxoAssistente } from '@/lib/assistenteFluxos'
 import { consultarAssistenteIa } from '@/lib/assistenteIa';
 import { getClients } from '@/lib/storage';
 import { encontrarTipoProcesso } from '@/lib/comercial/precificacao';
+import type { TipoProcesso } from '@/lib/comercial/precificacao';
 import type { Client } from '@/lib/types';
+import {
+  criarPropostaDireta, criarEntradaDireta, criarSaidaDireta,
+  criarTrabalhoDireto, criarTarefaDireta, criarCompromissoDireto,
+} from '@/lib/cerebro/criarRegistro';
 
 function parseTelefone(raw?: unknown): { ddd: string; numero: string } | undefined {
   if (typeof raw !== 'string' || !raw.trim()) return undefined;
@@ -70,11 +75,12 @@ function linhasContextoReal(rascunho: Record<string, unknown>, clients: Client[]
 // confirma no formulário real antes de qualquer coisa ser gravada (a IA nunca salva nada sozinha,
 // só pré-preenche).
 export type RascunhoCard =
-  | { tipo: 'proposta'; clienteNome: string; clienteExistente: Client | null; tipoProcessoId: string; tipoProcessoLabel: string; prazoDias?: number; clienteTelefone?: string; clienteBairro?: string }
+  | { tipo: 'proposta'; clienteNome: string; clienteExistente: Client | null; tipoProcesso: TipoProcesso; tipoProcessoId: string; tipoProcessoLabel: string; prazoDias?: number; numeroParcelas?: number; clienteTelefone?: string; clienteBairro?: string }
   | { tipo: 'entrada'; clienteExistente: Client; descricao: string; valor: number }
   | { tipo: 'saida'; descricao: string; valor: number }
   | { tipo: 'trabalho'; clienteNome: string; clienteExistente: Client | null; objeto: string; tipoTrabalho?: string; prazoDias?: number }
-  | { tipo: 'tarefa'; titulo: string; prazoDias?: number; clienteExistente: Client | null };
+  | { tipo: 'tarefa'; titulo: string; prazoDias?: number; clienteExistente: Client | null }
+  | { tipo: 'compromisso'; titulo: string; data: string; horaInicio?: string; clienteExistente: Client | null };
 
 function analisarProposta(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
   const clienteNome = textoDados(rascunho.clienteNome) || '';
@@ -82,11 +88,22 @@ function analisarProposta(rascunho: Record<string, unknown>, clients: Client[]):
   const clienteTelefone = textoDados(rascunho.clienteTelefone);
   const clienteBairro = textoDados(rascunho.clienteBairro);
   const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
+  const numeroParcelas = numeroDados(rascunho.numeroParcelas);
   if (!clienteNome || !tipo) return null;
   const clienteExistente = buscarClientePorNome(clienteNome, clients);
   const pronto = !!clienteExistente || (!!clienteTelefone && !!clienteBairro);
   if (!pronto) return null;
-  return { tipo: 'proposta', clienteNome, clienteExistente, tipoProcessoId: tipo.id, tipoProcessoLabel: tipo.label, prazoDias, clienteTelefone, clienteBairro };
+  return { tipo: 'proposta', clienteNome, clienteExistente, tipoProcesso: tipo, tipoProcessoId: tipo.id, tipoProcessoLabel: tipo.label, prazoDias, numeroParcelas, clienteTelefone, clienteBairro };
+}
+
+function analisarCompromisso(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
+  const titulo = textoDados(rascunho.titulo);
+  const data = textoDados(rascunho.data);
+  if (!titulo || !data) return null;
+  const horaInicio = textoDados(rascunho.horaInicio);
+  const clienteNome = textoDados(rascunho.clienteNome) || textoDados(rascunho.nome);
+  const clienteExistente = clienteNome ? buscarClientePorNome(clienteNome, clients) : null;
+  return { tipo: 'compromisso', titulo, data, horaInicio, clienteExistente };
 }
 
 function analisarEntrada(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
@@ -126,7 +143,7 @@ function analisarTarefa(rascunho: Record<string, unknown>, clients: Client[]): R
 }
 
 const ANALISADORES: Record<string, (rascunho: Record<string, unknown>, clients: Client[]) => RascunhoCard | null> = {
-  proposta: analisarProposta, entrada: analisarEntrada, saida: analisarSaida, trabalho: analisarTrabalho, tarefa: analisarTarefa,
+  proposta: analisarProposta, entrada: analisarEntrada, saida: analisarSaida, trabalho: analisarTrabalho, tarefa: analisarTarefa, compromisso: analisarCompromisso,
 };
 
 interface ReconhecimentoVoz {
@@ -260,7 +277,7 @@ export function useCerebroChat(shell: ShellContext) {
     setCarregandoIa(false);
     if (respostaIa) {
       const rotas: Record<string, { rota: string; label: string }> = {
-        cliente: { rota: '/clientes', label: 'Abrir cadastro de cliente' }, proposta: { rota: '/comercial', label: 'Abrir criação de proposta' }, entrada: { rota: '/caixa', label: 'Abrir recebimento' }, saida: { rota: '/caixa', label: 'Abrir Financeiro' }, tarefa: { rota: '/tarefas', label: 'Abrir agenda do dia' }, trabalho: { rota: '/trabalhos', label: 'Abrir fluxo de trabalhos' },
+        cliente: { rota: '/clientes', label: 'Abrir cadastro de cliente' }, proposta: { rota: '/comercial', label: 'Abrir criação de proposta' }, entrada: { rota: '/caixa', label: 'Abrir recebimento' }, saida: { rota: '/caixa', label: 'Abrir Financeiro' }, tarefa: { rota: '/tarefas', label: 'Abrir agenda do dia' }, trabalho: { rota: '/trabalhos', label: 'Abrir fluxo de trabalhos' }, compromisso: { rota: '/agenda', label: 'Abrir agenda' },
       };
       // A ação fica "grudada" entre turnos (a IA às vezes não repete "acao" numa resposta de
       // acompanhamento) — só muda quando a resposta nova realmente classificar outra coisa.
@@ -299,47 +316,63 @@ export function useCerebroChat(shell: ShellContext) {
     setPedido('');
   }
 
-  /** Abre o diálogo/dado pronto do módulo certo com os dados já extraídos — nada é gravado aqui,
-   *  só pré-preenchido; `antes` deixa o host fechar um diálogo próprio antes de navegar. */
+  /** Cria o registro de verdade direto (sem abrir nenhum diálogo pra marcar caixinha) — é o
+   *  "funcionário de IA que entrega pronto": a pessoa só confere e assina na tela do módulo, onde
+   *  o item já aparece com o badge "Via Cérebro"/"Pendente de revisão". `antes` deixa o host
+   *  fechar um diálogo próprio antes de navegar. */
   function confirmarRascunho(antes?: () => void) {
     const card = rascunhoPronto;
     if (!card) return;
     antes?.();
+
+    // Limpa o rascunho acumulado depois de criar — sem isso, o clique em "Ver X" (que reusa
+    // executarProximaAcao) acharia dados "pendentes" e reabriria um diálogo de criação pré-preenchido
+    // com a mesma proposta/trabalho que acabou de ser criado.
+    function concluir(mensagem: string, rota: string, label: string) {
+      setRascunhoPronto(null);
+      setResposta(mensagem);
+      setProximaAcao({ rota, label });
+      setAcaoAtual(null);
+      setRascunho({});
+    }
+
     if (card.tipo === 'proposta') {
-      const base = { tipoProcesso: card.tipoProcessoId, prazoDias: card.prazoDias };
-      if (card.clienteExistente) {
-        navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId: card.clienteExistente.id, ...base } } });
-        return;
-      }
-      shell.openNovoCliente(
-        { nome: card.clienteNome, telefone: parseTelefone(card.clienteTelefone), bairro: card.clienteBairro },
-        (clienteId) => navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId, ...base } } }),
-      );
+      const criar = (clienteId: string) => {
+        const proposta = criarPropostaDireta({ clienteId, tipo: card.tipoProcesso, prazoDias: card.prazoDias, numeroParcelas: card.numeroParcelas });
+        concluir(`Proposta ${proposta.codigo} criada — já está pronta em Comercial, com o badge "Via Cérebro". Só revisar e enviar pro cliente.`, '/comercial', 'Ver proposta no Comercial');
+      };
+      if (card.clienteExistente) { criar(card.clienteExistente.id); return; }
+      shell.openNovoCliente({ nome: card.clienteNome, telefone: parseTelefone(card.clienteTelefone), bairro: card.clienteBairro }, criar);
       return;
     }
     if (card.tipo === 'entrada') {
-      shell.openNovoRecebimento({ clienteId: card.clienteExistente.id, valor: card.valor, descricao: card.descricao });
+      criarEntradaDireta({ clienteId: card.clienteExistente.id, descricao: card.descricao, valor: card.valor });
+      concluir(`Lançamento "${card.descricao}" (R$ ${card.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) criado em Caixa, como "A Receber".`, '/caixa', 'Ver em Caixa');
       return;
     }
     if (card.tipo === 'saida') {
-      shell.openNewTransaction({ tipo: 'Saída', valor: card.valor, descricao: card.descricao });
+      criarSaidaDireta({ descricao: card.descricao, valor: card.valor });
+      concluir(`Saída "${card.descricao}" (R$ ${card.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) registrada em Caixa.`, '/caixa', 'Ver em Caixa');
       return;
     }
     if (card.tipo === 'trabalho') {
       const prazo = card.prazoDias ? todayPlusDias(card.prazoDias) : undefined;
-      if (card.clienteExistente) {
-        shell.openNovoTrabalho({ clienteId: card.clienteExistente.id, objeto: card.objeto, tipoTrabalho: card.tipoTrabalho, prazo });
-        return;
-      }
-      shell.openNovoCliente(
-        { nome: card.clienteNome },
-        (clienteId) => shell.openNovoTrabalho({ clienteId, objeto: card.objeto, tipoTrabalho: card.tipoTrabalho, prazo }),
-      );
+      const criar = (clienteId: string) => {
+        criarTrabalhoDireto({ clienteId, objeto: card.objeto, tipoTrabalho: card.tipoTrabalho, prazo });
+        concluir(`Trabalho "${card.objeto}" criado em Trabalhos, já em Levantamento, com o badge "Via Cérebro".`, '/trabalhos', 'Ver em Trabalhos');
+      };
+      if (card.clienteExistente) { criar(card.clienteExistente.id); return; }
+      shell.openNovoCliente({ nome: card.clienteNome }, criar);
       return;
     }
     if (card.tipo === 'tarefa') {
-      shell.requestNewTask({ titulo: card.titulo, prazo: card.prazoDias ? todayPlusDias(card.prazoDias) : undefined, clienteId: card.clienteExistente?.id || undefined });
-      navigate('/tarefas');
+      criarTarefaDireta({ titulo: card.titulo, prazo: card.prazoDias ? todayPlusDias(card.prazoDias) : undefined, clienteId: card.clienteExistente?.id });
+      concluir(`Tarefa "${card.titulo}" criada.`, '/tarefas', 'Ver tarefas');
+      return;
+    }
+    if (card.tipo === 'compromisso') {
+      criarCompromissoDireto({ titulo: card.titulo, data: card.data, horaInicio: card.horaInicio, clienteId: card.clienteExistente?.id });
+      concluir(`Compromisso "${card.titulo}" marcado para ${card.data}${card.horaInicio ? ` às ${card.horaInicio}` : ''}.`, '/agenda', 'Ver agenda');
     }
   }
 
@@ -348,6 +381,9 @@ export function useCerebroChat(shell: ShellContext) {
   function executarProximaAcao(antes?: () => void) {
     if (!proximaAcao) return;
     antes?.();
+    // Sem rascunho pendente (ex.: botão "Ver X" depois de uma criação direta) — só navega, sem
+    // reabrir diálogo nenhum pré-preenchido.
+    if (Object.keys(rascunho).length === 0) { navigate(proximaAcao.rota); return; }
     if (proximaAcao.rota === '/clientes') {
       shell.openNovoCliente({
         nome: textoDados(rascunho.nome) || textoDados(rascunho.clienteNome),

@@ -24,8 +24,9 @@ Quando a ação for "proposta", além de mensagem/pergunta, extraia e devolva em
 - clienteTelefone, clienteBairro: só pergunte isso se uma linha [DADOS REAIS] disser que esse cliente não foi encontrado no cadastro
 - tipoProcesso: classifique o serviço descrito em um destes 4 ids (ou null se não reconhecer nenhum): "licenca-construcao" (levantamento e projeto até aprovar na Prefeitura), "averbacao-construcao" (averbação de construção no Cartório), "desmembramento" (desmembramento ou instituição de condomínio), "regularizacao-total" (Prefeitura + Cartório)
 - prazoDias: prazo mencionado, convertido para dias
+- numeroParcelas: em quantas parcelas o cliente vai pagar, se o usuário disse a forma de pagamento (1 = à vista/pagamento único); opcional, não insista
 - valorMencionado: valor em reais que o usuário mencionou, se mencionou — é só uma referência do que ele tem em mente; o preço final é sempre calculado pelo sistema a partir do escopo, você nunca decide nem informa um preço
-Pergunte só o próximo dado que falta pra fechar o essencial (clienteNome e tipoProcesso; prazoDias e valorMencionado são opcionais, não insista). Quando já tiver clienteNome e tipoProcesso (e, se o cliente for novo, também telefone e bairro), diga que o rascunho está pronto e pare de perguntar sobre isso.
+Pergunte só o próximo dado que falta pra fechar o essencial (clienteNome e tipoProcesso; prazoDias, numeroParcelas e valorMencionado são opcionais, não insista). Quando já tiver clienteNome e tipoProcesso (e, se o cliente for novo, também telefone e bairro), diga que o rascunho está pronto e pare de perguntar sobre isso.
 
 Quando a ação for "cliente", extraia em "dados": nome, telefone, bairro, documento (os que já foram ditos).
 
@@ -35,11 +36,13 @@ Quando a ação for "saida" (dinheiro que SAIU — o usuário pagou, gastou, uma
 
 Quando a ação for "trabalho" (um serviço técnico novo pra um cliente, fora do fluxo de proposta comercial), extraia em "dados": clienteNome, objeto (descrição curta do trabalho), tipoTrabalho (classifique em um destes, ou null se não reconhecer: "Regularização de imóvel", "Instituição de condomínio", "Convenção de condomínio", "Projeto arquitetônico", "As Built", "Vistoria", "Consultoria", "Serviço técnico"), prazoDias (opcional), valorMencionado (opcional). Pergunte só o que falta entre clienteNome e objeto.
 
-Quando a ação for "tarefa" (algo a fazer, sem ser um trabalho técnico inteiro), extraia em "dados": titulo, clienteNome (opcional), prazoDias (opcional, convertido pra dias). Pergunte só o título se ele não estiver claro.
+Quando a ação for "tarefa" (algo a fazer, sem horário marcado — "lembrar de", "preciso fazer"), extraia em "dados": titulo, clienteNome (opcional), prazoDias (opcional, convertido pra dias). Pergunte só o título se ele não estiver claro.
+
+Quando a ação for "compromisso" (reunião, visita ou ligação com DIA e HORÁRIO marcados — "marcar reunião segunda às 10h", "visita no cliente sexta de manhã"), extraia em "dados": titulo (assunto/com quem), data (calcule a data real no formato YYYY-MM-DD a partir do que o usuário disse — "hoje", "segunda-feira", "dia 15" — usando a data de hoje como referência), horaInicio (formato HH:MM, se mencionado), clienteNome (opcional). Pergunte só o que falta entre titulo e data; horário é opcional, não insista.
 
 Pare de perguntar assim que o essencial de cada ação estiver completo (veja acima o que cada uma exige) — o resto é opcional, não insista.
 
-Retorne JSON válido no formato {"mensagem": string, "pergunta": string, "acao": "cliente"|"proposta"|"entrada"|"saida"|"tarefa"|"trabalho"|null, "dados": object|null}.`;
+Retorne JSON válido no formato {"mensagem": string, "pergunta": string, "acao": "cliente"|"proposta"|"entrada"|"saida"|"tarefa"|"trabalho"|"compromisso"|null, "dados": object|null}.`;
 
 function json(data: unknown, headers: Record<string, string>, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
@@ -72,10 +75,16 @@ Deno.serve(async (request) => {
   if (!mensagem) return json({ error: 'Mensagem obrigatória.' }, headers, 400);
   const contexto = (body?.contexto || []).filter((item): item is string => typeof item === 'string').slice(-6).map((item) => ({ role: 'user', content: item.slice(0, 800) }));
 
+  // Sem isso a IA não tem como calcular "segunda-feira"/"amanhã" em data real pro "compromisso" —
+  // o relógio do servidor é a única fonte confiável de "hoje" (nunca confiar no texto do usuário pra isso).
+  const hoje = new Date();
+  const diaSemana = hoje.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'America/Bahia' });
+  const dataHojeLinha = `[DADOS REAIS] Hoje é ${diaSemana}, ${hoje.toISOString().slice(0, 10)} (horário de Brasília). Use isso pra calcular qualquer data relativa ("segunda-feira", "amanhã", "sexta que vem").`;
+
   const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: Deno.env.get('GROQ_MODEL') || 'openai/gpt-oss-120b', temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: systemPrompt }, ...contexto, { role: 'user', content: mensagem }] }),
+    body: JSON.stringify({ model: Deno.env.get('GROQ_MODEL') || 'openai/gpt-oss-120b', temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: dataHojeLinha }, ...contexto, { role: 'user', content: mensagem }] }),
   });
   if (!response.ok) return json({ error: 'Não foi possível consultar o assistente agora.' }, headers, 502);
   const payload = await response.json();

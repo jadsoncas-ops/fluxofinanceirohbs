@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import type { CerebroChat } from '@/hooks/use-cerebro-chat';
 
 const TITULO_RASCUNHO: Record<string, string> = {
-  proposta: 'Rascunho da proposta', entrada: 'Rascunho de entrada', saida: 'Rascunho de saída', trabalho: 'Rascunho de trabalho', tarefa: 'Rascunho de tarefa',
+  proposta: 'Pronto pra criar a proposta', entrada: 'Pronto pra lançar a entrada', saida: 'Pronto pra lançar a saída', trabalho: 'Pronto pra criar o trabalho', tarefa: 'Pronto pra criar a tarefa', compromisso: 'Pronto pra marcar o compromisso',
 };
 
 interface Props {
@@ -78,8 +78,13 @@ export function CerebroConversationPanel({ chat, onAntesDeAbrir, placeholder = '
                 {rascunhoPronto.clienteExistente && <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteExistente.nome}</div>}
                 {!!rascunhoPronto.prazoDias && <div className="text-[12px]"><strong>Prazo:</strong> {rascunhoPronto.prazoDias} dias</div>}
               </>}
+              {rascunhoPronto.tipo === 'compromisso' && <>
+                <div className="text-[12px]"><strong>Compromisso:</strong> {rascunhoPronto.titulo}</div>
+                <div className="text-[12px]"><strong>Quando:</strong> {rascunhoPronto.data}{rascunhoPronto.horaInicio ? ` às ${rascunhoPronto.horaInicio}` : ''}</div>
+                {rascunhoPronto.clienteExistente && <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteExistente.nome}</div>}
+              </>}
               <button onClick={() => confirmarRascunho(onAntesDeAbrir)} className="block mt-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[11.5px] font-medium">
-                Abrir pra revisar <ArrowRight className="inline w-3 h-3 ml-1" />
+                Criar agora <ArrowRight className="inline w-3 h-3 ml-1" />
               </button>
             </div>
           )}
