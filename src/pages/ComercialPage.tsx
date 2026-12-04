@@ -76,10 +76,17 @@ export default function ComercialPage() {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    const state = location.state as { abrirCriacao?: boolean; rascunhoProposta?: { clienteId?: string | null; tipoProcesso?: string; prazoDias?: number } } | null;
+    const state = location.state as { abrirCriacao?: boolean; rascunhoProposta?: { clienteId?: string | null; tipoProcesso?: string; prazoDias?: number }; abrirPropostaId?: string } | null;
     if (state?.abrirCriacao) {
       setRascunhoProposta(state.rascunhoProposta ?? null);
       setNovaPropostaOpen(true);
+      navigate(location.pathname, { replace: true, state: null });
+      return;
+    }
+    // Proposta criada direto pelo Cérebro HBS (sem passar pelo formulário) — abre aqui mesmo a
+    // tela de revisão de verdade (confere, edita se precisar, aprova) em vez de só uma mensagem.
+    if (state?.abrirPropostaId) {
+      setPropostaAberta(state.abrirPropostaId);
       navigate(location.pathname, { replace: true, state: null });
     }
   }, [location.pathname, location.state, navigate]);

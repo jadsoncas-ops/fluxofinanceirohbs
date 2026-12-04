@@ -90,9 +90,10 @@ function analisarProposta(rascunho: Record<string, unknown>, clients: Client[]):
   const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
   const numeroParcelas = numeroDados(rascunho.numeroParcelas);
   if (!clienteNome || !tipo) return null;
+  // Telefone/bairro são só um extra pro cadastro do cliente, nunca obrigatórios pra criar a
+  // proposta (nome é o único campo obrigatório de Client) — exigi-los aqui travava o fluxo
+  // automático pra cliente novo sem motivo real, caindo de volta pro cadastro manual avulso.
   const clienteExistente = buscarClientePorNome(clienteNome, clients);
-  const pronto = !!clienteExistente || (!!clienteTelefone && !!clienteBairro);
-  if (!pronto) return null;
   return { tipo: 'proposta', clienteNome, clienteExistente, tipoProcesso: tipo, tipoProcessoId: tipo.id, tipoProcessoLabel: tipo.label, prazoDias, numeroParcelas, clienteTelefone, clienteBairro };
 }
 
@@ -339,27 +340,43 @@ export function useCerebroChat(shell: ShellContext) {
     if (card.tipo === 'proposta') {
       const criar = (clienteId: string) => {
         const proposta = criarPropostaDireta({ clienteId, tipo: card.tipoProcesso, prazoDias: card.prazoDias, numeroParcelas: card.numeroParcelas });
-        concluir(`Proposta ${proposta.codigo} criada — já está pronta em Comercial, com o badge "Via Cérebro". Só revisar e enviar pro cliente.`, '/comercial', 'Ver proposta no Comercial');
+        setRascunhoPronto(null);
+        setResposta(`Proposta ${proposta.codigo} criada e já calculada. Confere os dados, edita o que precisar e aprova quando quiser.`);
+        setAcaoAtual(null);
+        setRascunho({});
+        navigate('/comercial', { state: { abrirPropostaId: proposta.id } });
       };
       if (card.clienteExistente) { criar(card.clienteExistente.id); return; }
       shell.openNovoCliente({ nome: card.clienteNome, telefone: parseTelefone(card.clienteTelefone), bairro: card.clienteBairro }, criar);
       return;
     }
     if (card.tipo === 'entrada') {
-      criarEntradaDireta({ clienteId: card.clienteExistente.id, descricao: card.descricao, valor: card.valor });
-      concluir(`Lançamento "${card.descricao}" (R$ ${card.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) criado em Caixa, como "A Receber".`, '/caixa', 'Ver em Caixa');
+      const tx = criarEntradaDireta({ clienteId: card.clienteExistente.id, descricao: card.descricao, valor: card.valor });
+      setRascunhoPronto(null);
+      setResposta(`Lançamento "${card.descricao}" criado em Caixa, como "A Receber". Confere e edita se precisar.`);
+      setAcaoAtual(null);
+      setRascunho({});
+      shell.openEditTransaction(tx);
       return;
     }
     if (card.tipo === 'saida') {
-      criarSaidaDireta({ descricao: card.descricao, valor: card.valor });
-      concluir(`Saída "${card.descricao}" (R$ ${card.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) registrada em Caixa.`, '/caixa', 'Ver em Caixa');
+      const tx = criarSaidaDireta({ descricao: card.descricao, valor: card.valor });
+      setRascunhoPronto(null);
+      setResposta(`Saída "${card.descricao}" registrada em Caixa. Confere e edita se precisar.`);
+      setAcaoAtual(null);
+      setRascunho({});
+      shell.openEditTransaction(tx);
       return;
     }
     if (card.tipo === 'trabalho') {
       const prazo = card.prazoDias ? todayPlusDias(card.prazoDias) : undefined;
       const criar = (clienteId: string) => {
-        criarTrabalhoDireto({ clienteId, objeto: card.objeto, tipoTrabalho: card.tipoTrabalho, prazo });
-        concluir(`Trabalho "${card.objeto}" criado em Trabalhos, já em Levantamento, com o badge "Via Cérebro".`, '/trabalhos', 'Ver em Trabalhos');
+        const trabalho = criarTrabalhoDireto({ clienteId, objeto: card.objeto, tipoTrabalho: card.tipoTrabalho, prazo });
+        setRascunhoPronto(null);
+        setResposta(`Trabalho "${card.objeto}" criado em Trabalhos, já em Levantamento. Confere os dados na tela dele.`);
+        setAcaoAtual(null);
+        setRascunho({});
+        navigate(`/trabalhos/${trabalho.id}`);
       };
       if (card.clienteExistente) { criar(card.clienteExistente.id); return; }
       shell.openNovoCliente({ nome: card.clienteNome }, criar);
