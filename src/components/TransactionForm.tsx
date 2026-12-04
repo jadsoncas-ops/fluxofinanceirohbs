@@ -42,13 +42,16 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
       setClienteId(editItem.clienteId || '');
       setProcessId(editItem.processId || '');
     } else {
-      setTipo(editItem?.tipo || 'Saída');
-      setCategoria('');
-      setDescricao('');
-      setValor('');
-      setData(new Date().toISOString().slice(0, 10));
+      // Sem editItem.id: pode ser um rascunho do Cérebro (AssistenteHbs) com valor/descrição/categoria
+      // já extraídos do pedido em texto livre — o usuário ainda revisa e confirma tudo antes de salvar.
+      const seed = editItem as Partial<Transaction> | null;
+      setTipo(seed?.tipo || 'Saída');
+      setCategoria(seed?.categoria || '');
+      setDescricao(seed?.descricao || '');
+      setValor(seed?.valor != null ? String(seed.valor) : '');
+      setData(seed?.data || new Date().toISOString().slice(0, 10));
       setStatus('Concluído');
-      setClienteId('');
+      setClienteId(seed?.clienteId || '');
       setProcessId('');
     }
   }, [editItem, open]);

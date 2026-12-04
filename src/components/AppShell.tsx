@@ -33,15 +33,15 @@ export interface ShellContext {
   monthTransactions: Transaction[];
   refreshKey: number;
   refresh: () => void;
-  openNewTransaction: (opts?: { tipo?: TransactionType }) => void;
+  openNewTransaction: (opts?: { tipo?: TransactionType; valor?: number; descricao?: string; categoria?: string; data?: string; clienteId?: string }) => void;
   openEditTransaction: (tx: Transaction) => void;
   openCompleteTransaction: (tx: Transaction) => void;
-  openNovoRecebimento: () => void;
-  openNovoTrabalho: () => void;
+  openNovoRecebimento: (seed?: { clienteId?: string; valor?: number; descricao?: string }) => void;
+  openNovoTrabalho: (seed?: { clienteId?: string; objeto?: string; tipoTrabalho?: string; prazo?: string }) => void;
   openNovoCliente: (inicial?: { nome?: string; documento?: string; telefone?: { ddd: string; numero: string }; bairro?: string }, aposCriar?: (clienteId: string) => void) => void;
   pendingNewTask: Partial<Task> | null;
   consumePendingNewTask: () => void;
-  requestNewTask: () => void;
+  requestNewTask: (seed?: Partial<Task>) => void;
 }
 
 function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: number) {
@@ -97,8 +97,12 @@ export function AppShell() {
   // (ex.: proposta), este callback decide o que acontece depois em vez do padrão "abre Novo Trabalho".
   const clienteFormAposCriarRef = useRef<((clienteId: string) => void) | null>(null);
   const [recebimentoOpen, setRecebimentoOpen] = useState(false);
+  const [recebimentoSeed, setRecebimentoSeed] = useState<{ clienteId?: string; valor?: number; descricao?: string }>({});
   const [novoTrabalhoOpen, setNovoTrabalhoOpen] = useState(false);
   const [novoTrabalhoClienteId, setNovoTrabalhoClienteId] = useState<string | undefined>(undefined);
+  // Rascunho guiado pelo Cérebro (AssistenteHbs) pro Novo Trabalho — objeto/tipo/prazo já extraídos
+  // do pedido em texto livre, igual ao clienteId que já existia antes disso.
+  const [novoTrabalhoSeed, setNovoTrabalhoSeed] = useState<{ objeto?: string; tipoTrabalho?: string; prazo?: string }>({});
   // NovoTrabalhoDiretoDialog chama onCreated() e depois onClose() na mesma sequência síncrona ao
   // salvar — como setState não atualiza a closure na hora, o onClose subsequente pegaria o
   // clienteId ainda "velho" e navegaria de volta pro cliente, sobrescrevendo a navegação pro
@@ -218,8 +222,8 @@ export function AppShell() {
     };
   }, [attentionItems, documentosEmProducao]);
 
-  function openNewTransaction(opts?: { tipo?: TransactionType }) {
-    setEditItem(opts?.tipo ? ({ tipo: opts.tipo } as any) : null);
+  function openNewTransaction(opts?: { tipo?: TransactionType; valor?: number; descricao?: string; categoria?: string; data?: string; clienteId?: string }) {
+    setEditItem(opts ? ({ tipo: opts.tipo || 'Saída', valor: opts.valor, descricao: opts.descricao, categoria: opts.categoria, data: opts.data, clienteId: opts.clienteId } as any) : null);
     setFormOpen(true);
   }
 
@@ -241,12 +245,12 @@ export function AppShell() {
     refreshKey: txKey, refresh,
     openNewTransaction, openEditTransaction,
     openCompleteTransaction: setCompleteItem,
-    openNovoRecebimento: () => setRecebimentoOpen(true),
-    openNovoTrabalho: () => { setNovoTrabalhoClienteId(undefined); setNovoTrabalhoOpen(true); },
+    openNovoRecebimento: (seed) => { setRecebimentoSeed(seed || {}); setRecebimentoOpen(true); },
+    openNovoTrabalho: (seed) => { setNovoTrabalhoClienteId(seed?.clienteId); setNovoTrabalhoSeed({ objeto: seed?.objeto, tipoTrabalho: seed?.tipoTrabalho, prazo: seed?.prazo }); setNovoTrabalhoOpen(true); },
     openNovoCliente: (inicial, aposCriar) => { setClientFormInicial(inicial); clienteFormAposCriarRef.current = aposCriar ?? null; setClientFormOpen(true); },
     pendingNewTask,
     consumePendingNewTask: () => setPendingNewTask(null),
-    requestNewTask: () => setPendingNewTask({}),
+    requestNewTask: (seed) => setPendingNewTask(seed || {}),
   };
 
   return (
@@ -302,7 +306,7 @@ export function AppShell() {
 
           <NovoDropdown
             onNewClient={() => setClientFormOpen(true)}
-            onNewTrabalho={() => { setNovoTrabalhoClienteId(undefined); setNovoTrabalhoOpen(true); }}
+            onNewTrabalho={() => { setNovoTrabalhoClienteId(undefined); setNovoTrabalhoSeed({}); setNovoTrabalhoOpen(true); }}
             onNewProposta={() => navigate('/comercial')}
             onNewDocumento={() => navigate('/producao')}
             onNewReceita={() => setRecebimentoOpen(true)}
@@ -391,18 +395,29 @@ export function AppShell() {
           }
           // Cliente novo: continua direto pro Trabalho dele em vez de largar na ficha vazia —
           // cancelar o Trabalho ainda leva pra ficha do cliente, então não é um beco sem saída.
-          if (client) { setNovoTrabalhoClienteId(client.id); setNovoTrabalhoOpen(true); }
+          if (client) { setNovoTrabalhoClienteId(client.id); setNovoTrabalhoSeed({}); setNovoTrabalhoOpen(true); }
         }}
       />
-      <NovoRecebimentoDialog open={recebimentoOpen} onClose={() => setRecebimentoOpen(false)} onCreated={refresh} />
+      <NovoRecebimentoDialog
+        open={recebimentoOpen}
+        onClose={() => { setRecebimentoOpen(false); setRecebimentoSeed({}); }}
+        onCreated={refresh}
+        clienteIdInicial={recebimentoSeed.clienteId}
+        valorInicial={recebimentoSeed.valor}
+        descricaoInicial={recebimentoSeed.descricao}
+      />
       <NovoTrabalhoDiretoDialog
         open={novoTrabalhoOpen}
         clienteIdInicial={novoTrabalhoClienteId}
+        objetoInicial={novoTrabalhoSeed.objeto}
+        tipoTrabalhoInicial={novoTrabalhoSeed.tipoTrabalho}
+        prazoInicial={novoTrabalhoSeed.prazo}
         onClose={() => {
           setNovoTrabalhoOpen(false);
           if (!trabalhoRecemCriadoRef.current && novoTrabalhoClienteId) navigate(`/clientes/${novoTrabalhoClienteId}`);
           trabalhoRecemCriadoRef.current = false;
           setNovoTrabalhoClienteId(undefined);
+          setNovoTrabalhoSeed({});
         }}
         onCreated={(id) => {
           trabalhoRecemCriadoRef.current = true;

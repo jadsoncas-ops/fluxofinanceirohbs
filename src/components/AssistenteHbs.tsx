@@ -8,6 +8,7 @@ import { interpretarPedido, type FluxoAssistente } from '@/lib/assistenteFluxos'
 import { consultarAssistenteIa } from '@/lib/assistenteIa';
 import { getClients } from '@/lib/storage';
 import { TIPOS_PROCESSO } from '@/lib/comercial/precificacao';
+import { TIPOS_TRABALHO } from '@/components/trabalhos/NovoTrabalhoDiretoDialog';
 import type { Client } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -16,6 +17,16 @@ function parseTelefone(raw?: unknown): { ddd: string; numero: string } | undefin
   const digitos = raw.replace(/\D/g, '');
   if (!digitos) return undefined;
   return digitos.length > 9 ? { ddd: digitos.slice(0, 2), numero: digitos.slice(2) } : { ddd: '', numero: digitos };
+}
+
+function todayPlusDias(dias: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+function numeroDados(valor: unknown): number | undefined {
+  return typeof valor === 'number' && Number.isFinite(valor) && valor > 0 ? valor : undefined;
 }
 
 function textoDados(valor: unknown): string | undefined {
@@ -60,29 +71,69 @@ function linhasContextoReal(rascunho: Record<string, unknown>, clients: Client[]
   return linhas;
 }
 
-interface RascunhoPropostaAnalise {
-  pronto: boolean;
-  clienteNome: string;
-  clienteExistente: Client | null;
-  tipoProcessoId: string;
-  tipoProcessoLabel: string;
-  prazoDias?: number;
-  clienteTelefone?: string;
-  clienteBairro?: string;
-}
+// Cada ação guiada vira um rascunho pronto só quando tem o essencial — o usuário sempre revisa e
+// confirma no formulário real antes de qualquer coisa ser gravada (igual à proposta: a IA nunca
+// salva nada sozinha, só pré-preenche).
+type RascunhoCard =
+  | { tipo: 'proposta'; clienteNome: string; clienteExistente: Client | null; tipoProcessoId: string; tipoProcessoLabel: string; prazoDias?: number; clienteTelefone?: string; clienteBairro?: string }
+  | { tipo: 'entrada'; clienteExistente: Client; descricao: string; valor: number }
+  | { tipo: 'saida'; descricao: string; valor: number }
+  | { tipo: 'trabalho'; clienteNome: string; clienteExistente: Client | null; objeto: string; tipoTrabalho?: string; prazoDias?: number }
+  | { tipo: 'tarefa'; titulo: string; prazoDias?: number; clienteExistente: Client | null };
 
-function analisarRascunhoProposta(rascunho: Record<string, unknown>, clients: Client[]): RascunhoPropostaAnalise {
+function analisarProposta(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
   const clienteNome = textoDados(rascunho.clienteNome) || '';
   const tipoProcessoId = textoDados(rascunho.tipoProcesso) || '';
   const tipo = TIPOS_PROCESSO.find(t => t.id === tipoProcessoId);
   const clienteTelefone = textoDados(rascunho.clienteTelefone);
   const clienteBairro = textoDados(rascunho.clienteBairro);
   const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
-  if (!clienteNome || !tipo) return { pronto: false, clienteNome, clienteExistente: null, tipoProcessoId, tipoProcessoLabel: tipo?.label || '', prazoDias, clienteTelefone, clienteBairro };
+  if (!clienteNome || !tipo) return null;
   const clienteExistente = buscarClientePorNome(clienteNome, clients);
   const pronto = !!clienteExistente || (!!clienteTelefone && !!clienteBairro);
-  return { pronto, clienteNome, clienteExistente, tipoProcessoId, tipoProcessoLabel: tipo.label, prazoDias, clienteTelefone, clienteBairro };
+  if (!pronto) return null;
+  return { tipo: 'proposta', clienteNome, clienteExistente, tipoProcessoId, tipoProcessoLabel: tipo.label, prazoDias, clienteTelefone, clienteBairro };
 }
+
+function analisarEntrada(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
+  const clienteNome = textoDados(rascunho.clienteNome) || textoDados(rascunho.nome);
+  const descricao = textoDados(rascunho.descricao);
+  const valor = numeroDados(rascunho.valorMencionado);
+  if (!clienteNome || !descricao || !valor) return null;
+  const clienteExistente = buscarClientePorNome(clienteNome, clients);
+  if (!clienteExistente) return null;
+  return { tipo: 'entrada', clienteExistente, descricao, valor };
+}
+
+function analisarSaida(rascunho: Record<string, unknown>): RascunhoCard | null {
+  const descricao = textoDados(rascunho.descricao);
+  const valor = numeroDados(rascunho.valorMencionado);
+  if (!descricao || !valor) return null;
+  return { tipo: 'saida', descricao, valor };
+}
+
+function analisarTrabalho(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
+  const clienteNome = textoDados(rascunho.clienteNome) || textoDados(rascunho.nome);
+  const objeto = textoDados(rascunho.objeto) || textoDados(rascunho.descricao);
+  if (!clienteNome || !objeto) return null;
+  const clienteExistente = buscarClientePorNome(clienteNome, clients);
+  const tipoTrabalho = textoDados(rascunho.tipoTrabalho);
+  const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
+  return { tipo: 'trabalho', clienteNome, clienteExistente, objeto, tipoTrabalho, prazoDias };
+}
+
+function analisarTarefa(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
+  const titulo = textoDados(rascunho.titulo);
+  if (!titulo) return null;
+  const clienteNome = textoDados(rascunho.clienteNome) || textoDados(rascunho.nome);
+  const clienteExistente = clienteNome ? buscarClientePorNome(clienteNome, clients) : null;
+  const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
+  return { tipo: 'tarefa', titulo, prazoDias, clienteExistente };
+}
+
+const ANALISADORES: Record<string, (rascunho: Record<string, unknown>, clients: Client[]) => RascunhoCard | null> = {
+  proposta: analisarProposta, entrada: analisarEntrada, saida: analisarSaida, trabalho: analisarTrabalho, tarefa: analisarTarefa,
+};
 
 interface ReconhecimentoVoz {
   lang: string;
@@ -116,7 +167,7 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
   const [acaoAtual, setAcaoAtual] = useState<string | null>(null);
   const [rascunho, setRascunho] = useState<Record<string, unknown>>({});
   const [historicoIa, setHistoricoIa] = useState<string[]>([]);
-  const [rascunhoPronto, setRascunhoPronto] = useState<RascunhoPropostaAnalise | null>(null);
+  const [rascunhoPronto, setRascunhoPronto] = useState<RascunhoCard | null>(null);
   const [mostrarGuia, setMostrarGuia] = useState(false);
   const [carregandoIa, setCarregandoIa] = useState(false);
   const [gravandoVoz, setGravandoVoz] = useState(false);
@@ -201,12 +252,13 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
       setAcaoAtual(acao);
       setRascunho(novoRascunho);
 
-      if (acao === 'proposta') {
-        const analise = analisarRascunhoProposta(novoRascunho, clients);
-        setRascunhoPronto(analise.pronto ? analise : null);
-        setResposta(analise.pronto ? 'Já tenho o essencial — dá uma olhada no rascunho antes de eu abrir pra você revisar.' : respostaIa.mensagem);
-        setPerguntaGuia(analise.pronto ? '' : (respostaIa.pergunta || ''));
-        setProximaAcao(rotas.proposta);
+      const analisador = acao ? ANALISADORES[acao] : undefined;
+      if (analisador) {
+        const card = analisador(novoRascunho, clients);
+        setRascunhoPronto(card);
+        setResposta(card ? 'Já tenho o essencial — dá uma olhada no rascunho antes de eu abrir pra você revisar.' : respostaIa.mensagem);
+        setPerguntaGuia(card ? '' : (respostaIa.pergunta || ''));
+        setProximaAcao(rotas[acao!]);
         setPedido('');
         return;
       }
@@ -229,18 +281,46 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
     setRascunhoPronto(null);
     setPedido('');
   }
-  function confirmarRascunhoProposta() {
-    if (!rascunhoPronto) return;
-    const base = { tipoProcesso: rascunhoPronto.tipoProcessoId, prazoDias: rascunhoPronto.prazoDias };
+  function confirmarRascunho() {
+    const card = rascunhoPronto;
+    if (!card) return;
     setOpen(false);
-    if (rascunhoPronto.clienteExistente) {
-      navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId: rascunhoPronto.clienteExistente.id, ...base } } });
+    if (card.tipo === 'proposta') {
+      const base = { tipoProcesso: card.tipoProcessoId, prazoDias: card.prazoDias };
+      if (card.clienteExistente) {
+        navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId: card.clienteExistente.id, ...base } } });
+        return;
+      }
+      shell.openNovoCliente(
+        { nome: card.clienteNome, telefone: parseTelefone(card.clienteTelefone), bairro: card.clienteBairro },
+        (clienteId) => navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId, ...base } } }),
+      );
       return;
     }
-    shell.openNovoCliente(
-      { nome: rascunhoPronto.clienteNome, telefone: parseTelefone(rascunhoPronto.clienteTelefone), bairro: rascunhoPronto.clienteBairro },
-      (clienteId) => navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId, ...base } } }),
-    );
+    if (card.tipo === 'entrada') {
+      shell.openNovoRecebimento({ clienteId: card.clienteExistente.id, valor: card.valor, descricao: card.descricao });
+      return;
+    }
+    if (card.tipo === 'saida') {
+      shell.openNewTransaction({ tipo: 'Saída', valor: card.valor, descricao: card.descricao });
+      return;
+    }
+    if (card.tipo === 'trabalho') {
+      const prazo = card.prazoDias ? todayPlusDias(card.prazoDias) : undefined;
+      if (card.clienteExistente) {
+        shell.openNovoTrabalho({ clienteId: card.clienteExistente.id, objeto: card.objeto, tipoTrabalho: card.tipoTrabalho, prazo });
+        return;
+      }
+      shell.openNovoCliente(
+        { nome: card.clienteNome },
+        (clienteId) => shell.openNovoTrabalho({ clienteId, objeto: card.objeto, tipoTrabalho: card.tipoTrabalho, prazo }),
+      );
+      return;
+    }
+    if (card.tipo === 'tarefa') {
+      shell.requestNewTask({ titulo: card.titulo, prazo: card.prazoDias ? todayPlusDias(card.prazoDias) : undefined, clienteId: card.clienteExistente?.id || undefined });
+      navigate('/tarefas');
+    }
   }
   return (
     <Dialog open={open} onOpenChange={v => { if (v) { setAcaoAtual(null); setRascunho({}); setHistoricoIa([]); setRascunhoPronto(null); } setOpen(v); }}>
@@ -263,11 +343,34 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
             {perguntaGuia && <div className="mt-3 rounded-lg bg-card border border-border p-2.5 text-[12px] font-medium">{perguntaGuia}</div>}
             {rascunhoPronto && (
               <div className="mt-3 rounded-lg bg-card border border-accent/30 p-3 space-y-1">
-                <div className="text-[10px] uppercase tracking-wide font-semibold text-accent">Rascunho da proposta</div>
-                <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteNome}{!rascunhoPronto.clienteExistente && ' (cadastro novo)'}</div>
-                <div className="text-[12px]"><strong>Serviço:</strong> {rascunhoPronto.tipoProcessoLabel}</div>
-                {!!rascunhoPronto.prazoDias && <div className="text-[12px]"><strong>Prazo:</strong> {rascunhoPronto.prazoDias} dias</div>}
-                <button onClick={confirmarRascunhoProposta} className="block mt-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[11.5px] font-medium">Abrir proposta pra revisar <ArrowRight className="inline w-3 h-3 ml-1" /></button>
+                <div className="text-[10px] uppercase tracking-wide font-semibold text-accent">
+                  {{ proposta: 'Rascunho da proposta', entrada: 'Rascunho de entrada', saida: 'Rascunho de saída', trabalho: 'Rascunho de trabalho', tarefa: 'Rascunho de tarefa' }[rascunhoPronto.tipo]}
+                </div>
+                {rascunhoPronto.tipo === 'proposta' && <>
+                  <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteNome}{!rascunhoPronto.clienteExistente && ' (cadastro novo)'}</div>
+                  <div className="text-[12px]"><strong>Serviço:</strong> {rascunhoPronto.tipoProcessoLabel}</div>
+                  {!!rascunhoPronto.prazoDias && <div className="text-[12px]"><strong>Prazo:</strong> {rascunhoPronto.prazoDias} dias</div>}
+                </>}
+                {rascunhoPronto.tipo === 'entrada' && <>
+                  <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteExistente.nome}</div>
+                  <div className="text-[12px]"><strong>Descrição:</strong> {rascunhoPronto.descricao}</div>
+                  <div className="text-[12px]"><strong>Valor:</strong> R$ {rascunhoPronto.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                </>}
+                {rascunhoPronto.tipo === 'saida' && <>
+                  <div className="text-[12px]"><strong>Descrição:</strong> {rascunhoPronto.descricao}</div>
+                  <div className="text-[12px]"><strong>Valor:</strong> R$ {rascunhoPronto.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                </>}
+                {rascunhoPronto.tipo === 'trabalho' && <>
+                  <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteNome}{!rascunhoPronto.clienteExistente && ' (cadastro novo)'}</div>
+                  <div className="text-[12px]"><strong>Trabalho:</strong> {rascunhoPronto.objeto}</div>
+                  {!!rascunhoPronto.prazoDias && <div className="text-[12px]"><strong>Prazo:</strong> {rascunhoPronto.prazoDias} dias</div>}
+                </>}
+                {rascunhoPronto.tipo === 'tarefa' && <>
+                  <div className="text-[12px]"><strong>Tarefa:</strong> {rascunhoPronto.titulo}</div>
+                  {rascunhoPronto.clienteExistente && <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteExistente.nome}</div>}
+                  {!!rascunhoPronto.prazoDias && <div className="text-[12px]"><strong>Prazo:</strong> {rascunhoPronto.prazoDias} dias</div>}
+                </>}
+                <button onClick={confirmarRascunho} className="block mt-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[11.5px] font-medium">Abrir pra revisar <ArrowRight className="inline w-3 h-3 ml-1" /></button>
               </div>
             )}
             {!rascunhoPronto && proximaAcao && <button onClick={() => {
@@ -310,7 +413,7 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
           </div>)}
         </div>}
         </div>
-        <div className="rounded-xl bg-surface-2 p-3 text-[11.5px] text-mute-2 flex items-start gap-2"><Sparkles className="w-4 h-4 text-accent flex-none" /> Para proposta, o Cérebro já cruza com os clientes reais, guia o cadastro se for alguém novo e te entrega um rascunho pronto. Pra cadastro, entrada, saída, tarefa ou trabalho, ele abre o formulário certo pra você revisar — sempre com sua confirmação antes de gravar qualquer dado.</div>
+        <div className="rounded-xl bg-surface-2 p-3 text-[11.5px] text-mute-2 flex items-start gap-2"><Sparkles className="w-4 h-4 text-accent flex-none" /> Para proposta, entrada, saída, trabalho ou tarefa, o Cérebro já cruza com os clientes reais, guia o cadastro se for alguém novo e te entrega um rascunho pronto pra revisar. Nada é gravado sem a sua confirmação final no formulário.</div>
       </DialogContent>
     </Dialog>
   );

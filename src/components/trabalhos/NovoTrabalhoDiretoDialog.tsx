@@ -19,7 +19,7 @@ interface RepasseInput {
   valor: string;
 }
 
-const TIPOS_TRABALHO = [
+export const TIPOS_TRABALHO = [
   'Regularização de imóvel', 'Instituição de condomínio', 'Convenção de condomínio',
   'Projeto arquitetônico', 'As Built', 'Vistoria', 'Consultoria', 'Serviço técnico',
 ];
@@ -38,9 +38,14 @@ interface Props {
   trabalho?: Process;
   /** Pré-seleciona o cliente ao criar (ex.: logo após cadastrar um cliente novo). Ignorado ao editar. */
   clienteIdInicial?: string;
+  /** Rascunho guiado pelo Cérebro (AssistenteHbs) — objeto/tipo/prazo já extraídos do pedido em
+   *  texto livre. Ignorados ao editar, igual a clienteIdInicial. */
+  objetoInicial?: string;
+  tipoTrabalhoInicial?: string;
+  prazoInicial?: string;
 }
 
-export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, clienteIdInicial }: Props) {
+export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, clienteIdInicial, objetoInicial, tipoTrabalhoInicial, prazoInicial }: Props) {
   const clients = getClients();
   const partners = getPartners();
   const editando = !!trabalho;
@@ -63,11 +68,14 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
       setValorContrato(trabalho.valorContrato != null ? String(trabalho.valorContrato) : '');
       setPrazo(trabalho.prazo || '');
     } else {
-      setClienteId(clienteIdInicial || ''); setObjeto(''); setTipoTrabalho(TIPOS_TRABALHO[0]); setEndereco(''); setValorContrato(''); setPrazo('');
+      setClienteId(clienteIdInicial || '');
+      setObjeto(objetoInicial || '');
+      setTipoTrabalho(tipoTrabalhoInicial && TIPOS_TRABALHO.includes(tipoTrabalhoInicial) ? tipoTrabalhoInicial : TIPOS_TRABALHO[0]);
+      setEndereco(''); setValorContrato(''); setPrazo(prazoInicial || '');
     }
     setUsarEnderecoCliente(false);
     setRepasses([]);
-  }, [open, trabalho, clienteIdInicial]);
+  }, [open, trabalho, clienteIdInicial, objetoInicial, tipoTrabalhoInicial, prazoInicial]);
 
   const clienteSelecionado = clients.find(c => c.id === clienteId);
   const enderecoCliente = enderecoDoCliente(clienteSelecionado);

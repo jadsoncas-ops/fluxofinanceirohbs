@@ -29,6 +29,16 @@ Pergunte só o próximo dado que falta pra fechar o essencial (clienteNome e tip
 
 Quando a ação for "cliente", extraia em "dados": nome, telefone, bairro, documento (os que já foram ditos).
 
+Quando a ação for "entrada" (dinheiro que ENTROU ou vai entrar — o usuário recebeu, foi pago, "entrou", de um cliente já cadastrado), extraia em "dados": clienteNome, descricao (do que se trata), valorMencionado (número, sem "R$"), prazoDias (quando vence, convertido pra dias; opcional). Pergunte só o que falta entre clienteNome, descricao e valorMencionado.
+
+Quando a ação for "saida" (dinheiro que SAIU — o usuário pagou, gastou, uma despesa do escritório, sem vínculo com cliente), extraia em "dados": descricao, valorMencionado (número). Pergunte só o que falta entre os dois. "Eu paguei/gastei X" é sempre "saida", nunca "entrada".
+
+Quando a ação for "trabalho" (um serviço técnico novo pra um cliente, fora do fluxo de proposta comercial), extraia em "dados": clienteNome, objeto (descrição curta do trabalho), tipoTrabalho (classifique em um destes, ou null se não reconhecer: "Regularização de imóvel", "Instituição de condomínio", "Convenção de condomínio", "Projeto arquitetônico", "As Built", "Vistoria", "Consultoria", "Serviço técnico"), prazoDias (opcional), valorMencionado (opcional). Pergunte só o que falta entre clienteNome e objeto.
+
+Quando a ação for "tarefa" (algo a fazer, sem ser um trabalho técnico inteiro), extraia em "dados": titulo, clienteNome (opcional), prazoDias (opcional, convertido pra dias). Pergunte só o título se ele não estiver claro.
+
+Pare de perguntar assim que o essencial de cada ação estiver completo (veja acima o que cada uma exige) — o resto é opcional, não insista.
+
 Retorne JSON válido no formato {"mensagem": string, "pergunta": string, "acao": "cliente"|"proposta"|"entrada"|"saida"|"tarefa"|"trabalho"|null, "dados": object|null}.`;
 
 function json(data: unknown, headers: Record<string, string>, status = 200) {
