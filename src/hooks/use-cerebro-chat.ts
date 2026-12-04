@@ -4,7 +4,7 @@ import type { ShellContext } from '@/components/AppShell';
 import { interpretarPedido, type FluxoAssistente } from '@/lib/assistenteFluxos';
 import { consultarAssistenteIa } from '@/lib/assistenteIa';
 import { getClients } from '@/lib/storage';
-import { TIPOS_PROCESSO } from '@/lib/comercial/precificacao';
+import { encontrarTipoProcesso } from '@/lib/comercial/precificacao';
 import type { Client } from '@/lib/types';
 
 function parseTelefone(raw?: unknown): { ddd: string; numero: string } | undefined {
@@ -78,8 +78,7 @@ export type RascunhoCard =
 
 function analisarProposta(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
   const clienteNome = textoDados(rascunho.clienteNome) || '';
-  const tipoProcessoId = textoDados(rascunho.tipoProcesso) || '';
-  const tipo = TIPOS_PROCESSO.find(t => t.id === tipoProcessoId);
+  const tipo = encontrarTipoProcesso(textoDados(rascunho.tipoProcesso));
   const clienteTelefone = textoDados(rascunho.clienteTelefone);
   const clienteBairro = textoDados(rascunho.clienteBairro);
   const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
@@ -87,7 +86,7 @@ function analisarProposta(rascunho: Record<string, unknown>, clients: Client[]):
   const clienteExistente = buscarClientePorNome(clienteNome, clients);
   const pronto = !!clienteExistente || (!!clienteTelefone && !!clienteBairro);
   if (!pronto) return null;
-  return { tipo: 'proposta', clienteNome, clienteExistente, tipoProcessoId, tipoProcessoLabel: tipo.label, prazoDias, clienteTelefone, clienteBairro };
+  return { tipo: 'proposta', clienteNome, clienteExistente, tipoProcessoId: tipo.id, tipoProcessoLabel: tipo.label, prazoDias, clienteTelefone, clienteBairro };
 }
 
 function analisarEntrada(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
@@ -344,6 +343,19 @@ export function useCerebroChat(shell: ShellContext) {
       return;
     }
     if (proximaAcao.rota === '/tarefas') { shell.requestNewTask(); navigate('/tarefas'); return; }
+    if (proximaAcao.rota === '/comercial') {
+      // Ainda não tem o essencial pra virar rascunho pronto (ex. cliente novo sem telefone/bairro),
+      // mas o que já foi extraído (nome, tipo de processo, prazo) não precisa se perder — o diálogo
+      // de proposta abre pré-preenchido com o que der, e a pessoa completa o resto.
+      const clienteNome = textoDados(rascunho.clienteNome);
+      const tipo = encontrarTipoProcesso(textoDados(rascunho.tipoProcesso));
+      const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
+      if (clienteNome || tipo) {
+        const clienteExistente = clienteNome ? buscarClientePorNome(clienteNome, getClients()) : null;
+        navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId: clienteExistente?.id, tipoProcesso: tipo?.id, prazoDias } } });
+        return;
+      }
+    }
     navigate(proximaAcao.rota, { state: { abrirCriacao: true, respostas: respostasFluxo } });
   }
 

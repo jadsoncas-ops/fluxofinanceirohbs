@@ -34,6 +34,7 @@ export function aprovarPropostaEGerarContrato(proposta: Proposta): Contrato {
     parcelas: [],
     status: 'Ativo',
     assinadoEm: Date.now(),
+    origem: proposta.origem,
     createdAt: Date.now(),
     updatedAt: Date.now(),
   };

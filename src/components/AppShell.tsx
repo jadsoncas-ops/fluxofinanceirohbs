@@ -8,19 +8,21 @@ import { NovoTrabalhoDiretoDialog } from '@/components/trabalhos/NovoTrabalhoDir
 import { ClientMigrationModal } from '@/components/ClientMigrationModal';
 import { ClientForm } from '@/components/ClientForm';
 import { NovoCompromissoDialog } from '@/components/dashboard/NovoCompromissoDialog';
-import { AppSidebar } from '@/components/AppSidebar';
 import { CommandPalette } from '@/components/CommandPalette';
 import { NotificationsDropdown } from '@/components/NotificationsDropdown';
 import { getTransactions, getTasks, getClients, getProcesses, getPropostas, getDocuments, onStorageChange } from '@/lib/storage';
 import { computeAttentionItems } from '@/lib/attention';
 import { Transaction, Task, TransactionType } from '@/lib/types';
-import { Search, X, LogOut, Eye, EyeOff, Info } from 'lucide-react';
+import { Search, X, LogOut, Eye, EyeOff, Info, MoreHorizontal } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { signOut } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { useValoresOcultos, toggleValoresOcultos } from '@/lib/privacidade';
 import hbsLogo from '@/assets/hbs-logo.png';
 import { AssistenteHbs } from '@/components/AssistenteHbs';
+import { useAuth } from '@/hooks/useAuth';
+import { NAV_GROUPS, NAV_BOTTOM, findNavItem } from '@/lib/navigation';
+import { nomeDoPapel, PERMISSOES } from '@/lib/permissoes';
 
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -237,6 +239,7 @@ export function AppShell() {
   // ignoraram esse filtro — mostrar o seletor lá sugeria um filtro que não existia.
   const showMonthFilter = location.pathname.startsWith('/caixa/receitas') || location.pathname.startsWith('/caixa/despesas') || location.pathname.startsWith('/caixa/parceiros');
   const { title, meta } = useRouteMeta(location.pathname, clientCount, trabalhosAtivos);
+  const isDashboard = location.pathname === '/';
 
   const ctx: ShellContext = {
     month, year, setMonth, setYear,
@@ -253,110 +256,114 @@ export function AppShell() {
   };
 
   return (
-    <div className="app-shell-root h-screen bg-background flex overflow-hidden">
-      <AppSidebar onOpenCommand={() => setCommandOpen(true)} badges={sidebarBadges} />
-
-      <div className="app-shell-column flex-1 flex flex-col overflow-hidden min-w-0">
-        {showInstallBanner && (
-          <div className="bg-primary p-2 text-primary-foreground flex justify-between items-center px-4">
-            <span className="text-[10px] font-semibold uppercase tracking-widest">Instale o app HBS no seu celular</span>
-            <div className="flex gap-2">
-              <button onClick={handleInstallClick} className="h-7 px-2.5 rounded-md bg-white/15 text-[11px] font-medium">Instalar</button>
-              <button onClick={() => setShowInstallBanner(false)} className="h-7 w-7 grid place-items-center"><X className="w-4 h-4" /></button>
-            </div>
+    <div className="app-shell-root h-screen bg-background flex flex-col overflow-hidden">
+      {showInstallBanner && (
+        <div className="bg-primary p-2 text-primary-foreground flex justify-between items-center px-4">
+          <span className="text-[10px] font-semibold uppercase tracking-widest">Instale o app HBS no seu celular</span>
+          <div className="flex gap-2">
+            <button onClick={handleInstallClick} className="h-7 px-2.5 rounded-md bg-white/15 text-[11px] font-medium">Instalar</button>
+            <button onClick={() => setShowInstallBanner(false)} className="h-7 w-7 grid place-items-center"><X className="w-4 h-4" /></button>
           </div>
-        )}
+        </div>
+      )}
 
-        <header className="lg:hidden border-b border-border bg-background/90 backdrop-blur-md sticky top-0 z-30">
-          <div className="px-4 py-3 flex items-center gap-3">
-            <img src={hbsLogo} alt="HBS Engenharia" className="h-7 w-auto dark:invert dark:brightness-200" />
-            <span className="text-[13px] font-semibold flex-1 truncate">{title}</span>
-            <button onClick={() => setCommandOpen(true)} className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2"><Search className="w-3.5 h-3.5" /></button>
-            <button onClick={() => signOut().then(() => navigate('/login', { replace: true }))} className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2"><LogOut className="w-3.5 h-3.5" /></button>
-          </div>
-        </header>
+      <header className="lg:hidden border-b border-border bg-background/90 backdrop-blur-md sticky top-0 z-30">
+        <div className="px-4 py-3 flex items-center gap-3">
+          <img src={hbsLogo} alt="HBS Engenharia" className="h-7 w-auto dark:invert dark:brightness-200" />
+          <span className="text-[13px] font-semibold flex-1 truncate">{title}</span>
+          <button onClick={() => setCommandOpen(true)} className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2"><Search className="w-3.5 h-3.5" /></button>
+          <button onClick={() => signOut().then(() => navigate('/login', { replace: true }))} className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2"><LogOut className="w-3.5 h-3.5" /></button>
+        </div>
+      </header>
 
-        <header className="hidden lg:flex items-center gap-3.5 px-5 h-[60px] sticky top-0 z-40 bg-background/[.88] backdrop-blur-md border-b border-border">
-          <div className="min-w-0 flex items-baseline gap-2.5">
-            <span className="text-[15px] font-semibold -tracking-[.015em] whitespace-nowrap">{title}</span>
-            {meta && <span className="text-[11.5px] text-mute-2 font-mono-hbs whitespace-nowrap overflow-hidden text-ellipsis">{meta}</span>}
-          </div>
+      {/* Navegação unificada no topo (substitui a antiga sidebar lateral) — logo, os links
+          principais (TopNav) e as ações do header na mesma faixa horizontal. */}
+      <header className="hidden lg:flex items-center gap-3 px-5 h-[60px] flex-none sticky top-0 z-40 bg-background/[.88] backdrop-blur-md border-b border-border">
+        <img src={hbsLogo} alt="HBS Engenharia" className="h-7 w-auto flex-none dark:invert dark:brightness-200" />
 
-          <button
-            onClick={() => setCommandOpen(true)}
-            className="ml-auto flex items-center gap-2.5 min-w-0 w-[340px] h-[34px] px-[11px] bg-card border-2 rounded-lg text-mute-2 text-left transition-colors hover:border-hover"
-          >
-            <Search className="w-3.5 h-3.5" />
-            <span className="text-[12.5px] flex-1 whitespace-nowrap overflow-hidden">Buscar ou executar…</span>
-            <span className="text-[10px] font-mono-hbs border-2 rounded px-[5px] py-px bg-background">⌘K</span>
-          </button>
+        <TopNav badges={sidebarBadges} />
 
-          <AssistenteHbs shell={ctx} />
+        <button
+          onClick={() => setCommandOpen(true)}
+          className="ml-auto flex items-center gap-2.5 min-w-0 w-[220px] xl:w-[300px] h-[34px] px-[11px] bg-card border-2 rounded-lg text-mute-2 text-left transition-colors hover:border-hover flex-none"
+        >
+          <Search className="w-3.5 h-3.5" />
+          <span className="text-[12.5px] flex-1 whitespace-nowrap overflow-hidden">Buscar ou executar…</span>
+          <span className="text-[10px] font-mono-hbs border-2 rounded px-[5px] py-px bg-background">⌘K</span>
+        </button>
 
-          <button
-            onClick={toggleValoresOcultos}
-            className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2 hover:border-hover transition-colors flex-none"
-            title={valoresOcultos ? 'Mostrar valores' : 'Esconder valores'}
-          >
-            {valoresOcultos ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-          </button>
+        <AssistenteHbs shell={ctx} />
 
-          <NotificationsDropdown open={notifOpen} onOpenChange={o => { setNotifOpen(o); if (o) setCommandOpen(false); }} items={attentionItems} />
+        <button
+          onClick={toggleValoresOcultos}
+          className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2 hover:border-hover transition-colors flex-none"
+          title={valoresOcultos ? 'Mostrar valores' : 'Esconder valores'}
+        >
+          {valoresOcultos ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+        </button>
 
-          <NovoDropdown
-            onNewClient={() => setClientFormOpen(true)}
-            onNewTrabalho={() => { setNovoTrabalhoClienteId(undefined); setNovoTrabalhoSeed({}); setNovoTrabalhoOpen(true); }}
-            onNewProposta={() => navigate('/comercial')}
-            onNewDocumento={() => navigate('/producao')}
-            onNewReceita={() => setRecebimentoOpen(true)}
-            onNewDespesa={() => openNewTransaction({ tipo: 'Saída' })}
-            onNewCompromisso={() => setCompromissoOpen(true)}
-            onNewTask={() => { setPendingNewTask({}); navigate('/tarefas'); }}
-          />
-        </header>
+        <NotificationsDropdown open={notifOpen} onOpenChange={o => { setNotifOpen(o); if (o) setCommandOpen(false); }} items={attentionItems} />
 
-        {unlinkedCount > 0 && (
-          <div className="bg-accent-soft border-b border-border px-5 py-2.5 flex justify-between items-center gap-3">
-            <p className="text-xs text-foreground">
-              <strong className="font-semibold">{unlinkedCount} lançamento{unlinkedCount > 1 ? 's' : ''}</strong> sem cliente vinculado.
-            </p>
-            <button onClick={() => setMigrationOpen(true)} className="text-xs font-medium text-accent hover:text-accent-hover whitespace-nowrap">Organizar agora →</button>
-          </div>
-        )}
+        <NovoDropdown
+          onNewClient={() => setClientFormOpen(true)}
+          onNewTrabalho={() => { setNovoTrabalhoClienteId(undefined); setNovoTrabalhoSeed({}); setNovoTrabalhoOpen(true); }}
+          onNewProposta={() => navigate('/comercial')}
+          onNewDocumento={() => navigate('/producao')}
+          onNewReceita={() => setRecebimentoOpen(true)}
+          onNewDespesa={() => openNewTransaction({ tipo: 'Saída' })}
+          onNewCompromisso={() => setCompromissoOpen(true)}
+          onNewTask={() => { setPendingNewTask({}); navigate('/tarefas'); }}
+        />
 
-        {showMonthFilter && (
-          <div className="max-w-[1360px] mx-auto w-full px-4 lg:px-[26px] pt-4 pb-1 flex items-center gap-2">
-            <Select value={String(month)} onValueChange={v => setMonth(Number(v))}>
-              <SelectTrigger className="h-8 text-xs w-36 border-2"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {MONTHS.map((m, i) => <SelectItem key={i} value={String(i)}>{m}</SelectItem>)}
-                <SelectItem value="12">Visão geral (tudo)</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={String(year)} onValueChange={v => setYear(Number(v))}>
-              <SelectTrigger className="h-8 text-xs w-20 border-2"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {years.map((y: number) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Tooltip delayDuration={200}>
-              <TooltipTrigger asChild>
-                <Info className="w-3.5 h-3.5 text-mute-3 cursor-help" />
-              </TooltipTrigger>
-              <TooltipContent className="max-w-[260px] text-[11.5px]">Esta tela organiza por data de vencimento do lançamento. A Visão geral e o Início usam a data em que o valor foi efetivamente recebido/pago — por isso os totais dos dois lugares podem não bater no mesmo mês.</TooltipContent>
-            </Tooltip>
-          </div>
-        )}
+        <UserMenu />
+      </header>
 
-        {/* O Início (Dashboard) rola como qualquer outra página agora — o Cérebro HBS em destaque
-            no topo não cabe na antiga regra de "tela única sem rolagem", e isso é normal num
-            dashboard com esse tipo de hero. */}
-        <main className="app-shell-main flex-1 max-w-[1360px] mx-auto w-full px-4 lg:px-[26px] pb-24 lg:pb-10 overflow-y-auto mt-3 lg:mt-4">
-          <div key={location.pathname} className="animate-hbs-route min-h-full"><Outlet context={ctx} /></div>
-        </main>
+      {unlinkedCount > 0 && (
+        <div className="bg-accent-soft border-b border-border px-5 py-2.5 flex justify-between items-center gap-3 flex-none">
+          <p className="text-xs text-foreground">
+            <strong className="font-semibold">{unlinkedCount} lançamento{unlinkedCount > 1 ? 's' : ''}</strong> sem cliente vinculado.
+          </p>
+          <button onClick={() => setMigrationOpen(true)} className="text-xs font-medium text-accent hover:text-accent-hover whitespace-nowrap">Organizar agora →</button>
+        </div>
+      )}
 
-        <MobileBottomNav />
-      </div>
+      {showMonthFilter && (
+        <div className="max-w-[1360px] mx-auto w-full px-4 lg:px-[26px] pt-4 pb-1 flex items-center gap-2 flex-none">
+          <Select value={String(month)} onValueChange={v => setMonth(Number(v))}>
+            <SelectTrigger className="h-8 text-xs w-36 border-2"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {MONTHS.map((m, i) => <SelectItem key={i} value={String(i)}>{m}</SelectItem>)}
+              <SelectItem value="12">Visão geral (tudo)</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={String(year)} onValueChange={v => setYear(Number(v))}>
+            <SelectTrigger className="h-8 text-xs w-20 border-2"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {years.map((y: number) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Tooltip delayDuration={200}>
+            <TooltipTrigger asChild>
+              <Info className="w-3.5 h-3.5 text-mute-3 cursor-help" />
+            </TooltipTrigger>
+            <TooltipContent className="max-w-[260px] text-[11.5px]">Esta tela organiza por data de vencimento do lançamento. A Visão geral e o Início usam a data em que o valor foi efetivamente recebido/pago — por isso os totais dos dois lugares podem não bater no mesmo mês.</TooltipContent>
+          </Tooltip>
+        </div>
+      )}
+
+      {/* Início (Dashboard) é um cockpit de tela única em telas `lg+` — zero rolagem vertical,
+          tudo cabe na altura exata da janela (ver DashboardPage.tsx). As demais páginas continuam
+          com rolagem normal. Em telas menores que `lg`, todas as rotas rolam normalmente. */}
+      <main className={cn(
+        'app-shell-main flex-1 max-w-[1360px] mx-auto w-full px-4 lg:px-[26px] mt-3 lg:mt-4',
+        isDashboard
+          ? 'pb-24 overflow-y-auto lg:pb-2 lg:overflow-hidden lg:flex lg:flex-col lg:min-h-0'
+          : 'pb-24 lg:pb-10 overflow-y-auto'
+      )}>
+        <div key={location.pathname} className={cn('animate-hbs-route min-h-full', isDashboard && 'lg:flex-1 lg:flex lg:flex-col lg:min-h-0')}><Outlet context={ctx} /></div>
+      </main>
+
+      <MobileBottomNav />
 
       <TransactionForm
         open={formOpen}
@@ -440,7 +447,7 @@ export function AppShell() {
   );
 }
 
-import { Compass, Landmark, Layers, Users, FileStack, UserPlus, Handshake, ArrowUpCircle, ArrowDownCircle, ChevronDown, CalendarPlus, ListPlus } from 'lucide-react';
+import { BrainCircuit, Landmark, Layers, Users, FileStack, UserPlus, Handshake, ArrowUpCircle, ArrowDownCircle, ChevronDown, CalendarPlus, ListPlus } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
@@ -487,9 +494,99 @@ function NovoDropdown({ onNewClient, onNewTrabalho, onNewProposta, onNewDocument
   );
 }
 
+/** Navegação principal, unificada no topo (substitui a antiga AppSidebar lateral) — mesma fonte
+ *  de dados (NAV_GROUPS/NAV_BOTTOM/findNavItem) e mesma lógica de "item ativo" de antes (prefixo
+ *  mais específico, pra Financeiro/Parceiros e Projetos/Cartório/Avaliações não colidirem). */
+function TopNav({ badges }: { badges: Partial<Record<string, number>> }) {
+  const location = useLocation();
+  const { profile } = useAuth();
+  const activeItem = findNavItem(location.pathname);
+  const itensDeApoio = NAV_BOTTOM.filter(item => item.to !== '/configuracoes' || PERMISSOES.configuracoes(profile?.role));
+  const apoioAtivo = itensDeApoio.some(item => item === activeItem);
+
+  return (
+    <nav className="flex items-center gap-1 overflow-x-auto min-w-0">
+      {NAV_GROUPS[0].items.map(item => {
+        const badge = item.badgeKey ? badges[item.badgeKey] : undefined;
+        const active = item === activeItem;
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            title={item.label}
+            className={cn(
+              'flex-none flex items-center gap-1.5 h-[34px] px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground transition-colors whitespace-nowrap hover:bg-surface-2 hover:text-foreground',
+              active && '!bg-primary/10 !text-primary',
+            )}
+          >
+            <item.icon className="w-[15px] h-[15px] shrink-0 opacity-90" strokeWidth={1.75} />
+            {item.label}
+            {typeof badge === 'number' && badge > 0 && (
+              <span className="text-[10px] font-mono-hbs bg-primary-hover text-white px-[5px] py-px rounded">{badge}</span>
+            )}
+          </NavLink>
+        );
+      })}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button className={cn(
+            'flex-none flex items-center gap-1.5 h-[34px] px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground',
+            apoioAtivo && '!bg-primary/10 !text-primary',
+          )}>
+            <MoreHorizontal className="w-[15px] h-[15px] shrink-0 opacity-90" strokeWidth={1.75} /> Mais
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-[210px]">
+          {itensDeApoio.map(item => (
+            <DropdownMenuItem key={item.to} asChild className="gap-2.5 py-2.5">
+              <NavLink to={item.to}><item.icon className="w-3.5 h-3.5 text-mute-2" /><span>{item.label}</span></NavLink>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </nav>
+  );
+}
+
+function initials(nome: string) {
+  const parts = nome.trim().split(/\s+/);
+  return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'U';
+}
+
+/** Avatar + nome + sair — morava no rodapé da antiga sidebar, agora fica no canto do header. */
+function UserMenu() {
+  const navigate = useNavigate();
+  const { profile, session } = useAuth();
+  const nome = profile?.nome || session?.user.email || 'Usuário';
+
+  async function handleSignOut() {
+    await signOut();
+    navigate('/login', { replace: true });
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="flex-none w-8 h-8 rounded-full bg-primary/10 text-primary grid place-items-center text-[10.5px] font-semibold font-mono-hbs" title={nome}>
+          {initials(nome)}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-[200px]">
+        <div className="px-2.5 py-2 leading-[1.25]">
+          <div className="text-[12.5px] font-medium whitespace-nowrap overflow-hidden text-ellipsis">{nome}</div>
+          <div className="text-[10.5px] text-mute-2">{nomeDoPapel(profile?.role)} · HBS Engenharia</div>
+        </div>
+        <DropdownMenuItem onClick={handleSignOut} className="gap-2 text-destructive focus:text-destructive">
+          <LogOut className="w-3.5 h-3.5" /> Sair
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function MobileBottomNav() {
   const items = [
-    { to: '/', label: 'Início', icon: Compass, exact: true },
+    { to: '/', label: 'Início', icon: BrainCircuit, exact: true },
     { to: '/clientes', label: 'Clientes', icon: Users },
     { to: '/trabalhos', label: 'Trabalhos', icon: Layers },
     { to: '/producao', label: 'Produção', icon: FileStack },

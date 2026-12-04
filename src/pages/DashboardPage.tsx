@@ -383,7 +383,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex flex-col gap-2 animate-hbs-in">
+    <div className="flex flex-col gap-2 animate-hbs-in lg:flex-1 lg:min-h-0 lg:overflow-hidden">
       {mostrarPrimeirosPassos && (
         <div className="bg-accent-soft border border-accent/25 rounded-xl px-[18px] py-[15px] flex-none relative">
           <button onClick={fecharPrimeirosPassos} className="absolute top-2.5 right-3 text-mute-2 hover:text-foreground text-[11px] px-1.5 py-0.5 rounded transition-colors" aria-label="Fechar primeiros passos">✕</button>
@@ -405,18 +405,6 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* O CÉREBRO HBS — hero central da Início: núcleo visual, os 4 setores conectados com status
-          ao vivo e o chat embutido (pedir algo não abre mais nenhum diálogo). */}
-      <CerebroHero
-        shell={shell}
-        agentes={cerebroAgentes}
-        saudacaoTexto={saudacao()}
-        dataTexto={dataPorExtenso()}
-        statusTitulo={statusGeral.titulo}
-        statusTom={statusGeral.tom}
-        proximaAtencaoLabel={atencaoTop[0]?.title || 'Nenhuma pendência crítica'}
-      />
-
       {/* 5 KPIs PRINCIPAIS — saldo, a receber, a pagar, faturamento do mês, resultado do mês */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-border border border-border rounded-xl overflow-hidden flex-none">
         {kpisHero.map(k => (
@@ -424,11 +412,14 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* ÁREA PRINCIPAL — 3 colunas proporcionais, preenchendo o espaço que sobra (lg: sem rolar) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 items-start">
+      {/* GRID PRINCIPAL — Cockpit em 3 colunas (lg: ocupa o resto da tela, sem rolar; menor que lg:
+          empilha e rola normalmente). Centro = O Cérebro HBS (hub), esquerda = Comercial/Projetos,
+          direita = Pendências/Fluxo de caixa. */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 lg:flex-1 lg:min-h-0 lg:overflow-hidden items-start">
 
-        {/* COLUNA ESQUERDA — Funil comercial + Projetos em andamento */}
-        <div className="flex flex-col gap-2">
+        {/* COLUNA ESQUERDA (col-span-3) — Funil comercial (Propostas vs. Contratos) + resumo
+            rápido de Projetos/Serviços ativos */}
+        <div className="lg:col-span-3 flex flex-col gap-2 lg:h-full lg:min-h-0">
           <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex-none">
             <div className="flex items-baseline justify-between gap-2">
               <div className="text-[12.5px] font-semibold">Funil Comercial</div>
@@ -436,7 +427,19 @@ export default function DashboardPage() {
                 <div className="text-[10px] text-mute-2">Conversão <span className="font-mono-hbs text-foreground">{funilComercial.conversao}%</span></div>
               )}
             </div>
-            <div className="flex flex-col gap-1.5 mt-1.5">
+            {/* Destaque Propostas enviadas vs. Contratos no mês — os dois extremos do funil que
+                mais importam pra ver se está convertendo. */}
+            <div className="grid grid-cols-2 gap-1.5 mt-1.5">
+              <div className="rounded-lg bg-accent-soft px-2 py-1.5">
+                <div className="text-[9px] uppercase tracking-wide text-accent/80 font-semibold truncate">Propostas enviadas</div>
+                <div className="font-mono-hbs text-[15px] text-accent leading-none mt-0.5">{funilComercial.stages[1].qtd}</div>
+              </div>
+              <div className="rounded-lg bg-success-soft px-2 py-1.5">
+                <div className="text-[9px] uppercase tracking-wide text-success/80 font-semibold truncate">Contratos no mês</div>
+                <div className="font-mono-hbs text-[15px] text-success leading-none mt-0.5">{funilComercial.stages[3].qtd}</div>
+              </div>
+            </div>
+            <div className="flex flex-col gap-1.5 mt-2">
               {funilComercial.stages.map(s => (
                 <div key={s.n}>
                   <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -455,15 +458,19 @@ export default function DashboardPage() {
             <button onClick={() => navigate('/comercial')} className="text-[10.5px] font-semibold text-primary mt-1.5">Ver Comercial →</button>
           </section>
 
-          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col h-[155px] overflow-hidden">
+          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col flex-1 lg:min-h-0 overflow-hidden">
             <div className="flex items-center justify-between flex-none">
-              <div className="text-[12.5px] font-semibold">Projetos em andamento</div>
+              <div className="text-[12.5px] font-semibold">Projetos &amp; Serviços ativos</div>
               <button onClick={() => navigate('/trabalhos')} className="text-[10.5px] font-semibold text-primary">Ver todos →</button>
+            </div>
+            <div className="flex items-center gap-3 flex-none mt-0.5 text-[10.5px] text-mute-2">
+              <span><span className="font-mono-hbs text-foreground">{resumoEmpresa.projetosAndamento}</span> projetos ativos</span>
+              <span><span className="font-mono-hbs text-foreground">{fmtMoney(servicosMes.reduce((s, x) => s + x.valor, 0))}</span> em serviços/mês</span>
             </div>
             {trabalhosAtencao.length === 0 ? (
               <div className="text-[11.5px] text-muted-foreground py-2">Nenhum trabalho ativo agora.</div>
             ) : (
-              <div className="flex flex-col overflow-y-auto mt-0.5 max-h-[78px]">
+              <div className="flex flex-col overflow-y-auto mt-1 flex-1 lg:min-h-0">
                 {trabalhosAtencao.map(t => (
                   <div key={t.id} onClick={() => navigate(`/trabalhos/${t.id}`)} className="flex flex-col gap-1 py-[6px] border-b border-3 last:border-b-0 cursor-pointer">
                     <div className="flex items-center justify-between gap-2">
@@ -486,27 +493,71 @@ export default function DashboardPage() {
           </section>
         </div>
 
-        {/* COLUNA CENTRAL — Fluxo de caixa (tendência) + Serviços no mês */}
-        <div className="flex flex-col gap-2">
-          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col h-[155px]">
+        {/* COLUNA CENTRAL (col-span-6) — Hub O Cérebro HBS: núcleo visual, os 4 setores conectados
+            com status ao vivo e o chat embutido (pedir algo não abre nenhum diálogo). */}
+        <div className="lg:col-span-6 flex flex-col lg:h-full lg:min-h-0">
+          <CerebroHero
+            shell={shell}
+            agentes={cerebroAgentes}
+            saudacaoTexto={saudacao()}
+            dataTexto={dataPorExtenso()}
+            statusTitulo={statusGeral.titulo}
+            statusTom={statusGeral.tom}
+            proximaAtencaoLabel={atencaoTop[0]?.title || 'Nenhuma pendência crítica'}
+          />
+        </div>
+
+        {/* COLUNA DIREITA (col-span-3) — Pendências e alertas + Fluxo de caixa compacto */}
+        <div className="lg:col-span-3 flex flex-col gap-2 lg:h-full lg:min-h-0">
+          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col flex-1 lg:min-h-0 overflow-hidden">
+            <div className="flex items-baseline justify-between gap-2 flex-none">
+              <div className="text-[12.5px] font-semibold">Pendências e alertas</div>
+              <div className="text-[10px] text-mute-2">{attention.length} {attention.length === 1 ? 'item' : 'itens'}</div>
+            </div>
+            <p className="text-[10.5px] text-muted-foreground flex-none truncate">{statusGeral.texto}</p>
+
+            {atencaoTop.length === 0 ? (
+              <div className="flex-1 grid place-items-center text-[11px] text-muted-foreground flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-success" /> Nada pendente agora.
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1 mt-1 overflow-y-auto flex-1 lg:min-h-0">
+                {atencaoTop.map(a => {
+                  const s = SEVERITY_ROW[a.severity];
+                  const acaoLabel = a.transactionId ? 'Recebido' : a.exigenciaRef ? 'Cumprir' : a.cta;
+                  return (
+                    <div key={a.id} className={cn('flex items-center justify-between gap-2 rounded-lg px-2 py-1.5', s.wrap)}>
+                      <div className="flex items-start gap-1.5 min-w-0 flex-1">
+                        <span className={cn('w-1.5 h-1.5 rounded-full flex-none mt-[4px]', s.dot)} />
+                        <div className={cn('text-[11px] font-medium leading-[1.25] truncate', s.titulo)}>{a.title}</div>
+                      </div>
+                      <button onClick={() => atencaoItemAction(a)} className={cn('flex-none h-5 px-1.5 rounded text-[10px] font-semibold whitespace-nowrap hover:opacity-90 transition-opacity', s.btn)}>
+                        {acaoLabel}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <div className="flex items-center justify-between flex-none mt-1">
+              <button onClick={() => setFilaOpen(true)} className="text-[10.5px] font-semibold text-primary">Ver todas as pendências →</button>
+              <button onClick={() => setDetalhesOpen(true)} className="text-[10px] font-medium text-accent flex items-center gap-0.5">Mais detalhes <ChevronRight className="w-2.5 h-2.5" /></button>
+            </div>
+          </section>
+
+          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col h-[135px] flex-none">
             <div className="flex items-center justify-between flex-wrap gap-1 flex-none">
               <div className="text-[12.5px] font-semibold">Fluxo de caixa</div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="flex items-center gap-2.5 text-[10px] text-mute-2">
-                  <span className="flex items-center gap-1"><span className="w-[6px] h-[6px] rounded-full bg-success inline-block" />Entradas</span>
-                  <span className="flex items-center gap-1"><span className="w-[6px] h-[6px] rounded-full bg-destructive inline-block" />Saídas</span>
-                </span>
-                <div className="flex gap-0.5 bg-surface-2 p-0.5 rounded-md border border-3">
-                  {CHART_PERIODS.map(n => (
-                    <button
-                      key={n}
-                      onClick={() => setChartMeses(n)}
-                      className={cn('px-1.5 py-[2px] rounded text-[9.5px] font-medium transition-colors', chartMeses === n ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
-                    >
-                      {n}m
-                    </button>
-                  ))}
-                </div>
+              <div className="flex gap-0.5 bg-surface-2 p-0.5 rounded-md border border-3">
+                {CHART_PERIODS.map(n => (
+                  <button
+                    key={n}
+                    onClick={() => setChartMeses(n)}
+                    className={cn('px-1.5 py-[2px] rounded text-[9.5px] font-medium transition-colors', chartMeses === n ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
+                  >
+                    {n}m
+                  </button>
+                ))}
               </div>
             </div>
             <div className="flex-1 min-h-0 -ml-3 mt-1">
@@ -528,113 +579,71 @@ export default function DashboardPage() {
               </ResponsiveContainer>
             </div>
           </section>
-
-          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col h-[155px]">
-            <div className="text-[12.5px] font-semibold flex-none">Serviços no mês</div>
-            {servicosMes.length === 0 ? (
-              <div className="flex-1 grid place-items-center text-[11px] text-muted-foreground">Nenhuma entrada concluída este mês.</div>
-            ) : (
-              <div className="flex items-center gap-2.5 flex-1 min-h-0">
-                <div className="w-[72px] h-[72px] flex-none">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={servicosMes} dataKey="valor" nameKey="categoria" innerRadius={20} outerRadius={35} paddingAngle={2} strokeWidth={0}>
-                        {servicosMes.map((_, i) => <Cell key={i} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />)}
-                      </Pie>
-                      <RechartsTooltip formatter={(value: number) => fmtMoneyFull(value)} contentStyle={{ borderRadius: '8px', border: '1px solid hsl(var(--border))', fontSize: '11px' }} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-                <div className="flex-1 min-w-0 flex flex-col gap-1 lg:overflow-y-auto lg:max-h-full">
-                  {servicosMes.map((s, i) => {
-                    const totalServicos = servicosMes.reduce((sum, x) => sum + x.valor, 0);
-                    const pct = totalServicos > 0 ? Math.round((s.valor / totalServicos) * 100) : 0;
-                    return (
-                      <div key={s.categoria} className="flex items-center gap-1.5 text-[10.5px] min-w-0">
-                        <span className="w-1.5 h-1.5 rounded-full flex-none" style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} />
-                        <span className="truncate flex-1 text-muted-foreground">{s.categoria}</span>
-                        <span className="font-mono-hbs text-foreground flex-none">{pct}%</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </section>
-        </div>
-
-        {/* COLUNA DIREITA — Pendências e alertas + Resumo empresarial (o chat com o Cérebro HBS
-            já está embutido no hero do topo, não precisa de um atalho próprio aqui). */}
-        <div className="flex flex-col gap-2">
-          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col max-h-[185px]">
-            <div className="flex items-baseline justify-between gap-2 flex-none">
-              <div className="text-[12.5px] font-semibold">Pendências e alertas</div>
-              <div className="text-[10px] text-mute-2">{attention.length} {attention.length === 1 ? 'item' : 'itens'}</div>
-            </div>
-            <p className="text-[10.5px] text-muted-foreground flex-none truncate">{statusGeral.texto}</p>
-
-            {atencaoTop.length === 0 ? (
-              <div className="flex-1 grid place-items-center text-[11px] text-muted-foreground flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-success" /> Nada pendente agora.
-              </div>
-            ) : (
-              <div className="flex flex-col gap-1 mt-1 overflow-y-auto max-h-[100px]">
-                {atencaoTop.map(a => {
-                  const s = SEVERITY_ROW[a.severity];
-                  const acaoLabel = a.transactionId ? 'Recebido' : a.exigenciaRef ? 'Cumprir' : a.cta;
-                  return (
-                    <div key={a.id} className={cn('flex items-center justify-between gap-2 rounded-lg px-2 py-1.5', s.wrap)}>
-                      <div className="flex items-start gap-1.5 min-w-0 flex-1">
-                        <span className={cn('w-1.5 h-1.5 rounded-full flex-none mt-[4px]', s.dot)} />
-                        <div className={cn('text-[11px] font-medium leading-[1.25] truncate', s.titulo)}>{a.title}</div>
-                      </div>
-                      <button onClick={() => atencaoItemAction(a)} className={cn('flex-none h-5 px-1.5 rounded text-[10px] font-semibold whitespace-nowrap hover:opacity-90 transition-opacity', s.btn)}>
-                        {acaoLabel}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            <button onClick={() => setFilaOpen(true)} className="text-[10.5px] font-semibold text-primary flex-none mt-1 text-right">Ver todas as pendências →</button>
-          </section>
-
-          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex-none h-[120px]">
-            <div className="flex items-baseline justify-between gap-2">
-              <div className="text-[12.5px] font-semibold">Resumo da empresa</div>
-              <button onClick={() => setDetalhesOpen(true)} className="text-[10px] font-medium text-accent flex items-center gap-0.5">Mais detalhes <ChevronRight className="w-2.5 h-2.5" /></button>
-            </div>
-            <div className="grid grid-cols-4 gap-1.5 mt-1.5">
-              <button onClick={() => navigate('/clientes')} className="text-left bg-surface-2 rounded-lg px-1.5 py-1.5 hover:bg-surface-3 transition-colors">
-                <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.clientesAtivos}</div>
-                <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Clientes</div>
-              </button>
-              <button onClick={() => navigate('/trabalhos')} className="text-left bg-surface-2 rounded-lg px-1.5 py-1.5 hover:bg-surface-3 transition-colors">
-                <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.projetosAndamento}</div>
-                <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Projetos</div>
-              </button>
-              <button onClick={() => navigate('/producao')} className="text-left bg-surface-2 rounded-lg px-1.5 py-1.5 hover:bg-surface-3 transition-colors">
-                <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.documentosGeradosMes}</div>
-                <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Docs/mês</div>
-              </button>
-              <button onClick={() => navigate('/tarefas')} className="text-left bg-surface-2 rounded-lg px-1.5 py-1.5 hover:bg-surface-3 transition-colors">
-                <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.tarefasPendentes}</div>
-                <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Tarefas</div>
-              </button>
-            </div>
-          </section>
         </div>
       </div>
 
-      {/* Diálogo "Mais detalhes" — Atividade recente, Saúde do escritório, Trabalhos por etapa e
-          Reserva. Nada foi removido, só saiu da tela principal (que não pode rolar) pra um
-          diálogo, que pode. */}
+      {/* Diálogo "Mais detalhes" — Resumo da empresa, Serviços no mês, Atividade recente, Saúde do
+          escritório, Trabalhos por etapa e Reserva. Nada foi removido, Resumo da empresa e
+          Serviços no mês saíram do grid principal (que não tinha mais coluna própria pra eles
+          depois do cockpit de 3 colunas) e vieram pra este diálogo, igual já era feito com os
+          demais widgets de apoio. */}
       <Dialog open={detalhesOpen} onOpenChange={setDetalhesOpen}>
         <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Mais detalhes da empresa</DialogTitle></DialogHeader>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <section className="bg-surface-2 border border-border rounded-xl p-4">
-              <div className="text-[13px] font-semibold mb-3">Atividade recente</div>
+              <div className="text-[13px] font-semibold mb-3">Resumo da empresa</div>
+              <div className="grid grid-cols-4 gap-1.5">
+                <button onClick={() => { setDetalhesOpen(false); navigate('/clientes'); }} className="text-left bg-card rounded-lg px-1.5 py-1.5 border border-border hover:bg-surface-3 transition-colors">
+                  <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.clientesAtivos}</div>
+                  <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Clientes</div>
+                </button>
+                <button onClick={() => { setDetalhesOpen(false); navigate('/trabalhos'); }} className="text-left bg-card rounded-lg px-1.5 py-1.5 border border-border hover:bg-surface-3 transition-colors">
+                  <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.projetosAndamento}</div>
+                  <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Projetos</div>
+                </button>
+                <button onClick={() => { setDetalhesOpen(false); navigate('/producao'); }} className="text-left bg-card rounded-lg px-1.5 py-1.5 border border-border hover:bg-surface-3 transition-colors">
+                  <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.documentosGeradosMes}</div>
+                  <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Docs/mês</div>
+                </button>
+                <button onClick={() => { setDetalhesOpen(false); navigate('/tarefas'); }} className="text-left bg-card rounded-lg px-1.5 py-1.5 border border-border hover:bg-surface-3 transition-colors">
+                  <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.tarefasPendentes}</div>
+                  <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Tarefas</div>
+                </button>
+              </div>
+
+              <div className="text-[13px] font-semibold mb-3 mt-4">Serviços no mês</div>
+              {servicosMes.length === 0 ? (
+                <div className="text-[12px] text-muted-foreground py-2">Nenhuma entrada concluída este mês.</div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <div className="w-[88px] h-[88px] flex-none">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={servicosMes} dataKey="valor" nameKey="categoria" innerRadius={24} outerRadius={42} paddingAngle={2} strokeWidth={0}>
+                          {servicosMes.map((_, i) => <Cell key={i} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />)}
+                        </Pie>
+                        <RechartsTooltip formatter={(value: number) => fmtMoneyFull(value)} contentStyle={{ borderRadius: '8px', border: '1px solid hsl(var(--border))', fontSize: '11px' }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="flex-1 min-w-0 flex flex-col gap-1">
+                    {servicosMes.map((s, i) => {
+                      const totalServicos = servicosMes.reduce((sum, x) => sum + x.valor, 0);
+                      const pct = totalServicos > 0 ? Math.round((s.valor / totalServicos) * 100) : 0;
+                      return (
+                        <div key={s.categoria} className="flex items-center gap-1.5 text-[11px] min-w-0">
+                          <span className="w-1.5 h-1.5 rounded-full flex-none" style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} />
+                          <span className="truncate flex-1 text-muted-foreground">{s.categoria}</span>
+                          <span className="font-mono-hbs text-foreground flex-none">{pct}%</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="text-[13px] font-semibold mb-3 mt-4">Atividade recente</div>
               {atividadeRecente.length === 0 ? (
                 <div className="text-[12px] text-muted-foreground py-2">Nenhuma atividade registrada ainda.</div>
               ) : (

@@ -1,5 +1,5 @@
 import {
-  Compass, Users, Layers, FileStack, Handshake, ScrollText, CalendarDays, ListTodo,
+  BrainCircuit, Users, Layers, FileStack, Handshake, ScrollText, CalendarDays, ListTodo,
   LayoutDashboard, ArrowLeftRight, ArrowDownCircle, ArrowUpCircle, Wallet, UserCog,
   BarChart3, Scale, Settings as SettingsIcon, type LucideIcon,
 } from 'lucide-react';
@@ -25,20 +25,21 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** Menu simplificado (HBS 2.2) — um item por área, sem subgrupos nem sub-itens na sidebar, pra
- *  reduzir a extensão do menu. Cartório e Avaliações viraram abas dentro de "Projetos e Serviços"
- *  (ver PROJETOS_TABS) e Agenda virou aba dentro de "Tarefas e Equipe" (ver EQUIPE_TABS); o
- *  Financeiro também passou de 6 itens na sidebar pra abas dentro da própria página (ver
- *  FINANCEIRO_TABS). Nenhuma rota/página foi removida — só a forma de navegar até elas. */
+/** Menu simplificado (HBS 2.2) — um item por área, agora navegado pela barra superior unificada
+ *  (ver TopNav em AppShell.tsx) em vez de uma sidebar lateral. Cartório e Avaliações viraram abas
+ *  dentro de "Projetos" (ver PROJETOS_TABS) e Agenda virou aba dentro de "Minha operação" (ver
+ *  EQUIPE_TABS); o Financeiro também passou de 6 itens pra abas dentro da própria página (ver
+ *  FINANCEIRO_TABS). Nenhuma rota/página foi removida — só a forma de navegar até elas. Labels
+ *  curtos de propósito (cabem numa barra horizontal); "Início" é o hub do Cérebro HBS. */
 export const NAV_GROUPS: NavGroup[] = [
   { label: null, items: [
-    { to: '/', label: 'Início', icon: Compass, exact: true },
-    { to: '/clientes', label: 'Clientes (CRM)', icon: Users },
-    { to: '/trabalhos', label: 'Projetos e Serviços', icon: Layers, badgeKey: 'projetosAtencao', activePrefixes: ['/cartorio', '/avaliacoes'] },
+    { to: '/', label: 'Início', icon: BrainCircuit, exact: true },
+    { to: '/clientes', label: 'Clientes', icon: Users },
+    { to: '/trabalhos', label: 'Projetos', icon: Layers, badgeKey: 'projetosAtencao', activePrefixes: ['/cartorio', '/avaliacoes'] },
     { to: '/comercial', label: 'Comercial', icon: Handshake },
     { to: '/producao', label: 'Documentos', icon: FileStack, badgeKey: 'producaoEmAndamento' },
     { to: '/caixa', label: 'Financeiro', icon: Wallet, badgeKey: 'caixaAtrasado' },
-    { to: '/tarefas', label: 'Minha operação', icon: ListTodo, activePrefixes: ['/agenda'] },
+    { to: '/tarefas', label: 'Agenda', icon: ListTodo, activePrefixes: ['/agenda'] },
   ] },
 ];
 

@@ -565,6 +565,10 @@ export interface Proposta {
   parcelasPagamento?: PropostaParcela[];
   status: PropostaStatus;
   enviadaEm?: number;
+  /** 'cerebro' quando a proposta nasceu de um rascunho do Cérebro HBS (confirmado aqui mesmo, sem
+   *  edição de formulário); ausente/'manual' pras propostas criadas do jeito tradicional. Só rotula
+   *  a origem — não muda nenhuma regra de precificação/fluxo. */
+  origem?: 'manual' | 'cerebro';
   createdAt: number;
   updatedAt: number;
 }
@@ -612,6 +616,9 @@ export interface Contrato {
   textoPersonalizado?: TextoContrato;
   status: ContratoStatus;
   assinadoEm?: number;
+  /** Herdado da Proposta de origem (ver `Proposta.origem`) — 'cerebro' quando a proposta que gerou
+   *  este contrato nasceu de um rascunho do Cérebro HBS. */
+  origem?: 'manual' | 'cerebro';
   createdAt: number;
   updatedAt: number;
 }

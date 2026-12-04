@@ -118,6 +118,38 @@ export const TIPOS_PROCESSO: TipoProcesso[] = [
   },
 ];
 
+function normalizarTexto(s: string): string {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
+
+// Palavras-chave por tipo pra reconhecer o que a IA do Cérebro HBS às vezes manda em vez do id exato
+// (descrição livre, label completo, ou uma variação de acentuação/maiúsculas) — sem isso, qualquer
+// desvio do slug exato (ex. "regularizacao-total") faz o rascunho da proposta falhar silenciosamente.
+const PALAVRAS_CHAVE_TIPO_PROCESSO: Record<string, string[]> = {
+  'licenca-construcao': ['licenca de construcao', 'licenca-construcao', 'so prefeitura'],
+  'averbacao-construcao': ['averbacao de construcao', 'averbacao-construcao', 'averbacao no cartorio', 'so cartorio'],
+  'desmembramento': ['desmembramento', 'instituicao de condominio', 'instituicao-de-condominio'],
+  'regularizacao-total': ['regularizacao total', 'regularizacao-total', 'prefeitura e cartorio', 'prefeitura + cartorio'],
+};
+
+/** Acha o TipoProcesso certo mesmo quando o valor não é o id exato (ex. a IA mandou o label
+ *  completo ou uma descrição livre) — tenta id exato, depois id/label normalizado (sem acento,
+ *  minúsculo), depois palavras-chave características de cada tipo. */
+export function encontrarTipoProcesso(valor: string | undefined | null): TipoProcesso | undefined {
+  if (!valor) return undefined;
+  const exato = TIPOS_PROCESSO.find(t => t.id === valor);
+  if (exato) return exato;
+  const alvo = normalizarTexto(valor);
+  if (!alvo) return undefined;
+  const porLabel = TIPOS_PROCESSO.find(t => normalizarTexto(t.id) === alvo || normalizarTexto(t.label) === alvo || normalizarTexto(t.titulo) === alvo);
+  if (porLabel) return porLabel;
+  for (const tipo of TIPOS_PROCESSO) {
+    const palavras = PALAVRAS_CHAVE_TIPO_PROCESSO[tipo.id] || [];
+    if (palavras.some(p => alvo.includes(p))) return tipo;
+  }
+  return undefined;
+}
+
 export interface TemposPadrao {
   [id: string]: { v: number; h: number };
 }

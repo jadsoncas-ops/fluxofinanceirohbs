@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, FileStack, Trash2 } from 'lucide-react';
+import { FileText, FileStack, Trash2, Clock } from 'lucide-react';
 import { getDocuments, getClients, getProcesses, deleteDocument } from '@/lib/storage';
 import { DocumentRecord, DocumentSituacao, TipoDocumentoTecnico } from '@/lib/types';
 import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
@@ -38,6 +38,7 @@ export default function ProducaoPage() {
   const [buscaTrabalho, setBuscaTrabalho] = useState('');
   const [key, setKey] = useState(0);
   const [documentoParaExcluir, setDocumentoParaExcluir] = useState<{ id: string; nome: string } | null>(null);
+  const [somenteRevisao, setSomenteRevisao] = useState(false);
   const navigate = useNavigate();
 
   const { documentos, clients, processes } = useMemo(() => {
@@ -69,11 +70,14 @@ export default function ProducaoPage() {
   };
 
   const filtrados = documentos.filter(d => {
+    if (somenteRevisao && d.situacao !== 'Em revisão') return false;
     if (aba === 'Modelos') return d.situacao === 'Modelo';
     if (aba === 'Concluídos') return d.situacao === 'Concluído' || d.situacao === 'Entregue' || d.situacao === 'Vigente';
     if (aba === 'Recentes') return true;
     return d.situacao === 'Em produção' || d.situacao === 'Em revisão' || d.situacao === 'Pendente' || d.situacao === 'Rascunho';
   });
+
+  const tipoLabel = (d: DocumentRecord) => DOCUMENT_REGISTRY.find(f => f.slug === d.tipoTecnico)?.label;
 
   const contagem = (a: Aba) => documentos.filter(d => {
     if (a === 'Modelos') return d.situacao === 'Modelo';
@@ -155,6 +159,17 @@ export default function ProducaoPage() {
         ))}
       </div>
 
+      {/* Filtro rápido — quem precisa agir primeiro (documento ainda em revisão) sem precisar abrir
+          cada aba procurando. */}
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setSomenteRevisao(v => !v)}
+          className={cn('h-8 px-2.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1.5 border-2 transition-colors', somenteRevisao ? 'border-warning bg-warning-soft text-warning' : 'hover:border-hover text-muted-foreground')}
+        >
+          <Clock className="w-3 h-3" /> Pendente de revisão
+        </button>
+      </div>
+
       <section className="bg-card border border-border rounded-xl overflow-hidden">
         {filtrados.length === 0 ? (
           <div className="py-14 text-center">
@@ -175,7 +190,10 @@ export default function ProducaoPage() {
                 <div className="text-[11px] text-mute-2">{vinculoNome(d)}</div>
               </div>
               <span className="text-[11px] font-mono-hbs text-mute-2 flex-none">{new Date(d.updatedAt).toLocaleDateString('pt-BR')}</span>
-              <StatusBadge tone={SITUACAO_TONE[d.situacao]}>{d.situacao}</StatusBadge>
+              <span className="flex items-center gap-1 flex-none">
+                {tipoLabel(d) && <StatusBadge tone="neutral">{tipoLabel(d)}</StatusBadge>}
+                <StatusBadge tone={SITUACAO_TONE[d.situacao]}>{d.situacao}</StatusBadge>
+              </span>
               <button onClick={e => removerDocumento(e, d.id, d.nome)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-destructive flex-none">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

@@ -10,7 +10,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getClients, addProposta, updateProposta, getNextPropostaCodigo, getPrecificacaoConfig } from '@/lib/storage';
 import {
-  ETAPAS_PADRAO, TEMPOS_PADRAO_INICIAIS, GRUPOS, TIPOS_PROCESSO,
+  ETAPAS_PADRAO, TEMPOS_PADRAO_INICIAIS, GRUPOS, TIPOS_PROCESSO, encontrarTipoProcesso,
   calcularCustoOperacionalTotal, calcularHorasProdutivas, calcularCustoHora,
   calcularCustoEtapa, calcularTotalProtocolos, calcularPrecoFinal, formatBRL,
   EtapaServico,
@@ -86,13 +86,11 @@ export function NovaPropostaDialog({ open, onClose, onSaved, clienteIdInicial, e
     setObservacaoParceiro(editItem?.observacaoParceiro || '');
     // Rascunho do Cérebro: aplica o tipo de processo reconhecido do pedido em texto livre pelo
     // mesmo caminho que o usuário usaria manualmente (preenche título + escopo sugerido).
-    if (!editItem && rascunhoInicial?.tipoProcesso) {
-      setTipoProcesso(rascunhoInicial.tipoProcesso);
-      const tipo = TIPOS_PROCESSO.find(t => t.id === rascunhoInicial.tipoProcesso);
-      if (tipo) {
-        setTitulo(tipo.titulo);
-        setEtapas(prev => prev.map(e => ({ ...e, ativa: tipo.etapasSugeridas.includes(e.id) })));
-      }
+    const tipoReconhecido = !editItem && rascunhoInicial?.tipoProcesso ? encontrarTipoProcesso(rascunhoInicial.tipoProcesso) : undefined;
+    if (tipoReconhecido) {
+      setTipoProcesso(tipoReconhecido.id);
+      setTitulo(tipoReconhecido.titulo);
+      setEtapas(prev => prev.map(e => ({ ...e, ativa: tipoReconhecido.etapasSugeridas.includes(e.id) })));
     } else {
       setTipoProcesso('');
     }
@@ -206,6 +204,9 @@ export function NovaPropostaDialog({ open, onClose, onSaved, clienteIdInicial, e
         parcelasPagamento: parcelasFinal,
         observacaoParceiro: notaParceiroFinal,
         status: 'Rascunho',
+        // Só vem do Cérebro HBS quando o diálogo foi aberto com um rascunho pronto (ver CerebroHero/
+        // AssistenteHbs → confirmarRascunho); criada do jeito manual de sempre, nos outros casos.
+        origem: rascunhoInicial ? 'cerebro' : 'manual',
         createdAt: Date.now(),
         updatedAt: Date.now(),
       };

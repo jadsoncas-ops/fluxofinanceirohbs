@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Plus, ArrowRight, Pencil, Printer, Trash2, Search, LayoutGrid, Rows3, SlidersHorizontal, MoreVertical, AlertTriangle, X, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, CheckCircle2, FileSignature, BriefcaseBusiness, WalletCards } from 'lucide-react';
+import { Plus, ArrowRight, Pencil, Printer, Trash2, Search, LayoutGrid, Rows3, SlidersHorizontal, MoreVertical, AlertTriangle, X, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, CheckCircle2, FileSignature, BriefcaseBusiness, WalletCards, BrainCircuit } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -69,6 +69,7 @@ export default function ComercialPage() {
   const [valorMax, setValorMax] = useState('');
   const [somenteAtrasadas, setSomenteAtrasadas] = useState(false);
   const [somenteAguardando, setSomenteAguardando] = useState(false);
+  const [somenteCerebro, setSomenteCerebro] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>('data');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
@@ -113,13 +114,14 @@ export default function ComercialPage() {
     if (!isNaN(max)) list = list.filter(p => p.resultado.precoVenda <= max);
     if (somenteAguardando) list = list.filter(p => p.status === 'Enviada');
     if (somenteAtrasadas) list = list.filter(p => p.status === 'Enviada' && !!p.enviadaEm && !!p.prazoDias && (Date.now() - p.enviadaEm) > p.prazoDias * 86400000);
+    if (somenteCerebro) list = list.filter(p => p.origem === 'cerebro');
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [propostas, periodo, filtroStatus, search, valorMin, valorMax, somenteAguardando, somenteAtrasadas, clients]);
+  }, [propostas, periodo, filtroStatus, search, valorMin, valorMax, somenteAguardando, somenteAtrasadas, somenteCerebro, clients]);
 
-  const filtrosAtivos = periodo !== 'todos' || filtroStatus !== 'todos' || !!search.trim() || !!valorMin || !!valorMax || somenteAguardando || somenteAtrasadas;
+  const filtrosAtivos = periodo !== 'todos' || filtroStatus !== 'todos' || !!search.trim() || !!valorMin || !!valorMax || somenteAguardando || somenteAtrasadas || somenteCerebro;
   function limparFiltros() {
-    setPeriodo('todos'); setFiltroStatus('todos'); setSearch(''); setValorMin(''); setValorMax(''); setSomenteAguardando(false); setSomenteAtrasadas(false);
+    setPeriodo('todos'); setFiltroStatus('todos'); setSearch(''); setValorMin(''); setValorMax(''); setSomenteAguardando(false); setSomenteAtrasadas(false); setSomenteCerebro(false);
   }
 
   // Indicadores — todos derivados do conjunto já filtrado (respeitam período/status/busca/valor
@@ -240,9 +242,20 @@ export default function ComercialPage() {
               <label className="flex items-center gap-2 text-[12.5px] cursor-pointer">
                 <input type="checkbox" checked={somenteAtrasadas} onChange={e => setSomenteAtrasadas(e.target.checked)} className="w-3.5 h-3.5 accent-primary" /> Só atrasadas
               </label>
+              <label className="flex items-center gap-2 text-[12.5px] cursor-pointer">
+                <input type="checkbox" checked={somenteCerebro} onChange={e => setSomenteCerebro(e.target.checked)} className="w-3.5 h-3.5 accent-primary" /> Só geradas via Cérebro
+              </label>
               {filtrosAtivos && <button onClick={limparFiltros} className="text-[11.5px] font-medium text-accent flex items-center gap-1"><X className="w-3 h-3" /> Limpar filtros</button>}
             </PopoverContent>
           </Popover>
+          {/* Filtro rápido — quem veio do Cérebro HBS costuma precisar de revisão antes de enviar,
+              então fica visível direto na barra, sem precisar abrir o popover de filtros. */}
+          <button
+            onClick={() => setSomenteCerebro(v => !v)}
+            className={cn('h-9 px-3 rounded-lg text-[12.5px] font-medium flex items-center gap-1.5 border-2 transition-colors flex-none', somenteCerebro ? 'border-accent bg-accent-soft text-accent' : 'hover:border-hover text-muted-foreground')}
+          >
+            <BrainCircuit className="w-3.5 h-3.5" /> Via Cérebro
+          </button>
           <div className="flex gap-0.5 bg-surface-2 p-0.5 rounded-lg border border-3 flex-none">
             <button onClick={() => setViewMode('fluxo')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium transition-colors', viewMode === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Fluxo</button>
             <button onClick={() => setViewMode('kanban')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium transition-colors', viewMode === 'kanban' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Kanban</button>
@@ -356,6 +369,7 @@ export default function ComercialPage() {
                           <div className="min-w-0">
                             <div className="text-[12px] font-semibold line-clamp-2">{nomeProposta(p)}</div>
                             <div className="text-[10.5px] text-mute-2 truncate mt-0.5">{p.codigo} · {p.titulo}</div>
+                            {p.origem === 'cerebro' && <div className="flex flex-wrap items-center gap-1 mt-1"><OrigemBadges item={p} /></div>}
                           </div>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -405,7 +419,10 @@ export default function ComercialPage() {
               <div key={p.id} onClick={() => abrirProposta(p)} className="flex flex-col sm:flex-row gap-1.5 sm:gap-3.5 sm:items-center px-[18px] py-3 border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
                 <span className="flex-[1.6] min-w-0 text-[12.5px] font-medium sm:truncate">{nomeProposta(p)}</span>
                 <span className="flex-[1.6] min-w-0 text-[12px] text-muted-foreground sm:truncate">{p.codigo} · {p.titulo}</span>
-                <span className="sm:w-[130px] flex-none"><StatusBadge tone={COLUNAS.find(c => c.status === p.status)?.tone || 'neutral'}>{p.status}</StatusBadge></span>
+                <span className="sm:w-[130px] flex-none flex flex-wrap items-center gap-1">
+                  <StatusBadge tone={COLUNAS.find(c => c.status === p.status)?.tone || 'neutral'}>{p.status}</StatusBadge>
+                  <OrigemBadges item={p} />
+                </span>
                 <span className="sm:w-[100px] flex-none text-left sm:text-right font-mono-hbs text-[12.5px]">{formatBRL(p.resultado.precoVenda)}</span>
                 <span className="sm:w-[84px] flex-none text-left sm:text-right text-[11px] font-mono-hbs text-mute-2">{new Date(p.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</span>
               </div>
@@ -438,7 +455,10 @@ export default function ComercialPage() {
                   <div className="text-[12.5px] font-medium truncate">{c.codigo} · {clienteNome(c.clienteId)}{extras > 0 && <span className="text-mute-2 font-normal"> +{extras} contratante{extras > 1 ? 's' : ''}</span>}</div>
                   <div className="text-[11px] text-mute-2 mt-0.5 font-mono-hbs"><ValorMonetario value={formatBRL(c.valor)} /> · {new Date(c.createdAt).toLocaleDateString('pt-BR')}</div>
                 </div>
-                <StatusBadge tone={CONTRATO_TONE[c.status]} className="flex-none">{c.status}</StatusBadge>
+                <span className="flex items-center gap-1 flex-none">
+                  <StatusBadge tone={CONTRATO_TONE[c.status]} className="flex-none">{c.status}</StatusBadge>
+                  <OrigemBadges item={c} />
+                </span>
                 <div className="flex items-center gap-3 flex-none">
                   <button onClick={() => navigate(`/comercial/contratos/${c.id}/imprimir`)} className="text-[11.5px] font-medium text-muted-foreground hover:text-accent transition-colors flex items-center gap-1">
                     <Printer className="w-3 h-3" /> Imprimir
@@ -466,6 +486,20 @@ export default function ComercialPage() {
       <EditarContratoDialog open={!!contratoEditando} onClose={() => setContratoEditando(null)} onSaved={() => setKey(k => k + 1)} contrato={contratoEditando} />
       <ExcluirContratoDialog contrato={contratoExcluindo} onClose={() => setContratoExcluindo(null)} onDeleted={() => setKey(k => k + 1)} />
     </div>
+  );
+}
+
+// Badges de origem — só aparecem pra quem nasceu do Cérebro HBS (ver Proposta.origem/Contrato.origem
+// em src/lib/types.ts); "Pendente de revisão" é derivado (não um status novo gravado): é só pra
+// proposta que o Cérebro já montou mas que ainda está no "Rascunho" de sempre, sem ter sido revisada
+// e enviada pelo usuário.
+function OrigemBadges({ item }: { item: { origem?: 'manual' | 'cerebro'; status?: string } }) {
+  if (item.origem !== 'cerebro') return null;
+  return (
+    <>
+      <StatusBadge tone="accent" icon={BrainCircuit} className="flex-none">Via Cérebro</StatusBadge>
+      {item.status === 'Rascunho' && <StatusBadge tone="warning" className="flex-none">Pendente de revisão</StatusBadge>}
+    </>
   );
 }
 
