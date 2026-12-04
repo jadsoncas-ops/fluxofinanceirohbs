@@ -1,0 +1,357 @@
+import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import type { ShellContext } from '@/components/AppShell';
+import { interpretarPedido, type FluxoAssistente } from '@/lib/assistenteFluxos';
+import { consultarAssistenteIa } from '@/lib/assistenteIa';
+import { getClients } from '@/lib/storage';
+import { TIPOS_PROCESSO } from '@/lib/comercial/precificacao';
+import type { Client } from '@/lib/types';
+
+function parseTelefone(raw?: unknown): { ddd: string; numero: string } | undefined {
+  if (typeof raw !== 'string' || !raw.trim()) return undefined;
+  const digitos = raw.replace(/\D/g, '');
+  if (!digitos) return undefined;
+  return digitos.length > 9 ? { ddd: digitos.slice(0, 2), numero: digitos.slice(2) } : { ddd: '', numero: digitos };
+}
+
+function todayPlusDias(dias: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+function numeroDados(valor: unknown): number | undefined {
+  return typeof valor === 'number' && Number.isFinite(valor) && valor > 0 ? valor : undefined;
+}
+
+function textoDados(valor: unknown): string | undefined {
+  return typeof valor === 'string' && valor.trim() ? valor.trim() : undefined;
+}
+
+function mesclarDados(atual: Record<string, unknown>, novos: Record<string, unknown> | null | undefined): Record<string, unknown> {
+  if (!novos) return atual;
+  const mesclado = { ...atual };
+  for (const [chave, valor] of Object.entries(novos)) {
+    if (valor !== undefined && valor !== null && valor !== '') mesclado[chave] = valor;
+  }
+  return mesclado;
+}
+
+// Mesma técnica de busca do Hub de Clientes (normalização simples por "contém"), só que aqui
+// decide se o Cérebro já conhece a pessoa ou precisa guiar um cadastro novo.
+function buscarClientePorNome(nome: string, clients: Client[]): Client | null {
+  const alvo = nome.trim().toLowerCase();
+  if (!alvo) return null;
+  const exato = clients.find(c => c.nome.trim().toLowerCase() === alvo);
+  if (exato) return exato;
+  const parciais = clients.filter(c => c.nome.toLowerCase().includes(alvo) || alvo.includes(c.nome.toLowerCase()));
+  return parciais.length === 1 ? parciais[0] : null;
+}
+
+// Fatos verificados no banco de dados da empresa, enviados antes do histórico da conversa — é o
+// que dá ao Cérebro contexto real (em vez de confiar só no que ele mesmo "lembra" da conversa).
+function linhasContextoReal(rascunho: Record<string, unknown>, clients: Client[]): string[] {
+  const linhas = [
+    '[DADOS REAIS] Tipos de processo de proposta válidos: licenca-construcao (Licença de Construção, só Prefeitura), averbacao-construcao (Averbação de Construção no Cartório), desmembramento (Desmembramento/Instituição de Condomínio), regularizacao-total (Prefeitura + Cartório).',
+  ];
+  const nomeBuscado = textoDados(rascunho.clienteNome) || textoDados(rascunho.nome);
+  if (nomeBuscado) {
+    const match = buscarClientePorNome(nomeBuscado, clients);
+    if (match) linhas.push(`[DADOS REAIS] Cliente "${nomeBuscado}" já está cadastrado como "${match.nome}". Não pergunte telefone nem bairro dele.`);
+    else {
+      const faltam = [!textoDados(rascunho.clienteTelefone) && !textoDados(rascunho.telefone) ? 'telefone' : '', !textoDados(rascunho.clienteBairro) && !textoDados(rascunho.bairro) ? 'bairro' : ''].filter(Boolean).join(' e ');
+      linhas.push(`[DADOS REAIS] Cliente "${nomeBuscado}" não encontrado no cadastro.${faltam ? ` Ainda falta: ${faltam}.` : ' Já tenho os dados pra cadastrar.'}`);
+    }
+  }
+  return linhas;
+}
+
+// Cada ação guiada vira um rascunho pronto só quando tem o essencial — o usuário sempre revisa e
+// confirma no formulário real antes de qualquer coisa ser gravada (a IA nunca salva nada sozinha,
+// só pré-preenche).
+export type RascunhoCard =
+  | { tipo: 'proposta'; clienteNome: string; clienteExistente: Client | null; tipoProcessoId: string; tipoProcessoLabel: string; prazoDias?: number; clienteTelefone?: string; clienteBairro?: string }
+  | { tipo: 'entrada'; clienteExistente: Client; descricao: string; valor: number }
+  | { tipo: 'saida'; descricao: string; valor: number }
+  | { tipo: 'trabalho'; clienteNome: string; clienteExistente: Client | null; objeto: string; tipoTrabalho?: string; prazoDias?: number }
+  | { tipo: 'tarefa'; titulo: string; prazoDias?: number; clienteExistente: Client | null };
+
+function analisarProposta(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
+  const clienteNome = textoDados(rascunho.clienteNome) || '';
+  const tipoProcessoId = textoDados(rascunho.tipoProcesso) || '';
+  const tipo = TIPOS_PROCESSO.find(t => t.id === tipoProcessoId);
+  const clienteTelefone = textoDados(rascunho.clienteTelefone);
+  const clienteBairro = textoDados(rascunho.clienteBairro);
+  const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
+  if (!clienteNome || !tipo) return null;
+  const clienteExistente = buscarClientePorNome(clienteNome, clients);
+  const pronto = !!clienteExistente || (!!clienteTelefone && !!clienteBairro);
+  if (!pronto) return null;
+  return { tipo: 'proposta', clienteNome, clienteExistente, tipoProcessoId, tipoProcessoLabel: tipo.label, prazoDias, clienteTelefone, clienteBairro };
+}
+
+function analisarEntrada(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
+  const clienteNome = textoDados(rascunho.clienteNome) || textoDados(rascunho.nome);
+  const descricao = textoDados(rascunho.descricao);
+  const valor = numeroDados(rascunho.valorMencionado);
+  if (!clienteNome || !descricao || !valor) return null;
+  const clienteExistente = buscarClientePorNome(clienteNome, clients);
+  if (!clienteExistente) return null;
+  return { tipo: 'entrada', clienteExistente, descricao, valor };
+}
+
+function analisarSaida(rascunho: Record<string, unknown>): RascunhoCard | null {
+  const descricao = textoDados(rascunho.descricao);
+  const valor = numeroDados(rascunho.valorMencionado);
+  if (!descricao || !valor) return null;
+  return { tipo: 'saida', descricao, valor };
+}
+
+function analisarTrabalho(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
+  const clienteNome = textoDados(rascunho.clienteNome) || textoDados(rascunho.nome);
+  const objeto = textoDados(rascunho.objeto) || textoDados(rascunho.descricao);
+  if (!clienteNome || !objeto) return null;
+  const clienteExistente = buscarClientePorNome(clienteNome, clients);
+  const tipoTrabalho = textoDados(rascunho.tipoTrabalho);
+  const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
+  return { tipo: 'trabalho', clienteNome, clienteExistente, objeto, tipoTrabalho, prazoDias };
+}
+
+function analisarTarefa(rascunho: Record<string, unknown>, clients: Client[]): RascunhoCard | null {
+  const titulo = textoDados(rascunho.titulo);
+  if (!titulo) return null;
+  const clienteNome = textoDados(rascunho.clienteNome) || textoDados(rascunho.nome);
+  const clienteExistente = clienteNome ? buscarClientePorNome(clienteNome, clients) : null;
+  const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
+  return { tipo: 'tarefa', titulo, prazoDias, clienteExistente };
+}
+
+const ANALISADORES: Record<string, (rascunho: Record<string, unknown>, clients: Client[]) => RascunhoCard | null> = {
+  proposta: analisarProposta, entrada: analisarEntrada, saida: analisarSaida, trabalho: analisarTrabalho, tarefa: analisarTarefa,
+};
+
+interface ReconhecimentoVoz {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+type JanelaComVoz = Window & { SpeechRecognition?: new () => ReconhecimentoVoz; webkitSpeechRecognition?: new () => ReconhecimentoVoz };
+
+export type ProximaAcao = { rota: string; label: string } | null;
+
+/** A engine de conversa do Cérebro HBS: entende o pedido em texto livre, cruza com clientes reais e
+ *  monta um rascunho pronto pra revisar — reaproveitada tanto pelo diálogo do header (`AssistenteHbs`)
+ *  quanto pelo hero da Início (`CerebroHero`), cada um com sua própria instância/estado. */
+export function useCerebroChat(shell: ShellContext) {
+  const [pedido, setPedido] = useState('');
+  const [resposta, setResposta] = useState('');
+  const [proximaAcao, setProximaAcao] = useState<ProximaAcao>(null);
+  const [perguntaGuia, setPerguntaGuia] = useState('');
+  const [fluxo, setFluxo] = useState<FluxoAssistente>(null);
+  const [respostasFluxo, setRespostasFluxo] = useState<string[]>([]);
+  // Memória do Cérebro nesta conversa: a ação em andamento, os dados já extraídos (acumulados a
+  // cada resposta da IA) e o histórico de texto enviado — é o que permite perguntar só o que
+  // ainda falta, em vez de repetir pergunta genérica a cada turno.
+  const [acaoAtual, setAcaoAtual] = useState<string | null>(null);
+  const [rascunho, setRascunho] = useState<Record<string, unknown>>({});
+  const [historicoIa, setHistoricoIa] = useState<string[]>([]);
+  const [rascunhoPronto, setRascunhoPronto] = useState<RascunhoCard | null>(null);
+  const [carregandoIa, setCarregandoIa] = useState(false);
+  const [gravandoVoz, setGravandoVoz] = useState(false);
+  const reconhecimentoRef = useRef<ReconhecimentoVoz | null>(null);
+  const navigate = useNavigate();
+
+  function resetConversa() {
+    setFluxo(null);
+    setRespostasFluxo([]);
+    setAcaoAtual(null);
+    setRascunho({});
+    setHistoricoIa([]);
+    setRascunhoPronto(null);
+    setResposta('');
+    setPerguntaGuia('');
+    setProximaAcao(null);
+    setPedido('');
+  }
+
+  function alternarVoz() {
+    if (gravandoVoz) { reconhecimentoRef.current?.stop(); setGravandoVoz(false); return; }
+    const janela = window as JanelaComVoz;
+    const Construtor = janela.SpeechRecognition || janela.webkitSpeechRecognition;
+    if (!Construtor) { setResposta('Seu navegador não disponibilizou reconhecimento de voz. Você ainda pode digitar o pedido.'); return; }
+    const reconhecimento = new Construtor();
+    reconhecimento.lang = 'pt-BR'; reconhecimento.continuous = false; reconhecimento.interimResults = false;
+    reconhecimento.onresult = event => {
+      const texto = Array.from(event.results).map(resultado => resultado[0]?.transcript || '').join(' ').trim();
+      if (texto) setPedido(atual => `${atual} ${texto}`.trim());
+    };
+    reconhecimento.onend = () => setGravandoVoz(false);
+    reconhecimentoRef.current = reconhecimento;
+    setGravandoVoz(true);
+    reconhecimento.start();
+  }
+
+  // `reiniciar` existe porque resetConversa() + enviarPedido() chamados em sequência (abrir com
+  // um pedido pronto, ou trocar de card de agente sem fechar nada) caem num closure obsoleto: os
+  // setState do reset ainda não foram aplicados quando esta função lê fluxo/rascunho/histórico do
+  // state. Passar `reiniciar: true` ignora esses valores obsoletos em vez de reler o state antigo.
+  async function enviarPedido(textoInicial?: string, opcoes?: { reiniciar?: boolean }) {
+    const texto = (textoInicial ?? pedido).trim();
+    if (!texto) return;
+    const reiniciar = !!opcoes?.reiniciar;
+    const fluxoEfetivo = reiniciar ? null : fluxo;
+    const respostaAtual = texto;
+    if (fluxoEfetivo) {
+      const respostas = [...(reiniciar ? [] : respostasFluxo), respostaAtual];
+      setRespostasFluxo(respostas);
+      const perguntas: Record<Exclude<FluxoAssistente, null>, string[]> = {
+        proposta: ['Qual serviço ou conjunto de serviços será realizado?', 'Qual valor, prazo e forma de pagamento devo considerar?'],
+        cliente: ['Qual telefone e e-mail devo cadastrar?', 'Existe mais de um proprietário, responsável ou assinante?'],
+        saida: ['Qual é a categoria dessa saída?', 'Essa saída já foi paga ou ficará pendente?'],
+        entrada: ['De qual cliente ou trabalho veio esse valor?', 'Foi pagamento único ou parcelado?'],
+        agenda: ['Qual é o assunto e para quando devo organizar?', 'Quem ficará responsável por essa atividade?'],
+        trabalho: ['Qual cliente está relacionado?', 'Qual é a próxima etapa ou prazo desse trabalho?'],
+      };
+      const indice = respostas.length - 1;
+      const proxima = perguntas[fluxoEfetivo][indice];
+      if (proxima) {
+        setResposta(`Anotado: "${respostaAtual}". Vamos continuar.`);
+        setPerguntaGuia(proxima);
+      } else {
+        setResposta(`Perfeito. Já tenho as informações iniciais. Revise tudo na tela do módulo antes de salvar.`);
+        setPerguntaGuia('');
+      }
+      setPedido('');
+      return;
+    }
+    const textoPedido = texto;
+    const historicoBase = reiniciar ? [] : historicoIa;
+    const rascunhoBase = reiniciar ? {} : rascunho;
+    const acaoAtualEfetivo = reiniciar ? null : acaoAtual;
+    const historicoAtual = [...historicoBase, textoPedido];
+    setHistoricoIa(historicoAtual);
+    setCarregandoIa(true);
+    const clients = getClients();
+    const contexto = [...linhasContextoReal(rascunhoBase, clients), ...historicoAtual];
+    const respostaIa = await consultarAssistenteIa(textoPedido, contexto);
+    setCarregandoIa(false);
+    if (respostaIa) {
+      const rotas: Record<string, { rota: string; label: string }> = {
+        cliente: { rota: '/clientes', label: 'Abrir cadastro de cliente' }, proposta: { rota: '/comercial', label: 'Abrir criação de proposta' }, entrada: { rota: '/caixa', label: 'Abrir recebimento' }, saida: { rota: '/caixa', label: 'Abrir Financeiro' }, tarefa: { rota: '/tarefas', label: 'Abrir agenda do dia' }, trabalho: { rota: '/trabalhos', label: 'Abrir fluxo de trabalhos' },
+      };
+      // A ação fica "grudada" entre turnos (a IA às vezes não repete "acao" numa resposta de
+      // acompanhamento) — só muda quando a resposta nova realmente classificar outra coisa.
+      const acao = respostaIa.acao ?? acaoAtualEfetivo;
+      const novoRascunho = mesclarDados(acao === acaoAtualEfetivo || !acaoAtualEfetivo ? rascunhoBase : {}, respostaIa.dados);
+      setAcaoAtual(acao);
+      setRascunho(novoRascunho);
+
+      const analisador = acao ? ANALISADORES[acao] : undefined;
+      if (analisador) {
+        const card = analisador(novoRascunho, clients);
+        setRascunhoPronto(card);
+        setResposta(card ? 'Já tenho o essencial — dá uma olhada no rascunho antes de eu abrir pra você revisar.' : respostaIa.mensagem);
+        setPerguntaGuia(card ? '' : (respostaIa.pergunta || ''));
+        setProximaAcao(rotas[acao!]);
+        setPedido('');
+        return;
+      }
+      setRascunhoPronto(null);
+      setResposta(respostaIa.mensagem);
+      setPerguntaGuia(respostaIa.pergunta || '');
+      setProximaAcao(acao ? rotas[acao] || null : null);
+      setPedido('');
+      return;
+    }
+    const resultado = interpretarPedido(textoPedido);
+    setResposta(resultado.texto);
+    setPerguntaGuia(resultado.pergunta);
+    setProximaAcao(resultado.acao);
+    setFluxo(resultado.fluxo);
+    setRespostasFluxo([]);
+    setAcaoAtual(null);
+    setRascunho({});
+    setHistoricoIa([]);
+    setRascunhoPronto(null);
+    setPedido('');
+  }
+
+  /** Abre o diálogo/dado pronto do módulo certo com os dados já extraídos — nada é gravado aqui,
+   *  só pré-preenchido; `antes` deixa o host fechar um diálogo próprio antes de navegar. */
+  function confirmarRascunho(antes?: () => void) {
+    const card = rascunhoPronto;
+    if (!card) return;
+    antes?.();
+    if (card.tipo === 'proposta') {
+      const base = { tipoProcesso: card.tipoProcessoId, prazoDias: card.prazoDias };
+      if (card.clienteExistente) {
+        navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId: card.clienteExistente.id, ...base } } });
+        return;
+      }
+      shell.openNovoCliente(
+        { nome: card.clienteNome, telefone: parseTelefone(card.clienteTelefone), bairro: card.clienteBairro },
+        (clienteId) => navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId, ...base } } }),
+      );
+      return;
+    }
+    if (card.tipo === 'entrada') {
+      shell.openNovoRecebimento({ clienteId: card.clienteExistente.id, valor: card.valor, descricao: card.descricao });
+      return;
+    }
+    if (card.tipo === 'saida') {
+      shell.openNewTransaction({ tipo: 'Saída', valor: card.valor, descricao: card.descricao });
+      return;
+    }
+    if (card.tipo === 'trabalho') {
+      const prazo = card.prazoDias ? todayPlusDias(card.prazoDias) : undefined;
+      if (card.clienteExistente) {
+        shell.openNovoTrabalho({ clienteId: card.clienteExistente.id, objeto: card.objeto, tipoTrabalho: card.tipoTrabalho, prazo });
+        return;
+      }
+      shell.openNovoCliente(
+        { nome: card.clienteNome },
+        (clienteId) => shell.openNovoTrabalho({ clienteId, objeto: card.objeto, tipoTrabalho: card.tipoTrabalho, prazo }),
+      );
+      return;
+    }
+    if (card.tipo === 'tarefa') {
+      shell.requestNewTask({ titulo: card.titulo, prazo: card.prazoDias ? todayPlusDias(card.prazoDias) : undefined, clienteId: card.clienteExistente?.id || undefined });
+      navigate('/tarefas');
+    }
+  }
+
+  /** Ação alternativa quando ainda não há rascunho pronto (ex. falta cadastrar cliente) — mesma
+   *  ideia de `confirmarRascunho`: abre o módulo certo já com o que foi extraído até agora. */
+  function executarProximaAcao(antes?: () => void) {
+    if (!proximaAcao) return;
+    antes?.();
+    if (proximaAcao.rota === '/clientes') {
+      shell.openNovoCliente({
+        nome: textoDados(rascunho.nome) || textoDados(rascunho.clienteNome),
+        documento: textoDados(rascunho.documento),
+        telefone: parseTelefone(rascunho.telefone),
+        bairro: textoDados(rascunho.bairro),
+      });
+      return;
+    }
+    if (proximaAcao.rota === '/caixa') {
+      if (proximaAcao.label.includes('recebimento')) shell.openNovoRecebimento();
+      else shell.openNewTransaction({ tipo: 'Saída' });
+      return;
+    }
+    if (proximaAcao.rota === '/tarefas') { shell.requestNewTask(); navigate('/tarefas'); return; }
+    navigate(proximaAcao.rota, { state: { abrirCriacao: true, respostas: respostasFluxo } });
+  }
+
+  return {
+    pedido, setPedido,
+    resposta, perguntaGuia, proximaAcao, rascunhoPronto, carregandoIa, gravandoVoz,
+    enviarPedido, confirmarRascunho, executarProximaAcao, alternarVoz, resetConversa,
+  };
+}
+
+export type CerebroChat = ReturnType<typeof useCerebroChat>;

@@ -4,10 +4,11 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsToolti
 import {
   MessageCircle, Check, Wallet, CheckCircle2,
   Layers, FileStack, Handshake, Landmark, Users, ScrollText, PiggyBank, Info, ChevronRight, type LucideIcon,
-  Bot, BotMessageSquare, Cpu, CalendarDays,
+  Bot, BotMessageSquare, CalendarDays,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useShell } from '@/hooks/use-shell';
+import { CerebroHero } from '@/components/cerebro/CerebroHero';
 import { getAccounts, getProcesses, getClients, getTasks, getPropostas, getContratos, getDocuments, getCompanyConfig, getHistorico, updateClient, updateProcess, registrarEvento } from '@/lib/storage';
 import { computeAttentionItems, AttentionItem, AttentionTipo, toggleLembreteCobranca } from '@/lib/attention';
 import { computeFunilComercial } from '@/lib/comercial/funil';
@@ -85,20 +86,16 @@ function plural(n: number, sing: string, plur: string) {
 const TIPO_LABEL: Record<AttentionTipo, string> = { Cobranca: 'Cobrança', Cartorio: 'Cartório', Orgao: 'Órgão', Pendencia: 'Pendência' };
 const TIPO_TAG: Record<AttentionTipo, string> = { Cobranca: 'bg-destructive-soft text-destructive', Cartorio: 'bg-accent-soft text-accent', Orgao: 'bg-warning-soft text-warning', Pendencia: 'bg-neutral-soft text-mute-2' };
 const TRABALHO_STATUS_TONE: Record<string, BadgeTone> = { Atrasado: 'destructive', Atenção: 'warning', 'Em andamento': 'accent' };
-const CEREBRO_TONE: Record<'success' | 'accent' | 'warning' | 'primary', { icon: string; fill: string }> = {
-  success: { icon: 'text-success bg-success-soft', fill: 'bg-success' },
-  accent: { icon: 'text-accent bg-accent-soft', fill: 'bg-accent' },
-  warning: { icon: 'text-warning bg-warning-soft', fill: 'bg-warning' },
-  primary: { icon: 'text-primary bg-primary/10', fill: 'bg-primary' },
-};
 
-/** Dashboard — "centro de comando" HBS 2.3. Tela única, sem rolagem vertical em telas ≥ lg (ver
- *  AppShell.tsx — a `<main>` vira flex+overflow-hidden só pra esta rota). Pra isso, Movimentações
- *  recentes e Agenda (que já têm página própria em /caixa/receitas e /agenda) saíram desta tela, e
- *  Atividade recente/Saúde do escritório/Trabalhos por etapa/Reserva + a Fila completa viraram
- *  diálogos abertos por um link — nada foi apagado, só deixou de competir por espaço na tela
- *  principal. Financeiro (financials.ts), atenção (attention.ts) e funil comercial
- *  (comercial/funil.ts) continuam sendo a mesma fonte de verdade das outras telas. */
+/** Dashboard — "centro de comando" HBS. O Cérebro HBS é o elemento central da tela (`CerebroHero`,
+ *  em src/components/cerebro) — chat embutido, sem precisar abrir nenhum diálogo pra pedir algo.
+ *  A página rola normalmente (abandonamos a antiga regra de "tela única sem rolagem", que não
+ *  cabia mais com o hero em destaque). Movimentações recentes e Agenda (que já têm página própria
+ *  em /caixa/receitas e /agenda) ficam fora desta tela, e Atividade recente/Saúde do
+ *  escritório/Trabalhos por etapa/Reserva + a Fila completa viraram diálogos abertos por um link —
+ *  nada foi apagado, só deixou de competir por espaço na tela principal. Financeiro
+ *  (financials.ts), atenção (attention.ts) e funil comercial (comercial/funil.ts) continuam sendo
+ *  a mesma fonte de verdade das outras telas. */
 export default function DashboardPage() {
   const shell = useShell();
   const navigate = useNavigate();
@@ -408,24 +405,17 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* HERO — visão executiva, sem esconder os indicadores reais abaixo */}
-      <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(120deg,hsl(var(--primary-hover)),hsl(var(--primary))_52%,hsl(var(--accent)))] text-primary-foreground px-5 py-3 lg:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 shadow-lg shadow-primary/15 flex-none">
-        <div className="absolute -right-16 -top-24 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-        <div className="relative min-w-0">
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[.14em] text-primary-foreground/65 font-semibold"><span className="w-2 h-2 rounded-full bg-success animate-pulse" /> Centro de comando HBS</div>
-          <h1 className="text-[22px] font-semibold tracking-tight mt-1">{saudacao()}, Jádson.</h1>
-          <p className="text-[12px] text-primary-foreground/75 mt-1 max-w-[420px]">Sua operação em uma visão. O sistema destaca o que precisa de decisão agora.</p>
-        </div>
-        <div className="relative flex flex-wrap items-center gap-2.5 lg:justify-end">
-          <div className="rounded-xl bg-black/15 border border-white/10 px-3.5 py-2.5 min-w-[145px]"><div className="text-[10px] text-primary-foreground/65 uppercase tracking-wide">Status da operação</div><div className="flex items-center gap-1.5 text-[13px] font-semibold mt-1"><span className={cn('w-2 h-2 rounded-full', statusGeral.tom === 'critical' ? 'bg-destructive' : statusGeral.tom === 'warning' ? 'bg-warning' : 'bg-success')} />{statusGeral.titulo}</div></div>
-          <div className="rounded-xl bg-white/10 px-3.5 py-2.5 min-w-[145px]"><div className="text-[10px] text-primary-foreground/65 uppercase tracking-wide">Próxima atenção</div><div className="text-[11.5px] font-medium mt-1 truncate max-w-[145px]">{atencaoTop[0]?.title || 'Nenhuma pendência crítica'}</div></div>
-          <div className="rounded-full bg-white/10 border border-white/15 pl-2 pr-3 py-1.5 flex items-center gap-1.5 flex-none">
-            <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-            <span className="text-[10.5px] font-semibold whitespace-nowrap">Cérebro HBS ativo 24h</span>
-          </div>
-          <span className="hidden xl:block text-[10px] text-primary-foreground/60 font-mono-hbs whitespace-nowrap">{dataPorExtenso()}</span>
-        </div>
-      </div>
+      {/* O CÉREBRO HBS — hero central da Início: núcleo visual, os 4 setores conectados com status
+          ao vivo e o chat embutido (pedir algo não abre mais nenhum diálogo). */}
+      <CerebroHero
+        shell={shell}
+        agentes={cerebroAgentes}
+        saudacaoTexto={saudacao()}
+        dataTexto={dataPorExtenso()}
+        statusTitulo={statusGeral.titulo}
+        statusTom={statusGeral.tom}
+        proximaAtencaoLabel={atencaoTop[0]?.title || 'Nenhuma pendência crítica'}
+      />
 
       {/* 5 KPIs PRINCIPAIS — saldo, a receber, a pagar, faturamento do mês, resultado do mês */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-border border border-border rounded-xl overflow-hidden flex-none">
@@ -573,22 +563,9 @@ export default function DashboardPage() {
           </section>
         </div>
 
-        {/* COLUNA DIREITA — HBS IA + Pendências e alertas + Resumo empresarial */}
+        {/* COLUNA DIREITA — Pendências e alertas + Resumo empresarial (o chat com o Cérebro HBS
+            já está embutido no hero do topo, não precisa de um atalho próprio aqui). */}
         <div className="flex flex-col gap-2">
-          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2 flex items-center gap-2 flex-none">
-            <div className="w-7 h-7 rounded-full bg-accent-soft text-accent grid place-items-center flex-none"><Bot className="w-3.5 h-3.5" /></div>
-            <div className="min-w-0 flex-1">
-              <div className="text-[11.5px] font-semibold leading-tight">HBS IA</div>
-              <div className="text-[9.5px] text-mute-2 truncate">Seu assistente inteligente</div>
-            </div>
-            <button
-              onClick={() => window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: 'Olá! Como você pode me ajudar hoje?' }))}
-              className="h-7 px-2.5 rounded-lg bg-accent text-accent-foreground text-[10.5px] font-semibold hover:opacity-90 transition-opacity flex items-center gap-1 flex-none"
-            >
-              <MessageCircle className="w-3 h-3" /> Conversar
-            </button>
-          </section>
-
           <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col max-h-[185px]">
             <div className="flex items-baseline justify-between gap-2 flex-none">
               <div className="text-[12.5px] font-semibold">Pendências e alertas</div>
@@ -646,62 +623,6 @@ export default function DashboardPage() {
               </button>
             </div>
           </section>
-        </div>
-      </div>
-
-      {/* O CÉREBRO HBS — hub central conectado aos 4 setores, cada um com indicador real (mesmos
-          dados já calculados acima: kpisHero, funilComercial, resumoEmpresa — nenhum número novo).
-          Clicar num setor abre o Assistente HBS com o pedido certo, igual já fazia antes. */}
-      <div className="hbs-dashboard-card bg-card border border-white/80 rounded-2xl px-3.5 py-3 flex-none -mt-8 relative z-10 shadow-sm">
-        <div className="flex items-center gap-2 mb-2.5">
-          <span className="text-[10px] uppercase tracking-[.12em] text-accent font-semibold">O Cérebro HBS</span>
-          <span className="text-[10.5px] text-mute-2">conectado aos seus setores, em tempo real</span>
-        </div>
-        <div className="relative flex items-start gap-3">
-          <div className="flex flex-col items-center flex-none w-[60px] z-10">
-            <div className="hbs-cerebro-pulse w-11 h-11 rounded-full bg-accent text-accent-foreground grid place-items-center">
-              <Cpu className="w-5 h-5" />
-            </div>
-            <span className="text-[9px] text-mute-2 mt-1 font-semibold whitespace-nowrap">Cérebro</span>
-          </div>
-
-          {/* Linha-tronco do hub até a área dos cards, e um dreno vertical por card — mesma
-              posição vertical do centro do ícone (22px), só visível a partir de md (onde os 4
-              cards ficam numa única fileira e os x's dos drenos batem com os das colunas). */}
-          <div className="hidden md:block hbs-connector-line absolute left-[30px] right-0 top-[22px] h-px bg-accent pointer-events-none" />
-          <div className="hidden md:grid absolute left-[72px] right-0 top-[22px] grid-cols-4 gap-2 h-[14px] pointer-events-none">
-            {[0, 1, 2, 3].map(i => <div key={i} className="relative"><div className="hbs-connector-line absolute left-1/2 top-0 bottom-0 w-px bg-accent -translate-x-1/2" /></div>)}
-          </div>
-
-          <div className="flex-1 min-w-0 md:pt-[30px]">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-              {cerebroAgentes.map(a => {
-                const tone = CEREBRO_TONE[a.cor];
-                return (
-                  <button key={a.nome} onClick={() => window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: a.pedido }))} className="rounded-xl border border-border bg-surface-2 px-2.5 py-1.5 text-left hover:border-accent/50 hover:bg-card transition-all group">
-                    <div className="flex items-center gap-2">
-                      <span className={cn('hbs-agent-float hbs-cerebro-pulse w-8 h-8 rounded-lg grid place-items-center flex-none group-hover:scale-105 transition-transform', tone.icon)}><a.icon className="w-4 h-4" /></span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                          <span className="text-[11px] font-semibold truncate max-w-full">HBS {a.nome}</span>
-                          <span className="flex items-center gap-1 text-[8.5px] font-semibold text-success flex-none">
-                            <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" /> Ativo
-                          </span>
-                        </span>
-                        <span className="block text-[9.5px] text-mute-2 mt-0.5 truncate">{a.atividade}</span>
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-3">
-                      <div className="flex-1 h-1 rounded-full bg-surface-3 overflow-hidden">
-                        <div className={cn('h-full rounded-full transition-all duration-700', tone.fill)} style={{ width: `${a.progresso}%` }} />
-                      </div>
-                      <span className="font-mono-hbs text-[9.5px] text-mute-2 flex-none w-6 text-right">{a.progresso}%</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
         </div>
       </div>
 

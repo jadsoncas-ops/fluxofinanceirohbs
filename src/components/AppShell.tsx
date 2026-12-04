@@ -237,7 +237,6 @@ export function AppShell() {
   // ignoraram esse filtro — mostrar o seletor lá sugeria um filtro que não existia.
   const showMonthFilter = location.pathname.startsWith('/caixa/receitas') || location.pathname.startsWith('/caixa/despesas') || location.pathname.startsWith('/caixa/parceiros');
   const { title, meta } = useRouteMeta(location.pathname, clientCount, trabalhosAtivos);
-  const isDashboard = location.pathname === '/';
 
   const ctx: ShellContext = {
     month, year, setMonth, setYear,
@@ -349,19 +348,10 @@ export function AppShell() {
           </div>
         )}
 
-        {/* O Início (Dashboard) é a única tela com a regra de "sem rolagem" — por isso ganha
-            classes próprias aqui (sem padding/margem que roubem altura, flex-col+overflow-hidden
-            pra deixar o DashboardPage preencher exatamente o que sobra). As demais páginas
-            continuam exatamente como eram (overflow-y-auto, respiro de padding/margem). */}
-        <main className={cn(
-          'app-shell-main flex-1 max-w-[1360px] mx-auto w-full',
-          isDashboard
-            // Mobile continua como qualquer outra página (rolagem normal); só a partir de `lg`
-            // (as resoluções de verdade testadas pra essa regra) é que vira flex+overflow-hidden,
-            // deixando o DashboardPage preencher exatamente a altura que sobra, sem rolar.
-            ? 'px-4 pb-24 mt-3 overflow-y-auto lg:px-[18px] lg:pb-2 lg:mt-2 lg:overflow-hidden lg:flex lg:flex-col lg:min-h-0'
-            : 'px-4 lg:px-[26px] pb-24 lg:pb-10 overflow-y-auto mt-3 lg:mt-4'
-        )}>
+        {/* O Início (Dashboard) rola como qualquer outra página agora — o Cérebro HBS em destaque
+            no topo não cabe na antiga regra de "tela única sem rolagem", e isso é normal num
+            dashboard com esse tipo de hero. */}
+        <main className="app-shell-main flex-1 max-w-[1360px] mx-auto w-full px-4 lg:px-[26px] pb-24 lg:pb-10 overflow-y-auto mt-3 lg:mt-4">
           <div key={location.pathname} className="animate-hbs-route min-h-full"><Outlet context={ctx} /></div>
         </main>
 
