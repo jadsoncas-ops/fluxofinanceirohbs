@@ -135,6 +135,7 @@ interface ReconhecimentoVoz {
   interimResults: boolean;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onend: (() => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
   start: () => void;
   stop: () => void;
 }
@@ -189,6 +190,18 @@ export function useCerebroChat(shell: ShellContext) {
       if (texto) setPedido(atual => `${atual} ${texto}`.trim());
     };
     reconhecimento.onend = () => setGravandoVoz(false);
+    // Sem isso, negar/bloquear o microfone deixava o botão preso no estado "gravando" (vermelho)
+    // pra sempre — alguns navegadores não disparam onend depois de um erro, só onerror.
+    reconhecimento.onerror = event => {
+      setGravandoVoz(false);
+      const mensagens: Record<string, string> = {
+        'not-allowed': 'Permissão de microfone negada. Permita o acesso ao microfone nas configurações do navegador pra usar por voz.',
+        'service-not-allowed': 'Permissão de microfone negada. Permita o acesso ao microfone nas configurações do navegador pra usar por voz.',
+        'no-speech': 'Não ouvi nada. Pode tentar de novo ou digitar o pedido.',
+        'audio-capture': 'Não encontrei um microfone disponível. Você ainda pode digitar o pedido.',
+      };
+      setResposta(mensagens[event.error] || 'Não consegui usar o microfone agora. Você ainda pode digitar o pedido.');
+    };
     reconhecimentoRef.current = reconhecimento;
     setGravandoVoz(true);
     reconhecimento.start();
