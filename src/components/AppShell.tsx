@@ -38,7 +38,7 @@ export interface ShellContext {
   openCompleteTransaction: (tx: Transaction) => void;
   openNovoRecebimento: () => void;
   openNovoTrabalho: () => void;
-  openNovoCliente: (inicial?: { nome?: string; documento?: string }) => void;
+  openNovoCliente: (inicial?: { nome?: string; documento?: string; telefone?: { ddd: string; numero: string }; bairro?: string }, aposCriar?: (clienteId: string) => void) => void;
   pendingNewTask: Partial<Task> | null;
   consumePendingNewTask: () => void;
   requestNewTask: () => void;
@@ -92,7 +92,10 @@ export function AppShell() {
   const [completeItem, setCompleteItem] = useState<Transaction | null>(null);
   const [migrationOpen, setMigrationOpen] = useState(false);
   const [clientFormOpen, setClientFormOpen] = useState(false);
-  const [clientFormInicial, setClientFormInicial] = useState<{ nome?: string; documento?: string } | undefined>(undefined);
+  const [clientFormInicial, setClientFormInicial] = useState<{ nome?: string; documento?: string; telefone?: { ddd: string; numero: string }; bairro?: string } | undefined>(undefined);
+  // Guiado pelo Cérebro (AssistenteHbs): quando um cliente novo nasce no meio de um fluxo de IA
+  // (ex.: proposta), este callback decide o que acontece depois em vez do padrão "abre Novo Trabalho".
+  const clienteFormAposCriarRef = useRef<((clienteId: string) => void) | null>(null);
   const [recebimentoOpen, setRecebimentoOpen] = useState(false);
   const [novoTrabalhoOpen, setNovoTrabalhoOpen] = useState(false);
   const [novoTrabalhoClienteId, setNovoTrabalhoClienteId] = useState<string | undefined>(undefined);
@@ -240,7 +243,7 @@ export function AppShell() {
     openCompleteTransaction: setCompleteItem,
     openNovoRecebimento: () => setRecebimentoOpen(true),
     openNovoTrabalho: () => { setNovoTrabalhoClienteId(undefined); setNovoTrabalhoOpen(true); },
-    openNovoCliente: (inicial) => { setClientFormInicial(inicial); setClientFormOpen(true); },
+    openNovoCliente: (inicial, aposCriar) => { setClientFormInicial(inicial); clienteFormAposCriarRef.current = aposCriar ?? null; setClientFormOpen(true); },
     pendingNewTask,
     consumePendingNewTask: () => setPendingNewTask(null),
     requestNewTask: () => setPendingNewTask({}),
@@ -380,6 +383,12 @@ export function AppShell() {
         onSave={(client) => {
           setClientFormOpen(false);
           refresh();
+          if (client && clienteFormAposCriarRef.current) {
+            const aposCriar = clienteFormAposCriarRef.current;
+            clienteFormAposCriarRef.current = null;
+            aposCriar(client.id);
+            return;
+          }
           // Cliente novo: continua direto pro Trabalho dele em vez de largar na ficha vazia —
           // cancelar o Trabalho ainda leva pra ficha do cliente, então não é um beco sem saída.
           if (client) { setNovoTrabalhoClienteId(client.id); setNovoTrabalhoOpen(true); }

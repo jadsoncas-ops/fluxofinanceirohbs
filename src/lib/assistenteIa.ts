@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 
-export type RespostaIa = { mensagem: string; pergunta?: string; acao?: string | null };
+export type RespostaIa = { mensagem: string; pergunta?: string; acao?: string | null; dados?: Record<string, unknown> | null };
 
 export async function consultarAssistenteIa(mensagem: string, contexto: string[]): Promise<RespostaIa | null> {
   // Em desenvolvimento, tenta a Edge Function automaticamente; se o segredo ainda não

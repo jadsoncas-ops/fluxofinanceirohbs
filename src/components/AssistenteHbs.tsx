@@ -6,7 +6,83 @@ import { Input } from '@/components/ui/input';
 import type { ShellContext } from '@/components/AppShell';
 import { interpretarPedido, type FluxoAssistente } from '@/lib/assistenteFluxos';
 import { consultarAssistenteIa } from '@/lib/assistenteIa';
+import { getClients } from '@/lib/storage';
+import { TIPOS_PROCESSO } from '@/lib/comercial/precificacao';
+import type { Client } from '@/lib/types';
 import { cn } from '@/lib/utils';
+
+function parseTelefone(raw?: unknown): { ddd: string; numero: string } | undefined {
+  if (typeof raw !== 'string' || !raw.trim()) return undefined;
+  const digitos = raw.replace(/\D/g, '');
+  if (!digitos) return undefined;
+  return digitos.length > 9 ? { ddd: digitos.slice(0, 2), numero: digitos.slice(2) } : { ddd: '', numero: digitos };
+}
+
+function textoDados(valor: unknown): string | undefined {
+  return typeof valor === 'string' && valor.trim() ? valor.trim() : undefined;
+}
+
+function mesclarDados(atual: Record<string, unknown>, novos: Record<string, unknown> | null | undefined): Record<string, unknown> {
+  if (!novos) return atual;
+  const mesclado = { ...atual };
+  for (const [chave, valor] of Object.entries(novos)) {
+    if (valor !== undefined && valor !== null && valor !== '') mesclado[chave] = valor;
+  }
+  return mesclado;
+}
+
+// Mesma técnica de busca do Hub de Clientes (normalização simples por "contém"), só que aqui
+// decide se o Cérebro já conhece a pessoa ou precisa guiar um cadastro novo.
+function buscarClientePorNome(nome: string, clients: Client[]): Client | null {
+  const alvo = nome.trim().toLowerCase();
+  if (!alvo) return null;
+  const exato = clients.find(c => c.nome.trim().toLowerCase() === alvo);
+  if (exato) return exato;
+  const parciais = clients.filter(c => c.nome.toLowerCase().includes(alvo) || alvo.includes(c.nome.toLowerCase()));
+  return parciais.length === 1 ? parciais[0] : null;
+}
+
+// Fatos verificados no banco de dados da empresa, enviados antes do histórico da conversa — é o
+// que dá ao Cérebro contexto real (em vez de confiar só no que ele mesmo "lembra" da conversa).
+function linhasContextoReal(rascunho: Record<string, unknown>, clients: Client[]): string[] {
+  const linhas = [
+    '[DADOS REAIS] Tipos de processo de proposta válidos: licenca-construcao (Licença de Construção, só Prefeitura), averbacao-construcao (Averbação de Construção no Cartório), desmembramento (Desmembramento/Instituição de Condomínio), regularizacao-total (Prefeitura + Cartório).',
+  ];
+  const nomeBuscado = textoDados(rascunho.clienteNome) || textoDados(rascunho.nome);
+  if (nomeBuscado) {
+    const match = buscarClientePorNome(nomeBuscado, clients);
+    if (match) linhas.push(`[DADOS REAIS] Cliente "${nomeBuscado}" já está cadastrado como "${match.nome}". Não pergunte telefone nem bairro dele.`);
+    else {
+      const faltam = [!textoDados(rascunho.clienteTelefone) && !textoDados(rascunho.telefone) ? 'telefone' : '', !textoDados(rascunho.clienteBairro) && !textoDados(rascunho.bairro) ? 'bairro' : ''].filter(Boolean).join(' e ');
+      linhas.push(`[DADOS REAIS] Cliente "${nomeBuscado}" não encontrado no cadastro.${faltam ? ` Ainda falta: ${faltam}.` : ' Já tenho os dados pra cadastrar.'}`);
+    }
+  }
+  return linhas;
+}
+
+interface RascunhoPropostaAnalise {
+  pronto: boolean;
+  clienteNome: string;
+  clienteExistente: Client | null;
+  tipoProcessoId: string;
+  tipoProcessoLabel: string;
+  prazoDias?: number;
+  clienteTelefone?: string;
+  clienteBairro?: string;
+}
+
+function analisarRascunhoProposta(rascunho: Record<string, unknown>, clients: Client[]): RascunhoPropostaAnalise {
+  const clienteNome = textoDados(rascunho.clienteNome) || '';
+  const tipoProcessoId = textoDados(rascunho.tipoProcesso) || '';
+  const tipo = TIPOS_PROCESSO.find(t => t.id === tipoProcessoId);
+  const clienteTelefone = textoDados(rascunho.clienteTelefone);
+  const clienteBairro = textoDados(rascunho.clienteBairro);
+  const prazoDias = typeof rascunho.prazoDias === 'number' ? rascunho.prazoDias : undefined;
+  if (!clienteNome || !tipo) return { pronto: false, clienteNome, clienteExistente: null, tipoProcessoId, tipoProcessoLabel: tipo?.label || '', prazoDias, clienteTelefone, clienteBairro };
+  const clienteExistente = buscarClientePorNome(clienteNome, clients);
+  const pronto = !!clienteExistente || (!!clienteTelefone && !!clienteBairro);
+  return { pronto, clienteNome, clienteExistente, tipoProcessoId, tipoProcessoLabel: tipo.label, prazoDias, clienteTelefone, clienteBairro };
+}
 
 interface ReconhecimentoVoz {
   lang: string;
@@ -34,6 +110,13 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
   const [perguntaGuia, setPerguntaGuia] = useState('');
   const [fluxo, setFluxo] = useState<FluxoAssistente>(null);
   const [respostasFluxo, setRespostasFluxo] = useState<string[]>([]);
+  // Memória do Cérebro nesta conversa: a ação em andamento, os dados já extraídos (acumulados a
+  // cada resposta da IA) e o histórico de texto enviado — é o que permite perguntar só o que
+  // ainda falta, em vez de repetir pergunta genérica a cada turno.
+  const [acaoAtual, setAcaoAtual] = useState<string | null>(null);
+  const [rascunho, setRascunho] = useState<Record<string, unknown>>({});
+  const [historicoIa, setHistoricoIa] = useState<string[]>([]);
+  const [rascunhoPronto, setRascunhoPronto] = useState<RascunhoPropostaAnalise | null>(null);
   const [mostrarGuia, setMostrarGuia] = useState(false);
   const [carregandoIa, setCarregandoIa] = useState(false);
   const [gravandoVoz, setGravandoVoz] = useState(false);
@@ -61,6 +144,10 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
       if (!pedidoInicial) return;
       setFluxo(null);
       setRespostasFluxo([]);
+      setAcaoAtual(null);
+      setRascunho({});
+      setHistoricoIa([]);
+      setRascunhoPronto(null);
       setPedido(pedidoInicial);
       setOpen(true);
       void enviarPedido(pedidoInicial);
@@ -96,17 +183,37 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
       return;
     }
     const textoPedido = texto;
+    const historicoAtual = [...historicoIa, textoPedido];
+    setHistoricoIa(historicoAtual);
     setCarregandoIa(true);
-    const respostaIa = await consultarAssistenteIa(textoPedido, respostasFluxo);
+    const clients = getClients();
+    const contexto = [...linhasContextoReal(rascunho, clients), ...historicoAtual];
+    const respostaIa = await consultarAssistenteIa(textoPedido, contexto);
     setCarregandoIa(false);
     if (respostaIa) {
       const rotas: Record<string, { rota: string; label: string }> = {
         cliente: { rota: '/clientes', label: 'Abrir cadastro de cliente' }, proposta: { rota: '/comercial', label: 'Abrir criação de proposta' }, entrada: { rota: '/caixa', label: 'Abrir recebimento' }, saida: { rota: '/caixa', label: 'Abrir Financeiro' }, tarefa: { rota: '/tarefas', label: 'Abrir agenda do dia' }, trabalho: { rota: '/trabalhos', label: 'Abrir fluxo de trabalhos' },
       };
-      const acao = respostaIa.acao ? rotas[respostaIa.acao] || null : null;
+      // A ação fica "grudada" entre turnos (a IA às vezes não repete "acao" numa resposta de
+      // acompanhamento) — só muda quando a resposta nova realmente classificar outra coisa.
+      const acao = respostaIa.acao ?? acaoAtual;
+      const novoRascunho = mesclarDados(acao === acaoAtual || !acaoAtual ? rascunho : {}, respostaIa.dados);
+      setAcaoAtual(acao);
+      setRascunho(novoRascunho);
+
+      if (acao === 'proposta') {
+        const analise = analisarRascunhoProposta(novoRascunho, clients);
+        setRascunhoPronto(analise.pronto ? analise : null);
+        setResposta(analise.pronto ? 'Já tenho o essencial — dá uma olhada no rascunho antes de eu abrir pra você revisar.' : respostaIa.mensagem);
+        setPerguntaGuia(analise.pronto ? '' : (respostaIa.pergunta || ''));
+        setProximaAcao(rotas.proposta);
+        setPedido('');
+        return;
+      }
+      setRascunhoPronto(null);
       setResposta(respostaIa.mensagem);
       setPerguntaGuia(respostaIa.pergunta || '');
-      setProximaAcao(acao);
+      setProximaAcao(acao ? rotas[acao] || null : null);
       setPedido('');
       return;
     }
@@ -116,10 +223,27 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
     setProximaAcao(resultado.acao);
     setFluxo(resultado.fluxo);
     setRespostasFluxo([]);
+    setAcaoAtual(null);
+    setRascunho({});
+    setHistoricoIa([]);
+    setRascunhoPronto(null);
     setPedido('');
   }
+  function confirmarRascunhoProposta() {
+    if (!rascunhoPronto) return;
+    const base = { tipoProcesso: rascunhoPronto.tipoProcessoId, prazoDias: rascunhoPronto.prazoDias };
+    setOpen(false);
+    if (rascunhoPronto.clienteExistente) {
+      navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId: rascunhoPronto.clienteExistente.id, ...base } } });
+      return;
+    }
+    shell.openNovoCliente(
+      { nome: rascunhoPronto.clienteNome, telefone: parseTelefone(rascunhoPronto.clienteTelefone), bairro: rascunhoPronto.clienteBairro },
+      (clienteId) => navigate('/comercial', { state: { abrirCriacao: true, rascunhoProposta: { clienteId, ...base } } }),
+    );
+  }
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={v => { if (v) { setAcaoAtual(null); setRascunho({}); setHistoricoIa([]); setRascunhoPronto(null); } setOpen(v); }}>
       <DialogTrigger asChild>
         <button className="h-[34px] px-3 rounded-lg border-2 bg-card text-[12px] font-medium text-muted-foreground hover:border-accent hover:text-accent transition-colors flex items-center gap-1.5" title="Abrir Assistente HBS">
           <Sparkles className="w-3.5 h-3.5" /> Assistente HBS
@@ -134,13 +258,34 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
         </DialogHeader>
         <div className="space-y-3">
           <div className="flex gap-2"><Input value={pedido} onChange={e => setPedido(e.target.value)} onKeyDown={e => e.key === 'Enter' && void enviarPedido()} placeholder="Digite ou fale: preciso gerar uma proposta" className="h-10 text-[12.5px]" aria-label="Pedido para o Assistente HBS" /><button onClick={alternarVoz} className={cn('h-10 w-10 rounded-lg border-2 grid place-items-center transition-colors', gravandoVoz ? 'border-destructive bg-destructive-soft text-destructive' : 'border-border text-muted-foreground hover:border-accent hover:text-accent')} title={gravandoVoz ? 'Parar gravação' : 'Falar com o Assistente HBS'} aria-label={gravandoVoz ? 'Parar gravação' : 'Falar com o Assistente HBS'}>{gravandoVoz ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}</button><button onClick={() => void enviarPedido()} disabled={carregandoIa} className="h-10 px-3 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium disabled:opacity-60">{carregandoIa ? 'Consultando…' : 'Enviar'}</button></div>
-          {resposta && <div className="rounded-xl bg-accent-soft border border-accent/25 p-3 text-[12px] leading-[1.45]"><strong className="font-semibold">Assistente HBS:</strong> {resposta}{perguntaGuia && <div className="mt-3 rounded-lg bg-card border border-border p-2.5 text-[12px] font-medium">{perguntaGuia}</div>}{proximaAcao && <button onClick={() => {
+          {resposta && <div className="rounded-xl bg-accent-soft border border-accent/25 p-3 text-[12px] leading-[1.45]">
+            <strong className="font-semibold">Assistente HBS:</strong> {resposta}
+            {perguntaGuia && <div className="mt-3 rounded-lg bg-card border border-border p-2.5 text-[12px] font-medium">{perguntaGuia}</div>}
+            {rascunhoPronto && (
+              <div className="mt-3 rounded-lg bg-card border border-accent/30 p-3 space-y-1">
+                <div className="text-[10px] uppercase tracking-wide font-semibold text-accent">Rascunho da proposta</div>
+                <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteNome}{!rascunhoPronto.clienteExistente && ' (cadastro novo)'}</div>
+                <div className="text-[12px]"><strong>Serviço:</strong> {rascunhoPronto.tipoProcessoLabel}</div>
+                {!!rascunhoPronto.prazoDias && <div className="text-[12px]"><strong>Prazo:</strong> {rascunhoPronto.prazoDias} dias</div>}
+                <button onClick={confirmarRascunhoProposta} className="block mt-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[11.5px] font-medium">Abrir proposta pra revisar <ArrowRight className="inline w-3 h-3 ml-1" /></button>
+              </div>
+            )}
+            {!rascunhoPronto && proximaAcao && <button onClick={() => {
             setOpen(false);
-            if (proximaAcao.rota === '/clientes') { shell.openNovoCliente({ nome: respostasFluxo[0] || undefined }); return; }
+            if (proximaAcao.rota === '/clientes') {
+              shell.openNovoCliente({
+                nome: textoDados(rascunho.nome) || textoDados(rascunho.clienteNome),
+                documento: textoDados(rascunho.documento),
+                telefone: parseTelefone(rascunho.telefone),
+                bairro: textoDados(rascunho.bairro),
+              });
+              return;
+            }
             if (proximaAcao.rota === '/caixa') { if (proximaAcao.label.includes('recebimento')) shell.openNovoRecebimento(); else shell.openNewTransaction({ tipo: 'Saída' }); return; }
             if (proximaAcao.rota === '/tarefas') { shell.requestNewTask(); navigate('/tarefas'); return; }
             navigate(proximaAcao.rota, { state: { abrirCriacao: true, respostas: respostasFluxo } });
-          }} className="block mt-3 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[11.5px] font-medium">{proximaAcao.label} <ArrowRight className="inline w-3 h-3 ml-1" /></button>}</div>}
+          }} className="block mt-3 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[11.5px] font-medium">{proximaAcao.label} <ArrowRight className="inline w-3 h-3 ml-1" /></button>}
+          </div>}
           <div className="text-[10.5px] uppercase tracking-[.08em] font-semibold text-mute-2">Ou escolha um funcionário</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {AGENTES.map(({ nome, descricao, icon: Icon, robo: Robo, cor, rota }) => (
@@ -165,7 +310,7 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
           </div>)}
         </div>}
         </div>
-        <div className="rounded-xl bg-surface-2 p-3 text-[11.5px] text-mute-2 flex items-start gap-2"><Sparkles className="w-4 h-4 text-accent flex-none" /> Você já pode pedir cadastro, proposta, entrada, saída, tarefa ou acompanhamento de trabalho — a IA responde de verdade, mas sempre abre o formulário certo pra você revisar e confirmar antes de gravar qualquer dado.</div>
+        <div className="rounded-xl bg-surface-2 p-3 text-[11.5px] text-mute-2 flex items-start gap-2"><Sparkles className="w-4 h-4 text-accent flex-none" /> Para proposta, o Cérebro já cruza com os clientes reais, guia o cadastro se for alguém novo e te entrega um rascunho pronto. Pra cadastro, entrada, saída, tarefa ou trabalho, ele abre o formulário certo pra você revisar — sempre com sua confirmação antes de gravar qualquer dado.</div>
       </DialogContent>
     </Dialog>
   );

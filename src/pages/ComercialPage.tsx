@@ -54,6 +54,7 @@ export default function ComercialPage() {
   const location = useLocation();
   const [key, setKey] = useState(0);
   const [novaPropostaOpen, setNovaPropostaOpen] = useState(false);
+  const [rascunhoProposta, setRascunhoProposta] = useState<{ clienteId?: string | null; tipoProcesso?: string; prazoDias?: number } | null>(null);
   const [propostaAberta, setPropostaAberta] = useState<string | null>(null);
   const [autoAction, setAutoAction] = useState<'aprovar' | 'perder' | null>(null);
   const [contratoEditando, setContratoEditando] = useState<Contrato | null>(null);
@@ -74,8 +75,9 @@ export default function ComercialPage() {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    const state = location.state as { abrirCriacao?: boolean } | null;
+    const state = location.state as { abrirCriacao?: boolean; rascunhoProposta?: { clienteId?: string | null; tipoProcesso?: string; prazoDias?: number } } | null;
     if (state?.abrirCriacao) {
+      setRascunhoProposta(state.rascunhoProposta ?? null);
       setNovaPropostaOpen(true);
       navigate(location.pathname, { replace: true, state: null });
     }
@@ -459,7 +461,7 @@ export default function ComercialPage() {
         )}
       </section>
 
-      <NovaPropostaDialog open={novaPropostaOpen} onClose={() => setNovaPropostaOpen(false)} onSaved={() => setKey(k => k + 1)} />
+      <NovaPropostaDialog open={novaPropostaOpen} onClose={() => { setNovaPropostaOpen(false); setRascunhoProposta(null); }} onSaved={() => setKey(k => k + 1)} rascunhoInicial={rascunhoProposta ?? undefined} />
       <PropostaDetailDialog propostaId={propostaAberta} autoAction={autoAction} onClose={() => { setPropostaAberta(null); setAutoAction(null); }} onChanged={() => setKey(k => k + 1)} />
       <EditarContratoDialog open={!!contratoEditando} onClose={() => setContratoEditando(null)} onSaved={() => setKey(k => k + 1)} contrato={contratoEditando} />
       <ExcluirContratoDialog contrato={contratoExcluindo} onClose={() => setContratoExcluindo(null)} onDeleted={() => setKey(k => k + 1)} />

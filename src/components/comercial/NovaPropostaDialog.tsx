@@ -18,12 +18,21 @@ import {
 import { Proposta, PropostaParcela, PropostaProspect } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
+/** Rascunho vindo do Cérebro (AssistenteHbs) — mesmo mecanismo de "tipo de processo" que o usuário
+ *  já usa manualmente, só que pré-selecionado a partir do que foi entendido do pedido em texto livre. */
+interface RascunhoProposta {
+  clienteId?: string | null;
+  tipoProcesso?: string;
+  prazoDias?: number;
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;
   onSaved: () => void;
   clienteIdInicial?: string;
   editItem?: Proposta | null;
+  rascunhoInicial?: RascunhoProposta;
 }
 
 const NOTA_PARCEIRO_SUGERIDA =
@@ -36,11 +45,11 @@ function etapasIniciais(editItem?: Proposta | null): EtapaServico[] {
   });
 }
 
-export function NovaPropostaDialog({ open, onClose, onSaved, clienteIdInicial, editItem }: Props) {
+export function NovaPropostaDialog({ open, onClose, onSaved, clienteIdInicial, editItem, rascunhoInicial }: Props) {
   const clients = useMemo(() => getClients(), [open]);
   const config = useMemo(() => getPrecificacaoConfig(), [open]);
 
-  const [clienteId, setClienteId] = useState(editItem?.clienteId || clienteIdInicial || '');
+  const [clienteId, setClienteId] = useState(editItem?.clienteId || rascunhoInicial?.clienteId || clienteIdInicial || '');
   // Orçamento para quem ainda não é cliente: só o nome do interessado; o cadastro fica pra quando aprovar.
   const [semCadastro, setSemCadastro] = useState(!!editItem && !editItem.clienteId);
   const [prospectNome, setProspectNome] = useState(editItem?.prospect?.nome || '');
@@ -60,24 +69,35 @@ export function NovaPropostaDialog({ open, onClose, onSaved, clienteIdInicial, e
 
   useEffect(() => {
     if (!open) return;
-    setClienteId(editItem?.clienteId || clienteIdInicial || '');
+    setClienteId(editItem?.clienteId || rascunhoInicial?.clienteId || clienteIdInicial || '');
     setSemCadastro(!!editItem && !editItem.clienteId);
     setProspectNome(editItem?.prospect?.nome || '');
     setProspectDocumento(editItem?.prospect?.documento || '');
     setProspectContato(editItem?.prospect?.contato || '');
-    setTipoProcesso('');
     setTitulo(editItem?.titulo || '');
     setEtapas(etapasIniciais(editItem));
     setProtocolos(editItem?.custosProtocolo || { art: false, assinatura: false });
     setLucroPercent(editItem?.lucroPercent ?? config.lucroPercentPadrao);
     setImpostosPercent(editItem?.impostosPercent ?? config.impostosPercentPadrao);
     setComissaoPercent(editItem?.comissaoPercent ?? config.comissaoPercentPadrao);
-    setPrazoDias(editItem?.prazoDias ?? 15);
+    setPrazoDias(editItem?.prazoDias ?? rascunhoInicial?.prazoDias ?? 15);
     setParcelas(editItem?.parcelasPagamento || []);
     setTemParceiro(!!editItem?.observacaoParceiro);
     setObservacaoParceiro(editItem?.observacaoParceiro || '');
+    // Rascunho do Cérebro: aplica o tipo de processo reconhecido do pedido em texto livre pelo
+    // mesmo caminho que o usuário usaria manualmente (preenche título + escopo sugerido).
+    if (!editItem && rascunhoInicial?.tipoProcesso) {
+      setTipoProcesso(rascunhoInicial.tipoProcesso);
+      const tipo = TIPOS_PROCESSO.find(t => t.id === rascunhoInicial.tipoProcesso);
+      if (tipo) {
+        setTitulo(tipo.titulo);
+        setEtapas(prev => prev.map(e => ({ ...e, ativa: tipo.etapasSugeridas.includes(e.id) })));
+      }
+    } else {
+      setTipoProcesso('');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, editItem?.id]);
+  }, [open, editItem?.id, rascunhoInicial]);
 
   const custoHora = useMemo(() => {
     const operacional = calcularCustoOperacionalTotal(config.custosDiretos, config.custosIndiretos);

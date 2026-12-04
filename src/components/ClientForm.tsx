@@ -53,8 +53,9 @@ interface Props {
   onClose: () => void;
   onSave: (client?: Client) => void;
   editItem?: Client | null;
-  /** Só para cliente novo: já abre com nome/documento preenchidos (ex.: interessado de um orçamento sem cadastro). */
-  inicial?: { nome?: string; documento?: string };
+  /** Só para cliente novo: já abre com dados preenchidos (ex.: interessado de um orçamento sem
+   *  cadastro, ou extraído pelo Cérebro de um pedido em texto livre). */
+  inicial?: { nome?: string; documento?: string; telefone?: { ddd: string; numero: string }; bairro?: string };
 }
 
 export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) {
@@ -128,13 +129,14 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
     } else {
       // 14 dígitos = CNPJ; qualquer outra coisa continua como pessoa física (o padrão de sempre).
       const tipoInicial: ClientTipo = (inicial?.documento || '').replace(/\D/g, '').length > 11 ? 'Pessoa jurídica' : 'Pessoa física';
-      setNome(inicial?.nome || ''); setTipo(tipoInicial); setDocumento(formatDocumento(inicial?.documento || '', tipoInicial)); setDdd(''); setNumero('');
-      setCep(''); setRua(''); setNumEnd(''); setBairro(''); setCidade(''); setEstado('BA'); setDescricao('');
+      setNome(inicial?.nome || ''); setTipo(tipoInicial); setDocumento(formatDocumento(inicial?.documento || '', tipoInicial));
+      setDdd(inicial?.telefone?.ddd || ''); setNumero(inicial?.telefone?.numero || '');
+      setCep(''); setRua(''); setNumEnd(''); setBairro(inicial?.bairro || ''); setCidade(''); setEstado('BA'); setDescricao('');
       setNacionalidade(''); setEstadoCivil(''); setRegimeBens(''); setProfissao(''); setRg(''); setFiliacao('');
       setConjugeNome(''); setConjugeCpf(''); setConjugeProfissao(''); setConjugeAssina(false);
       setParticipantesOriginais([]); setParticipantesDraft([]);
     }
-  }, [editItem, open, inicial?.nome, inicial?.documento]);
+  }, [editItem, open, inicial?.nome, inicial?.documento, inicial?.telefone?.ddd, inicial?.telefone?.numero, inicial?.bairro]);
 
   function handleTipoChange(novoTipo: ClientTipo) {
     setTipo(novoTipo);
