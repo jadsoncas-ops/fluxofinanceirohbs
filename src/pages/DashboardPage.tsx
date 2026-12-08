@@ -509,31 +509,35 @@ export default function DashboardPage() {
 
         {/* COLUNA DIREITA (col-span-3) — Pendências e alertas + Fluxo de caixa compacto */}
         <div className="lg:col-span-3 flex flex-col gap-2 lg:h-full lg:min-h-0">
-          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col flex-1 lg:min-h-0 overflow-hidden">
+          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-3 flex flex-col flex-1 lg:min-h-0 overflow-hidden">
             <div className="flex items-baseline justify-between gap-2 flex-none">
-              <div className="text-[12.5px] font-semibold">Pendências e alertas</div>
+              <div className="text-[13px] font-semibold">Atenção imediata</div>
               <div className="text-[10px] text-mute-2">{attention.length} {attention.length === 1 ? 'item' : 'itens'}</div>
             </div>
-            <p className="text-[10.5px] text-muted-foreground flex-none truncate">{statusGeral.texto}</p>
+            <p className="text-[10.5px] text-muted-foreground flex-none truncate">{attention.length > 0 ? 'O que merece sua atenção agora.' : statusGeral.texto}</p>
 
             {atencaoTop.length === 0 ? (
               <div className="flex-1 grid place-items-center text-[11px] text-muted-foreground flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-success" /> Nada pendente agora.
               </div>
             ) : (
-              <div className="flex flex-col gap-1 mt-1 overflow-y-auto flex-1 lg:min-h-0">
+              <div className="flex flex-col gap-1.5 mt-2 overflow-y-auto flex-1 lg:min-h-0">
                 {atencaoTop.map(a => {
                   const s = SEVERITY_ROW[a.severity];
                   const acaoLabel = a.transactionId ? 'Recebido' : a.exigenciaRef ? 'Cumprir' : a.cta;
                   return (
-                    <div key={a.id} className={cn('flex items-center justify-between gap-2 rounded-lg px-2 py-1.5', s.wrap)}>
-                      <div className="flex items-start gap-1.5 min-w-0 flex-1">
+                    <div key={a.id} className={cn('rounded-lg px-2.5 py-2', s.wrap)}>
+                      <div className="flex items-start gap-1.5 min-w-0">
                         <span className={cn('w-1.5 h-1.5 rounded-full flex-none mt-[4px]', s.dot)} />
-                        <div className={cn('text-[11px] font-medium leading-[1.25] truncate', s.titulo)}>{a.title}</div>
+                        <div className="min-w-0 flex-1">
+                          <div className={cn('text-[11px] font-medium leading-[1.25] truncate', s.titulo)}>{a.title}</div>
+                          <div className="text-[10px] text-muted-foreground truncate mt-0.5">{a.sub}</div>
+                        </div>
                       </div>
-                      <button onClick={() => atencaoItemAction(a)} className={cn('flex-none h-5 px-1.5 rounded text-[10px] font-semibold whitespace-nowrap hover:opacity-90 transition-opacity', s.btn)}>
-                        {acaoLabel}
-                      </button>
+                      <div className="flex items-center gap-1.5 mt-1.5 pl-3">
+                        <button onClick={() => atencaoItemAction(a)} className={cn('h-5 px-1.5 rounded text-[10px] font-semibold whitespace-nowrap hover:opacity-90 transition-opacity', s.btn)}>{acaoLabel}</button>
+                        <button onClick={() => navigate(a.to)} className="h-5 px-1.5 rounded text-[10px] font-medium text-primary hover:bg-primary/10 transition-colors">Abrir →</button>
+                      </div>
                     </div>
                   );
                 })}
