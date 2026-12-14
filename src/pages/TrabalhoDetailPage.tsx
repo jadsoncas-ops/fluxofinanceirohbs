@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { AbasDoTrabalho, ProximosPassos, ABAS_TRABALHO, type AbaTrabalho, type PassoTrabalho, type ContagemAbas } from '@/components/trabalhos/AbasDoTrabalho';
 import { ArrowLeft, Plus, FileText, Trash2, CheckCircle2, Pencil, Clock3, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import {
@@ -52,6 +53,9 @@ interface RepasseGrupo {
   valorPendente: number;
 }
 
+/** Nomes antigos gravados no histórico, mostrados com o nome atual de cada área. */
+const NOME_MODULO: Record<string, string> = { 'Produção Técnica': 'Documentos', 'Comercial': 'Propostas e contratos' };
+
 function fmt(v: number) {
   return `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
@@ -61,6 +65,12 @@ export default function TrabalhoDetailPage() {
   const navigate = useNavigate();
   const shell = useShell();
   const [key, setKey] = useState(0);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const abaUrl = searchParams.get('aba') as AbaTrabalho | null;
+  const aba: AbaTrabalho = abaUrl && ABAS_TRABALHO.some(a => a.id === abaUrl) ? abaUrl : 'resumo';
+  function trocarAba(nova: AbaTrabalho) {
+    setSearchParams(p => { const n = new URLSearchParams(p); if (nova === 'resumo') n.delete('aba'); else n.set('aba', nova); return n; }, { replace: true });
+  }
   const [novaTarefa, setNovaTarefa] = useState('');
   const [novaTarefaPrazo, setNovaTarefaPrazo] = useState('');
   const [editandoTarefaId, setEditandoTarefaId] = useState<string | null>(null);
@@ -472,6 +482,48 @@ export default function TrabalhoDetailPage() {
   const prazoLabel = etapaAtual === 'Concluído' ? 'Entregue' : prazoInfo === null ? '—' : prazoInfo < 0 ? `${Math.abs(prazoInfo)}d atraso` : `${prazoInfo} dias`;
   const prazoTone: KpiTone = etapaAtual === 'Concluído' ? 'success' : prazoInfo !== null && prazoInfo < 0 ? 'destructive' : prazoInfo !== null && prazoInfo <= 7 ? 'warning' : 'default';
 
+  // Abas: o número ao lado de cada uma e os "Próximos passos" do Resumo saem dos mesmos dados.
+  const tarefasAbertas = tasks.filter(t => t.status !== 'Concluída');
+  const tarefasAtrasadas = tarefasAbertas.filter(t => t.prazo && t.prazo < hoje);
+  const exigenciasVencidas = exigenciasAbertas.filter(e => e.prazo && e.prazo < hoje);
+  const contagemAbas: ContagemAbas = {
+    ...(checklist.length > 0 && { documentos: { texto: `${checklistProntos}/${checklist.length}` } }),
+    ...(exigenciasAbertas.length > 0 && { cartorio: { texto: String(exigenciasAbertas.length), alerta: exigenciasVencidas.length > 0 || (prenotacaoDiasRestantes !== null && prenotacaoDiasRestantes < 0) } }),
+    ...(tarefasAbertas.length > 0 && { tarefas: { texto: String(tarefasAbertas.length), alerta: tarefasAtrasadas.length > 0 } }),
+    ...(fin.aReceber > 0 && { financeiro: { texto: fin.atrasado > 0 ? 'atrasado' : 'a receber', alerta: fin.atrasado > 0 } }),
+  };
+  const proximosPassos: PassoTrabalho[] = [];
+  const proximoDoc = checklist.find(i => i.situacao !== 'pronto');
+  if (proximoDoc) proximosPassos.push({
+    texto: `${proximoDoc.situacao === 'em_andamento' ? 'Terminar' : 'Gerar'}: ${proximoDoc.template.label}`,
+    detalhe: `${checklistProntos} de ${checklist.length} documentos prontos`,
+    acao: { rotulo: 'Abrir', onClick: () => navigate(`/producao/${trabalho.id}/${proximoDoc.template.slug}`) },
+  });
+  if (prenotacaoDiasRestantes !== null && prenotacaoDiasRestantes <= 7) proximosPassos.push({
+    texto: 'Prenotação no cartório',
+    detalhe: prenotacaoDiasRestantes < 0 ? `Vencida há ${Math.abs(prenotacaoDiasRestantes)} dia(s)` : `Vence em ${prenotacaoDiasRestantes} dia(s)`,
+    urgente: prenotacaoDiasRestantes < 0,
+    acao: { rotulo: 'Cartório', onClick: () => trocarAba('cartorio') },
+  });
+  if (exigenciasAbertas.length > 0) proximosPassos.push({
+    texto: `${exigenciasAbertas.length} exigência(s) do cartório em aberto`,
+    detalhe: exigenciasVencidas.length > 0 ? `${exigenciasVencidas.length} com prazo vencido` : exigenciasAbertas[0].descricao,
+    urgente: exigenciasVencidas.length > 0,
+    acao: { rotulo: 'Cartório', onClick: () => trocarAba('cartorio') },
+  });
+  if (tarefasAbertas.length > 0) proximosPassos.push({
+    texto: tarefasAbertas[0].titulo,
+    detalhe: tarefasAtrasadas.length > 0 ? `${tarefasAtrasadas.length} tarefa(s) atrasada(s)` : tarefasAbertas.length > 1 ? `e mais ${tarefasAbertas.length - 1} tarefa(s)` : undefined,
+    urgente: tarefasAtrasadas.length > 0,
+    acao: { rotulo: 'Tarefas', onClick: () => trocarAba('tarefas') },
+  });
+  if (fin.aReceber > 0) proximosPassos.push({
+    texto: `${fmt(fin.aReceber)} a receber`,
+    detalhe: fin.atrasado > 0 ? `${fmt(fin.atrasado)} em atraso` : undefined,
+    urgente: fin.atrasado > 0,
+    acao: { rotulo: 'Financeiro', onClick: () => trocarAba('financeiro') },
+  });
+
   function handleDeleteTrabalho() {
     documentos.forEach(d => deleteDocument(d.id));
     deleteProcess(trabalho.id);
@@ -578,241 +630,127 @@ export default function TrabalhoDetailPage() {
 
       {/* Stats */}
       <div className="grid gap-px bg-border border border-border rounded-xl overflow-hidden" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(212px, 1fr))' }}>
-        <KpiCard label="Valor do trabalho" value={fmt(fin.contratado)} subtext={`${fmt(fin.recebido)} recebidos`} />
+        <KpiCard onClick={() => trocarAba('financeiro')} label="Valor do trabalho" value={fmt(fin.contratado)} subtext={`${fmt(fin.recebido)} recebidos`} />
         <KpiCard label="Prazo" value={prazoLabel} tone={prazoTone} subtext={trabalho.prazo ? `Entrega ${new Date(trabalho.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}` : 'Sem prazo definido'} />
         <KpiCard
-          label="Documentação"
+          onClick={() => trocarAba('documentos')}
+          label="Documentos"
           value={`${checklistProntos} / ${checklist.length}`}
           subtext={checklist.length === 0 ? 'Nenhum documento na lista' : checklistProntos === checklist.length ? 'Tudo pronto' : `Próximo: ${checklist.find(i => i.situacao !== 'pronto')?.template.label}`}
         />
-        <KpiCard label="Tarefas" value={`${tarefasConcluidas} / ${tasks.length}`} subtext={tasks.find(t => t.status !== 'Concluída')?.titulo || 'Tudo em dia'} />
+        <KpiCard onClick={() => trocarAba('tarefas')} label="Tarefas" value={`${tarefasConcluidas} / ${tasks.length}`} subtext={tasks.find(t => t.status !== 'Concluída')?.titulo || 'Tudo em dia'} />
       </div>
 
-      {/* Documentos do trabalho — o que este tipo de serviço precisa, com a situação de cada um e o
-          botão que abre o gerador já neste trabalho. */}
-      <section className="bg-card border border-border rounded-xl overflow-hidden">
-        <div className="px-[18px] py-[14px] border-b border-3 flex items-center justify-between gap-3 flex-wrap">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-mute-2" />
-              <span className="text-[13.5px] font-semibold">Documentos deste trabalho</span>
-              {checklist.length > 0 && <span className="text-[11.5px] text-muted-foreground"><span className="font-mono-hbs text-foreground">{checklistProntos}</span> de {checklist.length} prontos</span>}
-            </div>
-            {checklist.length > 0 && (
-              <div className="h-1.5 w-[220px] max-w-full rounded-full bg-surface-3 mt-2 overflow-hidden">
-                <div className="h-full rounded-full bg-success transition-all" style={{ width: `${(checklistProntos / checklist.length) * 100}%` }} />
-              </div>
-            )}
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="h-8 px-3 rounded-lg border-2 text-[12px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
-                <Plus className="w-3.5 h-3.5" /> Adicionar documento
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64">
-              {foraDaLista.length === 0 && <div className="px-2 py-1.5 text-[12px] text-muted-foreground">Todos os documentos já estão na lista.</div>}
-              {foraDaLista.map(d => (
-                <DropdownMenuItem key={d.slug} onClick={() => alterarChecklist(d.slug, 'adicionar')}>
-                  <span>{d.icon} {d.label}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+      <AbasDoTrabalho aba={aba} onChange={trocarAba} contagem={contagemAbas} />
 
-        {checklist.length === 0 ? (
-          <div className="px-[18px] py-6 text-[12px] text-muted-foreground">
-            {temListaPadrao
-              ? 'Você tirou todos os documentos da lista. Use "Adicionar documento" para incluir de novo.'
-              : <>{trabalho.tipoTrabalho ? <>"{trabalho.tipoTrabalho}" não tem uma lista padrão de documentos.</> : 'Este trabalho não tem tipo de serviço definido.'} Use <strong className="text-foreground font-medium">"Adicionar documento"</strong> para montar a lista dele.</>}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2">
-            {checklist.map(item => {
-              const ehProximo = item.template.slug === proximoSlug;
-              return (
-                <div key={item.template.slug} className={cn('group flex items-center gap-3 px-[18px] py-3 border-t border-3 md:odd:border-r', ehProximo && 'bg-accent-soft/40')}>
-                  {item.situacao === 'pronto'
-                    ? <CheckCircle2 className="w-[18px] h-[18px] text-success flex-none" />
-                    : item.situacao === 'em_andamento'
-                      ? <Clock3 className="w-[18px] h-[18px] text-warning flex-none" />
-                      : <Circle className="w-[18px] h-[18px] text-mute-3 flex-none" />}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[12.5px] font-medium truncate">{item.template.label}</span>
-                      {ehProximo && <span className="text-[9px] uppercase tracking-wide font-semibold text-accent bg-accent-soft px-1.5 py-px rounded">Próximo</span>}
-                    </div>
-                    <div className={cn('text-[10.5px] truncate mt-0.5', item.situacao === 'falta' && item.faltando.length > 0 ? 'text-warning' : 'text-mute-2')}>
-                      {item.documento
-                        ? <span className="font-mono-hbs">{item.documento.situacao} · v{item.documento.versao || '1'} · {new Date(item.documento.updatedAt).toLocaleDateString('pt-BR')}</span>
-                        : item.faltando.length > 0 ? `Falta: ${item.faltando.join(', ').toLowerCase()}` : 'Ainda não gerado'}
-                    </div>
+      {aba === 'resumo' && (
+        <>
+          <ProximosPassos itens={proximosPassos} />
+          {/* Histórico */}
+          <section className="bg-card border border-border rounded-xl p-[17px_18px]">
+            <div className="text-[13.5px] font-semibold mb-3.5">Histórico</div>
+            {historico.length === 0 ? (
+              <p className="text-xs text-muted-foreground">Nenhum evento registrado ainda.</p>
+            ) : (
+              historico.map((h, i) => (
+                <div key={h.id} className="flex gap-3">
+                  <div className="flex flex-col items-center flex-none">
+                    <span className="w-[7px] h-[7px] rounded-full bg-border-hover mt-[5px]" />
+                    {i < historico.length - 1 && <span className="flex-1 w-px bg-border" />}
                   </div>
-                  {!item.documento && (
-                    <button onClick={() => alterarChecklist(item.template.slug, 'remover')} title="Este trabalho não precisa deste documento" className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-foreground flex-none">
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                  <button
-                    onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)}
-                    className={cn('h-7 px-2.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1 flex-none whitespace-nowrap transition-colors',
-                      item.situacao === 'pronto' ? 'border-2 hover:border-hover' : 'bg-primary text-primary-foreground hover:bg-primary-hover')}
-                  >
-                    {item.situacao === 'pronto' ? 'Abrir' : item.situacao === 'em_andamento' ? 'Continuar' : 'Fazer'} <ArrowRight className="w-3 h-3" />
-                  </button>
+                  <div className="pb-[15px] min-w-0">
+                    <div className="text-[12.5px] leading-[1.4]">{h.texto} <span className="text-mute-3">· {NOME_MODULO[h.modulo] || h.modulo}</span></div>
+                    <div className="text-[10.5px] text-mute-3 font-mono-hbs mt-[3px]">{new Date(h.createdAt).toLocaleDateString('pt-BR')}</div>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Cartório */}
-      <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-2">
-            <ScrollText className="w-4 h-4 text-mute-2" />
-            <span className="text-[13.5px] font-semibold">Cartório & Registro</span>
-          </div>
-          {temRegistro ? (
-            <Stepper stages={cartorioStages} />
-          ) : (
-            <button onClick={() => setProtocoloOpen(true)} className="h-8 px-3 bg-primary text-primary-foreground rounded-lg text-[12px] font-medium">
-              Iniciar registro em cartório
-            </button>
-          )}
-        </div>
-
-        {temRegistro && (
-          <div className="mt-4 pt-4 border-t border-3 flex flex-col gap-3.5">
-            <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-[11.5px] text-muted-foreground">
-              {registro?.oficio && <span>{registro.oficio}</span>}
-              {registro?.protocolo && <span>Protocolo <strong className="text-foreground font-medium font-mono-hbs">{registro.protocolo}</strong></span>}
-              {registro?.dataPrenotacao && (
-                <span className={cn(
-                  prenotacaoDiasRestantes !== null && !registro.matricula && prenotacaoDiasRestantes < 0 && 'text-destructive',
-                  prenotacaoDiasRestantes !== null && !registro.matricula && prenotacaoDiasRestantes >= 0 && prenotacaoDiasRestantes <= 5 && 'text-warning'
-                )}>
-                  Prenotação {new Date(registro.dataPrenotacao + 'T12:00:00').toLocaleDateString('pt-BR')}
-                  {prenotacaoDiasRestantes !== null && !registro.matricula && (
-                    prenotacaoDiasRestantes < 0 ? ` · vencida há ${Math.abs(prenotacaoDiasRestantes)}d` : ` · vence em ${prenotacaoDiasRestantes}d`
-                  )}
-                  {limiteAtualPrenotacao && !registro.matricula && ` (limite ${dataBR(limiteAtualPrenotacao)})`}
-                </span>
-              )}
-              {registro?.matricula && (
-                <span>Matrícula <strong className="text-foreground font-medium font-mono-hbs">{registro.matricula}</strong>{registro.matriculaEmitidaEm && ` · emitida ${new Date(registro.matriculaEmitidaEm + 'T12:00:00').toLocaleDateString('pt-BR')}`}</span>
-              )}
-            </div>
-
-            {(registro?.prorrogacoes?.length ?? 0) > 0 && (
-              <div className="text-[11px] text-mute-2 -mt-1.5 flex flex-col gap-0.5">
-                {registro!.prorrogacoes!.slice(-3).map(p => (
-                  <span key={p.id}>Prenotação prorrogada: {dataBR(p.de)} → <strong className="text-foreground font-medium">{dataBR(p.ate)}</strong>{p.motivo ? ` · ${p.motivo}` : ''}</span>
-                ))}
-              </div>
+              ))
             )}
+          </section>
+        </>
+      )}
 
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <div className="text-[11px] uppercase tracking-[.07em] text-mute-2">Exigências</div>
-                <button onClick={() => setExigenciaOpen(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
-                  <Plus className="w-3.5 h-3.5" /> Registrar exigência
-                </button>
-              </div>
-              {exigenciasAbertas.length === 0 ? (
-                <div className="text-[11.5px] text-muted-foreground">Nenhuma exigência em aberto.</div>
-              ) : (
-                <div className="flex flex-col gap-1.5">
-                  {exigenciasAbertas.map(e => {
-                    const vencida = e.prazo && e.prazo < hoje;
-                    return (
-                      <div key={e.id} className="flex items-center gap-2.5 bg-warning-soft rounded-lg px-3 py-2">
-                        <ShieldAlert className={cn('w-3.5 h-3.5 flex-none', vencida ? 'text-destructive' : 'text-warning')} />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[12px] leading-tight">{e.descricao}</div>
-                          {e.prazo && (
-                            <div className={cn('text-[10.5px] font-mono-hbs mt-0.5 flex items-center gap-2', vencida ? 'text-destructive' : 'text-mute-2')}>
-                              <span>prazo {new Date(e.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}{(e.prorrogacoes?.length ?? 0) > 0 && ` · prorrogado ${e.prorrogacoes!.length}×`}</span>
-                              <button onClick={() => abrirProrrogacao({ tipo: 'exigencia', id: e.id })} className="font-sans text-[10.5px] font-medium text-accent hover:underline">Prorrogar</button>
-                            </div>
-                          )}
-                        </div>
-                        <button onClick={() => resolverExigencia(e.id, 'Cumprida')} className="h-7 px-2.5 rounded-lg bg-success text-white text-[11px] font-medium flex-none whitespace-nowrap">Cumprida</button>
-                        <button onClick={() => resolverExigencia(e.id, 'Dispensada')} className="h-7 px-2.5 rounded-lg border-2 text-[11px] font-medium flex-none whitespace-nowrap">Dispensar</button>
-                      </div>
-                    );
-                  })}
+      {aba === 'documentos' && (
+        <>
+          {/* Documentos do trabalho — o que este tipo de serviço precisa, com a situação de cada um e o
+              botão que abre o gerador já neste trabalho. */}
+          <section className="bg-card border border-border rounded-xl overflow-hidden">
+            <div className="px-[18px] py-[14px] border-b border-3 flex items-center justify-between gap-3 flex-wrap">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-mute-2" />
+                  <span className="text-[13.5px] font-semibold">Documentos deste trabalho</span>
+                  {checklist.length > 0 && <span className="text-[11.5px] text-muted-foreground"><span className="font-mono-hbs text-foreground">{checklistProntos}</span> de {checklist.length} prontos</span>}
                 </div>
-              )}
-            </div>
-
-            {!registro?.matricula && (cartorioIdx === 3 || !!registro?.dataPrenotacao) && (
-              <div className="self-start flex flex-wrap gap-2">
-                {cartorioIdx === 3 && (
-                  <button onClick={() => setMatriculaOpen(true)} className="h-8 px-3 bg-primary text-primary-foreground rounded-lg text-[12px] font-medium">
-                    Registrar matrícula
-                  </button>
-                )}
-                {registro?.dataPrenotacao && (
-                  <button onClick={() => abrirProrrogacao({ tipo: 'prenotacao' })} className="h-8 px-3 border-2 rounded-lg text-[12px] font-medium hover:border-hover transition-colors">
-                    Prorrogar prenotação
-                  </button>
+                {checklist.length > 0 && (
+                  <div className="h-1.5 w-[220px] max-w-full rounded-full bg-surface-3 mt-2 overflow-hidden">
+                    <div className="h-full rounded-full bg-success transition-all" style={{ width: `${(checklistProntos / checklist.length) * 100}%` }} />
+                  </div>
                 )}
               </div>
-            )}
-          </div>
-        )}
-      </section>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="h-8 px-3 rounded-lg border-2 text-[12px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
+                    <Plus className="w-3.5 h-3.5" /> Adicionar documento
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64">
+                  {foraDaLista.length === 0 && <div className="px-2 py-1.5 text-[12px] text-muted-foreground">Todos os documentos já estão na lista.</div>}
+                  {foraDaLista.map(d => (
+                    <DropdownMenuItem key={d.slug} onClick={() => alterarChecklist(d.slug, 'adicionar')}>
+                      <span>{d.icon} {d.label}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
 
-      <div className="grid gap-[18px] items-start" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-        {/* Etapas / Tarefas */}
-        <section className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="px-[18px] py-[15px] border-b border-3 text-[13.5px] font-semibold">Tarefas</div>
-          {tasks.length === 0 && <div className="px-[18px] py-6 text-xs text-muted-foreground">Nenhuma tarefa ainda.</div>}
-          {tasks.map(t => (
-            editandoTarefaId === t.id ? (
-              <div key={t.id} className="flex items-center gap-2 px-[18px] py-[11px] border-t border-3 bg-surface-3">
-                <Input value={tituloTarefaEdit} onChange={e => setTituloTarefaEdit(e.target.value)} onKeyDown={e => e.key === 'Enter' && salvarTarefa(t.id)} className="h-8 text-xs flex-1" autoFocus />
-                <Input type="date" value={prazoTarefaEdit} onChange={e => setPrazoTarefaEdit(e.target.value)} className="h-8 text-xs w-[150px] font-mono-hbs" />
-                <button onClick={() => salvarTarefa(t.id)} className="h-8 w-8 flex-none grid place-items-center rounded-lg bg-primary text-primary-foreground"><Check className="w-3.5 h-3.5" /></button>
-                <button onClick={() => setEditandoTarefaId(null)} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 text-mute-2 hover:border-hover">✕</button>
+            {checklist.length === 0 ? (
+              <div className="px-[18px] py-6 text-[12px] text-muted-foreground">
+                {temListaPadrao
+                  ? 'Você tirou todos os documentos da lista. Use "Adicionar documento" para incluir de novo.'
+                  : <>{trabalho.tipoTrabalho ? <>"{trabalho.tipoTrabalho}" não tem uma lista padrão de documentos.</> : 'Este trabalho não tem tipo de serviço definido.'} Use <strong className="text-foreground font-medium">"Adicionar documento"</strong> para montar a lista dele.</>}
               </div>
             ) : (
-              <div key={t.id} className="group flex items-center gap-[11px] px-[18px] py-[11px] border-t border-3 hover:bg-surface-3 transition-colors">
-                <label className="flex items-center gap-[11px] flex-1 min-w-0 cursor-pointer">
-                  <input type="checkbox" checked={t.status === 'Concluída'} onChange={e => toggleTarefa(t.id, e.target.checked)} className="w-4 h-4 accent-primary flex-none" />
-                  <span className={cn('text-[12.5px] flex-1 min-w-0', t.status === 'Concluída' && 'line-through text-muted-foreground')}>{t.titulo}</span>
-                </label>
-                {t.prazo && <span className={cn('text-[11px] font-mono-hbs text-mute-2', t.prazo < new Date().toISOString().slice(0, 10) && t.status !== 'Concluída' && 'text-destructive')}>{new Date(t.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}</span>}
-                <button onClick={() => iniciarEdicaoTarefa(t)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-foreground flex-none">
-                  <Pencil className="w-3.5 h-3.5" />
-                </button>
-                <button onClick={() => removerTarefa(t.id)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-destructive flex-none">
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+              <div className="grid grid-cols-1 md:grid-cols-2">
+                {checklist.map(item => {
+                  const ehProximo = item.template.slug === proximoSlug;
+                  return (
+                    <div key={item.template.slug} className={cn('group flex items-center gap-3 px-[18px] py-3 border-t border-3 md:odd:border-r', ehProximo && 'bg-accent-soft/40')}>
+                      {item.situacao === 'pronto'
+                        ? <CheckCircle2 className="w-[18px] h-[18px] text-success flex-none" />
+                        : item.situacao === 'em_andamento'
+                          ? <Clock3 className="w-[18px] h-[18px] text-warning flex-none" />
+                          : <Circle className="w-[18px] h-[18px] text-mute-3 flex-none" />}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[12.5px] font-medium truncate">{item.template.label}</span>
+                          {ehProximo && <span className="text-[9px] uppercase tracking-wide font-semibold text-accent bg-accent-soft px-1.5 py-px rounded">Próximo</span>}
+                        </div>
+                        <div className={cn('text-[10.5px] truncate mt-0.5', item.situacao === 'falta' && item.faltando.length > 0 ? 'text-warning' : 'text-mute-2')}>
+                          {item.documento
+                            ? <span className="font-mono-hbs">{item.documento.situacao} · v{item.documento.versao || '1'} · {new Date(item.documento.updatedAt).toLocaleDateString('pt-BR')}</span>
+                            : item.faltando.length > 0 ? `Falta: ${item.faltando.join(', ').toLowerCase()}` : 'Ainda não gerado'}
+                        </div>
+                      </div>
+                      {!item.documento && (
+                        <button onClick={() => alterarChecklist(item.template.slug, 'remover')} title="Este trabalho não precisa deste documento" className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-foreground flex-none">
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)}
+                        className={cn('h-7 px-2.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1 flex-none whitespace-nowrap transition-colors',
+                          item.situacao === 'pronto' ? 'border-2 hover:border-hover' : 'bg-primary text-primary-foreground hover:bg-primary-hover')}
+                      >
+                        {item.situacao === 'pronto' ? 'Abrir' : item.situacao === 'em_andamento' ? 'Continuar' : 'Fazer'} <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
-            )
-          ))}
-          <div className="flex gap-2 px-[18px] py-3 border-t border-3">
-            <Input value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa…" className="h-8 text-xs flex-1" />
-            <Input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className="h-8 text-xs w-[136px] font-mono-hbs" />
-            <button onClick={adicionarTarefa} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 hover:border-hover transition-colors"><Plus className="w-3.5 h-3.5" /></button>
-          </div>
-          <div className="px-[18px] py-3 border-t border-3">
-            <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Observações</div>
-            <Textarea
-              value={observacoesDraft}
-              onChange={e => setObservacoesDraft(e.target.value)}
-              onBlur={salvarObservacoes}
-              placeholder="Anotações livres sobre este trabalho…"
-              className="min-h-[70px] text-[12.5px]"
-            />
-          </div>
-        </section>
+            )}
+          </section>
 
-        <div className="flex flex-col gap-[18px]">
           {/* Documentação */}
           <section className="bg-card border border-border rounded-xl overflow-hidden">
             <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
@@ -853,7 +791,162 @@ export default function TrabalhoDetailPage() {
               ))
             )}
           </section>
+        </>
+      )}
 
+      {aba === 'cartorio' && (
+        <>
+          {/* Cartório */}
+          <section className="bg-card border border-border rounded-xl p-[17px_18px]">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-2">
+                <ScrollText className="w-4 h-4 text-mute-2" />
+                <span className="text-[13.5px] font-semibold">Cartório</span>
+              </div>
+              {temRegistro ? (
+                <Stepper stages={cartorioStages} />
+              ) : (
+                <button onClick={() => setProtocoloOpen(true)} className="h-8 px-3 bg-primary text-primary-foreground rounded-lg text-[12px] font-medium">
+                  Iniciar registro em cartório
+                </button>
+              )}
+            </div>
+
+            {temRegistro && (
+              <div className="mt-4 pt-4 border-t border-3 flex flex-col gap-3.5">
+                <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-[11.5px] text-muted-foreground">
+                  {registro?.oficio && <span>{registro.oficio}</span>}
+                  {registro?.protocolo && <span>Protocolo <strong className="text-foreground font-medium font-mono-hbs">{registro.protocolo}</strong></span>}
+                  {registro?.dataPrenotacao && (
+                    <span className={cn(
+                      prenotacaoDiasRestantes !== null && !registro.matricula && prenotacaoDiasRestantes < 0 && 'text-destructive',
+                      prenotacaoDiasRestantes !== null && !registro.matricula && prenotacaoDiasRestantes >= 0 && prenotacaoDiasRestantes <= 5 && 'text-warning'
+                    )}>
+                      Prenotação {new Date(registro.dataPrenotacao + 'T12:00:00').toLocaleDateString('pt-BR')}
+                      {prenotacaoDiasRestantes !== null && !registro.matricula && (
+                        prenotacaoDiasRestantes < 0 ? ` · vencida há ${Math.abs(prenotacaoDiasRestantes)}d` : ` · vence em ${prenotacaoDiasRestantes}d`
+                      )}
+                      {limiteAtualPrenotacao && !registro.matricula && ` (limite ${dataBR(limiteAtualPrenotacao)})`}
+                    </span>
+                  )}
+                  {registro?.matricula && (
+                    <span>Matrícula <strong className="text-foreground font-medium font-mono-hbs">{registro.matricula}</strong>{registro.matriculaEmitidaEm && ` · emitida ${new Date(registro.matriculaEmitidaEm + 'T12:00:00').toLocaleDateString('pt-BR')}`}</span>
+                  )}
+                </div>
+
+                {(registro?.prorrogacoes?.length ?? 0) > 0 && (
+                  <div className="text-[11px] text-mute-2 -mt-1.5 flex flex-col gap-0.5">
+                    {registro!.prorrogacoes!.slice(-3).map(p => (
+                      <span key={p.id}>Prenotação prorrogada: {dataBR(p.de)} → <strong className="text-foreground font-medium">{dataBR(p.ate)}</strong>{p.motivo ? ` · ${p.motivo}` : ''}</span>
+                    ))}
+                  </div>
+                )}
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div className="text-[11px] uppercase tracking-[.07em] text-mute-2">Exigências</div>
+                    <button onClick={() => setExigenciaOpen(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
+                      <Plus className="w-3.5 h-3.5" /> Registrar exigência
+                    </button>
+                  </div>
+                  {exigenciasAbertas.length === 0 ? (
+                    <div className="text-[11.5px] text-muted-foreground">Nenhuma exigência em aberto.</div>
+                  ) : (
+                    <div className="flex flex-col gap-1.5">
+                      {exigenciasAbertas.map(e => {
+                        const vencida = e.prazo && e.prazo < hoje;
+                        return (
+                          <div key={e.id} className="flex items-center gap-2.5 bg-warning-soft rounded-lg px-3 py-2">
+                            <ShieldAlert className={cn('w-3.5 h-3.5 flex-none', vencida ? 'text-destructive' : 'text-warning')} />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[12px] leading-tight">{e.descricao}</div>
+                              {e.prazo && (
+                                <div className={cn('text-[10.5px] font-mono-hbs mt-0.5 flex items-center gap-2', vencida ? 'text-destructive' : 'text-mute-2')}>
+                                  <span>prazo {new Date(e.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}{(e.prorrogacoes?.length ?? 0) > 0 && ` · prorrogado ${e.prorrogacoes!.length}×`}</span>
+                                  <button onClick={() => abrirProrrogacao({ tipo: 'exigencia', id: e.id })} className="font-sans text-[10.5px] font-medium text-accent hover:underline">Prorrogar</button>
+                                </div>
+                              )}
+                            </div>
+                            <button onClick={() => resolverExigencia(e.id, 'Cumprida')} className="h-7 px-2.5 rounded-lg bg-success text-white text-[11px] font-medium flex-none whitespace-nowrap">Cumprida</button>
+                            <button onClick={() => resolverExigencia(e.id, 'Dispensada')} className="h-7 px-2.5 rounded-lg border-2 text-[11px] font-medium flex-none whitespace-nowrap">Dispensar</button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {!registro?.matricula && (cartorioIdx === 3 || !!registro?.dataPrenotacao) && (
+                  <div className="self-start flex flex-wrap gap-2">
+                    {cartorioIdx === 3 && (
+                      <button onClick={() => setMatriculaOpen(true)} className="h-8 px-3 bg-primary text-primary-foreground rounded-lg text-[12px] font-medium">
+                        Registrar matrícula
+                      </button>
+                    )}
+                    {registro?.dataPrenotacao && (
+                      <button onClick={() => abrirProrrogacao({ tipo: 'prenotacao' })} className="h-8 px-3 border-2 rounded-lg text-[12px] font-medium hover:border-hover transition-colors">
+                        Prorrogar prenotação
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      {aba === 'tarefas' && (
+        <>
+          {/* Etapas / Tarefas */}
+          <section className="bg-card border border-border rounded-xl overflow-hidden">
+            <div className="px-[18px] py-[15px] border-b border-3 text-[13.5px] font-semibold">Tarefas</div>
+            {tasks.length === 0 && <div className="px-[18px] py-6 text-xs text-muted-foreground">Nenhuma tarefa ainda.</div>}
+            {tasks.map(t => (
+              editandoTarefaId === t.id ? (
+                <div key={t.id} className="flex items-center gap-2 px-[18px] py-[11px] border-t border-3 bg-surface-3">
+                  <Input value={tituloTarefaEdit} onChange={e => setTituloTarefaEdit(e.target.value)} onKeyDown={e => e.key === 'Enter' && salvarTarefa(t.id)} className="h-8 text-xs flex-1" autoFocus />
+                  <Input type="date" value={prazoTarefaEdit} onChange={e => setPrazoTarefaEdit(e.target.value)} className="h-8 text-xs w-[150px] font-mono-hbs" />
+                  <button onClick={() => salvarTarefa(t.id)} className="h-8 w-8 flex-none grid place-items-center rounded-lg bg-primary text-primary-foreground"><Check className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => setEditandoTarefaId(null)} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 text-mute-2 hover:border-hover">✕</button>
+                </div>
+              ) : (
+                <div key={t.id} className="group flex items-center gap-[11px] px-[18px] py-[11px] border-t border-3 hover:bg-surface-3 transition-colors">
+                  <label className="flex items-center gap-[11px] flex-1 min-w-0 cursor-pointer">
+                    <input type="checkbox" checked={t.status === 'Concluída'} onChange={e => toggleTarefa(t.id, e.target.checked)} className="w-4 h-4 accent-primary flex-none" />
+                    <span className={cn('text-[12.5px] flex-1 min-w-0', t.status === 'Concluída' && 'line-through text-muted-foreground')}>{t.titulo}</span>
+                  </label>
+                  {t.prazo && <span className={cn('text-[11px] font-mono-hbs text-mute-2', t.prazo < new Date().toISOString().slice(0, 10) && t.status !== 'Concluída' && 'text-destructive')}>{new Date(t.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}</span>}
+                  <button onClick={() => iniciarEdicaoTarefa(t)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-foreground flex-none">
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <button onClick={() => removerTarefa(t.id)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-destructive flex-none">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )
+            ))}
+            <div className="flex gap-2 px-[18px] py-3 border-t border-3">
+              <Input value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa…" className="h-8 text-xs flex-1" />
+              <Input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className="h-8 text-xs w-[136px] font-mono-hbs" />
+              <button onClick={adicionarTarefa} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 hover:border-hover transition-colors"><Plus className="w-3.5 h-3.5" /></button>
+            </div>
+            <div className="px-[18px] py-3 border-t border-3">
+              <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Observações</div>
+              <Textarea
+                value={observacoesDraft}
+                onChange={e => setObservacoesDraft(e.target.value)}
+                onBlur={salvarObservacoes}
+                placeholder="Anotações livres sobre este trabalho…"
+                className="min-h-[70px] text-[12.5px]"
+              />
+            </div>
+          </section>
+        </>
+      )}
+
+      {aba === 'financeiro' && (
+        <>
           {/* Financeiro */}
           <section className="bg-card border border-border rounded-xl p-[17px_18px]">
             <div className="text-[13.5px] font-semibold">Financeiro do trabalho</div>
@@ -986,29 +1079,8 @@ export default function TrabalhoDetailPage() {
               )}
             </div>
           </section>
-        </div>
-      </div>
-
-      {/* Histórico */}
-      <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-        <div className="text-[13.5px] font-semibold mb-3.5">Histórico</div>
-        {historico.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Nenhum evento registrado ainda.</p>
-        ) : (
-          historico.map((h, i) => (
-            <div key={h.id} className="flex gap-3">
-              <div className="flex flex-col items-center flex-none">
-                <span className="w-[7px] h-[7px] rounded-full bg-border-hover mt-[5px]" />
-                {i < historico.length - 1 && <span className="flex-1 w-px bg-border" />}
-              </div>
-              <div className="pb-[15px] min-w-0">
-                <div className="text-[12.5px] leading-[1.4]">{h.texto} <span className="text-mute-3">· {h.modulo}</span></div>
-                <div className="text-[10.5px] text-mute-3 font-mono-hbs mt-[3px]">{new Date(h.createdAt).toLocaleDateString('pt-BR')}</div>
-              </div>
-            </div>
-          ))
-        )}
-      </section>
+        </>
+      )}
 
       <Dialog open={boasVindasOpen} onOpenChange={setBoasVindasOpen}>
         <DialogContent className="sm:max-w-lg">
