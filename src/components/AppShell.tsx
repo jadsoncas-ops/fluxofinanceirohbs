@@ -15,6 +15,7 @@ import { computeAttentionItems } from '@/lib/attention';
 import { Transaction, Task, TransactionType } from '@/lib/types';
 import { Search, X, LogOut, Eye, EyeOff, Info, CalendarDays, Settings as SettingsIcon } from 'lucide-react';
 import { AgendaPainel } from '@/components/AgendaPainel';
+import { NovoServicoWizard } from '@/components/trabalhos/NovoServicoWizard';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { signOut } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -113,6 +114,7 @@ export function AppShell() {
   const trabalhoRecemCriadoRef = useRef(false);
   const [compromissoOpen, setCompromissoOpen] = useState(false);
   const [agendaOpen, setAgendaOpen] = useState(false);
+  const [novoServicoOpen, setNovoServicoOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -320,10 +322,9 @@ export function AppShell() {
         <NotificationsDropdown open={notifOpen} onOpenChange={o => { setNotifOpen(o); if (o) setCommandOpen(false); }} items={attentionItems} />
 
         <NovoDropdown
+          onNewServico={() => setNovoServicoOpen(true)}
           onNewClient={() => setClientFormOpen(true)}
-          onNewTrabalho={() => { setNovoTrabalhoClienteId(undefined); setNovoTrabalhoSeed({}); setNovoTrabalhoOpen(true); }}
           onNewProposta={() => navigate('/comercial')}
-          onNewDocumento={() => navigate('/producao')}
           onNewReceita={() => setRecebimentoOpen(true)}
           onNewDespesa={() => openNewTransaction({ tipo: 'Saída' })}
           onNewCompromisso={() => setCompromissoOpen(true)}
@@ -456,6 +457,13 @@ export function AppShell() {
         onNewTask={() => { setPendingNewTask({}); navigate('/tarefas'); }}
         onNewTransaction={(tipo) => { if (tipo === 'Entrada') setRecebimentoOpen(true); else openNewTransaction({ tipo }); }}
         onNewClient={() => setClientFormOpen(true)}
+        onNewServico={() => setNovoServicoOpen(true)}
+      />
+
+      <NovoServicoWizard
+        open={novoServicoOpen}
+        onClose={() => setNovoServicoOpen(false)}
+        onCreated={(id) => { refresh(); navigate(`/trabalhos/${id}`); }}
       />
 
       <NovoCompromissoDialog open={compromissoOpen} onClose={() => setCompromissoOpen(false)} />
@@ -475,26 +483,24 @@ import { NavLink } from '@/components/NavLink';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface NovoDropdownProps {
+  onNewServico: () => void;
   onNewClient: () => void;
-  onNewTrabalho: () => void;
   onNewProposta: () => void;
-  onNewDocumento: () => void;
   onNewReceita: () => void;
   onNewDespesa: () => void;
   onNewCompromisso: () => void;
   onNewTask: () => void;
 }
 
-function NovoDropdown({ onNewClient, onNewTrabalho, onNewProposta, onNewDocumento, onNewReceita, onNewDespesa, onNewCompromisso, onNewTask }: NovoDropdownProps) {
+/** "+ Criar": o caminho completo (Novo serviço) em destaque; embaixo, os atalhos do dia a dia. */
+function NovoDropdown({ onNewServico, onNewClient, onNewProposta, onNewReceita, onNewDespesa, onNewCompromisso, onNewTask }: NovoDropdownProps) {
   const items = [
-    { label: 'Novo cliente', icon: UserPlus, onClick: onNewClient },
-    { label: 'Novo trabalho', icon: Layers, onClick: onNewTrabalho },
-    { label: 'Nova tarefa', icon: ListPlus, onClick: onNewTask },
-    { label: 'Nova proposta', icon: Handshake, onClick: onNewProposta },
-    { label: 'Novo documento', icon: FileStack, onClick: onNewDocumento },
-    { label: 'Nova receita', icon: ArrowUpCircle, onClick: onNewReceita },
-    { label: 'Nova despesa', icon: ArrowDownCircle, onClick: onNewDespesa },
-    { label: 'Novo compromisso', icon: CalendarPlus, onClick: onNewCompromisso },
+    { label: 'Receber', icon: ArrowUpCircle, onClick: onNewReceita },
+    { label: 'Pagar', icon: ArrowDownCircle, onClick: onNewDespesa },
+    { label: 'Tarefa', icon: ListPlus, onClick: onNewTask },
+    { label: 'Compromisso', icon: CalendarPlus, onClick: onNewCompromisso },
+    { label: 'Só o cliente', icon: UserPlus, onClick: onNewClient },
+    { label: 'Proposta (orçamento)', icon: Handshake, onClick: onNewProposta },
   ];
   return (
     <DropdownMenu>
@@ -503,7 +509,17 @@ function NovoDropdown({ onNewClient, onNewTrabalho, onNewProposta, onNewDocument
           + Criar <ChevronDown className="w-3 h-3 opacity-70" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[254px]">
+      <DropdownMenuContent align="end" className="w-[268px] p-1.5">
+        <DropdownMenuItem onClick={onNewServico} className="gap-3 py-2.5 px-2.5 rounded-lg bg-primary/[.06] focus:bg-primary/10 items-start">
+          <span className="w-[30px] h-[30px] rounded-lg bg-primary text-primary-foreground grid place-items-center flex-none">
+            <Layers className="w-4 h-4" strokeWidth={1.75} />
+          </span>
+          <span className="flex flex-col leading-tight">
+            <span className="text-[13px] font-semibold">Novo serviço</span>
+            <span className="text-[11px] text-mute-2 mt-0.5">Cliente, serviço e parcelas em 3 passos</span>
+          </span>
+        </DropdownMenuItem>
+        <div className="text-[10px] uppercase tracking-[.1em] text-mute-3 font-semibold px-2.5 pt-2.5 pb-1">Atalhos</div>
         {items.map(item => (
           <DropdownMenuItem key={item.label} onClick={item.onClick} className="gap-2.5 py-2">
             <span className="w-[22px] h-[22px] rounded-[5px] bg-neutral-soft grid place-items-center flex-none">

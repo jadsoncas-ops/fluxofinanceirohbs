@@ -36,6 +36,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   onNavigate: (path: string) => void;
   onNewTask: () => void;
+  onNewServico?: () => void;
   onNewTransaction: (tipo: TransactionType) => void;
   onNewClient?: () => void;
 }
@@ -48,7 +49,7 @@ function Tile({ icon: Icon }: { icon: React.ElementType }) {
   );
 }
 
-export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNewTransaction, onNewClient }: Props) {
+export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNewTransaction, onNewClient, onNewServico }: Props) {
   const [snapshot, setSnapshot] = useState<{ clients: Client[]; processes: Process[]; tasks: Task[]; documents: DocumentRecord[] }>({ clients: [], processes: [], tasks: [], documents: [] });
   const [busca, setBusca] = useState('');
   const buscando = busca.trim().length > 0;
@@ -136,6 +137,11 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
         <CommandSeparator />
 
         <CommandGroup heading="Ações rápidas">
+          {onNewServico && (
+            <CommandItem onSelect={() => { onOpenChange(false); onNewServico(); }} className="gap-3 py-2">
+              <Tile icon={Plus} /><span className="text-[13px] font-medium">Novo serviço</span><span className="text-[11px] text-mute-2 ml-auto">cliente, serviço e parcelas</span>
+            </CommandItem>
+          )}
           <CommandItem onSelect={() => { onOpenChange(false); onNewTransaction('Entrada'); }} className="gap-3 py-2">
             <Tile icon={ArrowUpCircle} /><span className="text-[13px]">Nova receita</span>
           </CommandItem>
