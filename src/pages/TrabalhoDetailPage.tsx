@@ -8,7 +8,7 @@ import { Botao } from '@/components/hbs/Botao';
 import { EmptyState } from '@/components/hbs/EmptyState';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { toneDe, tonePrazo } from '@/lib/statusTone';
-import { resumoTrabalho, avancarEtapa, marcarItem, definirEtapaDoFluxo, codigoTrabalho, CONCLUIDO, type AcaoFluxo } from '@/lib/trabalhos/fluxo';
+import { resumoTrabalho, avancarEtapa, marcarItem, definirEtapaDoFluxo, CONCLUIDO, type AcaoFluxo } from '@/lib/trabalhos/fluxo';
 import { ArrowLeft, Plus, FileText, Trash2, CheckCircle2, Pencil, Clock3, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight, MoreHorizontal } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import {
@@ -503,7 +503,7 @@ export default function TrabalhoDetailPage() {
   const exigenciasVencidas = exigenciasAbertas.filter(e => e.prazo && e.prazo < hoje);
   const transacoesDoTrabalho = shell.allTransactions.filter(t => t.processId === trabalho.id);
   const resumo = resumoTrabalho({ trabalho, documentos, transacoes: transacoesDoTrabalho, tarefas: tasks, hoje });
-  const codigo = codigoTrabalho(trabalho.id, getProcesses());
+
   const concluido = resumo.indiceAtual >= resumo.etapas.length;
   const nomeEtapaAtual = concluido ? 'Concluído' : resumo.etapaAtual!.nome;
   const toneEtapa = concluido ? 'green' : trabalho.etapa === 'Pendência/Exigência' ? 'red' : toneDe('etapaTrabalho', resumo.etapaAtual?.kanban ?? trabalho.etapa);
@@ -644,7 +644,7 @@ export default function TrabalhoDetailPage() {
   return (
     <div className="flex flex-col gap-5 pb-10 animate-hbs-in">
       <PageHeader
-        trilha={[{ label: 'Trabalhos', to: '/trabalhos' }, { label: codigo }]}
+        trilha={[{ label: 'Trabalhos', to: '/trabalhos' }]}
         titulo={trabalho.tipoTrabalho || 'Trabalho'}
         chips={<>
           <DropdownMenu>
