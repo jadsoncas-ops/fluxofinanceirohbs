@@ -86,15 +86,29 @@ export const TRABALHOS_TABS: NavItem[] = [
 /** Nome antigo, mantido pra quem ainda importa. */
 export const PROJETOS_TABS = TRABALHOS_TABS;
 
-/** Abas do módulo Financeiro (Relatórios mora em /relatorios, fora do layout do caixa). */
+/** Abas do Financeiro: 4 lugares em vez de 7. Telas irmãs ficam juntas numa aba e trocam por um
+ *  seletor logo abaixo (FINANCEIRO_SEGMENTOS) — cada uma continua com o próprio endereço. */
 export const FINANCEIRO_TABS: NavItem[] = [
-  { to: '/caixa/visao-geral', label: 'Visão geral', icon: LayoutDashboard },
-  { to: '/caixa/cobranca', label: 'A receber', icon: ArrowDownCircle },
-  { to: '/caixa/apagar', label: 'A pagar', icon: ArrowUpCircle },
+  { to: '/caixa/visao-geral', label: 'Visão geral', icon: LayoutDashboard, activePrefixes: ['/caixa/relatorios'] },
+  { to: '/caixa/cobranca', label: 'A receber e a pagar', icon: ArrowDownCircle, activePrefixes: ['/caixa/apagar'] },
   { to: '/caixa/receitas', label: 'Movimentações', icon: ArrowLeftRight },
-  { to: '/caixa/contas', label: 'Contas', icon: Wallet },
-  { to: '/caixa/parceiros', label: 'Parceiros', icon: UserCog },
-  { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+  { to: '/caixa/contas', label: 'Contas e parceiros', icon: Wallet, activePrefixes: ['/caixa/parceiros'] },
+];
+
+/** Seletor dentro de cada aba do Financeiro que junta duas telas. */
+export const FINANCEIRO_SEGMENTOS: NavItem[][] = [
+  [
+    { to: '/caixa/visao-geral', label: 'Resumo', icon: LayoutDashboard },
+    { to: '/caixa/relatorios', label: 'Relatórios', icon: BarChart3 },
+  ],
+  [
+    { to: '/caixa/cobranca', label: 'A receber', icon: ArrowDownCircle },
+    { to: '/caixa/apagar', label: 'A pagar', icon: ArrowUpCircle },
+  ],
+  [
+    { to: '/caixa/contas', label: 'Contas', icon: Wallet },
+    { to: '/caixa/parceiros', label: 'Parceiros', icon: UserCog },
+  ],
 ];
 
 /** Abas da Agenda (tela cheia) — Tarefas e Calendário continuam rotas próprias. */

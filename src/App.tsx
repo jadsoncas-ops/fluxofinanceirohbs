@@ -63,7 +63,7 @@ const App = () => (
             <Route path="/comercial" element={<ComercialPage />} />
             <Route path="/comercial/propostas/:propostaId/imprimir" element={<PropostaImpressaoPage />} />
             <Route path="/comercial/contratos/:contratoId/imprimir" element={<ContratoImpressaoPage />} />
-            <Route path="/relatorios" element={<RelatoriosPage />} />
+            <Route path="/relatorios" element={<Navigate to="/caixa/relatorios" replace />} />
             <Route path="/avaliacoes" element={<AvaliacoesPage />} />
             <Route path="/avaliacoes/:avaliacaoId" element={<AvaliacaoDetailPage />} />
             <Route path="/cartorio" element={<CartorioPage />} />
@@ -82,6 +82,7 @@ const App = () => (
               <Route path="despesas" element={<Navigate to="/caixa/receitas" replace />} />
               <Route path="contas" element={<CaixaContasPage />} />
               <Route path="parceiros" element={<CaixaParceirosPage />} />
+              <Route path="relatorios" element={<RelatoriosPage />} />
             </Route>
             <Route path="/financeiro/*" element={<Navigate to="/caixa" replace />} />
 

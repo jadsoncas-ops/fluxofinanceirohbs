@@ -68,6 +68,7 @@ function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: nu
       '/caixa/apagar': 'A pagar',
       '/caixa/contas': 'Contas',
       '/caixa/parceiros': 'Parceiros',
+      '/caixa/relatorios': 'Relatórios',
     };
     return { title: CAIXA_TITLES[pathname] || 'Financeiro', meta: 'Financeiro' };
   }

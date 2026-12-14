@@ -1,22 +1,59 @@
-import { NavLink } from '@/components/NavLink';
+import { Link, useLocation } from 'react-router-dom';
 import type { NavItem } from '@/lib/navigation';
+import { cn } from '@/lib/utils';
 
-/** Faixa de abas horizontais reaproveitada por páginas que a consolidação do menu (HBS 2.2) uniu
- *  numa única entrada da sidebar — Financeiro, Projetos e Serviços, Tarefas e Equipe. Cada aba
- *  continua sendo uma rota/página própria; isto é só a navegação entre elas. */
+function estaAtivo(item: NavItem, pathname: string) {
+  return [item.to, ...(item.activePrefixes || [])].some(p => pathname === p || pathname.startsWith(p + '/'));
+}
+
+/** Abas horizontais dos módulos (Clientes, Trabalhos, Financeiro, Agenda). Cada aba é uma rota
+ *  própria; `activePrefixes` deixa uma aba acesa também nas telas irmãs que ela agrupa. */
 export function SubTabs({ items }: { items: NavItem[] }) {
+  const { pathname } = useLocation();
   return (
     <div className="flex flex-wrap gap-1 border-b border-border overflow-x-auto -mt-1 mb-1">
       {items.map(item => (
-        <NavLink
+        <Link
           key={item.to}
           to={item.to}
-          className="border-0 bg-transparent px-3 py-[9px] text-[13px] font-medium text-muted-foreground -mb-px border-b-2 border-transparent whitespace-nowrap transition-colors hover:text-foreground"
-          activeClassName="!text-foreground !border-foreground"
+          aria-current={estaAtivo(item, pathname) ? 'page' : undefined}
+          className={cn(
+            'border-0 bg-transparent px-3 py-[9px] text-[13px] font-medium -mb-px border-b-2 whitespace-nowrap transition-colors hover:text-foreground',
+            estaAtivo(item, pathname) ? 'text-foreground border-foreground' : 'text-muted-foreground border-transparent',
+          )}
         >
           {item.label}
-        </NavLink>
+        </Link>
       ))}
+    </div>
+  );
+}
+
+/** Seletor de duas telas dentro de uma aba (ex.: A receber | A pagar). Só aparece se a tela atual
+ *  fizer parte de algum dos grupos. */
+export function Segmentos({ grupos }: { grupos: NavItem[][] }) {
+  const { pathname } = useLocation();
+  const grupo = grupos.find(g => g.some(i => estaAtivo(i, pathname)));
+  if (!grupo) return null;
+  return (
+    <div className="inline-flex self-start rounded-lg bg-surface-2 p-1 gap-1">
+      {grupo.map(item => {
+        const ativo = estaAtivo(item, pathname);
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            aria-current={ativo ? 'page' : undefined}
+            className={cn(
+              'flex items-center gap-1.5 h-8 px-3.5 rounded-md text-[12.5px] font-medium transition-colors',
+              ativo ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <item.icon className="w-3.5 h-3.5" strokeWidth={1.75} />
+            {item.label}
+          </Link>
+        );
+      })}
     </div>
   );
 }
