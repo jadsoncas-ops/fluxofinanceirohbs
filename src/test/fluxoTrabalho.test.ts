@@ -25,6 +25,13 @@ describe('fluxo do trabalho', () => {
     expect(indiceEtapaAtual(base({ etapa: 'Concluído' }))).toBe(6);
   });
 
+  it('sem etapa gravada, entre etapas iguais no quadro escolhe a que tem documento por fazer', () => {
+    const doc = { id: 'd', nome: 'M', processId: 't1', tipoTecnico: 'memorial', situacao: 'Vigente', createdAt: 0, updatedAt: 0 } as DocumentRecord;
+    expect(resumoTrabalho(dados(base(), { documentos: [doc] })).etapaAtual?.id).toBe('documentos');
+    const marcado = marcarItem(base(), 'levantamento.visita', true, HOJE);
+    expect(marcado.tecnico?.fluxo?.etapaAtual).toBe('levantamento');
+  });
+
   it('próximo passo é o 1º item nosso; o que depende do cliente vai para Pendente', () => {
     const r = resumoTrabalho(dados(base({ etapa: 'Aguardando cliente' })));
     expect(r.etapaAtual?.id).toBe('contratacao');

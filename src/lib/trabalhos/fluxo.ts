@@ -89,8 +89,10 @@ function fluxoDe(trabalho: Process): FluxoTrabalho {
   return trabalho.tecnico?.fluxo || {};
 }
 
-/** Etapa atual: a gravada no trabalho ou, nos trabalhos de antes do v2, a que corresponde à etapa do quadro. */
-export function indiceEtapaAtual(trabalho: Process, tipo: TipoServico = tipoDoTrabalho(trabalho.tipoTrabalho)): number {
+/** Etapa atual: a gravada no trabalho ou, nos trabalhos de antes do v2, a que corresponde à etapa do
+ *  quadro. Quando várias etapas têm a mesma etapa do quadro (ex.: Levantamento e Documentos são
+ *  "Elaboração"), com os dados à mão escolhe a primeira que ainda tem item automático por fazer. */
+export function indiceEtapaAtual(trabalho: Process, tipo: TipoServico = tipoDoTrabalho(trabalho.tipoTrabalho), d?: DadosFluxo): number {
   const gravada = fluxoDe(trabalho).etapaAtual;
   if (gravada === CONCLUIDO) return tipo.etapas.length;
   if (gravada) {
@@ -105,8 +107,12 @@ export function indiceEtapaAtual(trabalho: Process, tipo: TipoServico = tipoDoTr
     const i = tipo.etapas.findIndex(e => e.kanban === alvo);
     if (i >= 0) return i;
   }
-  const i = tipo.etapas.findIndex(e => e.kanban === quadro);
-  if (i >= 0) return i;
+  const candidatas = tipo.etapas.map((e, i) => ({ e, i })).filter(x => x.e.kanban === quadro);
+  if (candidatas.length > 1 && d) {
+    const pendente = candidatas.find(x => itensDaEtapa(x.e, d).some(it => it.item.auto && !it.feito));
+    return (pendente || candidatas[candidatas.length - 1]).i;
+  }
+  if (candidatas.length) return candidatas[0].i;
   const elaboracao = tipo.etapas.findIndex(e => e.kanban === 'Elaboração');
   return elaboracao >= 0 ? elaboracao : 0;
 }
@@ -156,7 +162,7 @@ export function resumoTrabalho(d: DadosFluxo): ResumoTrabalho {
   const { trabalho, hoje } = d;
   const tipo = tipoDoTrabalho(trabalho.tipoTrabalho);
   const fluxo = fluxoDe(trabalho);
-  const indiceAtual = indiceEtapaAtual(trabalho, tipo);
+  const indiceAtual = indiceEtapaAtual(trabalho, tipo, d);
   const etapaAtual = tipo.etapas[indiceAtual];
   const proximaEtapa = tipo.etapas[indiceAtual + 1];
 
@@ -225,10 +231,11 @@ function comFluxo(trabalho: Process, fluxo: FluxoTrabalho, etapaQuadro = trabalh
   return { ...trabalho, etapa: etapaQuadro, tecnico: { ...(trabalho.tecnico || {}), fluxo } } as Process;
 }
 
-/** Conclui a etapa atual e entra na próxima (ou conclui o trabalho). */
-export function avancarEtapa(trabalho: Process, hoje: string): { trabalho: Process; concluida?: EtapaServico; proxima?: EtapaServico } {
+/** Conclui a etapa atual e entra na próxima (ou conclui o trabalho). `indiceAtual` é o que a tela
+ *  mostrou (resumoTrabalho), para avançar exatamente a etapa que o usuário viu. */
+export function avancarEtapa(trabalho: Process, hoje: string, indiceAtual?: number): { trabalho: Process; concluida?: EtapaServico; proxima?: EtapaServico } {
   const tipo = tipoDoTrabalho(trabalho.tipoTrabalho);
-  const i = indiceEtapaAtual(trabalho, tipo);
+  const i = indiceAtual ?? indiceEtapaAtual(trabalho, tipo);
   const atual = tipo.etapas[i];
   if (!atual) return { trabalho };
   const proxima = tipo.etapas[i + 1];
@@ -254,12 +261,13 @@ export function definirEtapaDoFluxo(trabalho: Process, etapaId: string, hoje: st
   return comFluxo(trabalho, fluxo, quadro);
 }
 
-/** Marca ou desmarca um item manual do checklist. */
+/** Marca ou desmarca um item do checklist. Grava também a etapa em que o trabalho está, para que
+ *  ela não mude mais por inferência. */
 export function marcarItem(trabalho: Process, chave: string, feito: boolean, hoje: string): Process {
   const f = fluxoDe(trabalho);
   const marcados = { ...f.marcados };
   if (feito) marcados[chave] = hoje; else delete marcados[chave];
-  return comFluxo(trabalho, { ...f, marcados });
+  return comFluxo(trabalho, { ...f, etapaAtual: f.etapaAtual || chave.split('.')[0], marcados });
 }
 
 /** Código curto do trabalho (TRB-0001…), pela ordem de criação. Só exibição: nada é gravado. */
