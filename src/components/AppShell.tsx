@@ -288,7 +288,7 @@ export function AppShell() {
           className="ml-auto flex items-center gap-2.5 min-w-0 w-[220px] xl:w-[300px] h-[34px] px-[11px] bg-card border-2 rounded-lg text-mute-2 text-left transition-colors hover:border-hover flex-none"
         >
           <Search className="w-3.5 h-3.5" />
-          <span className="text-[12.5px] flex-1 whitespace-nowrap overflow-hidden">Buscar ou executar…</span>
+          <span className="text-[12.5px] flex-1 whitespace-nowrap overflow-hidden">Buscar ou pedir algo…</span>
           <span className="text-[10px] font-mono-hbs border-2 rounded px-[5px] py-px bg-background">⌘K</span>
         </button>
 

@@ -210,7 +210,7 @@ export default function ProducaoPage() {
             {buscandoDocumento ? (
               <>
                 <p className="text-sm font-medium">Nenhum documento encontrado para "{buscaDocumento.trim()}".</p>
-                <p className="text-xs text-muted-foreground mt-1">Só aparecem aqui documentos salvos com "Gerar e salvar" — imprimir/baixar o PDF não salva no sistema.</p>
+                <p className="text-xs text-muted-foreground mt-1">Os documentos aparecem aqui assim que você salva ou imprime pelo gerador.</p>
               </>
             ) : (
               <>

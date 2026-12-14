@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@/components/ui/command';
 import {
   LayoutGrid, FolderKanban, Users, ListTodo, Settings as SettingsIcon, Plus, FileText,
-  Receipt, ArrowUpCircle, ArrowDownCircle, UserPlus, BarChart3, ScrollText, MessageCircle, ShieldAlert, HelpCircle,
+  Receipt, ArrowUpCircle, ArrowDownCircle, UserPlus, BarChart3, ScrollText, MessageCircle, ShieldAlert, HelpCircle, Sparkles,
 } from 'lucide-react';
 import { getClients, getProcesses, getTasks, getDocuments } from '@/lib/storage';
 import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
@@ -92,6 +92,14 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
     });
   }, [snapshot]);
 
+  // Qualquer texto digitado pode virar um pedido pro Assistente HBS ("recebi 500 do José").
+  function pedirAoAssistente() {
+    const texto = busca.trim();
+    if (!texto) return;
+    onOpenChange(false);
+    window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: texto }));
+  }
+
   function go(path: string) {
     onOpenChange(false);
     onNavigate(path);
@@ -105,11 +113,11 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
       contentClassName="left-1/2 -translate-x-1/2 top-[12vh] w-full max-w-[580px] max-h-[68vh] rounded-[14px] border-0 shadow-palette"
       commandClassName="rounded-[14px]"
     >
-      <CommandInput value={busca} onValueChange={setBusca} placeholder="Buscar clientes, projetos, documentos ou executar uma ação" className="text-[14.5px]" />
+      <CommandInput value={busca} onValueChange={setBusca} placeholder="Buscar ou pedir algo — ex.: “José Alfredo” ou “recebi 500 do José”" className="text-[14.5px]" />
       <CommandList className="p-2">
         <CommandEmpty className="py-8 text-center">
-          <div className="text-[13px] font-medium">Nada encontrado.</div>
-          <div className="text-xs text-muted-foreground mt-1">Tente o nome do cliente, o número do projeto ou uma ação como "nova despesa".</div>
+          <div className="text-[13px] font-medium">Nenhum cadastro encontrado.</div>
+          <div className="text-xs text-muted-foreground mt-1">Aperte Enter para pedir ao Assistente, ou tente o nome do cliente ou do projeto.</div>
         </CommandEmpty>
 
         <CommandGroup heading="Navegação">
@@ -221,6 +229,14 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
               ))}
             </CommandGroup>
           </>
+        )}
+        {buscando && (
+          <CommandGroup heading="Assistente HBS" forceMount>
+            <CommandItem value={`__assistente__ ${busca}`} onSelect={pedirAoAssistente} className="gap-3 py-2" forceMount>
+              <span className="w-[22px] h-[22px] flex-none rounded-[5px] bg-accent-soft grid place-items-center"><Sparkles className="w-[13px] h-[13px] text-accent" strokeWidth={1.75} /></span>
+              <span className="text-[13px] truncate">Pedir ao Assistente: <span className="font-medium">“{busca.trim()}”</span></span>
+            </CommandItem>
+          </CommandGroup>
         )}
       </CommandList>
     </CommandDialog>

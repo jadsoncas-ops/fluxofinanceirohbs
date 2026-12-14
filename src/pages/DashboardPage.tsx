@@ -4,12 +4,11 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsToolti
 import {
   MessageCircle, Check, Wallet, CheckCircle2,
   Layers, FileStack, Handshake, Landmark, Users, ScrollText, PiggyBank, Info, ChevronRight, type LucideIcon,
-  Bot, BotMessageSquare, CalendarDays,
+  CalendarDays, Sparkles, ArrowRight, Clock, ListTodo,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useShell } from '@/hooks/use-shell';
-import { CerebroHero } from '@/components/cerebro/CerebroHero';
-import { getAccounts, getProcesses, getClients, getTasks, getPropostas, getContratos, getDocuments, getCompanyConfig, getHistorico, updateClient, updateProcess, registrarEvento } from '@/lib/storage';
+import { getAccounts, getProcesses, getClients, getTasks, getPropostas, getContratos, getDocuments, getCompanyConfig, getHistorico, getCompromissos, updateClient, updateProcess, registrarEvento } from '@/lib/storage';
 import { computeAttentionItems, AttentionItem, AttentionTipo, toggleLembreteCobranca } from '@/lib/attention';
 import { computeFunilComercial } from '@/lib/comercial/funil';
 import { computeReserva } from '@/lib/reserva';
@@ -87,8 +86,9 @@ const TIPO_LABEL: Record<AttentionTipo, string> = { Cobranca: 'Cobrança', Carto
 const TIPO_TAG: Record<AttentionTipo, string> = { Cobranca: 'bg-destructive-soft text-destructive', Cartorio: 'bg-accent-soft text-accent', Orgao: 'bg-warning-soft text-warning', Pendencia: 'bg-neutral-soft text-mute-2' };
 const TRABALHO_STATUS_TONE: Record<string, BadgeTone> = { Atrasado: 'destructive', Atenção: 'warning', 'Em andamento': 'accent' };
 
-/** Dashboard — "centro de comando" HBS. O Cérebro HBS é o elemento central da tela (`CerebroHero`,
- *  em src/components/cerebro) — chat embutido, sem precisar abrir nenhum diálogo pra pedir algo.
+/** Dashboard — "Hoje". O centro da tela é o que precisa de você agora (attention.ts), cada item com
+ *  o botão que resolve, mais uma barra "Peça algo…" que manda o pedido pro Assistente HBS. O antigo
+ *  hub do Cérebro (CerebroHero) saiu daqui: não era usado e ocupava metade da tela.
  *  A página rola normalmente (abandonamos a antiga regra de "tela única sem rolagem", que não
  *  cabia mais com o hero em destaque). Movimentações recentes e Agenda (que já têm página própria
  *  em /caixa/receitas e /agenda) ficam fora desta tela, e Atividade recente/Saúde do
@@ -119,7 +119,7 @@ export default function DashboardPage() {
   const {
     attention, cashflow, etapasResumo, saudeEscritorio, reserva,
     statusGeral, kpisHero, atencaoTop, trabalhosAtencao, atividadeRecente,
-    clientCount, trabalhoCount, servicosMes, funilComercial, resumoEmpresa, cerebroAgentes,
+    clientCount, trabalhoCount, servicosMes, funilComercial, resumoEmpresa, agendaHoje,
   } = useMemo(() => {
     const accounts = getAccounts();
     const processes = getProcesses();
@@ -272,39 +272,21 @@ export default function DashboardPage() {
 
     const atividadeRecente = getHistorico().slice(0, 5);
 
-    // "O Cérebro HBS" (Início) — atividade e progresso de cada setor, só com números que já
-    // existem em algum lugar do app (nada inventado): inadimplência (mesma de Saúde do
-    // escritório), conversão do funil comercial (mesma de cima), % de trabalhos sem atraso/parado
-    // e % de tarefas concluídas. Clicar abre o Assistente HBS com o pedido certo, como antes.
-    const trabalhosEmDia = trabalhosInfo.filter(t => t.status === 'Em andamento').length;
-    const tarefasConcluidas = tasks.filter(t => t.status === 'Concluída').length;
-    const cerebroAgentes = [
-      {
-        nome: 'Financeiro', cor: 'success' as const, icon: Bot, pedido: 'Quero organizar meu financeiro',
-        atividade: aReceberVencidosN > 0 ? `${aReceberVencidosN} cobrança${plural(aReceberVencidosN, '', 's')} vencida${plural(aReceberVencidosN, '', 's')}` : 'Nenhuma cobrança vencida',
-        progresso: Math.max(0, Math.round(100 - inadimplenciaPct)),
-      },
-      {
-        nome: 'Comercial', cor: 'accent' as const, icon: BotMessageSquare, pedido: 'Quero criar uma proposta',
-        atividade: `${funilComercial.stages[0].qtd} proposta${plural(funilComercial.stages[0].qtd, '', 's')} no funil`,
-        progresso: funilComercial.conversao ?? 0,
-      },
-      {
-        nome: 'Operacional', cor: 'warning' as const, icon: Layers, pedido: 'Quero acompanhar meus trabalhos',
-        atividade: parados14d > 0 ? `${parados14d} trabalho${plural(parados14d, '', 's')} parado${plural(parados14d, '', 's')} há +14d` : `${trabalhosAtivos.length} trabalho${plural(trabalhosAtivos.length, '', 's')} em dia`,
-        progresso: trabalhosAtivos.length > 0 ? Math.round((trabalhosEmDia / trabalhosAtivos.length) * 100) : 100,
-      },
-      {
-        nome: 'Agenda', cor: 'primary' as const, icon: CalendarDays, pedido: 'O que é urgente hoje?',
-        atividade: resumoEmpresa.tarefasPendentes > 0 ? `${resumoEmpresa.tarefasPendentes} tarefa${plural(resumoEmpresa.tarefasPendentes, '', 's')} pendente${plural(resumoEmpresa.tarefasPendentes, '', 's')}` : 'Nenhuma tarefa pendente',
-        progresso: tasks.length > 0 ? Math.round((tarefasConcluidas / tasks.length) * 100) : 100,
-      },
-    ];
+    // Agenda de hoje — compromissos com hora (hoje) + tarefas abertas que vencem hoje ou já venceram.
+    const compromissosHoje = getCompromissos()
+      .filter(c => c.data === today)
+      .sort((a, b) => (a.horaInicio || '99').localeCompare(b.horaInicio || '99'))
+      .map(c => ({ id: c.id, tipo: 'compromisso' as const, titulo: c.titulo, hora: c.horaInicio || '', atrasada: false }));
+    const tarefasHoje = tasks
+      .filter(t => t.status !== 'Concluída' && !!t.prazo && t.prazo <= today)
+      .sort((a, b) => (a.prazo || '').localeCompare(b.prazo || ''))
+      .map(t => ({ id: t.id, tipo: 'tarefa' as const, titulo: t.titulo, hora: '', atrasada: (t.prazo || '') < today }));
+    const agendaHoje = [...compromissosHoje, ...tarefasHoje];
 
     return {
       attention, cashflow, etapasResumo, saudeEscritorio, reserva,
       statusGeral, kpisHero, atencaoTop, trabalhosAtencao, atividadeRecente,
-      servicosMes, funilComercial, resumoEmpresa, cerebroAgentes,
+      servicosMes, funilComercial, resumoEmpresa, agendaHoje,
       // HBS 2.1 — só pra decidir se mostra o cartão de primeiros passos abaixo; não entra em
       // nenhum cálculo financeiro/KPI existente.
       clientCount: clients.length, trabalhoCount: processes.length,
@@ -312,6 +294,18 @@ export default function DashboardPage() {
   }, [transactions, shell.refreshKey, chartMeses]);
 
   const tiposPresentes = Array.from(new Set(attention.map(a => a.tipo)));
+  const [pedido, setPedido] = useState('');
+  const [filtroHoje, setFiltroHoje] = useState<'tudo' | AttentionTipo>('tudo');
+  const listaHoje = filtroHoje === 'tudo' ? attention : attention.filter(a => a.tipo === filtroHoje);
+
+  // Manda o pedido pro Assistente HBS (mesmo evento que o resto do app já usa).
+  function enviarPedido(texto: string) {
+    const t = texto.trim();
+    if (!t) return;
+    window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: t }));
+    setPedido('');
+  }
+  const SUGESTOES = ['Recebi um pagamento', 'Lançar uma despesa', 'Criar uma proposta', 'Marcar uma visita'];
   const filaVisivel = filtro === 'tudo' ? attention : attention.filter(a => a.tipo === filtro);
 
   function marcarCobrado(clienteId: string | undefined) {
@@ -493,60 +487,120 @@ export default function DashboardPage() {
           </section>
         </div>
 
-        {/* COLUNA CENTRAL (col-span-6) — Hub O Cérebro HBS: núcleo visual, os 4 setores conectados
-            com status ao vivo e o chat embutido (pedir algo não abre nenhum diálogo). */}
+        {/* COLUNA CENTRAL (col-span-6) — "Hoje": saudação, barra "Peça algo…" e a lista do que precisa
+            de você, cada item com o botão que resolve. */}
         <div className="lg:col-span-6 flex flex-col lg:h-full lg:min-h-0">
-          <CerebroHero
-            shell={shell}
-            agentes={cerebroAgentes}
-            saudacaoTexto={saudacao()}
-            dataTexto={dataPorExtenso()}
-            statusTitulo={statusGeral.titulo}
-            statusTom={statusGeral.tom}
-            proximaAtencaoLabel={atencaoTop[0]?.title || 'Nenhuma pendência crítica'}
-          />
-        </div>
-
-        {/* COLUNA DIREITA (col-span-3) — Pendências e alertas + Fluxo de caixa compacto */}
-        <div className="lg:col-span-3 flex flex-col gap-2 lg:h-full lg:min-h-0">
-          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-3 flex flex-col flex-1 lg:min-h-0 overflow-hidden">
-            <div className="flex items-baseline justify-between gap-2 flex-none">
-              <div className="text-[13px] font-semibold">Atenção imediata</div>
-              <div className="text-[10px] text-mute-2">{attention.length} {attention.length === 1 ? 'item' : 'itens'}</div>
+          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-4 flex flex-col gap-3 flex-1 lg:min-h-0 overflow-hidden">
+            <div className="flex items-start justify-between gap-3 flex-none">
+              <div className="min-w-0">
+                <div className="text-[17px] font-semibold leading-tight">{saudacao()}!</div>
+                <div className="text-[11.5px] text-muted-foreground first-letter:uppercase">{dataPorExtenso()}</div>
+              </div>
+              <span className={cn('flex items-center gap-1.5 text-[11px] font-semibold px-2.5 h-6 rounded-full flex-none',
+                statusGeral.tom === 'critical' ? 'bg-destructive-soft text-destructive' : statusGeral.tom === 'warning' ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success')}>
+                <span className={cn('w-1.5 h-1.5 rounded-full', statusGeral.tom === 'critical' ? 'bg-destructive' : statusGeral.tom === 'warning' ? 'bg-warning' : 'bg-success')} />
+                {statusGeral.titulo}
+              </span>
             </div>
-            <p className="text-[10.5px] text-muted-foreground flex-none truncate">{attention.length > 0 ? 'O que merece sua atenção agora.' : statusGeral.texto}</p>
 
-            {atencaoTop.length === 0 ? (
-              <div className="flex-1 grid place-items-center text-[11px] text-muted-foreground flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-success" /> Nada pendente agora.
+            {/* Peça algo — vai pro Assistente HBS */}
+            <form onSubmit={e => { e.preventDefault(); enviarPedido(pedido); }} className="flex-none">
+              <div className="flex items-center gap-2 h-11 px-3 rounded-xl border-2 bg-background focus-within:border-accent transition-colors">
+                <Sparkles className="w-4 h-4 text-accent flex-none" />
+                <input
+                  value={pedido}
+                  onChange={e => setPedido(e.target.value)}
+                  placeholder="Peça algo… ex.: “recebi 500 do José Alfredo” ou “marca visita sexta às 9h”"
+                  className="flex-1 min-w-0 bg-transparent outline-none text-[13px] placeholder:text-mute-3"
+                />
+                <button type="submit" disabled={!pedido.trim()} className="h-7 w-7 grid place-items-center rounded-lg bg-accent text-accent-foreground disabled:opacity-30 transition-opacity flex-none" aria-label="Enviar pedido">
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="flex gap-1.5 mt-1.5 flex-wrap">
+                {SUGESTOES.map(sug => (
+                  <button key={sug} type="button" onClick={() => enviarPedido(sug)} className="h-6 px-2 rounded-full bg-surface-2 border border-border text-[10.5px] text-muted-foreground hover:text-foreground hover:border-hover transition-colors">{sug}</button>
+                ))}
+              </div>
+            </form>
+
+            <div className="flex items-center justify-between gap-2 flex-none pt-1 border-t border-3">
+              <div className="text-[13px] font-semibold pt-2">Precisa de você <span className="font-mono-hbs text-[11px] text-mute-2 font-normal">{attention.length}</span></div>
+              {tiposPresentes.length > 1 && (
+                <div className="flex gap-1 pt-2">
+                  <button onClick={() => setFiltroHoje('tudo')} className={cn('px-2 h-6 rounded-full text-[10.5px] font-medium border', filtroHoje === 'tudo' ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>Tudo</button>
+                  {tiposPresentes.map(t => (
+                    <button key={t} onClick={() => setFiltroHoje(t)} className={cn('px-2 h-6 rounded-full text-[10.5px] font-medium border', filtroHoje === t ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{TIPO_LABEL[t]}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {listaHoje.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center gap-1.5 py-8 text-center">
+                <CheckCircle2 className="w-7 h-7 text-success" />
+                <div className="text-[13px] font-medium">Nada pendente agora.</div>
+                <div className="text-[11.5px] text-muted-foreground">Quando algo precisar de você — cobrança, prazo, exigência — aparece aqui.</div>
               </div>
             ) : (
-              <div className="flex flex-col gap-1.5 mt-2 overflow-y-auto flex-1 lg:min-h-0">
-                {atencaoTop.map(a => {
-                  const s = SEVERITY_ROW[a.severity];
+              <div className="flex flex-col gap-1.5 overflow-y-auto flex-1 lg:min-h-0 -mx-1 px-1">
+                {listaHoje.map(a => {
+                  const sv = SEVERITY_ROW[a.severity];
                   const acaoLabel = a.transactionId ? 'Recebido' : a.exigenciaRef ? 'Cumprir' : a.cta;
                   return (
-                    <div key={a.id} className={cn('rounded-lg px-2.5 py-2', s.wrap)}>
-                      <div className="flex items-start gap-1.5 min-w-0">
-                        <span className={cn('w-1.5 h-1.5 rounded-full flex-none mt-[4px]', s.dot)} />
-                        <div className="min-w-0 flex-1">
-                          <div className={cn('text-[11px] font-medium leading-[1.25] truncate', s.titulo)}>{a.title}</div>
-                          <div className="text-[10px] text-muted-foreground truncate mt-0.5">{a.sub}</div>
+                    <div key={a.id} className="group flex items-center gap-3 rounded-lg border border-border px-3 py-2 hover:bg-surface-2 transition-colors">
+                      <span className={cn('w-2 h-2 rounded-full flex-none', sv.dot)} />
+                      <button onClick={() => navigate(a.to)} className="min-w-0 flex-1 text-left">
+                        <div className="flex items-center gap-1.5">
+                          <span className={cn('text-[8.5px] px-1.5 py-[1px] rounded-[4px] font-semibold uppercase tracking-wide flex-none', TIPO_TAG[a.tipo])}>{TIPO_LABEL[a.tipo]}</span>
+                          <span className="text-[12.5px] font-medium truncate">{a.title}</span>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-1.5 mt-1.5 pl-3">
-                        <button onClick={() => atencaoItemAction(a)} className={cn('h-5 px-1.5 rounded text-[10px] font-semibold whitespace-nowrap hover:opacity-90 transition-opacity', s.btn)}>{acaoLabel}</button>
-                        <button onClick={() => navigate(a.to)} className="h-5 px-1.5 rounded text-[10px] font-medium text-primary hover:bg-primary/10 transition-colors">Abrir →</button>
+                        <div className="text-[11px] text-muted-foreground truncate mt-0.5">{a.sub}</div>
+                      </button>
+                      <div className="flex items-center gap-1 flex-none">
+                        {a.whatsapp && (
+                          <button onClick={() => abrirLembrete(a)} title="Lembrete por WhatsApp" className="h-7 w-7 grid place-items-center rounded-md text-mute-2 hover:bg-warning-soft hover:text-warning transition-colors"><MessageCircle className="w-3.5 h-3.5" /></button>
+                        )}
+                        <button onClick={() => atencaoItemAction(a)} className={cn('h-7 px-2.5 rounded-md text-[11px] font-semibold whitespace-nowrap hover:opacity-90 transition-opacity', sv.btn)}>{acaoLabel}</button>
                       </div>
                     </div>
                   );
                 })}
               </div>
             )}
-            <div className="flex items-center justify-between flex-none mt-1">
-              <button onClick={() => setFilaOpen(true)} className="text-[10.5px] font-semibold text-primary">Ver todas as pendências →</button>
-              <button onClick={() => setDetalhesOpen(true)} className="text-[10px] font-medium text-accent flex items-center gap-0.5">Mais detalhes <ChevronRight className="w-2.5 h-2.5" /></button>
+            <div className="flex items-center justify-between flex-none">
+              <button onClick={() => setFilaOpen(true)} className="text-[11px] font-semibold text-primary">Abrir fila completa (cobrança em lote) →</button>
+              <button onClick={() => setDetalhesOpen(true)} className="text-[11px] font-medium text-accent flex items-center gap-0.5">Mais detalhes <ChevronRight className="w-3 h-3" /></button>
             </div>
+          </section>
+        </div>
+
+        {/* COLUNA DIREITA (col-span-3) — Agenda de hoje + Fluxo de caixa */}
+        <div className="lg:col-span-3 flex flex-col gap-2 lg:h-full lg:min-h-0">
+          <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-3 flex flex-col flex-1 lg:min-h-0 overflow-hidden">
+            <div className="flex items-center justify-between flex-none">
+              <div className="text-[13px] font-semibold flex items-center gap-1.5"><CalendarDays className="w-3.5 h-3.5 text-mute-2" /> Agenda de hoje</div>
+              <button onClick={() => navigate('/agenda')} className="text-[10.5px] font-semibold text-primary">Agenda →</button>
+            </div>
+            {agendaHoje.length === 0 ? (
+              <div className="flex-1 grid place-items-center text-center py-4">
+                <div>
+                  <div className="text-[11.5px] text-muted-foreground">Nenhum compromisso ou tarefa para hoje.</div>
+                  <button onClick={() => enviarPedido('Marcar uma visita')} className="text-[11px] font-medium text-accent mt-1">+ Marcar algo</button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col overflow-y-auto overflow-x-hidden mt-1.5 flex-1 lg:min-h-0">
+                {agendaHoje.map(item => (
+                  <button key={item.tipo + item.id} onClick={() => navigate(item.tipo === 'tarefa' ? '/tarefas' : '/agenda')} className="flex items-center gap-2 py-[7px] border-b border-3 last:border-b-0 text-left hover:bg-surface-2 px-1 rounded transition-colors min-w-0">
+                    {item.tipo === 'compromisso'
+                      ? <span className="font-mono-hbs text-[10.5px] text-accent w-10 flex-none flex items-center gap-0.5"><Clock className="w-2.5 h-2.5" />{item.hora || '—'}</span>
+                      : <span className={cn('text-[10px] w-10 flex-none flex items-center gap-0.5', item.atrasada ? 'text-destructive' : 'text-mute-2')}><ListTodo className="w-2.5 h-2.5" />{item.atrasada ? 'atras.' : 'hoje'}</span>}
+                    <span className="text-[11.5px] truncate flex-1 min-w-0">{item.titulo}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
 
           <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col h-[135px] flex-none">

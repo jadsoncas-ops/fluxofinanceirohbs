@@ -26,6 +26,20 @@ import { RequerimentoAverbacaoWizard } from './RequerimentoAverbacaoWizard';
 import { usePrintTitle } from '@/hooks/use-print-title';
 import { toast } from 'sonner';
 
+// Texto do documento como sai impresso (sem os controles de tela) — serve pra saber se mudou algo
+// desde o último salvamento. Guardado por documento neste navegador; em outro aparelho, no pior caso,
+// sobe uma versão a mais.
+function textoDoDocumento() {
+  return Array.from(document.querySelectorAll('.documento-folha')).map(folha => {
+    const copia = folha.cloneNode(true) as HTMLElement;
+    copia.querySelectorAll('.no-print').forEach(e => e.remove());
+    return copia.textContent || '';
+  }).join('\n').replace(/\s+/g, ' ').trim();
+}
+const chaveAssinatura = (docId: string) => `hbs_doc_assinatura_${docId}`;
+function lerAssinatura(docId: string) { try { return localStorage.getItem(chaveAssinatura(docId)); } catch { return null; } }
+function gravarAssinatura(docId: string, texto: string) { try { localStorage.setItem(chaveAssinatura(docId), texto); } catch { /* sem espaço/privado */ } }
+
 const TIPOS_SEM_DADOS_TECNICOS: TipoDocumentoTecnico[] = ['procuracao', 'carta_reforma', 'declaracao_anuencia', 'descarte_entulhos'];
 
 export default function DocumentoGeradorPage() {
@@ -59,14 +73,24 @@ export default function DocumentoGeradorPage() {
     return <RequerimentoAverbacaoWizard trabalho={trabalho} cliente={cliente} />;
   }
 
-  function salvarDocumento() {
+  // Salvar acontece sozinho ao imprimir. Só sobe a versão se o texto do documento mudou desde o
+  // último salvamento — imprimir de novo o mesmo documento não cria versão nova.
+  function salvarDocumento(opcoes: { silencioso?: boolean } = {}) {
     const existente = getDocuments().find(d => d.processId === trabalho!.id && d.tipoTecnico === tipo);
+    const texto = textoDoDocumento();
+
+    if (existente && texto && lerAssinatura(existente.id) === texto) {
+      setGerado(existente.id);
+      if (!opcoes.silencioso) toast.success('Documento já está salvo e atualizado.');
+      return;
+    }
 
     if (existente) {
       const proximaVersao = (parseInt(existente.versao || '1', 10) || 1) + 1;
       updateDocument({ ...existente, versao: String(proximaVersao), situacao: 'Concluído', updatedAt: Date.now() });
       registrarEvento({ modulo: 'Produção Técnica', texto: `Documento atualizado (v${proximaVersao}) — ${template!.label}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
       setGerado(existente.id);
+      gravarAssinatura(existente.id, texto);
       toast.success(`Documento atualizado para a versão ${proximaVersao}.`);
     } else {
       const doc = {
@@ -83,6 +107,7 @@ export default function DocumentoGeradorPage() {
       addDocument(doc);
       registrarEvento({ modulo: 'Produção Técnica', texto: `Documento gerado — ${template!.label}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
       setGerado(doc.id);
+      gravarAssinatura(doc.id, texto);
       toast.success('Documento gerado e salvo no trabalho.');
     }
   }
@@ -109,11 +134,11 @@ export default function DocumentoGeradorPage() {
           {template.disponivel && (
           <div className="flex items-center gap-2">
             {(gerado || jaExiste) && <span className="text-[11.5px] text-success font-medium">✓ Salvo no trabalho</span>}
-            <button onClick={salvarDocumento} className="h-9 px-3.5 rounded-lg border-2 text-[12.5px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
-              <Save className="w-3.5 h-3.5" /> Gerar e salvar
+            <button onClick={() => salvarDocumento()} title="Salva no trabalho sem imprimir" className="h-9 px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors flex items-center gap-1.5">
+              <Save className="w-3.5 h-3.5" /> Salvar
             </button>
-            <button onClick={() => window.print()} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
-              <Printer className="w-3.5 h-3.5" /> Imprimir / Baixar PDF
+            <button onClick={() => { salvarDocumento({ silencioso: true }); setTimeout(() => window.print(), 50); }} title="Salva no trabalho e abre a impressão" className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
+              <Printer className="w-3.5 h-3.5" /> Salvar e imprimir / PDF
             </button>
           </div>
           )}
