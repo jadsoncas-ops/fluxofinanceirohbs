@@ -5,8 +5,11 @@ import { Process } from '@/lib/types';
 import { updateProcess } from '@/lib/storage';
 import { Input } from '@/components/ui/input';
 
-const CABECALHO = ['Pavimento', 'Unid.', 'Banh.', 'Garagem', 'Privat.', 'Comum', 'Σ', 'Fração m²', 'Fração %'];
-const CAMPOS_EDITAVEIS: ColunaFracaoIdeal[] = ['areaGaragem', 'areaPrivativa', 'areaComum', 'soma', 'fracaoM2', 'fracaoPct'];
+const ROTULO: Record<ColunaFracaoIdeal, string> = {
+  areaGaragem: 'Garagem', areaPrivativa: 'Privat.', areaComum: 'Comum', soma: 'Σ', fracaoM2: 'Fração m²', fracaoPct: 'Fração %',
+};
+const CAMPOS_GARAGEM_PRIMEIRO: ColunaFracaoIdeal[] = ['areaGaragem', 'areaPrivativa', 'areaComum', 'soma', 'fracaoM2', 'fracaoPct'];
+const CAMPOS_PRIVATIVA_PRIMEIRO: ColunaFracaoIdeal[] = ['areaPrivativa', 'areaGaragem', 'areaComum', 'soma', 'fracaoM2', 'fracaoPct'];
 
 interface Props {
   linhas: LinhaFracao[];
@@ -32,8 +35,12 @@ export function QuadroFracaoIdeal({ linhas, trabalho, onSaved }: Props) {
 
   const overridesAtuais: QuadroFracaoOverrides = trabalho?.tecnico?.quadroFracaoOverrides || {};
   const casasAtuais: ColunaCasas = trabalho?.tecnico?.quadroFracaoCasas || {};
+  const casasLinhas: ColunaCasas = trabalho?.tecnico?.quadroFracaoCasasLinhas || {};
+  const CAMPOS_EDITAVEIS = trabalho?.tecnico?.quadroFracaoPrivativaPrimeiro ? CAMPOS_PRIVATIVA_PRIMEIRO : CAMPOS_GARAGEM_PRIMEIRO;
+  const CABECALHO = ['Pavimento', 'Unid.', 'Banh.', ...CAMPOS_EDITAVEIS.map(c => ROTULO[c])];
+  const ocultarNota = !!trabalho?.tecnico?.quadroFracaoOcultarNota;
   const temOverride = Object.values(overridesAtuais).some(o => o && Object.keys(o).length > 0);
-  const { linhas: fmt, verificacao } = formatarQuadroFracao(linhas, casasAtuais, overridesAtuais);
+  const { linhas: fmt, verificacao } = formatarQuadroFracao(linhas, casasAtuais, overridesAtuais, casasLinhas);
   const totalBanheiros = linhas.reduce((s, l) => s + (l.unidade.banheiros || 0), 0);
 
   function ajustarCasas(campo: ColunaFracaoIdeal, delta: number) {
@@ -41,6 +48,20 @@ export function QuadroFracaoIdeal({ linhas, trabalho, onSaved }: Props) {
     const atual = casasAtuais[campo] ?? CASAS_PADRAO[campo];
     const nova = Math.max(0, Math.min(6, atual + delta));
     updateProcess({ ...trabalho, tecnico: { ...trabalho.tecnico!, quadroFracaoCasas: { ...casasAtuais, [campo]: nova } } });
+    onSaved?.();
+  }
+
+  function ajustarCasasLinhas(campo: ColunaFracaoIdeal, delta: number) {
+    if (!trabalho) return;
+    const atual = casasLinhas[campo] ?? CASAS_PADRAO[campo];
+    const nova = Math.max(0, Math.min(6, atual + delta));
+    updateProcess({ ...trabalho, tecnico: { ...trabalho.tecnico!, quadroFracaoCasasLinhas: { ...casasLinhas, [campo]: nova } } });
+    onSaved?.();
+  }
+
+  function alternarOpcao(opcao: 'quadroFracaoPrivativaPrimeiro' | 'quadroFracaoOcultarNota') {
+    if (!trabalho) return;
+    updateProcess({ ...trabalho, tecnico: { ...trabalho.tecnico!, [opcao]: !trabalho.tecnico?.[opcao] } });
     onSaved?.();
   }
 
@@ -61,7 +82,7 @@ export function QuadroFracaoIdeal({ linhas, trabalho, onSaved }: Props) {
 
   function salvar() {
     if (!trabalho) return;
-    const automatico = formatarQuadroFracao(linhas, casasAtuais); // sem overrides, pra comparar o que realmente mudou
+    const automatico = formatarQuadroFracao(linhas, casasAtuais, undefined, casasLinhas); // sem overrides, pra comparar o que realmente mudou
     const novosOverrides: QuadroFracaoOverrides = {};
 
     linhas.forEach((l, i) => {
@@ -109,6 +130,33 @@ export function QuadroFracaoIdeal({ linhas, trabalho, onSaved }: Props) {
                 </button>
               )}
               {temOverride && <span className="text-[10.5px] text-warning">valores ajustados manualmente</span>}
+              <label className="flex items-center gap-1.5 text-[11px] text-mute-2 cursor-pointer ml-1">
+                <input type="checkbox" checked={!!trabalho.tecnico?.quadroFracaoPrivativaPrimeiro} onChange={() => alternarOpcao('quadroFracaoPrivativaPrimeiro')} className="w-3 h-3 accent-primary" />
+                Privat. antes de Garagem
+              </label>
+              <label className="flex items-center gap-1.5 text-[11px] text-mute-2 cursor-pointer">
+                <input type="checkbox" checked={!ocultarNota} onChange={() => alternarOpcao('quadroFracaoOcultarNota')} className="w-3 h-3 accent-primary" />
+                Nota técnica
+              </label>
+              <div className="basis-full flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-mute-2">
+                <span className="font-medium text-foreground">Casas decimais das linhas:</span>
+                {CAMPOS_EDITAVEIS.map(campo => {
+                  const n = casasLinhas[campo] ?? CASAS_PADRAO[campo];
+                  return (
+                    <span key={campo} className="flex items-center gap-0.5">
+                      {ROTULO[campo]}
+                      <button onClick={() => ajustarCasasLinhas(campo, -1)} disabled={n <= 0} title={`Menos casas em ${ROTULO[campo]}`} className="w-4 h-4 grid place-items-center rounded hover:bg-surface-3 hover:text-foreground disabled:opacity-30">
+                        <ChevronLeft className="w-3 h-3" />
+                      </button>
+                      <span className="font-mono-hbs text-foreground w-3 text-center">{n}</span>
+                      <button onClick={() => ajustarCasasLinhas(campo, 1)} disabled={n >= 6} title={`Mais casas em ${ROTULO[campo]}`} className="w-4 h-4 grid place-items-center rounded hover:bg-surface-3 hover:text-foreground disabled:opacity-30">
+                        <ChevronRight className="w-3 h-3" />
+                      </button>
+                    </span>
+                  );
+                })}
+                <span className="text-[10.5px]">· a linha Verificação tem as setinhas próprias</span>
+              </div>
             </>
           ) : (
             <>
@@ -189,7 +237,7 @@ export function QuadroFracaoIdeal({ linhas, trabalho, onSaved }: Props) {
         </tbody>
       </table>
 
-      {!editando && (
+      {!editando && !ocultarNota && (
         <div className="documento-nota">
           <p>
             Nota técnica: os valores deste quadro foram arredondados conforme a precisão decimal configurada para cada coluna. Pequenas variações entre

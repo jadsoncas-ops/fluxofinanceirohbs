@@ -1,4 +1,4 @@
-import { Unidade } from '@/lib/types';
+import { Unidade, CampoDescricaoMemorial } from '@/lib/types';
 
 /** Motor de fração ideal — portado verbatim do cota_saas (src/lib/fracaoIdeal.ts). Funções puras. */
 
@@ -109,9 +109,11 @@ export const CASAS_PADRAO: Record<ColunaFracaoIdeal, number> = {
 export function formatarQuadroFracao(
   linhas: LinhaFracao[],
   casasVerificacao?: ColunaCasas,
-  overrides?: QuadroFracaoOverrides
+  overrides?: QuadroFracaoOverrides,
+  /** Casas das linhas por coluna — sem valor, `CASAS_PADRAO`. */
+  casasLinhas?: ColunaCasas
 ): { linhas: LinhaFracaoFormatada[]; verificacao: LinhaFracaoFormatada } {
-  const fmtN = (n: number, campo: ColunaFracaoIdeal, casas = CASAS_PADRAO[campo]) => n.toFixed(casas).replace('.', ',');
+  const fmtN = (n: number, campo: ColunaFracaoIdeal, casas = casasLinhas?.[campo] ?? CASAS_PADRAO[campo]) => n.toFixed(casas).replace('.', ',');
 
   const coluna = (campo: ColunaFracaoIdeal, extrai: (l: LinhaFracao) => number) =>
     linhas.map(l => overrides?.[l.unidade.id]?.[campo] ?? extrai(l));
@@ -144,6 +146,35 @@ export function formatarQuadroFracao(
       fracaoM2: veri('fracaoM2', m2Col),
       fracaoPct: veri('fracaoPct', pctCol),
     },
+  };
+}
+
+/** Precisão padrão da descrição dos pavimentos no Memorial — igual às linhas do quadro, pra quem
+ *  não mexe continuar vendo o mesmo texto de antes. */
+export const CASAS_DESCRICAO_PADRAO: Record<CampoDescricaoMemorial, number> = {
+  areaComum: CASAS_PADRAO.areaComum,
+  areaGaragem: CASAS_PADRAO.areaGaragem,
+  areaPrivativa: CASAS_PADRAO.areaPrivativa,
+  soma: CASAS_PADRAO.soma,
+  fracaoPct: CASAS_PADRAO.fracaoPct,
+};
+
+/** Valores de uma linha do quadro formatados com as casas escolhidas pra DESCRIÇÃO (não as do quadro).
+ *  Usa o ajuste manual da célula quando houver, igual ao quadro. */
+export function formatarLinhaDescricao(
+  linha: LinhaFracao,
+  casas?: Partial<Record<CampoDescricaoMemorial, number>>,
+  overrides?: QuadroFracaoOverrides
+): LinhaFracaoFormatada {
+  const ov = overrides?.[linha.unidade.id];
+  const f = (campo: CampoDescricaoMemorial, valor: number) => (ov?.[campo] ?? valor).toFixed(casas?.[campo] ?? CASAS_DESCRICAO_PADRAO[campo]).replace('.', ',');
+  return {
+    areaComum: f('areaComum', linha.unidade.areaComum || 0),
+    areaGaragem: f('areaGaragem', linha.unidade.areaGaragem || 0),
+    areaPrivativa: f('areaPrivativa', linha.unidade.areaPrivativa || 0),
+    soma: f('soma', linha.soma),
+    fracaoPct: f('fracaoPct', linha.fracaoPct),
+    fracaoM2: (ov?.fracaoM2 ?? linha.fracaoM2).toFixed(CASAS_PADRAO.fracaoM2).replace('.', ','),
   };
 }
 

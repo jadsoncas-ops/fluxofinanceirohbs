@@ -1,4 +1,4 @@
-import { Client, QualificacaoJuridica, Process, DadosTecnicosTrabalho } from '@/lib/types';
+import { Client, QualificacaoJuridica, Process, DadosTecnicosTrabalho, CampoDescricaoMemorial } from '@/lib/types';
 import { fmtProsa, LinhaFracaoFormatada } from './fracaoIdeal';
 
 /** Helpers de texto compartilhados pelos 7 geradores — portado de cota_saas (lib/documentos/shared.ts). */
@@ -114,25 +114,29 @@ export function descricaoAreas(
   p: { unidade: { areaComum: number; areaGaragem: number; areaPrivativa: number; garagemNoPavimento?: boolean }; soma: number; fracaoPct: number },
   semFracao: boolean,
   incluirFracao = true,
-  formatado?: LinhaFracaoFormatada
+  formatado?: LinhaFracaoFormatada,
+  /** Valores que não entram na frase (continuam no quadro). Só o Memorial passa isto. */
+  ocultar: CampoDescricaoMemorial[] = []
 ): string {
+  const mostra = (campo: CampoDescricaoMemorial) => !ocultar.includes(campo);
   const areaComum = formatado ? formatado.areaComum : fmtProsa(p.unidade.areaComum);
   const areaGaragem = formatado ? formatado.areaGaragem : fmtProsa(p.unidade.areaGaragem);
   const areaPrivativa = formatado ? formatado.areaPrivativa : fmtProsa(p.unidade.areaPrivativa);
   const soma = formatado ? formatado.soma : fmtProsa(p.soma);
   const fracaoPct = formatado ? formatado.fracaoPct : fmtProsa(p.fracaoPct);
 
-  if (semFracao) return `Área total de ${soma}m²`;
+  if (semFracao) return mostra('soma') ? `Área total de ${soma}m²` : '';
 
   const partes: string[] = [];
-  if (p.unidade.areaComum > 0) partes.push(`área comum de ${areaComum}m²`);
-  if (p.unidade.areaGaragem > 0 && p.unidade.garagemNoPavimento !== false) {
+  if (p.unidade.areaComum > 0 && mostra('areaComum')) partes.push(`área comum de ${areaComum}m²`);
+  if (p.unidade.areaGaragem > 0 && p.unidade.garagemNoPavimento !== false && mostra('areaGaragem')) {
     partes.push(`área de garagem de ${areaGaragem}m²`);
   }
-  if (p.unidade.areaPrivativa > 0) partes.push(`área privativa de ${areaPrivativa}m²`);
-  partes.push(`área total de ${soma}m²`);
-  if (incluirFracao) partes.push(`fração ideal de ${fracaoPct}%`);
+  if (p.unidade.areaPrivativa > 0 && mostra('areaPrivativa')) partes.push(`área privativa de ${areaPrivativa}m²`);
+  if (mostra('soma')) partes.push(`área total de ${soma}m²`);
+  if (incluirFracao && mostra('fracaoPct')) partes.push(`fração ideal de ${fracaoPct}%`);
 
+  // Tudo oculto → sem frase (o Memorial pula direto pros cômodos).
   const texto = partes.join(', ');
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }

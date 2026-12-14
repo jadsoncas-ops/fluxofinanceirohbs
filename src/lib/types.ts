@@ -192,7 +192,13 @@ export interface Unidade {
   origemAquisicao?: string;
   /** CPF (normalizado) do proprietário desta unidade, para ligar a um item de proprietariosGerais. */
   proprietarioCpf?: string;
+  /** Áreas que NÃO entram na descrição do pavimento no Memorial (continuam no Quadro de Fração Ideal).
+   *  Ex.: garagem do Ap101 só no quadro. */
+  memorialOcultar?: CampoDescricaoMemorial[];
 }
+
+/** Valores citados na frase de áreas de cada pavimento do Memorial. */
+export type CampoDescricaoMemorial = 'areaComum' | 'areaGaragem' | 'areaPrivativa' | 'soma' | 'fracaoPct';
 
 /** Qualificação completa opcional — pra quando o proprietário (coproprietário, herdeiro etc.) não
  *  é um Client cadastrado no sistema, então não tem de onde puxar nacionalidade/estado civil/RG
@@ -244,6 +250,16 @@ export interface DadosTecnicosTrabalho {
   /** Quantas casas decimais mostrar em cada coluna do Quadro de Fração Ideal — cada coluna tem sua
    *  própria precisão natural. Sem valor definido, usa o perfil padrão (ver `CASAS_PADRAO`). */
   quadroFracaoCasas?: Partial<Record<'areaPrivativa' | 'areaGaragem' | 'areaComum' | 'soma' | 'fracaoM2' | 'fracaoPct', number>>;
+  /** Casas decimais das LINHAS do quadro, por coluna (a Verificação usa `quadroFracaoCasas`). Sem
+   *  valor, usa `CASAS_PADRAO`. */
+  quadroFracaoCasasLinhas?: Partial<Record<'areaPrivativa' | 'areaGaragem' | 'areaComum' | 'soma' | 'fracaoM2' | 'fracaoPct', number>>;
+  /** true = coluna Privat. antes de Garagem (formato dos quadros anteriores a 21/08/2026). */
+  quadroFracaoPrivativaPrimeiro?: boolean;
+  /** true = não imprime a nota técnica de arredondamento embaixo do quadro. */
+  quadroFracaoOcultarNota?: boolean;
+  /** Casas decimais de cada valor na DESCRIÇÃO DOS PAVIMENTOS do Memorial — independente do quadro
+   *  (ex.: quadro com 18,3602 e texto com 18,36). Sem valor, segue a precisão das linhas do quadro. */
+  memorialCasasDescricao?: Partial<Record<CampoDescricaoMemorial, number>>;
 }
 
 export interface Process {
