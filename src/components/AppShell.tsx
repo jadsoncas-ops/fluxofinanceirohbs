@@ -13,7 +13,8 @@ import { NotificationsDropdown } from '@/components/NotificationsDropdown';
 import { getTransactions, getTasks, getClients, getProcesses, getPropostas, getDocuments, onStorageChange } from '@/lib/storage';
 import { computeAttentionItems } from '@/lib/attention';
 import { Transaction, Task, TransactionType } from '@/lib/types';
-import { Search, X, LogOut, Eye, EyeOff, Info, MoreHorizontal } from 'lucide-react';
+import { Search, X, LogOut, Eye, EyeOff, Info, CalendarDays, Settings as SettingsIcon } from 'lucide-react';
+import { AgendaPainel } from '@/components/AgendaPainel';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { signOut } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -21,7 +22,7 @@ import { useValoresOcultos, toggleValoresOcultos } from '@/lib/privacidade';
 import hbsLogo from '@/assets/hbs-logo.png';
 import { AssistenteHbs } from '@/components/AssistenteHbs';
 import { useAuth } from '@/hooks/useAuth';
-import { NAV_GROUPS, NAV_BOTTOM, findNavItem } from '@/lib/navigation';
+import { NAV_GROUPS, findNavItem } from '@/lib/navigation';
 import { nomeDoPapel, PERMISSOES } from '@/lib/permissoes';
 
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -53,8 +54,8 @@ function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: nu
   if (pathname.startsWith('/clientes')) return { title: 'Clientes', meta: `${clientCount} ativo${clientCount !== 1 ? 's' : ''}` };
   if (pathname.match(/^\/trabalhos\/[^/]+/)) return { title: 'Trabalhos', meta: null };
   if (pathname.startsWith('/trabalhos')) return { title: 'Trabalhos', meta: `${trabalhosAtivos} ativo${trabalhosAtivos !== 1 ? 's' : ''}` };
-  if (pathname.startsWith('/producao')) return { title: 'Produção Técnica', meta: null };
-  if (pathname.startsWith('/comercial')) return { title: 'Comercial', meta: null };
+  if (pathname.startsWith('/producao')) return { title: 'Documentos', meta: 'Trabalhos' };
+  if (pathname.startsWith('/comercial')) return { title: 'Propostas e contratos', meta: 'Clientes' };
   // A sidebar agora tem um único item "Financeiro" (/caixa) — as 6 sub-telas viraram abas dentro
   // da página (FinanceiroLayout), então o título do header continua precisando saber qual delas
   // é a atual, independente da sidebar.
@@ -69,12 +70,12 @@ function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: nu
     };
     return { title: CAIXA_TITLES[pathname] || 'Financeiro', meta: 'Financeiro' };
   }
-  if (pathname.startsWith('/relatorios')) return { title: 'Relatórios', meta: null };
+  if (pathname.startsWith('/relatorios')) return { title: 'Relatórios', meta: 'Financeiro' };
   if (pathname.match(/^\/avaliacoes\/[^/]+/)) return { title: 'Avaliações', meta: null };
-  if (pathname.startsWith('/avaliacoes')) return { title: 'Avaliações', meta: 'Aluguel — Prefeitura/CIUB' };
-  if (pathname.startsWith('/agenda')) return { title: 'Minha operação', meta: 'Agenda' };
-  if (pathname.startsWith('/tarefas')) return { title: 'Minha operação', meta: 'Hoje & tarefas' };
-  if (pathname.startsWith('/cartorio')) return { title: 'Cartório & Registros', meta: null };
+  if (pathname.startsWith('/avaliacoes')) return { title: 'Avaliações', meta: 'Trabalhos' };
+  if (pathname.startsWith('/agenda')) return { title: 'Calendário', meta: 'Agenda' };
+  if (pathname.startsWith('/tarefas')) return { title: 'Tarefas', meta: 'Agenda' };
+  if (pathname.startsWith('/cartorio')) return { title: 'Cartório', meta: 'Trabalhos' };
   if (pathname.startsWith('/configuracoes')) return { title: 'Configurações', meta: 'HBS Engenharia' };
   return { title: 'HBS Engineering', meta: null };
 }
@@ -111,6 +112,7 @@ export function AppShell() {
   // trabalho recém-criado. Uma ref muda na hora, então o onClose sabe que já foi tratado.
   const trabalhoRecemCriadoRef = useRef(false);
   const [compromissoOpen, setCompromissoOpen] = useState(false);
+  const [agendaOpen, setAgendaOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -297,6 +299,17 @@ export function AppShell() {
         <AssistenteHbs shell={ctx} />
 
         <button
+          onClick={() => setAgendaOpen(true)}
+          className={cn(
+            'flex-none flex items-center gap-1.5 h-8 px-2.5 rounded-lg border-2 text-[12px] font-medium text-muted-foreground hover:border-hover hover:text-foreground transition-colors',
+            (agendaOpen || /^\/(agenda|tarefas)/.test(location.pathname)) && 'border-primary/40 text-primary',
+          )}
+          title="Agenda: atrasado, hoje e próximos 7 dias"
+        >
+          <CalendarDays className="w-3.5 h-3.5" /> Agenda
+        </button>
+
+        <button
           onClick={toggleValoresOcultos}
           className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2 hover:border-hover transition-colors flex-none"
           title={valoresOcultos ? 'Mostrar valores' : 'Esconder valores'}
@@ -446,11 +459,18 @@ export function AppShell() {
       />
 
       <NovoCompromissoDialog open={compromissoOpen} onClose={() => setCompromissoOpen(false)} />
+      <AgendaPainel
+        open={agendaOpen}
+        onOpenChange={setAgendaOpen}
+        refreshKey={txKey}
+        onNovaTarefa={() => { setPendingNewTask({}); navigate('/tarefas'); }}
+        onNovoCompromisso={() => setCompromissoOpen(true)}
+      />
     </div>
   );
 }
 
-import { BrainCircuit, Landmark, Layers, Users, FileStack, UserPlus, Handshake, ArrowUpCircle, ArrowDownCircle, ChevronDown, CalendarPlus, ListPlus } from 'lucide-react';
+import { Home, Wallet, Layers, Users, FileStack, UserPlus, Handshake, ArrowUpCircle, ArrowDownCircle, ChevronDown, CalendarPlus, ListPlus } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
@@ -502,10 +522,7 @@ function NovoDropdown({ onNewClient, onNewTrabalho, onNewProposta, onNewDocument
  *  mais específico, pra Financeiro/Parceiros e Projetos/Cartório/Avaliações não colidirem). */
 function TopNav({ badges }: { badges: Partial<Record<string, number>> }) {
   const location = useLocation();
-  const { profile } = useAuth();
   const activeItem = findNavItem(location.pathname);
-  const itensDeApoio = NAV_BOTTOM.filter(item => item.to !== '/configuracoes' || PERMISSOES.configuracoes(profile?.role));
-  const apoioAtivo = itensDeApoio.some(item => item === activeItem);
 
   return (
     <nav className="flex items-center gap-1 overflow-x-auto min-w-0">
@@ -518,7 +535,7 @@ function TopNav({ badges }: { badges: Partial<Record<string, number>> }) {
             to={item.to}
             title={item.label}
             className={cn(
-              'flex-none flex items-center gap-1.5 h-[34px] px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground transition-colors whitespace-nowrap hover:bg-surface-2 hover:text-foreground',
+              'flex-none flex items-center gap-1.5 h-[34px] px-3 rounded-lg text-[13px] font-medium text-muted-foreground transition-colors whitespace-nowrap hover:bg-surface-2 hover:text-foreground',
               active && '!bg-primary/10 !text-primary',
             )}
           >
@@ -530,23 +547,6 @@ function TopNav({ badges }: { badges: Partial<Record<string, number>> }) {
           </NavLink>
         );
       })}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button className={cn(
-            'flex-none flex items-center gap-1.5 h-[34px] px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground',
-            apoioAtivo && '!bg-primary/10 !text-primary',
-          )}>
-            <MoreHorizontal className="w-[15px] h-[15px] shrink-0 opacity-90" strokeWidth={1.75} /> Mais
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-[210px]">
-          {itensDeApoio.map(item => (
-            <DropdownMenuItem key={item.to} asChild className="gap-2.5 py-2.5">
-              <NavLink to={item.to}><item.icon className="w-3.5 h-3.5 text-mute-2" /><span>{item.label}</span></NavLink>
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
     </nav>
   );
 }
@@ -579,6 +579,11 @@ function UserMenu() {
           <div className="text-[12.5px] font-medium whitespace-nowrap overflow-hidden text-ellipsis">{nome}</div>
           <div className="text-[10.5px] text-mute-2">{nomeDoPapel(profile?.role)} · HBS Engenharia</div>
         </div>
+        {PERMISSOES.configuracoes(profile?.role) && (
+          <DropdownMenuItem onClick={() => navigate('/configuracoes')} className="gap-2">
+            <SettingsIcon className="w-3.5 h-3.5" /> Configurações
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={handleSignOut} className="gap-2 text-destructive focus:text-destructive">
           <LogOut className="w-3.5 h-3.5" /> Sair
         </DropdownMenuItem>
@@ -589,12 +594,11 @@ function UserMenu() {
 
 function MobileBottomNav() {
   const items = [
-    { to: '/', label: 'Início', icon: BrainCircuit, exact: true },
+    { to: '/', label: 'Início', icon: Home, exact: true },
     { to: '/clientes', label: 'Clientes', icon: Users },
     { to: '/trabalhos', label: 'Trabalhos', icon: Layers },
-    { to: '/producao', label: 'Produção', icon: FileStack },
-    { to: '/comercial', label: 'Comercial', icon: Handshake },
-    { to: '/caixa', label: 'Caixa', icon: Landmark },
+    { to: '/caixa', label: 'Financeiro', icon: Wallet },
+    { to: '/tarefas', label: 'Agenda', icon: CalendarDays },
   ];
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-card/95 backdrop-blur-xl border-t border-border flex px-1 pt-1.5 shadow-[0_-8px_24px_rgba(16,24,32,.08)]" style={{ paddingBottom: 'calc(6px + env(safe-area-inset-bottom))' }}>

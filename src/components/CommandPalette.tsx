@@ -124,11 +124,12 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
           <CommandItem onSelect={() => go('/')} className="gap-3 py-2"><Tile icon={LayoutGrid} /><span className="text-[13px]">Início</span></CommandItem>
           <CommandItem onSelect={() => go('/clientes')} className="gap-3 py-2"><Tile icon={Users} /><span className="text-[13px]">Clientes</span></CommandItem>
           <CommandItem onSelect={() => go('/trabalhos')} className="gap-3 py-2"><Tile icon={FolderKanban} /><span className="text-[13px]">Trabalhos</span></CommandItem>
-          <CommandItem onSelect={() => go('/producao')} className="gap-3 py-2"><Tile icon={FileText} /><span className="text-[13px]">Produção Técnica</span></CommandItem>
-          <CommandItem onSelect={() => go('/comercial')} className="gap-3 py-2"><Tile icon={Receipt} /><span className="text-[13px]">Comercial</span></CommandItem>
-          <CommandItem onSelect={() => go('/caixa/visao-geral')} className="gap-3 py-2"><Tile icon={Receipt} /><span className="text-[13px]">Fluxo de Caixa</span></CommandItem>
+          <CommandItem onSelect={() => go('/producao')} className="gap-3 py-2"><Tile icon={FileText} /><span className="text-[13px]">Documentos</span></CommandItem>
+          <CommandItem onSelect={() => go('/comercial')} className="gap-3 py-2"><Tile icon={Receipt} /><span className="text-[13px]">Propostas e contratos</span></CommandItem>
+          <CommandItem onSelect={() => go('/caixa/visao-geral')} className="gap-3 py-2"><Tile icon={Receipt} /><span className="text-[13px]">Financeiro</span></CommandItem>
           <CommandItem onSelect={() => go('/relatorios')} className="gap-3 py-2"><Tile icon={BarChart3} /><span className="text-[13px]">Relatórios</span></CommandItem>
-          <CommandItem onSelect={() => go('/cartorio')} className="gap-3 py-2"><Tile icon={ScrollText} /><span className="text-[13px]">Cartório & Registros</span></CommandItem>
+          <CommandItem onSelect={() => go('/cartorio')} className="gap-3 py-2"><Tile icon={ScrollText} /><span className="text-[13px]">Cartório</span></CommandItem>
+          <CommandItem onSelect={() => go('/tarefas')} className="gap-3 py-2"><Tile icon={ListTodo} /><span className="text-[13px]">Agenda e tarefas</span></CommandItem>
           <CommandItem onSelect={() => go('/configuracoes')} className="gap-3 py-2"><Tile icon={SettingsIcon} /><span className="text-[13px]">Configurações</span></CommandItem>
         </CommandGroup>
 

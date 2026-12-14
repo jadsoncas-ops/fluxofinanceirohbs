@@ -1,3 +1,5 @@
+import { FINANCEIRO_TABS } from '@/lib/navigation';
+import { SubTabs } from '@/components/SubTabs';
 import { useMemo } from 'react';
 import { getTransactions, getClients, getProcesses, getTasks } from '@/lib/storage';
 
@@ -81,6 +83,7 @@ export default function RelatoriosPage() {
 
   return (
     <div className="space-y-[18px] pb-8">
+      <SubTabs items={FINANCEIRO_TABS} />
       <div>
         <h1 className="text-[19px] font-semibold -tracking-[.02em]">Relatórios</h1>
         <p className="text-[12.5px] text-muted-foreground mt-0.5">Entenda a saúde da empresa sem precisar montar planilhas.</p>

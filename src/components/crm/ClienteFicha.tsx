@@ -431,7 +431,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
 
         {/* Comercial */}
         <section className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="px-[18px] pt-[15px] pb-[13px] text-[13.5px] font-semibold">Comercial</div>
+          <div className="px-[18px] pt-[15px] pb-[13px] text-[13.5px] font-semibold">Propostas e contratos</div>
           {propostas.length === 0 && contratos.length === 0 ? (
             <div className="px-[18px] pb-4 text-xs text-muted-foreground">Nenhuma proposta ou contrato ainda.</div>
           ) : (

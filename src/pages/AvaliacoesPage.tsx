@@ -11,7 +11,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { SubTabs } from '@/components/SubTabs';
-import { PROJETOS_TABS } from '@/lib/navigation';
+import { TRABALHOS_TABS } from '@/lib/navigation';
 
 type Aba = 'Lista' | 'Relatório';
 const ABAS: Aba[] = ['Lista', 'Relatório'];
@@ -50,7 +50,7 @@ export default function AvaliacoesPage() {
 
   return (
     <div className="space-y-[22px] pb-10 animate-hbs-in">
-      <SubTabs items={PROJETOS_TABS} />
+      <SubTabs items={TRABALHOS_TABS} />
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-semibold -tracking-[.02em]">Avaliações de aluguel</h1>

@@ -1,5 +1,5 @@
 import {
-  BrainCircuit, Users, Layers, FileStack, Handshake, ScrollText, CalendarDays, ListTodo,
+  Home, Users, Layers, FileStack, Handshake, ScrollText, CalendarDays, ListTodo,
   LayoutDashboard, ArrowLeftRight, ArrowDownCircle, ArrowUpCircle, Wallet, UserCog,
   BarChart3, Scale, Settings as SettingsIcon, type LucideIcon,
 } from 'lucide-react';
@@ -25,28 +25,25 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** Menu simplificado (HBS 2.2) — um item por área, agora navegado pela barra superior unificada
- *  (ver TopNav em AppShell.tsx) em vez de uma sidebar lateral. Cartório e Avaliações viraram abas
- *  dentro de "Projetos" (ver PROJETOS_TABS) e Agenda virou aba dentro de "Minha operação" (ver
- *  EQUIPE_TABS); o Financeiro também passou de 6 itens pra abas dentro da própria página (ver
- *  FINANCEIRO_TABS). Nenhuma rota/página foi removida — só a forma de navegar até elas. Labels
- *  curtos de propósito (cabem numa barra horizontal); "Início" é o hub do Cérebro HBS. */
+/** Menu em 4 módulos (dez/2026) — cada coisa tem um nome só e um lugar só:
+ *  - Início: o que precisa de você hoje.
+ *  - Clientes: clientes + propostas e contratos (o funil de vendas).
+ *  - Trabalhos: trabalhos + documentos + cartório + avaliações.
+ *  - Financeiro: as telas do caixa + parceiros + relatórios.
+ *  A Agenda saiu do menu e virou botão no topo (painel lateral); Configurações foi pro menu da foto.
+ *  Nenhuma rota mudou — só o caminho até elas. */
 export const NAV_GROUPS: NavGroup[] = [
   { label: null, items: [
-    { to: '/', label: 'Início', icon: BrainCircuit, exact: true },
-    { to: '/clientes', label: 'Clientes', icon: Users },
-    { to: '/trabalhos', label: 'Projetos', icon: Layers, badgeKey: 'projetosAtencao', activePrefixes: ['/cartorio', '/avaliacoes'] },
-    { to: '/comercial', label: 'Comercial', icon: Handshake },
-    { to: '/producao', label: 'Documentos', icon: FileStack, badgeKey: 'producaoEmAndamento' },
-    { to: '/caixa', label: 'Financeiro', icon: Wallet, badgeKey: 'caixaAtrasado' },
-    { to: '/tarefas', label: 'Agenda', icon: ListTodo, activePrefixes: ['/agenda'] },
+    { to: '/', label: 'Início', icon: Home, exact: true },
+    { to: '/clientes', label: 'Clientes', icon: Users, activePrefixes: ['/comercial'] },
+    { to: '/trabalhos', label: 'Trabalhos', icon: Layers, badgeKey: 'projetosAtencao', activePrefixes: ['/producao', '/cartorio', '/avaliacoes'] },
+    { to: '/caixa', label: 'Financeiro', icon: Wallet, badgeKey: 'caixaAtrasado', activePrefixes: ['/relatorios'] },
   ] },
 ];
 
-/** Áreas de apoio ficam agrupadas em "Mais" para manter o menu principal curto. */
+/** Fora do menu principal (acessíveis pelo menu da foto, pelo botão da Agenda e pelo Ctrl+K). */
 export const NAV_BOTTOM: NavItem[] = [
-  { to: '/caixa/parceiros', label: 'Parceiros', icon: UserCog, exact: true },
-  { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+  { to: '/tarefas', label: 'Agenda', icon: CalendarDays, activePrefixes: ['/agenda'] },
   { to: '/configuracoes', label: 'Configurações', icon: SettingsIcon },
 ];
 
@@ -73,29 +70,35 @@ export function findNavItem(pathname: string): NavItem | null {
   return best;
 }
 
-/** Abas internas do Financeiro — a sidebar agora tem um único item "Financeiro" (/caixa); esta
- *  lista só alimenta a faixa de abas dentro de FinanceiroLayout. "Parceiros" saiu daqui (virou
- *  item próprio na sidebar, ver NAV_GROUPS), por isso são 5 abas agora, não 6. */
-export const FINANCEIRO_TABS: NavItem[] = [
-  { to: '/caixa/visao-geral', label: 'Visão geral', icon: LayoutDashboard },
-  { to: '/caixa/receitas', label: 'Movimentações', icon: ArrowLeftRight },
-  { to: '/caixa/cobranca', label: 'A receber', icon: ArrowDownCircle },
-  { to: '/caixa/apagar', label: 'A pagar', icon: ArrowUpCircle },
-  { to: '/caixa/contas', label: 'Contas', icon: Wallet },
+/** Abas do módulo Clientes. */
+export const CLIENTES_TABS: NavItem[] = [
+  { to: '/clientes', label: 'Clientes', icon: Users },
+  { to: '/comercial', label: 'Propostas e contratos', icon: Handshake },
 ];
 
-/** Abas de "Projetos e Serviços" — Trabalhos, Cartório & Registros e Avaliações continuam rotas
- *  próprias (/trabalhos, /cartorio, /avaliacoes); esta lista só alimenta a faixa de abas
- *  renderizada no topo de cada uma dessas três páginas. */
-export const PROJETOS_TABS: NavItem[] = [
+/** Abas do módulo Trabalhos — cada uma continua sendo rota própria. */
+export const TRABALHOS_TABS: NavItem[] = [
   { to: '/trabalhos', label: 'Trabalhos', icon: Layers },
-  { to: '/cartorio', label: 'Cartório & Registros', icon: ScrollText },
+  { to: '/producao', label: 'Documentos', icon: FileStack },
+  { to: '/cartorio', label: 'Cartório', icon: ScrollText },
   { to: '/avaliacoes', label: 'Avaliações', icon: Scale },
 ];
+/** Nome antigo, mantido pra quem ainda importa. */
+export const PROJETOS_TABS = TRABALHOS_TABS;
 
-/** Abas de "Minha operação" — Tarefas e Agenda continuam rotas próprias (/tarefas, /agenda);
- *  esta lista só alimenta a faixa de abas no topo de cada uma. */
+/** Abas do módulo Financeiro (Relatórios mora em /relatorios, fora do layout do caixa). */
+export const FINANCEIRO_TABS: NavItem[] = [
+  { to: '/caixa/visao-geral', label: 'Visão geral', icon: LayoutDashboard },
+  { to: '/caixa/cobranca', label: 'A receber', icon: ArrowDownCircle },
+  { to: '/caixa/apagar', label: 'A pagar', icon: ArrowUpCircle },
+  { to: '/caixa/receitas', label: 'Movimentações', icon: ArrowLeftRight },
+  { to: '/caixa/contas', label: 'Contas', icon: Wallet },
+  { to: '/caixa/parceiros', label: 'Parceiros', icon: UserCog },
+  { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+];
+
+/** Abas da Agenda (tela cheia) — Tarefas e Calendário continuam rotas próprias. */
 export const EQUIPE_TABS: NavItem[] = [
-  { to: '/tarefas', label: 'Hoje & tarefas', icon: ListTodo },
-  { to: '/agenda', label: 'Agenda', icon: CalendarDays },
+  { to: '/tarefas', label: 'Tarefas', icon: ListTodo },
+  { to: '/agenda', label: 'Calendário', icon: CalendarDays },
 ];

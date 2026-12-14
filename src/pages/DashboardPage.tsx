@@ -454,7 +454,7 @@ export default function DashboardPage() {
 
           <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col flex-1 lg:min-h-0 overflow-hidden">
             <div className="flex items-center justify-between flex-none">
-              <div className="text-[12.5px] font-semibold">Projetos &amp; Serviços ativos</div>
+              <div className="text-[12.5px] font-semibold">Trabalhos ativos</div>
               <button onClick={() => navigate('/trabalhos')} className="text-[10.5px] font-semibold text-primary">Ver todos →</button>
             </div>
             <div className="flex items-center gap-3 flex-none mt-0.5 text-[10.5px] text-mute-2">
@@ -658,7 +658,7 @@ export default function DashboardPage() {
                 </button>
                 <button onClick={() => { setDetalhesOpen(false); navigate('/trabalhos'); }} className="text-left bg-card rounded-lg px-1.5 py-1.5 border border-border hover:bg-surface-3 transition-colors">
                   <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.projetosAndamento}</div>
-                  <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Projetos</div>
+                  <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Trabalhos</div>
                 </button>
                 <button onClick={() => { setDetalhesOpen(false); navigate('/producao'); }} className="text-left bg-card rounded-lg px-1.5 py-1.5 border border-border hover:bg-surface-3 transition-colors">
                   <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.documentosGeradosMes}</div>

@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { SubTabs } from '@/components/SubTabs';
-import { PROJETOS_TABS } from '@/lib/navigation';
+import { TRABALHOS_TABS } from '@/lib/navigation';
 import { OperationContextBar } from '@/components/OperationContextBar';
 
 const COLUNAS: TrabalhoEtapa[] = ['Aguardando cliente', 'Elaboração', 'Tramitando prefeitura', 'Tramitando cartório', 'Pendência/Exigência', 'Concluído'];
@@ -104,7 +104,7 @@ export default function TrabalhosPage() {
 
   return (
     <div className="space-y-[18px] pb-10 animate-hbs-in">
-      <SubTabs items={PROJETOS_TABS} />
+      <SubTabs items={TRABALHOS_TABS} />
       <OperationContextBar eyebrow="Execução" title="Aqui o contrato vira trabalho acompanhado" description="Escolha uma etapa para saber o que está parado e qual cliente precisa de atenção." next="Criar trabalho" onNext={() => setNovoOpen(true)} />
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3 flex-wrap">

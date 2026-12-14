@@ -146,7 +146,7 @@ export default function FinanceiroVisaoGeralPage() {
 
   return (
     <div className="space-y-[18px] pb-10 animate-hbs-in">
-      <OperationContextBar eyebrow="Caixa" title="O financeiro responde: o que entra, o que sai e o que exige ação" description="Registre primeiro. Depois cobre, acompanhe vencimentos e veja o impacto de cada trabalho." next="Registrar entrada" onNext={() => openNovoRecebimento()} />
+      <OperationContextBar eyebrow="Financeiro" title="O financeiro responde: o que entra, o que sai e o que exige ação" description="Registre primeiro. Depois cobre, acompanhe vencimentos e veja o impacto de cada trabalho." next="Registrar entrada" onNext={() => openNovoRecebimento()} />
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-[19px] font-semibold">Financeiro</h1>

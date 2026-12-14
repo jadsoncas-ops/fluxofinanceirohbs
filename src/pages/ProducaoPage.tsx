@@ -1,3 +1,5 @@
+import { TRABALHOS_TABS } from '@/lib/navigation';
+import { SubTabs } from '@/components/SubTabs';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, FileStack, Trash2, Clock, Search, X } from 'lucide-react';
@@ -119,6 +121,7 @@ export default function ProducaoPage() {
 
   return (
     <div className="space-y-[22px] pb-10 animate-hbs-in">
+      <SubTabs items={TRABALHOS_TABS} />
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <div className="text-[10px] uppercase tracking-[.12em] text-accent font-semibold mb-1">Biblioteca HBS</div>

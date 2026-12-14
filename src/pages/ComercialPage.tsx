@@ -1,3 +1,5 @@
+import { CLIENTES_TABS } from '@/lib/navigation';
+import { SubTabs } from '@/components/SubTabs';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, ArrowRight, Pencil, Printer, Trash2, Search, LayoutGrid, Rows3, SlidersHorizontal, MoreVertical, AlertTriangle, X, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, CheckCircle2, FileSignature, BriefcaseBusiness, WalletCards, BrainCircuit } from 'lucide-react';
@@ -198,10 +200,11 @@ export default function ComercialPage() {
 
   return (
     <div className="space-y-4 pb-10 animate-hbs-in">
+      <SubTabs items={CLIENTES_TABS} />
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[19px] font-semibold -tracking-[.02em]">Comercial</h1>
+          <h1 className="text-[19px] font-semibold -tracking-[.02em]">Propostas e contratos</h1>
           <p className="text-[12.5px] text-muted-foreground mt-0.5">Acompanhe suas propostas e oportunidades de negócio.</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">

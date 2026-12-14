@@ -169,7 +169,7 @@ export default function DocumentoGeradorPage() {
         // Telas largas: formulário à esquerda (rola sozinho) e documento ao vivo à direita.
         <div className={cn('flex flex-col gap-[18px]', temFormulario && 'min-[1380px]:grid min-[1380px]:grid-cols-[minmax(400px,520px)_minmax(0,1fr)] min-[1380px]:gap-5 min-[1380px]:items-start')}>
           {temFormulario && (
-            <div className="no-print flex flex-col gap-2.5 min-[1380px]:sticky min-[1380px]:top-0 min-[1380px]:max-h-[calc(100vh-150px)] min-[1380px]:overflow-y-auto min-[1380px]:rounded-xl">
+            <div className="no-print flex flex-col gap-2.5 [&>*]:shrink-0 min-[1380px]:overscroll-contain min-[1380px]:sticky min-[1380px]:top-0 min-[1380px]:max-h-[calc(100vh-150px)] min-[1380px]:overflow-y-auto min-[1380px]:rounded-xl">
               <PreencherDeArquivo trabalho={trabalho} onApplied={() => setKey(k => k + 1)} />
               <DadosTecnicosForm trabalho={trabalho} onChange={() => setKey(k => k + 1)} />
             </div>

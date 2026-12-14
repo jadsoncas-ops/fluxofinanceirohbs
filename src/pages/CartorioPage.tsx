@@ -8,7 +8,7 @@ import { computeCartorioProgress } from '@/lib/cartorio';
 import { Stepper } from '@/components/ui/Stepper';
 import { cn } from '@/lib/utils';
 import { SubTabs } from '@/components/SubTabs';
-import { PROJETOS_TABS } from '@/lib/navigation';
+import { TRABALHOS_TABS } from '@/lib/navigation';
 
 export default function CartorioPage() {
   const shell = useShell();
@@ -42,9 +42,9 @@ export default function CartorioPage() {
 
   return (
     <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
-      <SubTabs items={PROJETOS_TABS} />
+      <SubTabs items={TRABALHOS_TABS} />
       <div>
-        <h1 className="text-[19px] font-semibold -tracking-[.02em] leading-tight">Cartório & Registros</h1>
+        <h1 className="text-[19px] font-semibold -tracking-[.02em] leading-tight">Cartório</h1>
         <p className="text-[11px] text-mute-2 font-mono-hbs mt-0.5">Visão cross-projeto do trâmite em cartório — {trabalhos.length} trabalho{trabalhos.length !== 1 ? 's' : ''} com registro em andamento.</p>
       </div>
 

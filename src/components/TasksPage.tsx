@@ -227,7 +227,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
     <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-[19px] font-semibold -tracking-[.02em] leading-tight">Minha operação</h1>
+          <h1 className="text-[19px] font-semibold -tracking-[.02em] leading-tight">Tarefas</h1>
           <p className="text-[11px] text-mute-2 font-mono-hbs mt-0.5">Tudo que precisa acontecer hoje, nos próximos dias e em cada trabalho</p>
         </div>
         <div className="flex items-center gap-2">
