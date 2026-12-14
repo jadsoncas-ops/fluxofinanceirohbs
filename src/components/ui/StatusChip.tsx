@@ -14,7 +14,7 @@ const TONS: Record<StatusTone, string> = {
  *  sempre de `toneDe()` / `tonePrazo()` (src/lib/statusTone.ts), nunca escolhido na tela. */
 export function StatusChip({ tone, children, className }: { tone: StatusTone; children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[12px] font-medium whitespace-nowrap', TONS[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[12px] font-semibold whitespace-nowrap', TONS[tone], className)}>
       <span className="w-1.5 h-1.5 rounded-full bg-current flex-none" aria-hidden />
       {children}
     </span>
