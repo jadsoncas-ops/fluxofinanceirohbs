@@ -87,6 +87,18 @@ export default {
           badge: "hsl(var(--sidebar-badge))",
         },
         avatar: "hsl(var(--avatar))",
+        /* HBS v2 — tokens da especificação (seção 3), em hex exato. */
+        navy: { DEFAULT: "#0F1B2D", 2: "#21385C" },
+        blue: { DEFAULT: "#1A56A6", hover: "#154887" },
+        menu: { text: "#C7D0DD", muted: "#9AA8BC" },
+        divider: "#EDF0F4",
+        tone: {
+          "blue-bg": "#EAF1FB", "blue-fg": "#1A56A6",
+          "green-bg": "#E7F6EE", "green-fg": "#08703F",
+          "yellow-bg": "#FEF3C7", "yellow-fg": "#8A4B00",
+          "red-bg": "#FDECEC", "red-fg": "#B42318",
+          "gray-bg": "#EEF1F5", "gray-fg": "#4B5768",
+        },
       },
       borderColor: {
         2: "hsl(var(--border-2))",
@@ -95,8 +107,8 @@ export default {
         dash: "hsl(var(--border-dash))",
       },
       fontFamily: {
-        sans: ["'Public Sans'", "system-ui", "-apple-system", "sans-serif"],
-        heading: ["'Space Grotesk'", "'Public Sans'", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        heading: ["Inter", "system-ui", "-apple-system", "sans-serif"],
         mono: ["'IBM Plex Mono'", "ui-monospace", "monospace"],
       },
       borderRadius: {
