@@ -1,68 +1,19 @@
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { MemorialData } from '@/lib/producao/memorial';
 import { descricaoAreas } from '@/lib/producao/documentoShared';
-import { fmtProsa, formatarLinhaDescricao, CASAS_DESCRICAO_PADRAO } from '@/lib/producao/fracaoIdeal';
-import { Process, Unidade, CampoDescricaoMemorial } from '@/lib/types';
-import { updateProcess } from '@/lib/storage';
-import { cn } from '@/lib/utils';
+import { fmtProsa } from '@/lib/producao/fracaoIdeal';
+import { Process } from '@/lib/types';
 import { AssinaturaTitular } from './AssinaturaTitular';
 import { QuadroFracaoIdeal } from './QuadroFracaoIdeal';
+import { useDescricaoPavimentos, BarraCasasDescricao, BotoesNoTexto, camposDaUnidade } from './DescricaoPavimentosControles';
 import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
-
-const CAMPOS_DESCRICAO: { campo: CampoDescricaoMemorial; label: string }[] = [
-  { campo: 'areaComum', label: 'Comum' },
-  { campo: 'areaGaragem', label: 'Garagem' },
-  { campo: 'areaPrivativa', label: 'Privativa' },
-  { campo: 'soma', label: 'Total' },
-  { campo: 'fracaoPct', label: 'Fração %' },
-];
-
-/** Campos que de fato aparecem na frase desta unidade (sem valor = nem adianta oferecer o botão). */
-function camposDaUnidade(u: Unidade, semFracao: boolean): CampoDescricaoMemorial[] {
-  if (semFracao) return ['soma'];
-  return CAMPOS_DESCRICAO.map(c => c.campo).filter(c =>
-    c === 'areaComum' ? u.areaComum > 0
-      : c === 'areaGaragem' ? u.areaGaragem > 0 && u.garagemNoPavimento !== false
-        : c === 'areaPrivativa' ? u.areaPrivativa > 0
-          : true
-  );
-}
 
 export function DocumentoMemorial({ dados, trabalho, onSaved }: { dados: MemorialData; trabalho?: Process; onSaved?: () => void }) {
   const hoje = new Date().toLocaleDateString('pt-BR');
   // Mesmos valores (mesmos ajustes manuais) do Quadro de Fração Ideal; as CASAS DECIMAIS do texto são
   // próprias (memorialCasasDescricao) — sem escolha, seguem as das linhas do quadro.
-  const overrides = trabalho?.tecnico?.quadroFracaoOverrides;
-  const casasDescricao = trabalho?.tecnico?.memorialCasasDescricao || {};
-  const formatadoPorId = new Map(dados.quadro.map(l => [l.unidade.id, formatarLinhaDescricao(l, casasDescricao, overrides)]));
-  const editavel = !!trabalho?.tecnico;
-
-  function ajustarCasas(campo: CampoDescricaoMemorial, delta: number) {
-    if (!trabalho?.tecnico) return;
-    const atual = casasDescricao[campo] ?? CASAS_DESCRICAO_PADRAO[campo];
-    const nova = Math.max(0, Math.min(6, atual + delta));
-    updateProcess({ ...trabalho, tecnico: { ...trabalho.tecnico, memorialCasasDescricao: { ...casasDescricao, [campo]: nova } } });
-    onSaved?.();
-  }
-
-  function restaurarCasas() {
-    if (!trabalho?.tecnico) return;
-    updateProcess({ ...trabalho, tecnico: { ...trabalho.tecnico, memorialCasasDescricao: {} } });
-    onSaved?.();
-  }
-
-  function alternarCampo(unidadeId: string, campo: CampoDescricaoMemorial) {
-    if (!trabalho?.tecnico) return;
-    const units = trabalho.tecnico.units.map(u => {
-      if (u.id !== unidadeId) return u;
-      const ocultos = u.memorialOcultar || [];
-      return { ...u, memorialOcultar: ocultos.includes(campo) ? ocultos.filter(c => c !== campo) : [...ocultos, campo] };
-    });
-    updateProcess({ ...trabalho, tecnico: { ...trabalho.tecnico, units } });
-    onSaved?.();
-  }
-
-  const casasPersonalizadas = Object.keys(casasDescricao).length > 0;
+  const desc = useDescricaoPavimentos('memorial', trabalho, onSaved, trabalho?.tecnico?.quadroFracaoOverrides);
+  const formatadoPorId = new Map(dados.quadro.map(l => [l.unidade.id, desc.formatar(l)]));
+  const editavel = desc.editavel;
 
   return (
     <div className="documento-folha">
@@ -112,30 +63,7 @@ export function DocumentoMemorial({ dados, trabalho, onSaved }: { dados: Memoria
       </div>
 
       {editavel && dados.paragrafos.length > 0 && (
-        <div className="no-print flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-3 px-2.5 py-2 rounded-lg bg-surface-2 border border-3 text-[11px] text-mute-2 font-sans">
-          <span className="font-medium text-foreground">Casas decimais no texto:</span>
-          {CAMPOS_DESCRICAO.filter(c => !dados.semFracao || c.campo === 'soma').map(({ campo, label }) => {
-            const n = casasDescricao[campo] ?? CASAS_DESCRICAO_PADRAO[campo];
-            return (
-              <span key={campo} className="flex items-center gap-0.5">
-                {label}
-                <button onClick={() => ajustarCasas(campo, -1)} disabled={n <= 0} title={`Menos casas em ${label}`} className="w-4 h-4 grid place-items-center rounded hover:bg-surface-3 hover:text-foreground disabled:opacity-30">
-                  <ChevronLeft className="w-3 h-3" />
-                </button>
-                <span className="font-mono-hbs text-foreground w-3 text-center">{n}</span>
-                <button onClick={() => ajustarCasas(campo, 1)} disabled={n >= 6} title={`Mais casas em ${label}`} className="w-4 h-4 grid place-items-center rounded hover:bg-surface-3 hover:text-foreground disabled:opacity-30">
-                  <ChevronRight className="w-3 h-3" />
-                </button>
-              </span>
-            );
-          })}
-          {casasPersonalizadas && (
-            <button onClick={restaurarCasas} className="flex items-center gap-1 hover:text-foreground">
-              <RotateCcw className="w-3 h-3" /> Igual ao quadro
-            </button>
-          )}
-          <span className="basis-full text-[10.5px]">Só muda o texto da descrição — o quadro de fração continua com as casas dele. Abaixo de cada pavimento, clique no que deve sair do texto.</span>
-        </div>
+        <BarraCasasDescricao controle={desc} semFracao={dados.semFracao} rotuloRestaurar="Igual ao quadro" nota="Só muda o texto da descrição — o quadro de fração continua com as casas dele. Abaixo de cada pavimento, clique no que deve sair do texto." />
       )}
 
       {dados.paragrafos.length === 0 && (
@@ -153,30 +81,12 @@ export function DocumentoMemorial({ dados, trabalho, onSaved }: { dados: Memoria
             <p className="documento-p">
               <strong>{p.pavimento.toUpperCase()} ({p.unidade.nome}):</strong>{' '}
               {(() => {
-                const areas = descricaoAreas(p, dados.semFracao, true, formatadoPorId.get(p.unidade.id), p.unidade.memorialOcultar);
+                const areas = descricaoAreas(p, dados.semFracao, true, formatadoPorId.get(p.unidade.id), desc.ocultos(p.unidade));
                 return areas ? `${areas}. ` : '';
               })()}
               É constituído por {p.unidade.comodos || '(descreva os cômodos ao editar a unidade)'}.
             </p>
-            {editavel && (
-              <div className="no-print flex flex-wrap items-center gap-1 -mt-1.5 mb-3 text-[10.5px] font-sans">
-                <span className="text-mute-3 mr-0.5">No texto:</span>
-                {camposDaUnidade(p.unidade, dados.semFracao).map(campo => {
-                  const oculto = (p.unidade.memorialOcultar || []).includes(campo);
-                  const label = CAMPOS_DESCRICAO.find(c => c.campo === campo)!.label;
-                  return (
-                    <button
-                      key={campo}
-                      onClick={() => alternarCampo(p.unidade.id, campo)}
-                      title={oculto ? `${label}: só no quadro — clique para voltar ao texto` : `${label}: aparece no texto — clique para tirar`}
-                      className={cn('h-5 px-1.5 rounded border transition-colors', oculto ? 'border-dashed border-border text-mute-3 line-through' : 'border-accent/40 bg-accent-soft text-accent')}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            {editavel && <BotoesNoTexto controle={desc} unidade={p.unidade} campos={camposDaUnidade(p.unidade, dados.semFracao)} ondeFica="só no quadro" />}
           </div>
         )
       )}

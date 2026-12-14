@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ChevronRight, Printer, Save } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, Printer, Save, ShieldCheck, AlertTriangle, XCircle } from 'lucide-react';
 import { getProcesses, getClients, getCompanyConfig, getDocuments, addDocument, updateDocument, registrarEvento } from '@/lib/storage';
 import { TipoDocumentoTecnico } from '@/lib/types';
 import { buscarTemplate } from '@/lib/producao/registry';
@@ -11,6 +11,7 @@ import { montarInstituicaoSimplificada } from '@/lib/producao/instituicaoSimplif
 import { montarRequerimento } from '@/lib/producao/requerimento';
 import { proprietariosDoTrabalho, conjugeParaAssinatura } from '@/lib/producao/documentoShared';
 import { DadosTecnicosForm } from '@/components/producao/DadosTecnicosForm';
+import { PreencherDeArquivo } from '@/components/producao/PreencherDeArquivo';
 import { DocumentoMemorial } from '@/components/documento/DocumentoMemorial';
 import { DocumentoAbnt } from '@/components/documento/DocumentoAbnt';
 import { DocumentoInstituicao } from '@/components/documento/DocumentoInstituicao';
@@ -26,6 +27,7 @@ import { RequerimentoAverbacaoWizard } from './RequerimentoAverbacaoWizard';
 import { usePrintTitle } from '@/hooks/use-print-title';
 import { montarChecklist, proximoDocumento } from '@/lib/producao/checklist';
 import { cn } from '@/lib/utils';
+import { revisarDocumento } from '@/lib/producao/revisao';
 import { toast } from 'sonner';
 
 // Texto do documento como sai impresso (sem os controles de tela) — serve pra saber se mudou algo
@@ -118,6 +120,8 @@ export default function DocumentoGeradorPage() {
   // Depois de salvar, sugere o próximo documento que falta neste trabalho (lista do tipo de serviço).
   const proximo = proximoDocumento(montarChecklist(trabalho, getDocuments()), tipo);
   const temFormulario = !TIPOS_SEM_DADOS_TECNICOS.includes(tipo!);
+  const revisao = revisarDocumento(trabalho, tipo!);
+  const errosRevisao = revisao.filter(p => p.nivel === 'erro').length;
 
   return (
     <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
@@ -165,7 +169,8 @@ export default function DocumentoGeradorPage() {
         // Telas largas: formulário à esquerda (rola sozinho) e documento ao vivo à direita.
         <div className={cn('flex flex-col gap-[18px]', temFormulario && 'min-[1380px]:grid min-[1380px]:grid-cols-[minmax(400px,520px)_minmax(0,1fr)] min-[1380px]:gap-5 min-[1380px]:items-start')}>
           {temFormulario && (
-            <div className="no-print min-[1380px]:sticky min-[1380px]:top-0 min-[1380px]:max-h-[calc(100vh-150px)] min-[1380px]:overflow-y-auto min-[1380px]:rounded-xl">
+            <div className="no-print flex flex-col gap-2.5 min-[1380px]:sticky min-[1380px]:top-0 min-[1380px]:max-h-[calc(100vh-150px)] min-[1380px]:overflow-y-auto min-[1380px]:rounded-xl">
+              <PreencherDeArquivo trabalho={trabalho} onApplied={() => setKey(k => k + 1)} />
               <DadosTecnicosForm trabalho={trabalho} onChange={() => setKey(k => k + 1)} />
             </div>
           )}
@@ -173,6 +178,26 @@ export default function DocumentoGeradorPage() {
           {/* overflow-x-auto contém a rolagem do preview de impressão (largura fixa, .documento-folha,
               pra espelhar a página impressa) dentro do próprio card — sem isso a página inteira rola
               de lado no mobile. Não afeta a formatação de impressão/PDF em si. */}
+          <div className="flex flex-col gap-3 min-w-0">
+          {/* Revisão automática — o que costuma voltar como exigência, conferido antes de imprimir. */}
+          <div className={cn('no-print rounded-xl border px-4 py-2.5 text-[12px]',
+            revisao.length === 0 ? 'border-success/30 bg-success-soft' : errosRevisao > 0 ? 'border-destructive/30 bg-destructive-soft' : 'border-warning/30 bg-warning-soft')}>
+            {revisao.length === 0 ? (
+              <div className="flex items-center gap-2 text-success font-medium"><ShieldCheck className="w-4 h-4" /> Revisão automática: nada a corrigir.</div>
+            ) : (
+              <>
+                <div className={cn('flex items-center gap-2 font-semibold', errosRevisao > 0 ? 'text-destructive' : 'text-warning')}>
+                  {errosRevisao > 0 ? <XCircle className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+                  Revisão automática: {errosRevisao > 0 ? `${errosRevisao} ${errosRevisao === 1 ? 'erro' : 'erros'}` : ''}{errosRevisao > 0 && revisao.length > errosRevisao ? ' e ' : ''}{revisao.length > errosRevisao ? `${revisao.length - errosRevisao} ${revisao.length - errosRevisao === 1 ? 'aviso' : 'avisos'}` : ''}
+                </div>
+                <ul className="mt-1 flex flex-col gap-0.5 pl-6">
+                  {revisao.map((p, i) => (
+                    <li key={i} className={cn('list-disc', p.nivel === 'erro' ? 'text-destructive' : 'text-foreground/80')}>{p.texto}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
           <div className="overflow-x-auto print:overflow-visible">
             {tipo === 'memorial' && (
               <DocumentoMemorial dados={montarMemorial(trabalho, cliente, config, clientes)} trabalho={trabalho} onSaved={() => setKey(k => k + 1)} />
@@ -188,10 +213,10 @@ export default function DocumentoGeradorPage() {
               />
             )}
             {tipo === 'instituicao' && (
-              <DocumentoInstituicao dados={montarInstituicao(trabalho, cliente, clientes)} />
+              <DocumentoInstituicao dados={montarInstituicao(trabalho, cliente, clientes)} trabalho={trabalho} onSaved={() => setKey(k => k + 1)} />
             )}
             {tipo === 'convencao' && (
-              <DocumentoConvencao dados={montarConvencao(trabalho, cliente, clientes)} />
+              <DocumentoConvencao dados={montarConvencao(trabalho, cliente, clientes)} trabalho={trabalho} onSaved={() => setKey(k => k + 1)} />
             )}
             {tipo === 'instituicao_simplificada' && (
               <DocumentoInstituicaoSimplificada dados={montarInstituicaoSimplificada(trabalho, cliente, clientes)} trabalho={trabalho} onSaved={() => setKey(k => k + 1)} />
@@ -214,6 +239,7 @@ export default function DocumentoGeradorPage() {
             {tipo === 'descarte_entulhos' && (
               <DocumentoDescarteEntulhos trabalho={trabalho} config={config} onSaved={() => setKey(k => k + 1)} />
             )}
+          </div>
           </div>
         </div>
       )}

@@ -195,7 +195,12 @@ export interface Unidade {
   /** Áreas que NÃO entram na descrição do pavimento no Memorial (continuam no Quadro de Fração Ideal).
    *  Ex.: garagem do Ap101 só no quadro. */
   memorialOcultar?: CampoDescricaoMemorial[];
+  /** O mesmo que memorialOcultar, para a Instituição e a Convenção (cada uma com a sua escolha). */
+  descricaoOcultar?: Partial<Record<DocumentoComDescricao, CampoDescricaoMemorial[]>>;
 }
+
+/** Documentos (além do Memorial) com descrição dos pavimentos ajustável. */
+export type DocumentoComDescricao = 'instituicao' | 'convencao';
 
 /** Valores citados na frase de áreas de cada pavimento do Memorial. */
 export type CampoDescricaoMemorial = 'areaComum' | 'areaGaragem' | 'areaPrivativa' | 'soma' | 'fracaoPct';
@@ -263,6 +268,8 @@ export interface DadosTecnicosTrabalho {
   /** Ajustes na lista de documentos do trabalho, por cima da lista padrão do tipo de serviço
    *  (src/lib/producao/checklist.ts): documentos a mais e documentos que este trabalho não precisa. */
   checklistDocumentos?: { adicionados?: TipoDocumentoTecnico[]; removidos?: TipoDocumentoTecnico[] };
+  /** Casas decimais da descrição dos pavimentos na Instituição e na Convenção (padrão: 2 em tudo). */
+  casasDescricaoDoc?: Partial<Record<DocumentoComDescricao, Partial<Record<CampoDescricaoMemorial, number>>>>;
 }
 
 export interface Process {
