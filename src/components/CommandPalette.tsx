@@ -4,12 +4,22 @@ import {
   LayoutGrid, FolderKanban, Users, ListTodo, Settings as SettingsIcon, Plus, FileText,
   Receipt, ArrowUpCircle, ArrowDownCircle, UserPlus, BarChart3, ScrollText, MessageCircle, ShieldAlert, HelpCircle,
 } from 'lucide-react';
-import { getClients, getProcesses, getTasks } from '@/lib/storage';
-import { TransactionType } from '@/lib/types';
+import { getClients, getProcesses, getTasks, getDocuments } from '@/lib/storage';
+import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
+import { TransactionType, Client, Process, Task, DocumentRecord } from '@/lib/types';
 import { ETAPA_DESCRICAO } from '@/lib/etapas';
 import { toast } from 'sonner';
 
-const GLOSSARIO: { termo: string; definicao: string }[] = [
+// Sem acento e minúsculo — o cmdk não ignora acentos, então "jose" não acharia "José".
+function semAcento(t: string) {
+  return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+// Com a busca vazia mostramos só alguns itens de cada grupo; digitando, entram todos
+// (antes só os 8 primeiros clientes/trabalhos eram pesquisáveis).
+const LIMITE_SEM_BUSCA = 8;
+
+const GLOSSARIO:{ termo: string; definicao: string }[] = [
   { termo: 'Trabalho', definicao: 'O serviço técnico que a HBS presta para um cliente — reúne etapa, produção técnica, financeiro e cartório num só lugar.' },
   { termo: 'Produção técnica', definicao: 'Onde os documentos técnicos do trabalho (memorial, plantas, laudos etc.) são gerados e organizados.' },
   { termo: 'Reserva', definicao: 'Conta marcada como "reserva da empresa" em Contas — protegida do valor disponível para retirada.' },
@@ -39,22 +49,46 @@ function Tile({ icon: Icon }: { icon: React.ElementType }) {
 }
 
 export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNewTransaction, onNewClient }: Props) {
-  const [snapshot, setSnapshot] = useState<{ clients: any[]; processes: any[]; tasks: any[] }>({ clients: [], processes: [], tasks: [] });
+  const [snapshot, setSnapshot] = useState<{ clients: Client[]; processes: Process[]; tasks: Task[]; documents: DocumentRecord[] }>({ clients: [], processes: [], tasks: [], documents: [] });
+  const [busca, setBusca] = useState('');
+  const buscando = busca.trim().length > 0;
 
   useEffect(() => {
     if (open) {
+      setBusca('');
       setSnapshot({
         clients: getClients(),
         processes: getProcesses(),
         tasks: getTasks().filter(t => t.status !== 'Concluída'),
+        documents: getDocuments(),
       });
     }
   }, [open]);
 
+  const limitar = <T,>(lista: T[]) => (buscando ? lista : lista.slice(0, LIMITE_SEM_BUSCA));
+
   const processItems = useMemo(() => {
-    return snapshot.processes.slice(0, 8).map((p: any) => {
-      const c = snapshot.clients.find((c: any) => c.id === p.clienteId);
+    return snapshot.processes.map((p) => {
+      const c = snapshot.clients.find((c) => c.id === p.clienteId);
       return { ...p, displayName: `${c?.nome || '?'} — ${p.objeto || 'Serviço'}` };
+    });
+  }, [snapshot]);
+
+  // Documentos gerados (memorial, laudo…) — pesquisáveis pelo nome do cliente, do trabalho e do tipo.
+  const documentItems = useMemo(() => {
+    return snapshot.documents.map((d) => {
+      const trabalho = snapshot.processes.find((p) => p.id === d.processId);
+      const clienteId = d.clienteId || trabalho?.clienteId;
+      const cliente = snapshot.clients.find((c) => c.id === clienteId);
+      const tipo = DOCUMENT_REGISTRY.find(f => f.slug === d.tipoTecnico)?.label || '';
+      const texto = `${d.nome} ${cliente?.nome || ''} ${trabalho?.objeto || ''} ${tipo}`;
+      return {
+        ...d,
+        clienteNome: cliente?.nome || trabalho?.objeto || '',
+        tipoLabel: tipo,
+        path: d.tipoTecnico && d.processId ? `/producao/${d.processId}/${d.tipoTecnico}` : clienteId ? `/clientes/${clienteId}` : '/producao',
+        busca: `documento ${texto} ${semAcento(texto)} ${d.id}`,
+      };
     });
   }, [snapshot]);
 
@@ -71,7 +105,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
       contentClassName="left-1/2 -translate-x-1/2 top-[12vh] w-full max-w-[580px] max-h-[68vh] rounded-[14px] border-0 shadow-palette"
       commandClassName="rounded-[14px]"
     >
-      <CommandInput placeholder="Buscar clientes, projetos, documentos ou executar uma ação" className="text-[14.5px]" />
+      <CommandInput value={busca} onValueChange={setBusca} placeholder="Buscar clientes, projetos, documentos ou executar uma ação" className="text-[14.5px]" />
       <CommandList className="p-2">
         <CommandEmpty className="py-8 text-center">
           <div className="text-[13px] font-medium">Nada encontrado.</div>
@@ -119,11 +153,29 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
           <>
             <CommandSeparator />
             <CommandGroup heading="Trabalhos">
-              {processItems.map((p: any) => (
-                <CommandItem key={p.id} value={`trabalho ${p.displayName}`} onSelect={() => go('/trabalhos')} className="gap-3 py-2">
+              {limitar(processItems).map((p) => (
+                <CommandItem key={p.id} value={`trabalho ${p.displayName} ${semAcento(p.displayName)} ${p.id}`} onSelect={() => go(`/trabalhos/${p.id}`)} className="gap-3 py-2">
                   <Tile icon={FolderKanban} />
                   <span className="text-[13px] truncate flex-1">{p.displayName}</span>
                   <span className="text-[11px] text-mute-3 font-mono-hbs">projeto</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </>
+        )}
+
+        {buscando && documentItems.length > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="Documentos">
+              {documentItems.map((d) => (
+                <CommandItem key={d.id} value={d.busca} onSelect={() => go(d.path)} className="gap-3 py-2">
+                  <Tile icon={FileText} />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[13px] truncate">{d.nome}</span>
+                    {d.clienteNome && <span className="block text-[11px] text-mute-2 truncate">{d.clienteNome}</span>}
+                  </span>
+                  <span className="text-[11px] text-mute-3 font-mono-hbs">{d.tipoLabel ? d.tipoLabel.toLowerCase() : 'documento'}</span>
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -134,8 +186,8 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
           <>
             <CommandSeparator />
             <CommandGroup heading="Tarefas pendentes">
-              {snapshot.tasks.slice(0, 8).map((t: any) => (
-                <CommandItem key={t.id} value={`tarefa ${t.titulo}`} onSelect={() => go('/tarefas')} className="gap-3 py-2">
+              {limitar(snapshot.tasks).map((t) => (
+                <CommandItem key={t.id} value={`tarefa ${t.titulo} ${semAcento(t.titulo || '')} ${t.id}`} onSelect={() => go('/tarefas')} className="gap-3 py-2">
                   <Tile icon={ListTodo} />
                   <span className="text-[13px] truncate flex-1">{t.titulo}</span>
                   <span className="text-[11px] text-mute-3 font-mono-hbs">tarefa</span>
@@ -160,8 +212,8 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
           <>
             <CommandSeparator />
             <CommandGroup heading="Clientes">
-              {snapshot.clients.slice(0, 8).map((c: any) => (
-                <CommandItem key={c.id} value={`cliente ${c.nome}`} onSelect={() => go(`/clientes/${c.id}`)} className="gap-3 py-2">
+              {limitar(snapshot.clients).map((c) => (
+                <CommandItem key={c.id} value={`cliente ${c.nome} ${semAcento(c.nome || '')} ${c.id}`} onSelect={() => go(`/clientes/${c.id}`)} className="gap-3 py-2">
                   <Tile icon={Users} />
                   <span className="text-[13px] truncate flex-1">{c.nome}</span>
                   <span className="text-[11px] text-mute-3 font-mono-hbs">cliente</span>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, FileStack, Trash2, Clock } from 'lucide-react';
+import { FileText, FileStack, Trash2, Clock, Search, X } from 'lucide-react';
 import { getDocuments, getClients, getProcesses, deleteDocument } from '@/lib/storage';
 import { DocumentRecord, DocumentSituacao, TipoDocumentoTecnico } from '@/lib/types';
 import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
@@ -27,6 +27,10 @@ const SITUACAO_TONE: Record<DocumentSituacao, BadgeTone> = {
   Concluído: 'success',
 };
 
+function semAcento(t: string) {
+  return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
 function extOf(nome: string) {
   const m = nome.match(/\.([a-zA-Z0-9]{2,4})$/);
   return (m ? m[1] : 'DOC').toUpperCase();
@@ -39,11 +43,15 @@ export default function ProducaoPage() {
   const [key, setKey] = useState(0);
   const [documentoParaExcluir, setDocumentoParaExcluir] = useState<{ id: string; nome: string } | null>(null);
   const [somenteRevisao, setSomenteRevisao] = useState(false);
+  const [buscaDocumento, setBuscaDocumento] = useState('');
   const navigate = useNavigate();
 
-  const { documentos, clients, processes } = useMemo(() => {
+  // `todosProcessos` inclui arquivados: um documento de trabalho arquivado continua mostrando
+  // (e sendo achado pelo) nome do cliente. `processes` (sem arquivados) é só pra escolher trabalho.
+  const { documentos, clients, processes, todosProcessos } = useMemo(() => {
     void key;
-    return { documentos: getDocuments(), clients: getClients(), processes: getProcesses().filter(p => !p.isArchived) };
+    const todosProcessos = getProcesses();
+    return { documentos: getDocuments(), clients: getClients(), processes: todosProcessos.filter(p => !p.isArchived), todosProcessos };
   }, [key]);
 
   function removerDocumento(e: React.MouseEvent, id: string, nome: string) {
@@ -59,25 +67,36 @@ export default function ProducaoPage() {
     setKey(k => k + 1);
   }
 
+  const tipoLabel = (d: DocumentRecord) => DOCUMENT_REGISTRY.find(f => f.slug === d.tipoTecnico)?.label;
+
   const vinculoNome = (d: DocumentRecord) => {
-    const clienteId = d.clienteId || processes.find(p => p.id === d.processId)?.clienteId;
+    const clienteId = d.clienteId || todosProcessos.find(p => p.id === d.processId)?.clienteId;
     if (clienteId) return clients.find(c => c.id === clienteId)?.nome || 'Cliente';
     if (d.processId) {
-      const p = processes.find(p => p.id === d.processId);
+      const p = todosProcessos.find(p => p.id === d.processId);
       if (p) return p.objeto || 'Trabalho';
     }
     return 'Modelos';
   };
 
+  const termoBusca = semAcento(buscaDocumento.trim());
+  const buscandoDocumento = termoBusca.length > 0;
+
+  function casaBusca(d: DocumentRecord) {
+    const trabalho = todosProcessos.find(p => p.id === d.processId);
+    const texto = semAcento(`${d.nome} ${vinculoNome(d)} ${trabalho?.objeto || ''} ${tipoLabel(d) || ''}`);
+    return termoBusca.split(/\s+/).every(palavra => texto.includes(palavra));
+  }
+
   const filtrados = documentos.filter(d => {
     if (somenteRevisao && d.situacao !== 'Em revisão') return false;
+    // Buscando, procura em todas as abas — o documento gerado vai pra "Concluídos", não pra aba que abre primeiro.
+    if (buscandoDocumento) return casaBusca(d);
     if (aba === 'Modelos') return d.situacao === 'Modelo';
     if (aba === 'Concluídos') return d.situacao === 'Concluído' || d.situacao === 'Entregue' || d.situacao === 'Vigente';
     if (aba === 'Recentes') return true;
     return d.situacao === 'Em produção' || d.situacao === 'Em revisão' || d.situacao === 'Pendente' || d.situacao === 'Rascunho';
   });
-
-  const tipoLabel = (d: DocumentRecord) => DOCUMENT_REGISTRY.find(f => f.slug === d.tipoTecnico)?.label;
 
   const contagem = (a: Aba) => documentos.filter(d => {
     if (a === 'Modelos') return d.situacao === 'Modelo';
@@ -161,7 +180,21 @@ export default function ProducaoPage() {
 
       {/* Filtro rápido — quem precisa agir primeiro (documento ainda em revisão) sem precisar abrir
           cada aba procurando. */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="relative flex-1 min-w-[220px] max-w-[420px]">
+          <Search className="w-3.5 h-3.5 text-mute-2 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Input
+            value={buscaDocumento}
+            onChange={e => setBuscaDocumento(e.target.value)}
+            placeholder="Buscar documento por cliente, trabalho ou tipo"
+            className="h-8 pl-8 pr-8 text-[12.5px]"
+          />
+          {buscaDocumento && (
+            <button onClick={() => setBuscaDocumento('')} aria-label="Limpar busca" className="absolute right-2 top-1/2 -translate-y-1/2 text-mute-2 hover:text-foreground">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
         <button
           onClick={() => setSomenteRevisao(v => !v)}
           className={cn('h-8 px-2.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1.5 border-2 transition-colors', somenteRevisao ? 'border-warning bg-warning-soft text-warning' : 'hover:border-hover text-muted-foreground')}
@@ -174,8 +207,17 @@ export default function ProducaoPage() {
         {filtrados.length === 0 ? (
           <div className="py-14 text-center">
             <FileStack className="w-8 h-8 mx-auto text-mute-3 mb-3" strokeWidth={1.5} />
-            <p className="text-sm font-medium">{aba === 'Concluídos' ? 'Nenhum documento concluído ainda.' : 'Nada por aqui ainda.'}</p>
-            <p className="text-xs text-muted-foreground mt-1">{aba === 'Concluídos' ? 'Quando você finalizar uma revisão, o documento aparece aqui com data e versão.' : 'Escolha uma ferramenta acima para começar.'}</p>
+            {buscandoDocumento ? (
+              <>
+                <p className="text-sm font-medium">Nenhum documento encontrado para "{buscaDocumento.trim()}".</p>
+                <p className="text-xs text-muted-foreground mt-1">Só aparecem aqui documentos salvos com "Gerar e salvar" — imprimir/baixar o PDF não salva no sistema.</p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-medium">{aba === 'Concluídos' ? 'Nenhum documento concluído ainda.' : 'Nada por aqui ainda.'}</p>
+                <p className="text-xs text-muted-foreground mt-1">{aba === 'Concluídos' ? 'Quando você finalizar uma revisão, o documento aparece aqui com data e versão.' : 'Escolha uma ferramenta acima para começar.'}</p>
+              </>
+            )}
           </div>
         ) : (
           filtrados.map(d => (
