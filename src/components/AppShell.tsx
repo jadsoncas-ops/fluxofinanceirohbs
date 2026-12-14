@@ -9,22 +9,20 @@ import { ClientMigrationModal } from '@/components/ClientMigrationModal';
 import { ClientForm } from '@/components/ClientForm';
 import { NovoCompromissoDialog } from '@/components/dashboard/NovoCompromissoDialog';
 import { CommandPalette } from '@/components/CommandPalette';
-import { NotificationsDropdown } from '@/components/NotificationsDropdown';
 import { getTransactions, getTasks, getClients, getProcesses, getPropostas, getDocuments, onStorageChange } from '@/lib/storage';
 import { computeAttentionItems } from '@/lib/attention';
 import { Transaction, Task, TransactionType } from '@/lib/types';
-import { Search, X, LogOut, Eye, EyeOff, Info, CalendarDays, Settings as SettingsIcon } from 'lucide-react';
+import { Search, X, LogOut, Info, CalendarDays } from 'lucide-react';
 import { AgendaPainel } from '@/components/AgendaPainel';
 import { NovoServicoWizard } from '@/components/trabalhos/NovoServicoWizard';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { signOut } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { useValoresOcultos, toggleValoresOcultos } from '@/lib/privacidade';
+import { Sidebar } from '@/components/shell/Sidebar';
+import { MobileTabBar } from '@/components/shell/MobileTabBar';
 import hbsLogo from '@/assets/hbs-logo.png';
 import { AssistenteHbs } from '@/components/AssistenteHbs';
-import { useAuth } from '@/hooks/useAuth';
-import { NAV_GROUPS, findNavItem } from '@/lib/navigation';
-import { nomeDoPapel, PERMISSOES } from '@/lib/permissoes';
 
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -119,10 +117,13 @@ export function AppShell() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
   const [pendingNewTask, setPendingNewTask] = useState<Partial<Task> | null>(null);
 
   const refresh = useCallback(() => setTxKey(k => k + 1), []);
+
+  useEffect(() => {
+    if (location.pathname === '/comando') { setCommandOpen(true); navigate('/', { replace: true }); }
+  }, [location.pathname, navigate]);
 
   useEffect(() => onStorageChange(refresh), [refresh]);
 
@@ -130,7 +131,6 @@ export function AppShell() {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setNotifOpen(false);
         setCommandOpen(o => !o);
       }
     };
@@ -263,7 +263,38 @@ export function AppShell() {
   };
 
   return (
-    <div className="app-shell-root h-screen bg-background flex flex-col overflow-hidden">
+    <div className="app-shell-root h-screen bg-background flex overflow-hidden">
+      <Sidebar
+        badges={sidebarBadges}
+        onComando={() => setCommandOpen(true)}
+        valoresOcultos={valoresOcultos}
+        onAlternarValores={toggleValoresOcultos}
+        novo={
+          <div className="flex gap-2">
+            <NovoDropdown
+              onNewServico={() => setNovoServicoOpen(true)}
+              onNewClient={() => setClientFormOpen(true)}
+              onNewProposta={() => navigate('/comercial')}
+              onNewReceita={() => setRecebimentoOpen(true)}
+              onNewDespesa={() => openNewTransaction({ tipo: 'Saída' })}
+              onNewCompromisso={() => setCompromissoOpen(true)}
+              onNewTask={() => { setPendingNewTask({}); navigate('/tarefas'); }}
+            />
+            <button
+              onClick={() => setAgendaOpen(true)}
+              aria-label="Agenda: atrasado, hoje e próximos 7 dias"
+              title="Agenda: atrasado, hoje e próximos 7 dias"
+              className="w-11 h-11 flex-none grid place-items-center rounded-[10px] bg-white/[.08] text-menu-text hover:bg-white/[.14] hover:text-white transition-colors"
+            >
+              <CalendarDays className="w-[18px] h-[18px]" strokeWidth={1.8} />
+            </button>
+          </div>
+        }
+      />
+      {/* O assistente atual continua montado (abre por evento, a partir do painel do Ctrl+K e do
+          Início); o botão dele não aparece mais — a entrada da IA é o item "Comando HBS". */}
+      <div className="hidden"><AssistenteHbs shell={ctx} /></div>
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
       {showInstallBanner && (
         <div className="bg-primary p-2 text-primary-foreground flex justify-between items-center px-4">
           <span className="text-[10px] font-semibold uppercase tracking-widest">Instale o app HBS no seu celular</span>
@@ -274,65 +305,13 @@ export function AppShell() {
         </div>
       )}
 
-      <header className="lg:hidden border-b border-border bg-background/90 backdrop-blur-md sticky top-0 z-30">
+      <header className="md:hidden border-b border-border bg-background/90 backdrop-blur-md sticky top-0 z-30">
         <div className="px-4 py-3 flex items-center gap-3">
           <img src={hbsLogo} alt="HBS Engenharia" className="h-7 w-auto dark:invert dark:brightness-200" />
           <span className="text-[13px] font-semibold flex-1 truncate">{title}</span>
           <button onClick={() => setCommandOpen(true)} className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2"><Search className="w-3.5 h-3.5" /></button>
           <button onClick={() => signOut().then(() => navigate('/login', { replace: true }))} className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2"><LogOut className="w-3.5 h-3.5" /></button>
         </div>
-      </header>
-
-      {/* Navegação unificada no topo (substitui a antiga sidebar lateral) — logo, os links
-          principais (TopNav) e as ações do header na mesma faixa horizontal. */}
-      <header className="hidden lg:flex items-center gap-3 px-5 h-[60px] flex-none sticky top-0 z-40 bg-background/[.88] backdrop-blur-md border-b border-border">
-        <img src={hbsLogo} alt="HBS Engenharia" className="h-7 w-auto flex-none dark:invert dark:brightness-200" />
-
-        <TopNav badges={sidebarBadges} />
-
-        <button
-          onClick={() => setCommandOpen(true)}
-          className="ml-auto flex items-center gap-2.5 min-w-0 w-[220px] xl:w-[300px] h-[34px] px-[11px] bg-card border-2 rounded-lg text-mute-2 text-left transition-colors hover:border-hover flex-none"
-        >
-          <Search className="w-3.5 h-3.5" />
-          <span className="text-[12.5px] flex-1 whitespace-nowrap overflow-hidden">Buscar ou pedir algo…</span>
-          <span className="text-[10px] font-mono-hbs border-2 rounded px-[5px] py-px bg-background">⌘K</span>
-        </button>
-
-        <AssistenteHbs shell={ctx} />
-
-        <button
-          onClick={() => setAgendaOpen(true)}
-          className={cn(
-            'flex-none flex items-center gap-1.5 h-8 px-2.5 rounded-lg border-2 text-[12px] font-medium text-muted-foreground hover:border-hover hover:text-foreground transition-colors',
-            (agendaOpen || /^\/(agenda|tarefas)/.test(location.pathname)) && 'border-primary/40 text-primary',
-          )}
-          title="Agenda: atrasado, hoje e próximos 7 dias"
-        >
-          <CalendarDays className="w-3.5 h-3.5" /> Agenda
-        </button>
-
-        <button
-          onClick={toggleValoresOcultos}
-          className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2 hover:border-hover transition-colors flex-none"
-          title={valoresOcultos ? 'Mostrar valores' : 'Esconder valores'}
-        >
-          {valoresOcultos ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-        </button>
-
-        <NotificationsDropdown open={notifOpen} onOpenChange={o => { setNotifOpen(o); if (o) setCommandOpen(false); }} items={attentionItems} />
-
-        <NovoDropdown
-          onNewServico={() => setNovoServicoOpen(true)}
-          onNewClient={() => setClientFormOpen(true)}
-          onNewProposta={() => navigate('/comercial')}
-          onNewReceita={() => setRecebimentoOpen(true)}
-          onNewDespesa={() => openNewTransaction({ tipo: 'Saída' })}
-          onNewCompromisso={() => setCompromissoOpen(true)}
-          onNewTask={() => { setPendingNewTask({}); navigate('/tarefas'); }}
-        />
-
-        <UserMenu />
       </header>
 
       {unlinkedCount > 0 && (
@@ -375,13 +354,14 @@ export function AppShell() {
         'app-shell-main flex-1 mx-auto w-full px-4 lg:px-[26px] mt-3 lg:mt-4',
         isGerador ? 'max-w-[1760px]' : 'max-w-[1360px]',
         isDashboard
-          ? 'pb-24 overflow-y-auto lg:pb-2 lg:overflow-hidden lg:flex lg:flex-col lg:min-h-0'
-          : 'pb-24 lg:pb-10 overflow-y-auto'
+          ? 'pb-24 md:pb-6 overflow-y-auto lg:pb-2 lg:overflow-hidden lg:flex lg:flex-col lg:min-h-0'
+          : 'pb-24 md:pb-10 overflow-y-auto'
       )}>
         <div key={location.pathname} className={cn('animate-hbs-route min-h-full', isDashboard && 'lg:flex-1 lg:flex lg:flex-col lg:min-h-0')}><Outlet context={ctx} /></div>
       </main>
+      </div>
 
-      <MobileBottomNav />
+      <MobileTabBar onComando={() => setCommandOpen(true)} />
 
       <TransactionForm
         open={formOpen}
@@ -479,8 +459,7 @@ export function AppShell() {
   );
 }
 
-import { Home, Wallet, Layers, Users, FileStack, UserPlus, Handshake, ArrowUpCircle, ArrowDownCircle, ChevronDown, CalendarPlus, ListPlus } from 'lucide-react';
-import { NavLink } from '@/components/NavLink';
+import { Layers, UserPlus, Handshake, ArrowUpCircle, ArrowDownCircle, ChevronDown, CalendarPlus, ListPlus } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface NovoDropdownProps {
@@ -493,7 +472,7 @@ interface NovoDropdownProps {
   onNewTask: () => void;
 }
 
-/** "+ Criar": o caminho completo (Novo serviço) em destaque; embaixo, os atalhos do dia a dia. */
+/** "+ Novo": o caminho completo (Novo trabalho) em destaque; embaixo, os atalhos do dia a dia. */
 function NovoDropdown({ onNewServico, onNewClient, onNewProposta, onNewReceita, onNewDespesa, onNewCompromisso, onNewTask }: NovoDropdownProps) {
   const items = [
     { label: 'Receber', icon: ArrowUpCircle, onClick: onNewReceita },
@@ -506,18 +485,18 @@ function NovoDropdown({ onNewServico, onNewClient, onNewProposta, onNewReceita, 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex-none h-[34px] px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium whitespace-nowrap transition-colors hover:bg-primary-hover flex items-center gap-1.5">
-          + Criar <ChevronDown className="w-3 h-3 opacity-70" />
+        <button className="flex-1 h-11 px-3.5 bg-blue text-white rounded-[10px] text-[14px] font-semibold whitespace-nowrap transition-colors hover:bg-blue-hover flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+          + Novo <ChevronDown className="w-3.5 h-3.5 opacity-80" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[268px] p-1.5">
+      <DropdownMenuContent align="start" className="w-[268px] p-1.5">
         <DropdownMenuItem onClick={onNewServico} className="gap-3 py-2.5 px-2.5 rounded-lg bg-primary/[.06] focus:bg-primary/10 items-start">
           <span className="w-[30px] h-[30px] rounded-lg bg-primary text-primary-foreground grid place-items-center flex-none">
             <Layers className="w-4 h-4" strokeWidth={1.75} />
           </span>
           <span className="flex flex-col leading-tight">
-            <span className="text-[13px] font-semibold">Novo serviço</span>
-            <span className="text-[11px] text-mute-2 mt-0.5">Cliente, serviço e parcelas em 3 passos</span>
+            <span className="text-[13px] font-semibold">Novo trabalho</span>
+            <span className="text-[11px] text-mute-2 mt-0.5">Cliente, trabalho e parcelas em 3 passos</span>
           </span>
         </DropdownMenuItem>
         <div className="text-[10px] uppercase tracking-[.1em] text-mute-3 font-semibold px-2.5 pt-2.5 pb-1">Atalhos</div>
@@ -531,106 +510,5 @@ function NovoDropdown({ onNewServico, onNewClient, onNewProposta, onNewReceita, 
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-/** Navegação principal, unificada no topo (substitui a antiga AppSidebar lateral) — mesma fonte
- *  de dados (NAV_GROUPS/NAV_BOTTOM/findNavItem) e mesma lógica de "item ativo" de antes (prefixo
- *  mais específico, pra Financeiro/Parceiros e Projetos/Cartório/Avaliações não colidirem). */
-function TopNav({ badges }: { badges: Partial<Record<string, number>> }) {
-  const location = useLocation();
-  const activeItem = findNavItem(location.pathname);
-
-  return (
-    <nav className="flex items-center gap-1 overflow-x-auto min-w-0">
-      {NAV_GROUPS[0].items.map(item => {
-        const badge = item.badgeKey ? badges[item.badgeKey] : undefined;
-        const active = item === activeItem;
-        return (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            title={item.label}
-            className={cn(
-              'flex-none flex items-center gap-1.5 h-[34px] px-3 rounded-lg text-[13px] font-medium text-muted-foreground transition-colors whitespace-nowrap hover:bg-surface-2 hover:text-foreground',
-              active && '!bg-primary/10 !text-primary',
-            )}
-          >
-            <item.icon className="w-[15px] h-[15px] shrink-0 opacity-90" strokeWidth={1.75} />
-            {item.label}
-            {typeof badge === 'number' && badge > 0 && (
-              <span className="text-[10px] font-mono-hbs bg-primary-hover text-white px-[5px] py-px rounded">{badge}</span>
-            )}
-          </NavLink>
-        );
-      })}
-    </nav>
-  );
-}
-
-function initials(nome: string) {
-  const parts = nome.trim().split(/\s+/);
-  return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'U';
-}
-
-/** Avatar + nome + sair — morava no rodapé da antiga sidebar, agora fica no canto do header. */
-function UserMenu() {
-  const navigate = useNavigate();
-  const { profile, session } = useAuth();
-  const nome = profile?.nome || session?.user.email || 'Usuário';
-
-  async function handleSignOut() {
-    await signOut();
-    navigate('/login', { replace: true });
-  }
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button className="flex-none w-8 h-8 rounded-full bg-primary/10 text-primary grid place-items-center text-[10.5px] font-semibold font-mono-hbs" title={nome}>
-          {initials(nome)}
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[200px]">
-        <div className="px-2.5 py-2 leading-[1.25]">
-          <div className="text-[12.5px] font-medium whitespace-nowrap overflow-hidden text-ellipsis">{nome}</div>
-          <div className="text-[10.5px] text-mute-2">{nomeDoPapel(profile?.role)} · HBS Engenharia</div>
-        </div>
-        {PERMISSOES.configuracoes(profile?.role) && (
-          <DropdownMenuItem onClick={() => navigate('/configuracoes')} className="gap-2">
-            <SettingsIcon className="w-3.5 h-3.5" /> Configurações
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem onClick={handleSignOut} className="gap-2 text-destructive focus:text-destructive">
-          <LogOut className="w-3.5 h-3.5" /> Sair
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-function MobileBottomNav() {
-  const items = [
-    { to: '/', label: 'Início', icon: Home, exact: true },
-    { to: '/clientes', label: 'Clientes', icon: Users },
-    { to: '/trabalhos', label: 'Trabalhos', icon: Layers },
-    { to: '/caixa', label: 'Financeiro', icon: Wallet },
-    { to: '/tarefas', label: 'Agenda', icon: CalendarDays },
-  ];
-  return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-card/95 backdrop-blur-xl border-t border-border flex px-1 pt-1.5 shadow-[0_-8px_24px_rgba(16,24,32,.08)]" style={{ paddingBottom: 'calc(6px + env(safe-area-inset-bottom))' }}>
-      {items.map(t => (
-        <NavLink
-          key={t.to}
-          to={t.to}
-          end={t.exact}
-          className="flex-1 flex flex-col items-center gap-[3px] py-[7px] px-0.5 text-muted-foreground"
-          activeClassName="!text-primary"
-        >
-          <t.icon className="w-[15px] h-[15px]" strokeWidth={1.75} />
-          <span className="text-[10px] font-medium">{t.label}</span>
-        </NavLink>
-      ))}
-    </nav>
   );
 }

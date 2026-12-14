@@ -37,13 +37,14 @@ export const NAV_GROUPS: NavGroup[] = [
     { to: '/', label: 'Início', icon: Home, exact: true },
     { to: '/clientes', label: 'Clientes', icon: Users, activePrefixes: ['/comercial'] },
     { to: '/trabalhos', label: 'Trabalhos', icon: Layers, badgeKey: 'projetosAtencao', activePrefixes: ['/producao', '/cartorio', '/avaliacoes'] },
-    { to: '/caixa', label: 'Financeiro', icon: Wallet, badgeKey: 'caixaAtrasado', activePrefixes: ['/relatorios'] },
+    { to: '/financeiro', label: 'Financeiro', icon: Wallet, badgeKey: 'caixaAtrasado', activePrefixes: ['/caixa'] },
   ] },
 ];
 
-/** Fora do menu principal (acessíveis pelo menu da foto, pelo botão da Agenda e pelo Ctrl+K). */
+/** Rodapé do menu lateral (HBS v2, seção 2): Relatórios e Configurações. A Agenda saiu do menu e
+ *  abre pelo botão ao lado do "+ Novo" e pelo Ctrl+K (rotas /tarefas e /agenda continuam). */
 export const NAV_BOTTOM: NavItem[] = [
-  { to: '/tarefas', label: 'Agenda', icon: CalendarDays, activePrefixes: ['/agenda'] },
+  { to: '/relatorios', label: 'Relatórios', icon: BarChart3, activePrefixes: ['/caixa/relatorios'] },
   { to: '/configuracoes', label: 'Configurações', icon: SettingsIcon },
 ];
 

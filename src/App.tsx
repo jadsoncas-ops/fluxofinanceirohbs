@@ -71,6 +71,7 @@ const App = () => (
             <Route path="/agenda" element={<AgendaPage />} />
             <Route path="/configuracoes" element={<ConfiguracoesPage />} />
             <Route path="/mais" element={<MaisPage />} />
+            <Route path="/comando" element={null} />
 
             <Route path="/caixa" element={<CaixaLayout />}>
               <Route index element={<Navigate to="/caixa/visao-geral" replace />} />
