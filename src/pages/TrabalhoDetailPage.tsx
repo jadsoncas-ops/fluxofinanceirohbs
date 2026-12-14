@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, FileText, FilePlus2, Trash2, CheckCircle2, Pencil, Clock3, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Plus, FileText, Trash2, CheckCircle2, Pencil, Clock3, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import {
   getProcesses, getClients, getTasks, getDocuments, getHistorico, getContratos, getCompanyConfig, getPartners,
@@ -14,6 +14,8 @@ import { ETAPA_DESCRICAO } from '@/lib/etapas';
 import { KpiCard, type KpiTone } from '@/components/KpiCard';
 import { computeCartorioProgress, limitePrenotacao, prorrogarPrenotacao, prorrogarExigencia, sugestoesProrrogacao } from '@/lib/cartorio';
 import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
+import { montarChecklist, ajustarChecklist, documentosPadraoDoServico } from '@/lib/producao/checklist';
+import { TipoDocumentoTecnico } from '@/lib/types';
 import { montarMensagemBoasVindas, linkWhatsApp } from '@/lib/mensagens';
 import { NovoRepasseDialog } from '@/components/trabalhos/NovoRepasseDialog';
 import { NovoTrabalhoDiretoDialog } from '@/components/trabalhos/NovoTrabalhoDiretoDialog';
@@ -429,6 +431,19 @@ export default function TrabalhoDetailPage() {
     setKey(k => k + 1);
   }
 
+  // Lista de documentos do trabalho (padrão do tipo de serviço + ajustes deste trabalho).
+  const checklist = montarChecklist(trabalho, documentos);
+  const checklistProntos = checklist.filter(i => i.situacao === 'pronto').length;
+  const proximoSlug = checklist.find(i => i.situacao !== 'pronto')?.template.slug;
+  const foraDaLista = DOCUMENT_REGISTRY.filter(t => !checklist.some(i => i.template.slug === t.slug));
+  const outrosArquivos = documentos.filter(d => !d.tipoTecnico);
+  const temListaPadrao = documentosPadraoDoServico(trabalho.tipoTrabalho).length > 0;
+
+  function alterarChecklist(slug: TipoDocumentoTecnico, acao: 'adicionar' | 'remover') {
+    updateProcess(ajustarChecklist(trabalho, slug, acao));
+    setKey(k => k + 1);
+  }
+
   function removerDocumento(id: string, nome: string) {
     setDocumentoParaExcluir({ id, nome });
   }
@@ -567,11 +582,91 @@ export default function TrabalhoDetailPage() {
         <KpiCard label="Prazo" value={prazoLabel} tone={prazoTone} subtext={trabalho.prazo ? `Entrega ${new Date(trabalho.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}` : 'Sem prazo definido'} />
         <KpiCard
           label="Documentação"
-          value={`${documentos.filter(d => d.situacao === 'Concluído' || d.situacao === 'Vigente' || d.situacao === 'Entregue').length} / ${documentos.length}`}
-          subtext={`${documentos.filter(d => d.situacao === 'Pendente' || d.situacao === 'Em produção').length} pendentes`}
+          value={`${checklistProntos} / ${checklist.length}`}
+          subtext={checklist.length === 0 ? 'Nenhum documento na lista' : checklistProntos === checklist.length ? 'Tudo pronto' : `Próximo: ${checklist.find(i => i.situacao !== 'pronto')?.template.label}`}
         />
         <KpiCard label="Tarefas" value={`${tarefasConcluidas} / ${tasks.length}`} subtext={tasks.find(t => t.status !== 'Concluída')?.titulo || 'Tudo em dia'} />
       </div>
+
+      {/* Documentos do trabalho — o que este tipo de serviço precisa, com a situação de cada um e o
+          botão que abre o gerador já neste trabalho. */}
+      <section className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="px-[18px] py-[14px] border-b border-3 flex items-center justify-between gap-3 flex-wrap">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <FileText className="w-4 h-4 text-mute-2" />
+              <span className="text-[13.5px] font-semibold">Documentos deste trabalho</span>
+              {checklist.length > 0 && <span className="text-[11.5px] text-muted-foreground"><span className="font-mono-hbs text-foreground">{checklistProntos}</span> de {checklist.length} prontos</span>}
+            </div>
+            {checklist.length > 0 && (
+              <div className="h-1.5 w-[220px] max-w-full rounded-full bg-surface-3 mt-2 overflow-hidden">
+                <div className="h-full rounded-full bg-success transition-all" style={{ width: `${(checklistProntos / checklist.length) * 100}%` }} />
+              </div>
+            )}
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="h-8 px-3 rounded-lg border-2 text-[12px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
+                <Plus className="w-3.5 h-3.5" /> Adicionar documento
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              {foraDaLista.length === 0 && <div className="px-2 py-1.5 text-[12px] text-muted-foreground">Todos os documentos já estão na lista.</div>}
+              {foraDaLista.map(d => (
+                <DropdownMenuItem key={d.slug} onClick={() => alterarChecklist(d.slug, 'adicionar')}>
+                  <span>{d.icon} {d.label}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        {checklist.length === 0 ? (
+          <div className="px-[18px] py-6 text-[12px] text-muted-foreground">
+            {temListaPadrao
+              ? 'Você tirou todos os documentos da lista. Use "Adicionar documento" para incluir de novo.'
+              : <>{trabalho.tipoTrabalho ? <>"{trabalho.tipoTrabalho}" não tem uma lista padrão de documentos.</> : 'Este trabalho não tem tipo de serviço definido.'} Use <strong className="text-foreground font-medium">"Adicionar documento"</strong> para montar a lista dele.</>}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2">
+            {checklist.map(item => {
+              const ehProximo = item.template.slug === proximoSlug;
+              return (
+                <div key={item.template.slug} className={cn('group flex items-center gap-3 px-[18px] py-3 border-t border-3 md:odd:border-r', ehProximo && 'bg-accent-soft/40')}>
+                  {item.situacao === 'pronto'
+                    ? <CheckCircle2 className="w-[18px] h-[18px] text-success flex-none" />
+                    : item.situacao === 'em_andamento'
+                      ? <Clock3 className="w-[18px] h-[18px] text-warning flex-none" />
+                      : <Circle className="w-[18px] h-[18px] text-mute-3 flex-none" />}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[12.5px] font-medium truncate">{item.template.label}</span>
+                      {ehProximo && <span className="text-[9px] uppercase tracking-wide font-semibold text-accent bg-accent-soft px-1.5 py-px rounded">Próximo</span>}
+                    </div>
+                    <div className={cn('text-[10.5px] truncate mt-0.5', item.situacao === 'falta' && item.faltando.length > 0 ? 'text-warning' : 'text-mute-2')}>
+                      {item.documento
+                        ? <span className="font-mono-hbs">{item.documento.situacao} · v{item.documento.versao || '1'} · {new Date(item.documento.updatedAt).toLocaleDateString('pt-BR')}</span>
+                        : item.faltando.length > 0 ? `Falta: ${item.faltando.join(', ').toLowerCase()}` : 'Ainda não gerado'}
+                    </div>
+                  </div>
+                  {!item.documento && (
+                    <button onClick={() => alterarChecklist(item.template.slug, 'remover')} title="Este trabalho não precisa deste documento" className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-foreground flex-none">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <button
+                    onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)}
+                    className={cn('h-7 px-2.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1 flex-none whitespace-nowrap transition-colors',
+                      item.situacao === 'pronto' ? 'border-2 hover:border-hover' : 'bg-primary text-primary-foreground hover:bg-primary-hover')}
+                  >
+                    {item.situacao === 'pronto' ? 'Abrir' : item.situacao === 'em_andamento' ? 'Continuar' : 'Fazer'} <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* Cartório */}
       <section className="bg-card border border-border rounded-xl p-[17px_18px]">
@@ -721,32 +816,17 @@ export default function TrabalhoDetailPage() {
           {/* Documentação */}
           <section className="bg-card border border-border rounded-xl overflow-hidden">
             <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
-              <span className="text-[13.5px] font-semibold">Documentação técnica</span>
+              <span className="text-[13.5px] font-semibold">Outros arquivos</span>
               <div className="flex items-center gap-3">
                 <button onClick={() => setAnexarOpen(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
                   <Link2 className="w-3.5 h-3.5" /> Anexar link
                 </button>
-                <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="text-[11.5px] font-medium text-accent flex items-center gap-1">
-                    <FilePlus2 className="w-3.5 h-3.5" /> Gerar documento
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  {DOCUMENT_REGISTRY.map(d => (
-                    <DropdownMenuItem key={d.slug} onClick={() => navigate(`/producao/${trabalho.id}/${d.slug}`)} className="flex items-center justify-between gap-2">
-                      <span>{d.icon} {d.label}</span>
-                      {!d.disponivel && <span className="text-[9.5px] text-mute-3 uppercase tracking-wide">em breve</span>}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-                </DropdownMenu>
               </div>
             </div>
-            {documentos.length === 0 ? (
-              <div className="px-[18px] py-6 text-xs text-muted-foreground">Nenhum documento vinculado ainda. Use <strong className="text-foreground font-medium">"Gerar documento"</strong> para criar um documento técnico deste trabalho, ou <strong className="text-foreground font-medium">"Anexar link"</strong> para vincular um arquivo já existente (Drive, PDF, etc.).</div>
+            {outrosArquivos.length === 0 ? (
+              <div className="px-[18px] py-6 text-xs text-muted-foreground">Plantas, fotos, PDFs do cliente… Use <strong className="text-foreground font-medium">"Anexar link"</strong> para vincular um arquivo do Drive ou de outro lugar.</div>
             ) : (
-              documentos.map(d => (
+              outrosArquivos.map(d => (
                 <div key={d.id} className={cn('group flex items-center gap-[11px] px-[18px] py-[10px] border-t border-3 hover:bg-surface-3 transition-colors')}>
                   {d.tipoTecnico ? (
                     <FileText className="w-3.5 h-3.5 text-mute-2 flex-none" />

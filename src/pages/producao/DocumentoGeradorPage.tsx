@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Printer, Save } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, Printer, Save } from 'lucide-react';
 import { getProcesses, getClients, getCompanyConfig, getDocuments, addDocument, updateDocument, registrarEvento } from '@/lib/storage';
 import { TipoDocumentoTecnico } from '@/lib/types';
 import { buscarTemplate } from '@/lib/producao/registry';
@@ -24,6 +24,8 @@ import { DocumentoAnuencia } from '@/components/documento/DocumentoAnuencia';
 import { DocumentoDescarteEntulhos } from '@/components/documento/DocumentoDescarteEntulhos';
 import { RequerimentoAverbacaoWizard } from './RequerimentoAverbacaoWizard';
 import { usePrintTitle } from '@/hooks/use-print-title';
+import { montarChecklist, proximoDocumento } from '@/lib/producao/checklist';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 // Texto do documento como sai impresso (sem os controles de tela) — serve pra saber se mudou algo
@@ -113,12 +115,15 @@ export default function DocumentoGeradorPage() {
   }
 
   const jaExiste = getDocuments().some(d => d.processId === trabalho.id && d.tipoTecnico === tipo);
+  // Depois de salvar, sugere o próximo documento que falta neste trabalho (lista do tipo de serviço).
+  const proximo = proximoDocumento(montarChecklist(trabalho, getDocuments()), tipo);
+  const temFormulario = !TIPOS_SEM_DADOS_TECNICOS.includes(tipo!);
 
   return (
     <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
       <div className="no-print flex flex-col gap-1">
         <div className="flex items-center gap-1 text-[11px] text-mute-2 flex-wrap">
-          <button onClick={() => navigate('/producao')} className="hover:text-foreground transition-colors">Produção técnica</button>
+          <button onClick={() => navigate('/trabalhos')} className="hover:text-foreground transition-colors">Trabalhos</button>
           <ChevronRight className="w-2.5 h-2.5 text-mute-3" />
           <button onClick={() => navigate(`/trabalhos/${trabalho.id}`)} className="hover:text-foreground transition-colors">{trabalho.objeto}</button>
           <ChevronRight className="w-2.5 h-2.5 text-mute-3" />
@@ -134,6 +139,11 @@ export default function DocumentoGeradorPage() {
           {template.disponivel && (
           <div className="flex items-center gap-2">
             {(gerado || jaExiste) && <span className="text-[11.5px] text-success font-medium">✓ Salvo no trabalho</span>}
+            {(gerado || jaExiste) && proximo && (
+              <button onClick={() => navigate(`/producao/${trabalho.id}/${proximo.template.slug}`)} title="Próximo documento que falta neste trabalho" className="h-9 px-3 rounded-lg text-[12.5px] font-medium text-accent hover:bg-accent-soft transition-colors flex items-center gap-1.5">
+                Próximo: {proximo.template.label} <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
             <button onClick={() => salvarDocumento()} title="Salva no trabalho sem imprimir" className="h-9 px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors flex items-center gap-1.5">
               <Save className="w-3.5 h-3.5" /> Salvar
             </button>
@@ -152,9 +162,10 @@ export default function DocumentoGeradorPage() {
           <p className="text-xs text-muted-foreground mt-1.5 max-w-[420px] mx-auto">Este gerador ainda não foi portado para a HBS Engineering. Memorial Descritivo e Quadro NBR 12721 já estão disponíveis.</p>
         </div>
       ) : (
-        <>
-          {!TIPOS_SEM_DADOS_TECNICOS.includes(tipo!) && (
-            <div className="no-print">
+        // Telas largas: formulário à esquerda (rola sozinho) e documento ao vivo à direita.
+        <div className={cn('flex flex-col gap-[18px]', temFormulario && 'min-[1380px]:grid min-[1380px]:grid-cols-[minmax(400px,520px)_minmax(0,1fr)] min-[1380px]:gap-5 min-[1380px]:items-start')}>
+          {temFormulario && (
+            <div className="no-print min-[1380px]:sticky min-[1380px]:top-0 min-[1380px]:max-h-[calc(100vh-150px)] min-[1380px]:overflow-y-auto min-[1380px]:rounded-xl">
               <DadosTecnicosForm trabalho={trabalho} onChange={() => setKey(k => k + 1)} />
             </div>
           )}
@@ -204,7 +215,7 @@ export default function DocumentoGeradorPage() {
               <DocumentoDescarteEntulhos trabalho={trabalho} config={config} onSaved={() => setKey(k => k + 1)} />
             )}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

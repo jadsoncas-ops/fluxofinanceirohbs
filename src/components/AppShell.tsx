@@ -240,6 +240,8 @@ export function AppShell() {
   const showMonthFilter = location.pathname.startsWith('/caixa/receitas') || location.pathname.startsWith('/caixa/despesas') || location.pathname.startsWith('/caixa/parceiros');
   const { title, meta } = useRouteMeta(location.pathname, clientCount, trabalhosAtivos);
   const isDashboard = location.pathname === '/';
+  // Gerador de documento: formulário e documento lado a lado pedem mais largura em telas grandes.
+  const isGerador = /^\/producao\/[^/]+\/[^/]+/.test(location.pathname);
 
   const ctx: ShellContext = {
     month, year, setMonth, setYear,
@@ -355,7 +357,8 @@ export function AppShell() {
           tudo cabe na altura exata da janela (ver DashboardPage.tsx). As demais páginas continuam
           com rolagem normal. Em telas menores que `lg`, todas as rotas rolam normalmente. */}
       <main className={cn(
-        'app-shell-main flex-1 max-w-[1360px] mx-auto w-full px-4 lg:px-[26px] mt-3 lg:mt-4',
+        'app-shell-main flex-1 mx-auto w-full px-4 lg:px-[26px] mt-3 lg:mt-4',
+        isGerador ? 'max-w-[1760px]' : 'max-w-[1360px]',
         isDashboard
           ? 'pb-24 overflow-y-auto lg:pb-2 lg:overflow-hidden lg:flex lg:flex-col lg:min-h-0'
           : 'pb-24 lg:pb-10 overflow-y-auto'

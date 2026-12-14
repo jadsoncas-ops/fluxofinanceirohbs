@@ -260,6 +260,9 @@ export interface DadosTecnicosTrabalho {
   /** Casas decimais de cada valor na DESCRIÇÃO DOS PAVIMENTOS do Memorial — independente do quadro
    *  (ex.: quadro com 18,3602 e texto com 18,36). Sem valor, segue a precisão das linhas do quadro. */
   memorialCasasDescricao?: Partial<Record<CampoDescricaoMemorial, number>>;
+  /** Ajustes na lista de documentos do trabalho, por cima da lista padrão do tipo de serviço
+   *  (src/lib/producao/checklist.ts): documentos a mais e documentos que este trabalho não precisa. */
+  checklistDocumentos?: { adicionados?: TipoDocumentoTecnico[]; removidos?: TipoDocumentoTecnico[] };
 }
 
 export interface Process {
