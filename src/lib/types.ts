@@ -225,6 +225,17 @@ export interface ProprietarioGeral {
 }
 
 /** Dados técnicos do empreendimento — só preenchidos quando o Trabalho vai gerar documentação técnica (Produção Técnica). */
+/** Andamento do trabalho nas etapas do tipo de serviço (HBS v2). */
+export interface FluxoTrabalho {
+  etapaAtual?: string;
+  /** etapaId -> data em que começou. */
+  iniciadas?: Record<string, string>;
+  /** etapaId -> data em que foi concluída. */
+  concluidas?: Record<string, string>;
+  /** "etapaId.itemId" -> data em que o item foi marcado à mão. */
+  marcados?: Record<string, string>;
+}
+
 export interface DadosTecnicosTrabalho {
   matricula?: string;
   /** Nº da ART/RRT do responsável técnico para este trabalho. */
@@ -268,6 +279,9 @@ export interface DadosTecnicosTrabalho {
   /** Ajustes na lista de documentos do trabalho, por cima da lista padrão do tipo de serviço
    *  (src/lib/producao/checklist.ts): documentos a mais e documentos que este trabalho não precisa. */
   checklistDocumentos?: { adicionados?: TipoDocumentoTecnico[]; removidos?: TipoDocumentoTecnico[] };
+  /** HBS v2: andamento nas etapas do tipo de serviço (src/lib/trabalhos/fluxo.ts). Datas em ISO yyyy-mm-dd;
+   *  ausente = etapa inferida da etapa do quadro (campo etapa do trabalho). */
+  fluxo?: FluxoTrabalho;
   /** Casas decimais da descrição dos pavimentos na Instituição e na Convenção (padrão: 2 em tudo). */
   casasDescricaoDoc?: Partial<Record<DocumentoComDescricao, Partial<Record<CampoDescricaoMemorial, number>>>>;
 }
