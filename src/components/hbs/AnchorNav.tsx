@@ -25,22 +25,22 @@ export function AnchorNav({ itens, className }: { itens: Ancora[]; className?: s
   }
 
   return (
-    <nav aria-label="Seções da página" className={cn('sticky top-0 z-20 -mx-1 px-1 py-2 bg-background/95 backdrop-blur', className)}>
-      <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+    <nav aria-label="Seções da página" className={cn('sticky top-0 z-20 py-2 bg-background/95 backdrop-blur', className)}>
+      <div className="flex gap-1 p-1 rounded-[10px] bg-[#E9EEF5] overflow-x-auto [scrollbar-width:none] w-fit max-w-full">
         {itens.map(i => (
           <button
             key={i.id}
             onClick={() => ir(i.id)}
             aria-current={ativa === i.id ? 'true' : undefined}
             className={cn(
-              'flex-none h-9 max-md:h-11 px-3.5 rounded-full text-[13.5px] font-semibold border transition-colors inline-flex items-center gap-1.5',
+              'flex-none min-h-9 max-md:min-h-11 px-3 rounded-[8px] text-[14px] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue',
-              ativa === i.id ? 'bg-navy text-white border-navy' : 'bg-card text-muted-foreground border-border hover:text-foreground',
+              ativa === i.id ? 'bg-card text-foreground font-semibold shadow-sm' : 'text-foreground font-medium hover:bg-white/60',
             )}
           >
             {i.label}
             {i.contador !== undefined && (
-              <span className={cn('text-[11.5px] font-mono-hbs', i.alerta ? 'text-tone-red-fg' : ativa === i.id ? 'text-menu-text' : 'text-muted-foreground')}>{i.contador}</span>
+              <span className={cn('text-[12px] font-mono-hbs', i.alerta ? 'text-tone-red-fg' : 'text-muted-foreground')}>{i.contador}</span>
             )}
           </button>
         ))}
