@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronLeft, FileText, Search, UserPlus } from 'lucide-react';
+import { Check, FileText, Search, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { addClient, addTransactions, getClients, registrarEvento, updateProcess } from '@/lib/storage';
 import { CATEGORIAS_ENTRADA, Client, Process, Transaction } from '@/lib/types';
 import { documentosPadraoDoServico } from '@/lib/producao/checklist';
 import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
+import { tipoDoTrabalho } from '@/lib/trabalhos/tiposServico';
 import { TIPOS_TRABALHO } from '@/components/trabalhos/NovoTrabalhoDiretoDialog';
+import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
 import { cn } from '@/lib/utils';
 import { dividirParcelas, hojeIso, lerValor } from '@/lib/novoServico';
 
@@ -26,15 +26,19 @@ function enderecoDoCliente(c?: Client) {
   return [c.endereco.rua, c.endereco.numero, c.endereco.bairro, c.endereco.cidade, c.endereco.estado].filter(Boolean).join(', ');
 }
 
-const PASSOS = ['Cliente', 'Serviço', 'Conferir'] as const;
+const dataBR = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR');
+const PASSOS = ['Cliente', 'Trabalho', 'Conferir'] as const;
 
-/** "Novo serviço" — o caminho mais comum do dia a dia num lugar só: escolhe (ou cadastra) o cliente,
- *  descreve o serviço com valor e parcelas, confere e cria. No fim existem o cliente, o trabalho
+export interface InicialNovoTrabalho { clienteId?: string; objeto?: string; tipoTrabalho?: string; prazo?: string }
+
+/** "Novo trabalho" do HBS v2, no painel lateral em 3 passos: escolhe (ou cadastra) o cliente,
+ *  descreve o trabalho com valor e parcelas, confere e cria. No fim existem o cliente, o trabalho
  *  (com a lista de documentos do tipo de serviço) e as parcelas a receber. */
-export function NovoServicoWizard({ open, onClose, onCreated }: {
+export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
   open: boolean;
   onClose: () => void;
   onCreated: (trabalhoId: string) => void;
+  inicial?: InicialNovoTrabalho;
 }) {
   const [passo, setPasso] = useState(0);
   const [busca, setBusca] = useState('');
@@ -48,20 +52,23 @@ export function NovoServicoWizard({ open, onClose, onCreated }: {
   const [nParcelas, setNParcelas] = useState(1);
   const [primeira, setPrimeira] = useState(hojeIso());
 
+  const clientes = useMemo(() => (open ? getClients() : []), [open]);
+
   useEffect(() => {
     if (!open) return;
-    setPasso(0); setBusca(''); setClienteId(''); setNovoCliente(null);
-    setTipo(TIPOS_TRABALHO[0]); setObjeto(''); setEndereco(''); setPrazo('');
+    const c = inicial?.clienteId ? getClients().find(x => x.id === inicial.clienteId) : undefined;
+    const t = inicial?.tipoTrabalho && TIPOS_TRABALHO.includes(inicial.tipoTrabalho) ? inicial.tipoTrabalho : TIPOS_TRABALHO[0];
+    setPasso(c ? 1 : 0); setBusca(''); setClienteId(c?.id || ''); setNovoCliente(null);
+    setTipo(t); setObjeto(inicial?.objeto || ''); setEndereco(enderecoDoCliente(c)); setPrazo(inicial?.prazo || '');
     setValor(''); setNParcelas(1); setPrimeira(hojeIso());
-  }, [open]);
+  }, [open, inicial]);
 
-  const clientes = useMemo(() => (open ? getClients() : []), [open]);
   const encontrados = useMemo(() => {
     const q = semAcento(busca.trim());
     const lista = q
       ? clientes.filter(c => semAcento(c.nome).includes(q) || (c.documento || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '#'))
       : [...clientes].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    return lista.slice(0, 6);
+    return lista.slice(0, 8);
   }, [busca, clientes]);
   const cliente = clientes.find(c => c.id === clienteId);
   const nomeCliente = novoCliente?.nome.trim() || cliente?.nome || '';
@@ -69,6 +76,7 @@ export function NovoServicoWizard({ open, onClose, onCreated }: {
   const valorNum = lerValor(valor);
   const parcelas = valorNum > 0 ? dividirParcelas(valorNum, Math.max(1, nParcelas), primeira) : [];
   const documentos = documentosPadraoDoServico(tipo).map(slug => DOCUMENT_REGISTRY.find(t => t.slug === slug)?.label).filter(Boolean) as string[];
+  const etapas = tipoDoTrabalho(tipo).etapas.map(e => e.nome);
 
   const podeSeguir = passo === 0 ? !!(clienteId || novoCliente?.nome.trim()) : passo === 1 ? !!objeto.trim() : true;
 
@@ -144,7 +152,7 @@ export function NovoServicoWizard({ open, onClose, onCreated }: {
       });
     }
 
-    toast.success('Serviço criado.', {
+    toast.success('Trabalho criado.', {
       description: [novoCliente && 'cliente cadastrado', 'trabalho aberto', parcelas.length > 0 && `${fmt(valorNum)} a receber`].filter(Boolean).join(' · '),
     });
     onCreated(trabalho.id);
@@ -152,131 +160,120 @@ export function NovoServicoWizard({ open, onClose, onCreated }: {
   }
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="sm:max-w-[520px] p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border text-left">
-          <DialogTitle>Novo serviço</DialogTitle>
-          <DialogDescription className="text-[12px]">Cliente, serviço e valor — no fim o trabalho e as parcelas já ficam criados.</DialogDescription>
-          <ol className="flex items-center gap-2 pt-3">
-            {PASSOS.map((p, i) => (
-              <li key={p} className="flex items-center gap-2 text-[12px]">
-                <span className={cn('w-5 h-5 rounded-full grid place-items-center text-[10.5px] font-semibold', i < passo ? 'bg-success text-white' : i === passo ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-mute-2')}>
-                  {i < passo ? <Check className="w-3 h-3" /> : i + 1}
-                </span>
-                <span className={cn(i === passo ? 'font-medium text-foreground' : 'text-mute-2')}>{p}</span>
-                {i < PASSOS.length - 1 && <span className="w-6 h-px bg-border" />}
-              </li>
-            ))}
-          </ol>
-        </DialogHeader>
-
-        <div className="px-6 py-5 max-h-[60vh] overflow-y-auto">
-          {passo === 0 && (
-            novoCliente ? (
-              <div className="flex flex-col gap-3">
-                <div className="text-[12.5px] font-medium flex items-center gap-2"><UserPlus className="w-4 h-4 text-primary" /> Cliente novo</div>
-                <div><Label className="text-[11.5px]">Nome</Label><Input autoFocus value={novoCliente.nome} onChange={e => setNovoCliente({ ...novoCliente, nome: e.target.value })} /></div>
-                <div className="grid grid-cols-[70px_1fr] gap-2">
-                  <div><Label className="text-[11.5px]">DDD</Label><Input value={novoCliente.ddd} onChange={e => setNovoCliente({ ...novoCliente, ddd: e.target.value })} placeholder="73" /></div>
-                  <div><Label className="text-[11.5px]">WhatsApp (opcional)</Label><Input value={novoCliente.telefone} onChange={e => setNovoCliente({ ...novoCliente, telefone: e.target.value })} placeholder="99999-9999" /></div>
-                </div>
-                <p className="text-[11px] text-mute-2">CPF, endereço e o resto você completa depois, na ficha do cliente.</p>
-                <button onClick={() => setNovoCliente(null)} className="self-start text-[12px] text-mute-2 hover:text-foreground">← Escolher um cliente que já existe</button>
+    <SideDrawer
+      open={open}
+      onClose={onClose}
+      rotulo="Trabalhos"
+      titulo="Novo trabalho"
+      descricao="Cliente, trabalho e valor. No fim o trabalho e as cobranças já ficam criados."
+      passos={PASSOS}
+      passoAtual={passo}
+      onPasso={setPasso}
+      rodape={<>
+        {passo > 0 ? <Botao onClick={() => setPasso(p => p - 1)}>Voltar</Botao> : <Botao onClick={onClose}>Cancelar</Botao>}
+        {passo < 2
+          ? <Botao variante="primario" disabled={!podeSeguir} onClick={() => setPasso(p => p + 1)}>Continuar</Botao>
+          : <Botao variante="primario" onClick={criar}><Check className="w-4 h-4" /> Criar trabalho</Botao>}
+      </>}
+    >
+      <div className="max-w-[640px] flex flex-col gap-5">
+        {passo === 0 && (
+          novoCliente ? (
+            <BlocoPainel titulo="Cliente novo" descricao="CPF, endereço e o resto você completa depois, na ficha do cliente.">
+              <Campo rotulo="Nome" obrigatorio><input autoFocus className={CAMPO} value={novoCliente.nome} onChange={e => setNovoCliente({ ...novoCliente, nome: e.target.value })} /></Campo>
+              <div className="grid grid-cols-[90px_1fr] gap-3">
+                <Campo rotulo="DDD"><input className={CAMPO} inputMode="numeric" value={novoCliente.ddd} onChange={e => setNovoCliente({ ...novoCliente, ddd: e.target.value })} placeholder="73" /></Campo>
+                <Campo rotulo="WhatsApp" dica="Opcional"><input className={CAMPO} inputMode="tel" value={novoCliente.telefone} onChange={e => setNovoCliente({ ...novoCliente, telefone: e.target.value })} placeholder="99999-9999" /></Campo>
               </div>
-            ) : (
-              <div className="flex flex-col gap-2.5">
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-mute-2" />
-                  <Input autoFocus value={busca} onChange={e => setBusca(e.target.value)} placeholder="Nome ou CPF do cliente" className="pl-8" />
-                </div>
-                <ul className="flex flex-col">
-                  {encontrados.map(c => (
-                    <li key={c.id}>
-                      <button onClick={() => escolherCliente(c)} className={cn('w-full text-left px-3 py-2.5 rounded-lg hover:bg-surface-2 flex items-center justify-between gap-3', c.id === clienteId && 'bg-primary/10')}>
-                        <span className="text-[13px] truncate">{c.nome}</span>
-                        {c.documento && <span className="text-[11px] font-mono-hbs text-mute-2 flex-none">{c.documento}</span>}
-                      </button>
-                    </li>
-                  ))}
-                  {busca.trim() && encontrados.length === 0 && <li className="px-3 py-2 text-[12px] text-mute-2">Nenhum cliente com esse nome.</li>}
-                </ul>
-                <button onClick={cadastrarNovo} className="h-9 rounded-lg border-2 border-dashed text-[12.5px] font-medium flex items-center justify-center gap-2 hover:border-hover">
-                  <UserPlus className="w-4 h-4" /> {busca.trim() ? `Cadastrar "${busca.trim()}" como cliente novo` : 'Cadastrar cliente novo'}
-                </button>
-              </div>
-            )
-          )}
-
-          {passo === 1 && (
-            <div className="flex flex-col gap-3.5">
+              <div><Botao pequeno onClick={() => setNovoCliente(null)}>Escolher um cliente que já existe</Botao></div>
+            </BlocoPainel>
+          ) : (
+            <BlocoPainel titulo="Para quem é o trabalho?" descricao="Busque pelo nome ou CPF, ou cadastre um cliente novo.">
+              <label className="flex items-center gap-2.5 min-h-11 px-3.5 border border-[#CDD5E0] rounded-[10px] bg-card text-muted-foreground focus-within:ring-2 focus-within:ring-blue/25 focus-within:border-blue">
+                <Search className="w-[18px] h-[18px] flex-none" />
+                <span className="sr-only">Buscar cliente</span>
+                <input autoFocus value={busca} onChange={e => setBusca(e.target.value)} placeholder="Nome ou CPF do cliente" className="flex-1 min-w-0 border-0 outline-none bg-transparent text-[15px] text-foreground placeholder:text-[#9AA8BC]" />
+              </label>
+              <ul className="-mx-5 border-t border-divider">
+                {encontrados.map(c => (
+                  <li key={c.id} className="border-b border-divider last:border-b-0">
+                    <button onClick={() => escolherCliente(c)} className={cn('w-full text-left px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#F8FAFC]', c.id === clienteId && 'bg-tone-blue-bg')}>
+                      <span className="text-[15px] font-semibold text-foreground truncate">{c.nome}</span>
+                      {c.documento && <span className="text-[13px] font-mono-hbs text-muted-foreground flex-none">{c.documento}</span>}
+                    </button>
+                  </li>
+                ))}
+                {busca.trim() && encontrados.length === 0 && <li className="px-5 py-3 text-[14px] text-muted-foreground">Nenhum cliente com esse nome.</li>}
+              </ul>
               <div>
-                <Label className="text-[11.5px]">Tipo de serviço</Label>
-                <div className="flex flex-wrap gap-1.5 mt-1.5">
-                  {TIPOS_TRABALHO.map(t => (
-                    <button key={t} onClick={() => escolherTipo(t)} className={cn('h-8 px-3 rounded-full border text-[12px] transition-colors', t === tipo ? 'border-primary bg-primary/10 text-primary font-medium' : 'border-border hover:border-hover')}>{t}</button>
-                  ))}
-                </div>
+                <Botao onClick={cadastrarNovo}><UserPlus className="w-4 h-4" /> {busca.trim() ? `Cadastrar "${busca.trim()}"` : 'Cadastrar cliente novo'}</Botao>
               </div>
-              <div><Label className="text-[11.5px]">Descrição</Label><Input value={objeto} onChange={e => setObjeto(e.target.value)} placeholder="Ex.: Edifício Sousa" /></div>
-              <div><Label className="text-[11.5px]">Endereço do imóvel</Label><Input value={endereco} onChange={e => setEndereco(e.target.value)} placeholder="Rua, número, bairro, cidade" /></div>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div><Label className="text-[11.5px]">Valor do serviço</Label><Input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)} placeholder="0,00" /></div>
-                <div><Label className="text-[11.5px]">Prazo de entrega</Label><Input type="date" value={prazo} onChange={e => setPrazo(e.target.value)} /></div>
+            </BlocoPainel>
+          )
+        )}
+
+        {passo === 1 && (
+          <>
+            <BlocoPainel titulo="Tipo de serviço" descricao={nomeCliente ? `Trabalho para ${nomeCliente}.` : undefined}>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tipo de serviço">
+                {TIPOS_TRABALHO.map(t => (
+                  <button key={t} role="radio" aria-checked={t === tipo} onClick={() => escolherTipo(t)}
+                    className={cn('min-h-9 px-3.5 rounded-full border text-[14px] transition-colors', t === tipo ? 'bg-navy border-navy text-white font-semibold' : 'bg-card border-[#CDD5E0] text-foreground font-medium hover:border-[#9AA8BC]')}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[13px] text-muted-foreground">Etapas: {etapas.join(' → ')}</p>
+            </BlocoPainel>
+            <BlocoPainel titulo="Dados do trabalho">
+              <Campo rotulo="Nome do trabalho" obrigatorio dica="Como você chama este trabalho. Ex.: Edifício Sousa."><input className={CAMPO} value={objeto} onChange={e => setObjeto(e.target.value)} /></Campo>
+              <Campo rotulo="Endereço do imóvel"><input className={CAMPO} value={endereco} onChange={e => setEndereco(e.target.value)} placeholder="Rua, número, bairro, cidade" /></Campo>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <Campo rotulo="Valor do trabalho"><input className={CAMPO} inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)} placeholder="0,00" /></Campo>
+                <Campo rotulo="Prazo de entrega"><input className={CAMPO} type="date" value={prazo} onChange={e => setPrazo(e.target.value)} /></Campo>
               </div>
               {valorNum > 0 && (
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <Label className="text-[11.5px]">Parcelas</Label>
-                    <select value={nParcelas} onChange={e => setNParcelas(Number(e.target.value))} className="w-full h-10 rounded-md border border-input bg-background px-3 text-[13px]">
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <Campo rotulo="Parcelas">
+                    <select value={nParcelas} onChange={e => setNParcelas(Number(e.target.value))} className={CAMPO}>
                       {Array.from({ length: 12 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n === 1 ? 'À vista' : `${n}x de ${fmt(dividirParcelas(valorNum, n, primeira)[0].valor)}`}</option>)}
                     </select>
-                  </div>
-                  <div><Label className="text-[11.5px]">{nParcelas === 1 ? 'Vencimento' : '1ª parcela'}</Label><Input type="date" value={primeira} onChange={e => setPrimeira(e.target.value || hojeIso())} /></div>
+                  </Campo>
+                  <Campo rotulo={nParcelas === 1 ? 'Vencimento' : '1ª parcela'}><input className={CAMPO} type="date" value={primeira} onChange={e => setPrimeira(e.target.value || hojeIso())} /></Campo>
                 </div>
               )}
-            </div>
-          )}
+            </BlocoPainel>
+          </>
+        )}
 
-          {passo === 2 && (
-            <div className="flex flex-col gap-3 text-[12.5px]">
-              <Linha rotulo="Cliente" valor={`${nomeCliente}${novoCliente ? ' (novo)' : ''}`} />
-              <Linha rotulo="Serviço" valor={objeto.trim() === tipo ? tipo : `${tipo} — ${objeto.trim()}`} />
-              {endereco.trim() && <Linha rotulo="Endereço" valor={endereco.trim()} />}
-              {prazo && <Linha rotulo="Prazo" valor={new Date(prazo + 'T12:00:00').toLocaleDateString('pt-BR')} />}
-              <Linha rotulo="A receber" valor={parcelas.length === 0 ? 'Sem valor (você lança depois)' : parcelas.length === 1 ? `${fmt(valorNum)} em ${new Date(primeira + 'T12:00:00').toLocaleDateString('pt-BR')}` : `${parcelas.length}x — total ${fmt(valorNum)}`} />
-              {parcelas.length > 1 && (
-                <ul className="ml-[92px] -mt-1.5 text-[11.5px] text-mute-2 font-mono-hbs">
-                  {parcelas.map((p, i) => <li key={i}>{i + 1}ª · {new Date(p.data + 'T12:00:00').toLocaleDateString('pt-BR')} · {fmt(p.valor)}</li>)}
-                </ul>
-              )}
-              <div className="rounded-lg bg-surface-2/70 px-3 py-2.5 mt-1">
-                <div className="text-[11.5px] font-medium flex items-center gap-1.5"><FileText className="w-3.5 h-3.5" /> Documentos que este serviço pede</div>
-                <div className="text-[11.5px] text-mute-2 mt-1">{documentos.length > 0 ? documentos.join(' · ') : 'Nenhum padrão — você monta a lista dentro do trabalho.'}</div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="px-6 py-3.5 border-t border-border flex items-center justify-between gap-3">
-          {passo > 0
-            ? <button onClick={() => setPasso(p => p - 1)} className="text-[12.5px] text-mute-2 hover:text-foreground flex items-center gap-1"><ChevronLeft className="w-3.5 h-3.5" /> Voltar</button>
-            : <span />}
-          {passo < 2 ? (
-            <button disabled={!podeSeguir} onClick={() => setPasso(p => p + 1)} className="h-9 px-4 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-semibold disabled:opacity-40 hover:bg-primary-hover">Continuar</button>
-          ) : (
-            <button onClick={criar} className="h-9 px-4 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-semibold hover:bg-primary-hover">Criar serviço</button>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+        {passo === 2 && (
+          <>
+            <BlocoPainel titulo="Confira antes de criar">
+              <dl className="-mx-5 -mb-5">
+                <Linha rotulo="Cliente" valor={`${nomeCliente}${novoCliente ? ' (novo)' : ''}`} />
+                <Linha rotulo="Trabalho" valor={objeto.trim() === tipo ? tipo : `${tipo} · ${objeto.trim()}`} />
+                {endereco.trim() && <Linha rotulo="Imóvel" valor={endereco.trim()} />}
+                {prazo && <Linha rotulo="Prazo final" valor={dataBR(prazo)} />}
+                <Linha rotulo="A receber" valor={parcelas.length === 0 ? 'Sem valor (você lança depois)' : parcelas.length === 1 ? `${fmt(valorNum)} em ${dataBR(primeira)}` : `${parcelas.length}x · total ${fmt(valorNum)}`} />
+                {parcelas.length > 1 && parcelas.map((p, i) => <Linha key={i} rotulo={`${i + 1} de ${parcelas.length}`} valor={`${dataBR(p.data)} · ${fmt(p.valor)}`} sutil />)}
+              </dl>
+            </BlocoPainel>
+            <BlocoPainel titulo="O que já fica pronto">
+              <div className="flex gap-2.5 text-[14px]"><FileText className="w-[18px] h-[18px] text-muted-foreground flex-none mt-0.5" /><span><strong className="font-semibold">Documentos:</strong> {documentos.length > 0 ? documentos.join(' · ') : 'nenhum padrão; você monta a lista dentro do trabalho.'}</span></div>
+              <div className="flex gap-2.5 text-[14px]"><Check className="w-[18px] h-[18px] text-muted-foreground flex-none mt-0.5" /><span><strong className="font-semibold">Etapas:</strong> {etapas.join(' → ')}</span></div>
+            </BlocoPainel>
+          </>
+        )}
+      </div>
+    </SideDrawer>
   );
 }
 
-function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
+function Linha({ rotulo, valor, sutil }: { rotulo: string; valor: string; sutil?: boolean }) {
   return (
-    <div className="flex gap-3">
-      <span className="w-[80px] flex-none text-mute-2">{rotulo}</span>
-      <span className="font-medium min-w-0">{valor}</span>
+    <div className="flex justify-between gap-4 px-5 py-3 border-t border-divider text-[14px]">
+      <dt className="text-muted-foreground flex-none">{rotulo}</dt>
+      <dd className={cn('text-right min-w-0', sutil ? 'text-muted-foreground font-mono-hbs' : 'font-semibold text-foreground')}>{valor}</dd>
     </div>
   );
 }

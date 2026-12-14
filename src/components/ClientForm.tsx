@@ -1,10 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, Check, Users, UserPlus, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
 import { Client, ClientTipo, EstadoCivil, RegimeBens, Participante } from '@/lib/types';
 import { addClient, updateClient, getParticipantes, addParticipante, removeParticipante, getPessoa } from '@/lib/storage';
 import { ParticipantesEditor, type ParticipanteDraft } from '@/components/crm/ParticipantesEditor';
@@ -13,7 +10,8 @@ import { toast } from 'sonner';
 
 // "Participantes e relacionamentos" é a 5ª etapa (acrescentada na Fase 1 do CRM — participantes
 // reutilizáveis) — fica no fim, opcional, sem reordenar as 4 etapas que já existiam.
-const PASSOS = ['Identidade', 'Contato e endereço', 'Qualificação', 'Documentos', 'Proprietários e participantes'] as const;
+// HBS v2: no máximo 3 passos (especificação, seção 1). Os mesmos campos de antes, reagrupados.
+const PASSOS = ['Identificação', 'Endereço e qualificação', 'Participantes'] as const;
 
 const TIPOS: ClientTipo[] = ['Pessoa física', 'Pessoa jurídica', 'Condomínio'];
 const ESTADOS_CIVIS: EstadoCivil[] = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)', 'Viúvo(a)', 'União Estável'];
@@ -233,195 +231,128 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
   const ultimoPasso = step === PASSOS.length - 1;
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl">
-        <DialogHeader>
-          <div className="flex items-center gap-3 rounded-2xl bg-accent-soft border border-accent/20 p-4">
-            <span className="w-11 h-11 rounded-xl bg-accent text-accent-foreground grid place-items-center"><Users className="w-5 h-5" /></span>
-            <div><DialogTitle className="text-lg font-semibold">{editItem ? 'Editar cadastro' : 'Cadastrar cliente'}</DialogTitle><p className="text-[12px] text-muted-foreground mt-0.5">Organize uma pessoa, empresa ou grupo de proprietários em um único cadastro.</p></div>
-          </div>
-        </DialogHeader>
-
-        {/* Indicador de etapas — clicável só pra trás (ou pra frente, se o passo 1 já tem nome),
-            pra não travar quem já sabe o que quer preencher. */}
-        <div className="flex items-center gap-1.5 pt-1">
-          {PASSOS.map((label, i) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => (i <= step || nome.trim()) && setStep(i)}
-              className="flex-1 flex flex-col items-center gap-1 group"
-            >
-              <span className={cn(
-                'w-6 h-6 rounded-full grid place-items-center text-[11px] font-semibold transition-colors',
-                i === step ? 'bg-primary text-primary-foreground' : i < step ? 'bg-success text-success-foreground' : 'bg-surface-2 text-mute-2 group-hover:bg-surface-3'
-              )}>
-                {i < step ? <Check className="w-3 h-3" /> : i + 1}
-              </span>
-              <span className={cn('text-[9.5px] text-center leading-tight', i === step ? 'text-foreground font-medium' : 'text-mute-3')}>{label}</span>
-            </button>
-          ))}
+    <SideDrawer
+      open={open}
+      onClose={onClose}
+      rotulo="Clientes"
+      titulo={editItem ? 'Editar cliente' : 'Novo cliente'}
+      descricao="Pessoa, empresa ou condomínio. Só o nome é obrigatório; o resto pode ser preenchido aos poucos."
+      passos={PASSOS}
+      passoAtual={step}
+      onPasso={setStep}
+      rodape={<>
+        <div className="flex gap-2">
+          {step > 0 ? <Botao onClick={() => setStep(s => s - 1)}>Voltar</Botao> : <Botao onClick={onClose}>Cancelar</Botao>}
+          {!ultimoPasso && nome.trim() && <Botao onClick={handleSave}>Salvar agora</Botao>}
         </div>
-        <div className="h-1 bg-surface-2 rounded-full overflow-hidden"><div className="h-full bg-accent transition-all" style={{ width: `${((step + 1) / PASSOS.length) * 100}%` }} /></div>
-
-        <div className="space-y-4 pt-1 min-h-[280px]">
-          {step === 0 && (
-            <>
-              <div className="flex items-center gap-2 text-[12px] text-mute-2 bg-surface-2 rounded-xl p-3"><Sparkles className="w-4 h-4 text-accent" /> Comece pelo nome. O restante pode ser preenchido aos poucos.</div>
-              <div className="space-y-1.5">
-                <Label className="text-xs">Nome / Empresa *</Label>
-                <Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex: João Silva ou Construtora B" autoFocus />
+        {ultimoPasso
+          ? <Botao variante="primario" onClick={handleSave}>{editItem ? 'Salvar alterações' : 'Cadastrar cliente'}</Botao>
+          : <Botao variante="primario" onClick={proximoPasso}>Continuar</Botao>}
+      </>}
+    >
+      <div className="max-w-[640px] flex flex-col gap-5">
+        {step === 0 && (
+          <>
+            <BlocoPainel titulo="Quem é o cliente">
+              <Campo rotulo="Nome ou empresa" obrigatorio>
+                <input className={CAMPO} value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex.: João Silva ou Construtora B" autoFocus />
+              </Campo>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <Campo rotulo="Tipo">
+                  <select className={CAMPO} value={tipo} onChange={e => handleTipoChange(e.target.value as ClientTipo)}>
+                    {TIPOS.map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </Campo>
+                <Campo rotulo={tipo === 'Pessoa física' ? 'CPF' : 'CNPJ'}>
+                  <input className={CAMPO} inputMode="numeric" value={documento} onChange={e => setDocumento(formatDocumento(e.target.value, tipo))} placeholder={tipo === 'Pessoa física' ? '000.000.000-00' : '00.000.000/0001-00'} />
+                </Campo>
               </div>
+            </BlocoPainel>
+            <BlocoPainel titulo="Contato" descricao="O WhatsApp é usado nos lembretes de pagamento e de documentos.">
+              <div className="grid grid-cols-[90px_1fr] gap-3">
+                <Campo rotulo="DDD"><input className={CAMPO} inputMode="numeric" value={ddd} onChange={e => setDdd(e.target.value)} placeholder="73" maxLength={2} /></Campo>
+                <Campo rotulo="Celular / WhatsApp"><input className={CAMPO} inputMode="tel" value={numero} onChange={e => setNumero(e.target.value)} placeholder="999999999" maxLength={10} /></Campo>
+              </div>
+            </BlocoPainel>
+          </>
+        )}
+
+        {step === 1 && (
+          <>
+            <BlocoPainel titulo="Endereço" descricao="Digite o CEP para preencher rua, bairro e cidade.">
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Tipo</Label>
-                  <Select value={tipo} onValueChange={v => handleTipoChange(v as ClientTipo)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {TIPOS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs">{tipo === 'Pessoa física' ? 'CPF' : 'CNPJ'}</Label>
-                  <Input value={documento} onChange={e => setDocumento(formatDocumento(e.target.value, tipo))} placeholder={tipo === 'Pessoa física' ? '000.000.000-00' : '00.000.000/0001-00'} />
-                </div>
+                <Campo rotulo="CEP">
+                  <div className="relative">
+                    <input className={cn(CAMPO, 'pr-9')} inputMode="numeric" value={cep} onChange={e => setCep(formatCep(e.target.value))} onBlur={buscarCep} placeholder="00000-000" />
+                    {cepLoading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2" />}
+                  </div>
+                </Campo>
+                <Campo rotulo="Número"><input className={CAMPO} value={numEnd} onChange={e => setNumEnd(e.target.value)} /></Campo>
               </div>
-            </>
-          )}
-
-          {step === 1 && (
-            <>
-              <div className="grid grid-cols-4 gap-3">
-                <div className="col-span-1 space-y-1.5">
-                  <Label className="text-xs">DDD</Label>
-                  <Input value={ddd} onChange={e => setDdd(e.target.value)} placeholder="73" maxLength={2} />
-                </div>
-                <div className="col-span-3 space-y-1.5">
-                  <Label className="text-xs">Celular / WhatsApp</Label>
-                  <Input value={numero} onChange={e => setNumero(e.target.value)} placeholder="999999999" maxLength={10} />
-                </div>
+              <Campo rotulo="Rua / Avenida"><input className={CAMPO} value={rua} onChange={e => setRua(e.target.value)} /></Campo>
+              <div className="grid sm:grid-cols-[1fr_1fr_120px] gap-3">
+                <Campo rotulo="Bairro"><input className={CAMPO} value={bairro} onChange={e => setBairro(e.target.value)} /></Campo>
+                <Campo rotulo="Cidade"><input className={CAMPO} value={cidade} onChange={e => setCidade(e.target.value)} /></Campo>
+                <Campo rotulo="UF">
+                  <select className={CAMPO} value={estado} onChange={e => setEstado(e.target.value)}>
+                    <option value="">UF</option>
+                    {ESTADOS_BR.map(([uf, n]) => <option key={uf} value={uf} title={n}>{uf}</option>)}
+                  </select>
+                </Campo>
               </div>
-
-              <div className="space-y-2 border border-3 p-3 rounded-lg bg-surface-2">
-                <Label className="text-[11px] font-bold uppercase tracking-wider text-mute-2">Endereço (opcional)</Label>
-                <div className="grid grid-cols-4 gap-2 items-start">
-                  <div className="col-span-2 relative">
-                    <Input
-                      value={cep}
-                      onChange={e => setCep(formatCep(e.target.value))}
-                      onBlur={buscarCep}
-                      placeholder="CEP"
-                      className="text-xs h-8 pr-7"
-                    />
-                    {cepLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-mute-2 absolute right-2 top-1/2 -translate-y-1/2" />}
-                  </div>
-                  <div className="col-span-2">
-                    <Input value={numEnd} onChange={e => setNumEnd(e.target.value)} placeholder="Número" className="text-xs h-8" />
-                  </div>
-                </div>
-                <Input value={rua} onChange={e => setRua(e.target.value)} placeholder="Rua / Avenida" className="text-xs h-8" />
-                <div className="grid grid-cols-4 gap-2">
-                  <div className="col-span-2">
-                    <Input value={bairro} onChange={e => setBairro(e.target.value)} placeholder="Bairro" className="text-xs h-8" />
-                  </div>
-                  <div className="col-span-1">
-                    <Input value={cidade} onChange={e => setCidade(e.target.value)} placeholder="Cidade" className="text-xs h-8" />
-                  </div>
-                  <div className="col-span-1">
-                    <Select value={estado} onValueChange={setEstado}>
-                      <SelectTrigger className="text-xs h-8"><SelectValue placeholder="UF" /></SelectTrigger>
-                      <SelectContent>{ESTADOS_BR.map(([uf, nome]) => <SelectItem key={uf} value={uf}>{uf} — {nome}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                </div>
+            </BlocoPainel>
+            <BlocoPainel titulo="Qualificação" descricao="Entra pronta nos documentos técnicos e jurídicos. Tudo opcional.">
+              <div className="grid sm:grid-cols-2 gap-3">
+                <Campo rotulo="Nacionalidade"><input className={CAMPO} value={nacionalidade} onChange={e => setNacionalidade(e.target.value)} /></Campo>
+                <Campo rotulo="Profissão"><input className={CAMPO} value={profissao} onChange={e => setProfissao(e.target.value)} /></Campo>
+                <Campo rotulo="RG"><input className={CAMPO} value={rg} onChange={e => setRg(e.target.value)} /></Campo>
+                <Campo rotulo="Estado civil">
+                  <select className={CAMPO} value={estadoCivil} onChange={e => setEstadoCivil(e.target.value as EstadoCivil)}>
+                    <option value="">Não informado</option>
+                    {ESTADOS_CIVIS.map(x => <option key={x} value={x}>{x}</option>)}
+                  </select>
+                </Campo>
               </div>
-            </>
-          )}
-
-          {step === 2 && (
-            <>
-              <p className="text-[11px] text-mute-2 -mt-1">Dados usados em documentos e instrumentos jurídicos — preenchidos aqui, já entram prontos na hora de gerar documentos técnicos. Tudo opcional.</p>
-              <div className="grid grid-cols-2 gap-2">
-                <Input value={nacionalidade} onChange={e => setNacionalidade(e.target.value)} placeholder="Nacionalidade" className="text-xs h-8" />
-                <Input value={profissao} onChange={e => setProfissao(e.target.value)} placeholder="Profissão" className="text-xs h-8" />
-              </div>
-              <Select value={estadoCivil} onValueChange={v => setEstadoCivil(v as EstadoCivil)}>
-                <SelectTrigger className="text-xs h-8"><SelectValue placeholder="Estado civil" /></SelectTrigger>
-                <SelectContent>{ESTADOS_CIVIS.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}</SelectContent>
-              </Select>
-
+              <Campo rotulo="Filiação"><input className={CAMPO} value={filiacao} onChange={e => setFiliacao(e.target.value)} placeholder="Ex.: filho de Fulano e Sicrana" /></Campo>
               {precisaConjuge && (
-                <div className="space-y-2 border border-3 bg-surface-2 rounded-lg p-3">
-                  <Label className="text-[10.5px] font-semibold uppercase tracking-wider text-mute-2">Cônjuge</Label>
-                  <Select value={regimeBens} onValueChange={v => setRegimeBens(v as RegimeBens)}>
-                    <SelectTrigger className="text-xs h-8"><SelectValue placeholder="Regime de bens" /></SelectTrigger>
-                    <SelectContent>{REGIMES_BENS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
-                  </Select>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Input value={conjugeNome} onChange={e => setConjugeNome(e.target.value)} placeholder="Nome do cônjuge" className="text-xs h-8" />
-                    <Input value={conjugeCpf} onChange={e => setConjugeCpf(e.target.value)} placeholder="CPF do cônjuge" className="text-xs h-8" />
+                <div className="flex flex-col gap-3 border-t border-divider pt-4">
+                  <span className="text-[15px] font-semibold">Cônjuge</span>
+                  <Campo rotulo="Regime de bens">
+                    <select className={CAMPO} value={regimeBens} onChange={e => setRegimeBens(e.target.value as RegimeBens)}>
+                      <option value="">Não informado</option>
+                      {REGIMES_BENS.map(r => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                  </Campo>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <Campo rotulo="Nome do cônjuge"><input className={CAMPO} value={conjugeNome} onChange={e => setConjugeNome(e.target.value)} /></Campo>
+                    <Campo rotulo="CPF do cônjuge"><input className={CAMPO} value={conjugeCpf} onChange={e => setConjugeCpf(e.target.value)} /></Campo>
                   </div>
-                  <Input value={conjugeProfissao} onChange={e => setConjugeProfissao(e.target.value)} placeholder="Profissão do cônjuge" className="text-xs h-8" />
-                  <label className="flex items-center gap-1.5 text-[11px] text-mute-2 cursor-pointer">
-                    <input type="checkbox" checked={conjugeAssina} onChange={e => setConjugeAssina(e.target.checked)} className="w-3.5 h-3.5 accent-primary" />
+                  <Campo rotulo="Profissão do cônjuge"><input className={CAMPO} value={conjugeProfissao} onChange={e => setConjugeProfissao(e.target.value)} /></Campo>
+                  <label className="flex items-center gap-2.5 text-[14px] cursor-pointer">
+                    <input type="checkbox" checked={conjugeAssina} onChange={e => setConjugeAssina(e.target.checked)} className="w-5 h-5 accent-[#1A56A6]" />
                     Cônjuge também assina os documentos
                   </label>
                 </div>
               )}
-            </>
-          )}
+            </BlocoPainel>
+          </>
+        )}
 
-          {step === 3 && (
-            <>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">RG</Label>
-                  <Input value={rg} onChange={e => setRg(e.target.value)} placeholder="RG" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Filiação</Label>
-                  <Input value={filiacao} onChange={e => setFiliacao(e.target.value)} placeholder="Ex: filho de Fulano e Sicrana" />
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs">Observações / Descrição</Label>
-                <Input value={descricao} onChange={e => setDescricao(e.target.value)} placeholder="Ex: Obra no Bairro Y, Contrato Z" />
-              </div>
-            </>
-          )}
-
-          {step === 4 && (
-            <>
-              <div className="flex items-start gap-3 bg-accent-soft border border-accent/25 rounded-xl p-3.5"><UserPlus className="w-5 h-5 text-accent flex-none" /><div><div className="text-[12.5px] font-semibold">Mais de um proprietário ou responsável?</div><p className="text-[11.5px] text-muted-foreground mt-0.5 leading-[1.4]">Adicione cônjuge, sócio, coproprietário, representante, assinante ou responsável financeiro. Uma pessoa pode ter mais de um papel.</p></div></div>
-              <div className="flex items-center justify-between"><span className="text-[11px] uppercase tracking-[.08em] font-semibold text-mute-2">Pessoas vinculadas</span><span className="text-[11px] font-mono-hbs text-accent">{participantesDraft.length} adicionada{participantesDraft.length === 1 ? '' : 's'}</span></div>
+        {step === 2 && (
+          <>
+            <BlocoPainel titulo="Proprietários e participantes" descricao="Cônjuge, sócio, coproprietário, representante, assinante ou responsável financeiro. Uma pessoa pode ter mais de um papel.">
               <ParticipantesEditor
                 items={participantesDraft}
                 onAdd={d => setParticipantesDraft(cur => [...cur, d])}
                 onRemove={key => setParticipantesDraft(cur => cur.filter(d => d.key !== key))}
               />
-            </>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between gap-2 pt-2">
-          <button
-            type="button"
-            onClick={handleSave}
-            className="text-[11.5px] font-medium text-accent hover:underline"
-          >
-            Salvar e sair
-          </button>
-          <div className="flex gap-2">
-            {step > 0 && <Button variant="outline" onClick={() => setStep(s => s - 1)}>Voltar</Button>}
-            {ultimoPasso ? (
-              <Button onClick={handleSave}>{editItem ? 'Salvar alterações' : 'Cadastrar cliente'}</Button>
-            ) : (
-              <Button onClick={proximoPasso}>Próximo</Button>
-            )}
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+            </BlocoPainel>
+            <BlocoPainel titulo="Observações">
+              <Campo rotulo="Anotação sobre o cliente"><input className={CAMPO} value={descricao} onChange={e => setDescricao(e.target.value)} placeholder="Ex.: obra no bairro Y, indicado por Z" /></Campo>
+            </BlocoPainel>
+          </>
+        )}
+      </div>
+    </SideDrawer>
   );
 }

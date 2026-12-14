@@ -1,9 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getClients, getPartners, updateProcess, registrarEvento, addTransactions } from '@/lib/storage';
@@ -189,95 +186,76 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
   }
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader><DialogTitle>{editando ? 'Editar trabalho' : 'Novo trabalho'}</DialogTitle></DialogHeader>
-        {!editando && (
-          <p className="text-[11.5px] text-mute-2 -mt-2">
-            {clienteIdInicial
-              ? 'Cliente cadastrado. Continue criando o primeiro Trabalho dele agora, ou cancele para pular esta etapa.'
-              : 'Trabalho é o serviço técnico que a HBS presta para este cliente — a partir dele você organiza etapa, produção técnica e financeiro.'}
-          </p>
-        )}
-        <div className="space-y-3.5 py-1">
-          <div className="space-y-1.5">
-            <Label>Cliente</Label>
-            {editando ? (
-              <div className="h-9 px-3 flex items-center rounded-lg border-2 text-[13px] text-muted-foreground bg-surface-2">
-                {clients.find(c => c.id === clienteId)?.nome || '—'}
-              </div>
-            ) : (
-              <Select value={clienteId} onValueChange={setClienteId}>
-                <SelectTrigger><SelectValue placeholder="Selecione um cliente" /></SelectTrigger>
-                <SelectContent>{clients.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}</SelectContent>
-              </Select>
-            )}
-          </div>
-          <div className="space-y-1.5">
-            <Label>Tipo</Label>
-            <Select value={tipoTrabalho} onValueChange={setTipoTrabalho}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{TIPOS_TRABALHO.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label>Descrição do trabalho</Label>
-            <Input value={objeto} onChange={e => setObjeto(e.target.value)} placeholder="Ex: Regularização — Rua Ipê 320" />
-          </div>
-          <div className="space-y-1.5">
-            <Label>Endereço do imóvel (opcional)</Label>
-            <Input value={endereco} onChange={e => setEndereco(e.target.value)} placeholder="Rua, número, bairro, cidade - UF" />
-            {enderecoCliente && (
-              <label className="flex items-center gap-2 text-[11.5px] text-muted-foreground bg-surface-2 border border-3 rounded-lg px-2.5 py-2 cursor-pointer">
-                <input type="checkbox" checked={usarEnderecoCliente} onChange={e => setUsarEnderecoCliente(e.target.checked)} className="w-3.5 h-3.5 accent-primary" />
-                Usar o endereço já cadastrado do cliente ({enderecoCliente})
-              </label>
-            )}
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>Valor (opcional)</Label>
-              <Input type="number" value={valorContrato} onChange={e => setValorContrato(e.target.value)} placeholder="0,00" />
-              {!editando && valorContratoNum > 0 && (
-                <p className="text-[10.5px] text-mute-2">Já registra como a receber, vencimento {prazo ? new Date(prazo + 'T12:00:00').toLocaleDateString('pt-BR') : 'hoje'}.</p>
+    <SideDrawer
+      open={open}
+      onClose={onClose}
+      rotulo="Trabalhos"
+      titulo={editando ? 'Editar trabalho' : 'Novo trabalho'}
+      descricao={editando ? 'Mude os dados do trabalho. Cobranças e documentos continuam como estão.' : 'Trabalho é o serviço técnico que a HBS presta para este cliente.'}
+      largura={720}
+      rodape={<>
+        <Botao onClick={onClose}>Cancelar</Botao>
+        <Botao variante="primario" onClick={handleSave}>{editando ? 'Salvar alterações' : 'Criar trabalho'}</Botao>
+      </>}
+    >
+      <div className="max-w-[640px] flex flex-col gap-5">
+        <BlocoPainel titulo="Trabalho">
+          <Campo rotulo="Cliente" obrigatorio>
+            {editando
+              ? <input className={CAMPO} disabled value={clients.find(c => c.id === clienteId)?.nome || '—'} />
+              : (
+                <select className={CAMPO} value={clienteId} onChange={e => setClienteId(e.target.value)}>
+                  <option value="">Selecione um cliente</option>
+                  {[...clients].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                </select>
               )}
-            </div>
-            <div className="space-y-1.5">
-              <Label>Prazo (opcional)</Label>
-              <Input type="date" value={prazo} onChange={e => setPrazo(e.target.value)} />
-            </div>
-          </div>
-
-          {!editando && partners.length > 0 && (
-            <div className="space-y-1.5 pt-1 border-t border-3">
-              <div className="flex items-center justify-between">
-                <Label>Repasse a parceiro (opcional)</Label>
-                <button type="button" onClick={addRepasseRow} className="text-[11px] text-accent font-medium flex items-center gap-1"><Plus className="w-3 h-3" /> Repasse</button>
-              </div>
-              {repasses.map((r, i) => (
-                <div key={i} className="flex gap-2 items-center">
-                  <Select value={r.partnerId} onValueChange={v => updateRepasseRow(i, { partnerId: v })}>
-                    <SelectTrigger className="h-8 text-xs flex-1"><SelectValue placeholder="Parceiro" /></SelectTrigger>
-                    <SelectContent>{partners.map(p => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}</SelectContent>
-                  </Select>
-                  <Input type="number" value={r.valor} onChange={e => updateRepasseRow(i, { valor: e.target.value })} placeholder="Valor" className="w-24 h-8 text-xs" />
-                  <button type="button" onClick={() => removeRepasseRow(i)} className="text-destructive p-1 flex-none"><Trash2 className="w-3.5 h-3.5" /></button>
-                </div>
-              ))}
-              {(valorContratoNum > 0 || totalRepasses > 0) && (
-                <div className="flex items-center justify-between text-[11.5px] pt-1">
-                  <span className="text-muted-foreground">Lucro líquido previsto</span>
-                  <span className={cn('font-mono-hbs font-medium', lucroPrevisto < 0 ? 'text-destructive' : 'text-success')}>{fmt(lucroPrevisto)}</span>
-                </div>
-              )}
-            </div>
+          </Campo>
+          <Campo rotulo="Tipo de serviço">
+            <select className={CAMPO} value={tipoTrabalho} onChange={e => setTipoTrabalho(e.target.value)}>
+              {TIPOS_TRABALHO.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </Campo>
+          <Campo rotulo="Nome do trabalho" obrigatorio>
+            <input className={CAMPO} value={objeto} onChange={e => setObjeto(e.target.value)} placeholder="Ex.: Regularização da Rua Ipê 320" />
+          </Campo>
+          <Campo rotulo="Endereço do imóvel">
+            <input className={CAMPO} value={endereco} onChange={e => setEndereco(e.target.value)} placeholder="Rua, número, bairro, cidade - UF" />
+          </Campo>
+          {enderecoCliente && (
+            <label className="flex items-center gap-2.5 text-[14px] text-muted-foreground cursor-pointer -mt-1">
+              <input type="checkbox" checked={usarEnderecoCliente} onChange={e => setUsarEnderecoCliente(e.target.checked)} className="w-5 h-5 accent-[#1A56A6]" />
+              Usar o endereço do cliente ({enderecoCliente})
+            </label>
           )}
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleSave}>{editando ? 'Salvar' : 'Criar trabalho'}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Campo rotulo="Valor contratado" dica={!editando && valorContratoNum > 0 ? `Já vira cobrança com vencimento ${prazo ? new Date(prazo + 'T12:00:00').toLocaleDateString('pt-BR') : 'hoje'}.` : undefined}>
+              <input className={cn(CAMPO, 'font-mono-hbs')} type="number" value={valorContrato} onChange={e => setValorContrato(e.target.value)} placeholder="0,00" />
+            </Campo>
+            <Campo rotulo="Prazo final"><input className={CAMPO} type="date" value={prazo} onChange={e => setPrazo(e.target.value)} /></Campo>
+          </div>
+        </BlocoPainel>
+
+        {!editando && partners.length > 0 && (
+          <BlocoPainel titulo="Repasse a parceiro" descricao="Opcional. Fica como conta a pagar ligada a este trabalho.">
+            {repasses.map((r, i) => (
+              <div key={i} className="flex gap-2 items-center">
+                <select className={cn(CAMPO, 'flex-1')} value={r.partnerId} onChange={e => updateRepasseRow(i, { partnerId: e.target.value })} aria-label="Parceiro">
+                  <option value="">Parceiro</option>
+                  {partners.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
+                </select>
+                <input className={cn(CAMPO, 'w-[130px] font-mono-hbs')} type="number" value={r.valor} onChange={e => updateRepasseRow(i, { valor: e.target.value })} placeholder="Valor" aria-label="Valor do repasse" />
+                <button type="button" onClick={() => removeRepasseRow(i)} aria-label="Remover repasse" className="w-10 h-10 grid place-items-center rounded-[9px] text-muted-foreground hover:bg-tone-red-bg hover:text-tone-red-fg flex-none"><Trash2 className="w-4 h-4" /></button>
+              </div>
+            ))}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Botao pequeno onClick={addRepasseRow}><Plus className="w-4 h-4" /> Repasse</Botao>
+              {(valorContratoNum > 0 || totalRepasses > 0) && (
+                <span className="text-[14px] text-muted-foreground">Lucro líquido previsto <strong className={cn('font-mono-hbs', lucroPrevisto < 0 ? 'text-tone-red-fg' : 'text-tone-green-fg')}>{fmt(lucroPrevisto)}</strong></span>
+              )}
+            </div>
+          </BlocoPainel>
+        )}
+      </div>
+    </SideDrawer>
   );
 }

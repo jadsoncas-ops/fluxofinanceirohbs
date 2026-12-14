@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Trash2, Plus, ArrowDownCircle, CalendarDays, UserRound, BriefcaseBusiness } from 'lucide-react';
+import { Trash2, Plus } from 'lucide-react';
+import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { CATEGORIAS_ENTRADA, Process } from '@/lib/types';
 import { getClients, getProcesses, addTransaction, registrarEvento } from '@/lib/storage';
@@ -107,7 +105,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
 
   function handleCreate() {
     if (!clienteId) { toast.error('Selecione o cliente.'); return; }
-    if (!descricaoBase.trim()) { toast.error('Descreva o recebimento.'); return; }
+    if (!descricaoBase.trim()) { toast.error('Descreva a cobrança.'); return; }
     const parcelasValidas = parcelas.filter(p => p.valor > 0);
     if (parcelasValidas.length === 0) { toast.error('Defina ao menos uma parcela com valor.'); return; }
 
@@ -138,141 +136,113 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
       trabalhoId: trabalhoId || undefined,
     });
 
-    toast.success(isParcelado ? 'Recebimento parcelado registrado.' : 'Recebimento registrado.');
+    toast.success(isParcelado ? `${parcelasValidas.length} cobranças criadas.` : 'Cobrança criada.');
     onCreated();
     reset();
     onClose();
   }
 
+  const valorNum = parseFloat(valorTotal.replace(',', '.')) || 0;
+  const segmento = (ativo: boolean) => cn('flex-1 min-h-9 px-3 rounded-[8px] text-[14px] transition-colors', ativo ? 'bg-card text-foreground font-semibold shadow-sm' : 'text-muted-foreground font-medium hover:text-foreground');
+
   return (
-    <Dialog open={open} onOpenChange={v => !v && (reset(), onClose())}>
-      <DialogContent className="sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl">
-        <DialogHeader>
-          <div className="flex items-center gap-3 rounded-2xl bg-success-soft border border-success/25 p-4">
-            <span className="w-11 h-11 rounded-xl bg-success grid place-items-center text-white"><ArrowDownCircle className="w-6 h-6" /></span>
-            <div><DialogTitle className="text-lg font-semibold">Registrar entrada</DialogTitle><p className="text-[12px] text-muted-foreground mt-0.5">Informe o valor e diga de onde veio. O restante fica organizado automaticamente.</p></div>
+    <SideDrawer
+      open={open}
+      onClose={() => { reset(); onClose(); }}
+      rotulo="Financeiro"
+      titulo="Nova cobrança"
+      descricao="Valor, vencimento e de quem cobrar. Cada parcela vira uma cobrança com data própria."
+      largura={720}
+      rodape={<>
+        <Botao onClick={() => { reset(); onClose(); }}>Cancelar</Botao>
+        <Botao variante="primario" onClick={handleCreate}>{modo === 'parcelado' && parcelas.length > 1 ? `Criar ${parcelas.length} cobranças` : 'Criar cobrança'}</Botao>
+      </>}
+    >
+      <div className="max-w-[640px] flex flex-col gap-5">
+        <BlocoPainel titulo="De quem cobrar">
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Campo rotulo="Cliente" obrigatorio>
+              {trabalhoFixo
+                ? <input className={CAMPO} disabled value={clients.find(c => c.id === clienteId)?.nome || '—'} />
+                : (
+                  <select className={CAMPO} value={clienteId} onChange={e => { setClienteId(e.target.value); setTrabalhoId(''); }}>
+                    <option value="">Selecione</option>
+                    {[...clients].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                  </select>
+                )}
+            </Campo>
+            <Campo rotulo="Trabalho" dica={!trabalhoFixo && clienteId && trabalhosDoCliente.length === 0 ? 'Este cliente não tem trabalho ativo.' : undefined}>
+              {trabalhoFixo
+                ? <input className={CAMPO} disabled value={trabalhoFixo.objeto} />
+                : (
+                  <select className={CAMPO} value={trabalhoId} onChange={e => setTrabalhoId(e.target.value)} disabled={!clienteId || trabalhosDoCliente.length === 0}>
+                    <option value="">Sem trabalho</option>
+                    {trabalhosDoCliente.map(p => <option key={p.id} value={p.id}>{p.tipoTrabalho ? `${p.tipoTrabalho} · ${p.objeto}` : p.objeto}</option>)}
+                  </select>
+                )}
+            </Campo>
           </div>
-        </DialogHeader>
+          <Campo rotulo="Descrição" obrigatorio>
+            <input className={CAMPO} value={descricaoBase} onChange={e => setDescricaoBase(e.target.value)} placeholder="Ex.: Regularização da casa da Rua A" />
+          </Campo>
+        </BlocoPainel>
 
-        <div className="space-y-5 py-1">
-          <div className="rounded-2xl bg-surface-2 border border-border p-4">
-            <Label className="text-[11px] uppercase tracking-[.08em] text-mute-2">Quanto entrou?</Label>
-            <div className="flex items-center gap-2 mt-1"><span className="text-xl font-semibold text-success">R$</span><Input type="number" value={valorTotal} onChange={e => { setValorTotal(e.target.value); if (modo === 'unico') updateParcela(0, { valor: parseFloat(e.target.value.replace(',', '.')) || 0 }); }} placeholder="0,00" className="h-14 border-0 bg-transparent p-0 text-[32px] font-semibold focus-visible:ring-0" autoFocus /></div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <button onClick={() => resetParaModo('unico')} className={`rounded-xl border-2 p-3 text-left ${modo === 'unico' ? 'border-success bg-success-soft' : 'border-border'}`}><CalendarDays className="w-4 h-4 text-success mb-1.5" /><div className="text-[12.5px] font-semibold">Pagamento único</div><div className="text-[11px] text-muted-foreground">Recebido de uma vez</div></button>
-            <button onClick={() => resetParaModo('parcelado')} className={`rounded-xl border-2 p-3 text-left ${modo === 'parcelado' ? 'border-success bg-success-soft' : 'border-border'}`}><CalendarDays className="w-4 h-4 text-success mb-1.5" /><div className="text-[12.5px] font-semibold">Parcelado</div><div className="text-[11px] text-muted-foreground">Organizar vencimentos</div></button>
-          </div>
-
-          <div className="text-[11px] uppercase tracking-[.08em] font-semibold text-mute-2">De onde veio?</div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label className="flex items-center gap-1.5"><UserRound className="w-3.5 h-3.5 text-mute-2" /> Cliente</Label>
-              {trabalhoFixo ? (
-                <div className="h-10 px-3 rounded-lg border-2 bg-surface-2 text-[13px] flex items-center text-muted-foreground">{clients.find(c => c.id === clienteId)?.nome || '—'}</div>
-              ) : (
-                <Select value={clienteId} onValueChange={v => { setClienteId(v); setTrabalhoId(''); }}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                  <SelectContent>{clients.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}</SelectContent>
-                </Select>
-              )}
-            </div>
-            <div className="space-y-1.5">
-              <Label className="flex items-center gap-1.5"><BriefcaseBusiness className="w-3.5 h-3.5 text-mute-2" /> Trabalho</Label>
-              {trabalhoFixo ? (
-                <div className="h-10 px-3 rounded-lg border-2 bg-surface-2 text-[13px] flex items-center text-muted-foreground truncate">{trabalhoFixo.objeto}</div>
-              ) : (
-                <Select value={trabalhoId} onValueChange={setTrabalhoId} disabled={!clienteId || trabalhosDoCliente.length === 0}>
-                  <SelectTrigger><SelectValue placeholder={trabalhosDoCliente.length === 0 ? 'Nenhum trabalho' : 'Selecione (opcional)'} /></SelectTrigger>
-                  <SelectContent>{trabalhosDoCliente.map(p => <SelectItem key={p.id} value={p.id}>{p.objeto}</SelectItem>)}</SelectContent>
-                </Select>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>Descrição</Label>
-            <Input value={descricaoBase} onChange={e => setDescricaoBase(e.target.value)} placeholder="Ex: Projeto Residencial Duplex — Regularização" />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>Categoria</Label>
-              <Select value={categoria} onValueChange={setCategoria}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{CATEGORIAS_ENTRADA.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>Primeiro vencimento</Label>
-              <Input type="date" value={parcelas[0]?.data || todayPlus(0)} onChange={e => updateParcela(0, { data: e.target.value })} />
-            </div>
-          </div>
-
-          <div>
-            <Label className="mb-1.5 block">Pagamento</Label>
-            <div className="text-[12px] text-mute-2">{modo === 'unico' ? 'O recebimento será lançado para a data informada.' : 'Cada parcela terá sua própria data e aparecerá no fluxo financeiro.'}</div>
-          </div>
-
-          {modo === 'parcelado' && (
-            <div className="space-y-1.5">
-              <Label>Quantidade de parcelas</Label>
-              <div className="flex gap-2">
-                {[2, 3, 4, 6, 12].map(n => (
-                  <button key={n} onClick={() => definirQuantidade(n)} className="h-8 px-3 rounded-lg border-2 text-[12px] font-medium hover:border-hover transition-colors">{n}x</button>
-                ))}
-                <Input type="number" min={2} placeholder="outro" className="h-8 w-20 text-xs" onChange={e => { const n = parseInt(e.target.value); if (n > 1) definirQuantidade(n); }} />
+        <BlocoPainel titulo="Valor e vencimento">
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Campo rotulo="Valor total" obrigatorio>
+              <input className={cn(CAMPO, 'font-mono-hbs')} inputMode="decimal" value={valorTotal} onChange={e => { setValorTotal(e.target.value); if (modo === 'unico') updateParcela(0, { valor: parseFloat(e.target.value.replace(',', '.')) || 0 }); }} placeholder="0,00" autoFocus />
+            </Campo>
+            <Campo rotulo="Forma">
+              <div className="flex gap-1 p-1 rounded-[10px] bg-[#E9EEF5]" role="radiogroup">
+                <button type="button" role="radio" aria-checked={modo === 'unico'} onClick={() => resetParaModo('unico')} className={segmento(modo === 'unico')}>À vista</button>
+                <button type="button" role="radio" aria-checked={modo === 'parcelado'} onClick={() => resetParaModo('parcelado')} className={segmento(modo === 'parcelado')}>Parcelado</button>
               </div>
-            </div>
-          )}
-
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <Label>Parcelas</Label>
-              {modo === 'parcelado' && (
-                <div className="flex gap-2">
-                  {parcelas.length > 1 && <button onClick={dividirIgualmente} className="text-[11px] text-accent font-medium">Dividir igualmente</button>}
-                  <button onClick={addParcela} className="text-[11px] text-accent font-medium flex items-center gap-1"><Plus className="w-3 h-3" /> Parcela</button>
-                </div>
-              )}
-            </div>
-            <div className="space-y-2">
-              {parcelas.map((p, i) => {
-                const totalRef = parseFloat(valorTotal.replace(',', '.')) || 0;
-                return (
-                  <div key={i} className="flex gap-2 items-center">
-                    {modo === 'parcelado' && <Input value={p.descricao} onChange={e => updateParcela(i, { descricao: e.target.value })} placeholder="Descrição" className="flex-1 h-8 text-xs" />}
-                    {modo === 'parcelado' && (
-                      <div className="relative w-16 flex-none">
-                        <Input
-                          type="number"
-                          value={totalRef > 0 ? Math.round((p.valor / totalRef) * 1000) / 10 || '' : ''}
-                          onChange={e => { const pct = Number(e.target.value) || 0; updateParcela(i, { valor: Math.round(totalRef * (pct / 100) * 100) / 100 }); }}
-                          placeholder="%"
-                          className="h-8 text-xs pr-4"
-                        />
-                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-mute-3 pointer-events-none">%</span>
-                      </div>
-                    )}
-                    <Input type="number" value={p.valor || ''} onChange={e => updateParcela(i, { valor: Number(e.target.value) || 0 })} placeholder="Valor" className={`h-8 text-xs ${modo === 'parcelado' ? 'w-24' : 'flex-1'}`} />
-                    <Input type="date" value={p.data} onChange={e => updateParcela(i, { data: e.target.value })} className="w-36 h-8 text-xs" />
-                    {modo === 'parcelado' && parcelas.length > 1 && <button onClick={() => removeParcela(i)} className="text-destructive p-1"><Trash2 className="w-3.5 h-3.5" /></button>}
-                  </div>
-                );
-              })}
-            </div>
-            {modo === 'parcelado' && <div className="text-xs mt-2 font-mono-hbs text-muted-foreground">Total das parcelas: {fmt(totalParcelas)}</div>}
+            </Campo>
           </div>
 
-          <p className="text-[11px] text-mute-2">Cada parcela vira um lançamento próprio e aparece em "Próximos compromissos" no Início a partir de 15 dias antes do vencimento.</p>
-        </div>
+          {modo === 'unico' ? (
+            <Campo rotulo="Vencimento"><input className={CAMPO} type="date" value={parcelas[0]?.data || todayPlus(0)} onChange={e => updateParcela(0, { data: e.target.value })} /></Campo>
+          ) : (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[14px] font-semibold">Quantas parcelas</span>
+                <div className="flex flex-wrap gap-2">
+                  {[2, 3, 4, 6, 12].map(n => (
+                    <button key={n} type="button" onClick={() => definirQuantidade(n)} className={cn('min-h-9 px-3.5 rounded-full border text-[14px] font-medium', parcelas.length === n ? 'bg-navy border-navy text-white' : 'bg-card border-[#CDD5E0] hover:border-[#9AA8BC]')}>{n}x</button>
+                  ))}
+                  <input type="number" min={2} placeholder="Outra" aria-label="Outra quantidade" className={cn(CAMPO, 'w-24 min-h-9')} onChange={e => { const n = parseInt(e.target.value); if (n > 1) definirQuantidade(n); }} />
+                </div>
+              </div>
+              <ul className="-mx-5 border-t border-divider">
+                {parcelas.map((p, i) => (
+                  <li key={i} className="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-divider last:border-b-0">
+                    <span className="text-[13px] font-semibold text-muted-foreground w-14 flex-none">{i + 1} de {parcelas.length}</span>
+                    <input className={cn(CAMPO, 'flex-[1_1_160px]')} value={p.descricao} onChange={e => updateParcela(i, { descricao: e.target.value })} placeholder="Descrição" aria-label={`Descrição da parcela ${i + 1}`} />
+                    <input className={cn(CAMPO, 'w-[120px] font-mono-hbs')} type="number" value={p.valor || ''} onChange={e => updateParcela(i, { valor: Number(e.target.value) || 0 })} placeholder="Valor" aria-label={`Valor da parcela ${i + 1}`} />
+                    <input className={cn(CAMPO, 'w-[160px]')} type="date" value={p.data} onChange={e => updateParcela(i, { data: e.target.value })} aria-label={`Vencimento da parcela ${i + 1}`} />
+                    {parcelas.length > 1 && <button type="button" onClick={() => removeParcela(i)} aria-label={`Remover parcela ${i + 1}`} className="w-10 h-10 grid place-items-center rounded-[9px] text-muted-foreground hover:bg-tone-red-bg hover:text-tone-red-fg"><Trash2 className="w-4 h-4" /></button>}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className={cn('text-[14px] font-mono-hbs', valorNum > 0 && Math.abs(totalParcelas - valorNum) > 0.009 ? 'text-tone-red-fg font-semibold' : 'text-muted-foreground')}>Total das parcelas: {fmt(totalParcelas)}</span>
+                <div className="flex gap-2">
+                  {parcelas.length > 1 && <Botao pequeno onClick={dividirIgualmente}>Dividir igualmente</Botao>}
+                  <Botao pequeno onClick={addParcela}><Plus className="w-4 h-4" /> Parcela</Botao>
+                </div>
+              </div>
+            </>
+          )}
+        </BlocoPainel>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => { reset(); onClose(); }}>Cancelar</Button>
-          <Button onClick={handleCreate} className="h-11 rounded-xl bg-success hover:bg-success/90">Confirmar entrada</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <BlocoPainel titulo="Categoria">
+          <Campo rotulo="Categoria da receita">
+            <select className={CAMPO} value={categoria} onChange={e => setCategoria(e.target.value)}>
+              {CATEGORIAS_ENTRADA.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </Campo>
+        </BlocoPainel>
+      </div>
+    </SideDrawer>
   );
 }

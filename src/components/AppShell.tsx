@@ -14,7 +14,7 @@ import { computeAttentionItems } from '@/lib/attention';
 import { Transaction, Task, TransactionType } from '@/lib/types';
 import { Search, X, LogOut, Info, CalendarDays } from 'lucide-react';
 import { AgendaPainel } from '@/components/AgendaPainel';
-import { NovoServicoWizard } from '@/components/trabalhos/NovoServicoWizard';
+import { NovoServicoWizard, type InicialNovoTrabalho } from '@/components/trabalhos/NovoServicoWizard';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { signOut } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -116,6 +116,9 @@ export function AppShell() {
   const [compromissoOpen, setCompromissoOpen] = useState(false);
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [novoServicoOpen, setNovoServicoOpen] = useState(false);
+  // HBS v2: todo "Novo trabalho" abre o painel em 3 passos; o diálogo antigo fica só para editar.
+  const [novoServicoInicial, setNovoServicoInicial] = useState<InicialNovoTrabalho | undefined>(undefined);
+  const abrirNovoTrabalho = (inicial?: InicialNovoTrabalho) => { setNovoServicoInicial(inicial); setNovoServicoOpen(true); };
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -258,12 +261,12 @@ export function AppShell() {
     openNewTransaction, openEditTransaction,
     openCompleteTransaction: setCompleteItem,
     openNovoRecebimento: (seed) => { setRecebimentoSeed(seed || {}); setRecebimentoOpen(true); },
-    openNovoTrabalho: (seed) => { setNovoTrabalhoClienteId(seed?.clienteId); setNovoTrabalhoSeed({ objeto: seed?.objeto, tipoTrabalho: seed?.tipoTrabalho, prazo: seed?.prazo }); setNovoTrabalhoOpen(true); },
+    openNovoTrabalho: (seed) => abrirNovoTrabalho(seed),
     openNovoCliente: (inicial, aposCriar) => { setClientFormInicial(inicial); clienteFormAposCriarRef.current = aposCriar ?? null; setClientFormOpen(true); },
     pendingNewTask,
     consumePendingNewTask: () => setPendingNewTask(null),
     requestNewTask: (seed) => setPendingNewTask(seed || {}),
-    openNovoServico: () => setNovoServicoOpen(true),
+    openNovoServico: () => abrirNovoTrabalho(),
   };
 
   return (
@@ -276,7 +279,7 @@ export function AppShell() {
         novo={
           <div className="flex gap-2">
             <NovoDropdown
-              onNewServico={() => setNovoServicoOpen(true)}
+              onNewServico={() => abrirNovoTrabalho()}
               onNewClient={() => setClientFormOpen(true)}
               onNewProposta={() => navigate('/comercial')}
               onNewReceita={() => setRecebimentoOpen(true)}
@@ -394,7 +397,7 @@ export function AppShell() {
           }
           // Cliente novo: continua direto pro Trabalho dele em vez de largar na ficha vazia —
           // cancelar o Trabalho ainda leva pra ficha do cliente, então não é um beco sem saída.
-          if (client) { setNovoTrabalhoClienteId(client.id); setNovoTrabalhoSeed({}); setNovoTrabalhoOpen(true); }
+          if (client) abrirNovoTrabalho({ clienteId: client.id });
         }}
       />
       <NovoRecebimentoDialog
@@ -442,11 +445,12 @@ export function AppShell() {
         onNewTask={() => { setPendingNewTask({}); navigate('/tarefas'); }}
         onNewTransaction={(tipo) => { if (tipo === 'Entrada') setRecebimentoOpen(true); else openNewTransaction({ tipo }); }}
         onNewClient={() => setClientFormOpen(true)}
-        onNewServico={() => setNovoServicoOpen(true)}
+        onNewServico={() => abrirNovoTrabalho()}
       />
 
       <NovoServicoWizard
         open={novoServicoOpen}
+        inicial={novoServicoInicial}
         onClose={() => setNovoServicoOpen(false)}
         onCreated={(id) => { refresh(); navigate(`/trabalhos/${id}`); }}
       />
@@ -478,13 +482,14 @@ interface NovoDropdownProps {
 
 /** "+ Novo": o caminho completo (Novo trabalho) em destaque; embaixo, os atalhos do dia a dia. */
 function NovoDropdown({ onNewServico, onNewClient, onNewProposta, onNewReceita, onNewDespesa, onNewCompromisso, onNewTask }: NovoDropdownProps) {
+  // HBS v2: os mesmos atalhos de antes, com os nomes das telas novas.
   const items = [
-    { label: 'Receber', icon: ArrowUpCircle, onClick: onNewReceita },
-    { label: 'Pagar', icon: ArrowDownCircle, onClick: onNewDespesa },
-    { label: 'Tarefa', icon: ListPlus, onClick: onNewTask },
-    { label: 'Compromisso', icon: CalendarPlus, onClick: onNewCompromisso },
-    { label: 'Só o cliente', icon: UserPlus, onClick: onNewClient },
-    { label: 'Proposta (orçamento)', icon: Handshake, onClick: onNewProposta },
+    { label: 'Novo cliente', icon: UserPlus, onClick: onNewClient },
+    { label: 'Nova cobrança', icon: ArrowUpCircle, onClick: onNewReceita },
+    { label: 'Nova tarefa', icon: ListPlus, onClick: onNewTask },
+    { label: 'Novo compromisso', icon: CalendarPlus, onClick: onNewCompromisso },
+    { label: 'Nova proposta', icon: Handshake, onClick: onNewProposta },
+    { label: 'Conta a pagar', icon: ArrowDownCircle, onClick: onNewDespesa },
   ];
   return (
     <DropdownMenu>
@@ -493,23 +498,19 @@ function NovoDropdown({ onNewServico, onNewClient, onNewProposta, onNewReceita, 
           + Novo <ChevronDown className="w-3.5 h-3.5 opacity-80" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-[268px] p-1.5">
-        <DropdownMenuItem onClick={onNewServico} className="gap-3 py-2.5 px-2.5 rounded-lg bg-primary/[.06] focus:bg-primary/10 items-start">
-          <span className="w-[30px] h-[30px] rounded-lg bg-primary text-primary-foreground grid place-items-center flex-none">
-            <Layers className="w-4 h-4" strokeWidth={1.75} />
-          </span>
+      <DropdownMenuContent align="start" className="w-[260px] p-1.5 rounded-[12px] border-border shadow-[0_12px_32px_rgba(15,27,45,.18)]">
+        <DropdownMenuItem onClick={onNewServico} className="gap-3 min-h-12 px-3 rounded-[9px] bg-tone-blue-bg focus:bg-tone-blue-bg/80 items-center">
+          <span className="w-8 h-8 rounded-[8px] bg-blue text-white grid place-items-center flex-none"><Layers className="w-[18px] h-[18px]" strokeWidth={1.8} /></span>
           <span className="flex flex-col leading-tight">
-            <span className="text-[13px] font-semibold">Novo trabalho</span>
-            <span className="text-[11px] text-mute-2 mt-0.5">Cliente, trabalho e parcelas em 3 passos</span>
+            <span className="text-[14px] font-semibold text-foreground">Novo trabalho</span>
+            <span className="text-[12.5px] text-muted-foreground mt-0.5">Cliente, trabalho e cobranças em 3 passos</span>
           </span>
         </DropdownMenuItem>
-        <div className="text-[10px] uppercase tracking-[.1em] text-mute-3 font-semibold px-2.5 pt-2.5 pb-1">Atalhos</div>
+        <div className="h-px bg-divider my-1.5" />
         {items.map(item => (
-          <DropdownMenuItem key={item.label} onClick={item.onClick} className="gap-2.5 py-2">
-            <span className="w-[22px] h-[22px] rounded-[5px] bg-neutral-soft grid place-items-center flex-none">
-              <item.icon className="w-3.5 h-3.5 text-mute-2" strokeWidth={1.75} />
-            </span>
-            <span className="text-[13px]">{item.label}</span>
+          <DropdownMenuItem key={item.label} onClick={item.onClick} className="gap-3 min-h-10 px-3 rounded-[9px] text-[14px] font-medium text-foreground">
+            <item.icon className="w-[18px] h-[18px] text-muted-foreground" strokeWidth={1.8} />
+            {item.label}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
