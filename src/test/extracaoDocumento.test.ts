@@ -47,6 +47,12 @@ describe('leitura de documento → dados técnicos', () => {
     expect(t.tecnico!.units.find(u => u.nome === 'Ap01')!.comodos).toBeUndefined();
   });
 
+  it('não troca 22,3066 por 22,31 (mesmo número com menos casas)', () => {
+    const chaves = proporMudancas(trabalho(), { terreno: '106,8', unidades: [{ nome: 'Ap01', areaComum: '22,31', areaPrivativa: '80,4' }] }).map(m => m.chave);
+    expect(chaves).toEqual([]);
+    expect(proporMudancas(trabalho(), { unidades: [{ nome: 'Ap01', areaComum: '22,32' }] }).map(m => m.chave)).toEqual(['unidade:Ap01:areaComum']);
+  });
+
   it('ignora lixo da IA sem quebrar', () => {
     expect(proporMudancas(trabalho(), { unidades: 'x', proprietarios: [null], terreno: 'n/d' } as never)).toEqual([]);
   });

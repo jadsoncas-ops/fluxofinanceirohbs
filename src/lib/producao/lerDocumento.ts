@@ -1,7 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { DadosExtraidos } from '@/lib/producao/extracaoDocumento';
 
-const MAX_PAGINAS = 5;
+const MAX_PAGINAS = 3; // limite de imagens por pedido do modelo de visão do Groq (Qwen 3.8)
 const LADO_MAX = 1600; // px — legível pro modelo e dentro do limite de ~4 MB da requisição
 const MIN_TEXTO_UTIL = 200; // menos que isso num PDF = provavelmente escaneado (só imagem)
 
@@ -84,6 +84,7 @@ export async function extrairDadosDoDocumento(conteudo: ConteudoDocumento): Prom
     const ctx = (error as { context?: Response }).context;
     const corpo = ctx && typeof ctx.json === 'function' ? await ctx.json().catch(() => null) : null;
     if (ctx?.status === 404) throw new Error('A leitura de documentos ainda não foi publicada no Supabase.');
+    if (corpo?.detalhe) console.warn('ler-documento:', corpo.detalhe);
     throw new Error(corpo?.error || 'Não consegui ler o documento agora.');
   }
   if (!data?.dados || typeof data.dados !== 'object') throw new Error('A IA não devolveu dados.');

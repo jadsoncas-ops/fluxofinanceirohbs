@@ -101,6 +101,16 @@ const CAMPOS_UNIDADE: { campo: keyof UnidadeExtraida & keyof Unidade; rotulo: st
   { campo: 'inscricao', rotulo: 'inscrição' },
 ];
 
+/** O documento costuma trazer o mesmo número com menos casas no texto (22,31) do que no quadro
+ *  (22,3066). Se o valor atual, arredondado às casas do lido, dá o lido, não é mudança — trocar só
+ *  perderia precisão. */
+export function mesmoNumero(atual: number | undefined, lido: number): boolean {
+  if (atual === undefined) return false;
+  if (atual === lido) return true;
+  const casas = (String(lido).split('.')[1] || '').length;
+  return Number(atual.toFixed(casas)) === lido;
+}
+
 function acharUnidade(units: Unidade[], nome: string) {
   return units.find(u => normNome(u.nome) === normNome(nome));
 }
@@ -119,7 +129,7 @@ export function proporMudancas(trabalho: Process, d: DadosExtraidos): MudancaPro
     if (numero) {
       const novo = numeroBr(d[campo as keyof DadosExtraidos]);
       const atual = t?.[campo] as number | undefined;
-      if (novo !== undefined && novo > 0 && novo !== atual) mudancas.push({ chave: campo, rotulo, atual: fmtNum(atual), novo: fmtNum(novo) });
+      if (novo !== undefined && novo > 0 && !mesmoNumero(atual, novo)) mudancas.push({ chave: campo, rotulo, atual: fmtNum(atual), novo: fmtNum(novo) });
     } else {
       const novo = texto(d[campo as keyof DadosExtraidos]);
       const atual = t?.[campo] as string | undefined;
@@ -145,6 +155,7 @@ export function proporMudancas(trabalho: Process, d: DadosExtraidos): MudancaPro
       if (novo === undefined) return;
       const atual = existente[campo];
       if (novo === atual) return;
+      if (numero && mesmoNumero(atual as number | undefined, novo as number)) return;
       mudancas.push({
         chave: `unidade:${u.nome}:${campo}`,
         rotulo: `${existente.nome} — ${rotulo}`,

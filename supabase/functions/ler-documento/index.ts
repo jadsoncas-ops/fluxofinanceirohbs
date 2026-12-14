@@ -76,36 +76,58 @@ Deno.serve(async (request) => {
   if (!texto && imagens.length === 0) return json({ error: 'Envie o texto ou as imagens do documento.' }, headers, 400);
 
   const usarVisao = !texto;
-  const model = usarVisao
-    ? Deno.env.get('GROQ_VISION_MODEL') || 'meta-llama/llama-4-scout-17b-16e-instruct'
-    : Deno.env.get('GROQ_MODEL') || 'openai/gpt-oss-120b';
+  // Modelos com visão mudam com frequência no Groq: tenta em ordem e pula o que não existir mais.
+  // O Qwen 3.8 aceita no máximo 3 imagens por pedido — por isso o limite de 3 abaixo.
+  const modelos = usarVisao
+    ? [Deno.env.get('GROQ_VISION_MODEL'), 'qwen/qwen3.8-27b', 'meta-llama/llama-4-maverick-17b-128e-instruct', 'meta-llama/llama-4-scout-17b-16e-instruct']
+    : [Deno.env.get('GROQ_MODEL'), 'openai/gpt-oss-120b'];
   const conteudoUsuario = usarVisao
-    ? [{ type: 'text', text: 'Extraia os dados técnicos destas páginas.' }, ...imagens.map((url) => ({ type: 'image_url', image_url: { url } }))]
+    ? [{ type: 'text', text: 'Extraia os dados técnicos destas páginas. Responda só com o JSON.' }, ...imagens.slice(0, 3).map((url) => ({ type: 'image_url', image_url: { url } }))]
     : `Texto do documento:\n\n${texto}`;
 
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model,
-      temperature: 0,
-      response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: prompt }, { role: 'user', content: conteudoUsuario }],
-    }),
-  });
+  let ultimoErro = '';
+  let limite = false;
+  for (const model of modelos.filter((m, i, arr): m is string => !!m && arr.indexOf(m) === i)) {
+    // Alguns modelos de visão não aceitam o modo JSON junto com imagem: tenta com e, se recusar, sem.
+    for (const modoJson of [true, false]) {
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          temperature: 0,
+          ...(modoJson ? { response_format: { type: 'json_object' } } : {}),
+          messages: [{ role: 'system', content: prompt }, { role: 'user', content: conteudoUsuario }],
+        }),
+      });
 
-  if (!response.ok) {
-    const detalhe = await response.text().catch(() => '');
-    console.error('Groq ler-documento', response.status, detalhe.slice(0, 500));
-    const limite = response.status === 429;
-    return json({ error: limite ? 'Limite gratuito da IA atingido agora. Tente de novo em alguns minutos.' : 'Não consegui ler o documento agora.' }, headers, 502);
+      if (response.ok) {
+        const resultado = await response.json();
+        const conteudo: string = resultado?.choices?.[0]?.message?.content || '';
+        // Sem modo JSON o modelo pode cercar o JSON de texto ou de raciocínio: pega o primeiro objeto.
+        const inicio = conteudo.indexOf('{');
+        const fim = conteudo.lastIndexOf('}');
+        try {
+          return json({ dados: JSON.parse(conteudo.slice(inicio, fim + 1)), modo: usarVisao ? 'imagem' : 'texto', modelo: model }, headers);
+        } catch {
+          ultimoErro = `${model}: resposta fora do formato`;
+          continue;
+        }
+      }
+
+      const detalhe = await response.text().catch(() => '');
+      console.error('Groq ler-documento', model, modoJson, response.status, detalhe.slice(0, 500));
+      ultimoErro = `${model}: ${response.status} ${detalhe.slice(0, 160)}`;
+      if (response.status === 429) { limite = true; break; }
+      // 404 ou modelo inexistente/desativado: próximo modelo. Outro 400: tenta sem modo JSON.
+      if (response.status === 404 || /model_not_found|decommissioned|does not exist/i.test(detalhe)) break;
+      if (response.status !== 400) break;
+    }
+    if (limite) break;
   }
 
-  const resultado = await response.json();
-  const conteudo = resultado?.choices?.[0]?.message?.content || '{}';
-  try {
-    return json({ dados: JSON.parse(conteudo), modo: usarVisao ? 'imagem' : 'texto' }, headers);
-  } catch {
-    return json({ error: 'A IA devolveu uma resposta que não consegui entender. Tente outra foto ou o PDF original.' }, headers, 502);
-  }
+  return json({
+    error: limite ? 'Limite gratuito da IA atingido agora. Tente de novo em alguns minutos.' : 'Não consegui ler o documento agora.',
+    detalhe: ultimoErro,
+  }, headers, 502);
 });
