@@ -71,7 +71,7 @@ describe('fluxo do trabalho', () => {
   it('parcela vencida, tarefa atrasada e exigência entram em Pendente em vermelho', () => {
     const tx = { id: 'x', data: '2026-12-01', tipo: 'A Receber', categoria: '', descricao: '', valor: 500, status: 'Pendente', processId: 't1' } as Transaction;
     const tarefa = { id: 'k', titulo: 'Ligar', status: 'Pendente', prioridade: 'Média', prazo: '2026-12-10', processId: 't1', createdAt: 0, updatedAt: 0 } as Task;
-    const t = base({ registro: { exigencias: [{ id: 'e', descricao: 'Certidão', prazo: '2026-12-01', status: 'Aberta', criadaEm: '2026-11-20' }] } });
+    const t = base({ registro: { exigencias: [{ id: 'e', descricao: 'Certidão', prazo: '2026-12-01', status: 'Aberta', criadaEm: 0 }] } });
     const r = resumoTrabalho(dados(t, { transacoes: [tx], tarefas: [tarefa] }));
     const vermelhos = r.pendentes.filter(p => p.tom === 'red').map(p => p.acao.tipo);
     expect(vermelhos).toEqual(['cartorio', 'cobrar', 'tarefa']);
