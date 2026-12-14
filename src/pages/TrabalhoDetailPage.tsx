@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { AbasDoTrabalho, ProximosPassos, ABAS_TRABALHO, type AbaTrabalho, type PassoTrabalho, type ContagemAbas } from '@/components/trabalhos/AbasDoTrabalho';
-import { ArrowLeft, Plus, FileText, Trash2, CheckCircle2, Pencil, Clock3, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight } from 'lucide-react';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { PageHeader } from '@/components/hbs/PageHeader';
+import { SectionCard } from '@/components/hbs/SectionCard';
+import { AnchorNav, type Ancora } from '@/components/hbs/AnchorNav';
+import { NextStepBanner } from '@/components/hbs/NextStepBanner';
+import { Botao } from '@/components/hbs/Botao';
+import { EmptyState } from '@/components/hbs/EmptyState';
+import { StatusChip } from '@/components/ui/StatusChip';
+import { toneDe, tonePrazo } from '@/lib/statusTone';
+import { resumoTrabalho, avancarEtapa, marcarItem, definirEtapaDoFluxo, codigoTrabalho, CONCLUIDO, type AcaoFluxo } from '@/lib/trabalhos/fluxo';
+import { ArrowLeft, Plus, FileText, Trash2, CheckCircle2, Pencil, Clock3, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight, MoreHorizontal } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import {
   getProcesses, getClients, getTasks, getDocuments, getHistorico, getContratos, getCompanyConfig, getPartners,
@@ -65,12 +73,13 @@ export default function TrabalhoDetailPage() {
   const navigate = useNavigate();
   const shell = useShell();
   const [key, setKey] = useState(0);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const abaUrl = searchParams.get('aba') as AbaTrabalho | null;
-  const aba: AbaTrabalho = abaUrl && ABAS_TRABALHO.some(a => a.id === abaUrl) ? abaUrl : 'resumo';
-  function trocarAba(nova: AbaTrabalho) {
-    setSearchParams(p => { const n = new URLSearchParams(p); if (nova === 'resumo') n.delete('aba'); else n.set('aba', nova); return n; }, { replace: true });
-  }
+  const [searchParams] = useSearchParams();
+  // Página única com atalhos (HBS v2). Links antigos com ?aba=… rolam até a seção equivalente.
+  const SECAO_DA_ABA: Record<string, string> = { documentos: 'documentos', cartorio: 'cartorio', tarefas: 'tarefas', financeiro: 'valores' };
+  function irPara(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  const [protPrefOpen, setProtPrefOpen] = useState(false);
+  const [protPrefNumero, setProtPrefNumero] = useState('');
+  const [protPrefData, setProtPrefData] = useState(() => new Date().toISOString().slice(0, 10));
   const [novaTarefa, setNovaTarefa] = useState('');
   const [novaTarefaPrazo, setNovaTarefaPrazo] = useState('');
   const [editandoTarefaId, setEditandoTarefaId] = useState<string | null>(null);
@@ -176,6 +185,12 @@ export default function TrabalhoDetailPage() {
 
   // Só resincroniza ao trocar de trabalho; reagir a trabalho.observacoes aqui apagaria o que
   // o usuário está digitando a cada re-render.
+  useEffect(() => {
+    const alvo = SECAO_DA_ABA[searchParams.get('aba') || ''];
+    if (alvo && trabalho) setTimeout(() => irPara(alvo), 150);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trabalho?.id]);
+
   useEffect(() => {
     setObservacoesDraft(trabalho?.observacoes ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -486,43 +501,101 @@ export default function TrabalhoDetailPage() {
   const tarefasAbertas = tasks.filter(t => t.status !== 'Concluída');
   const tarefasAtrasadas = tarefasAbertas.filter(t => t.prazo && t.prazo < hoje);
   const exigenciasVencidas = exigenciasAbertas.filter(e => e.prazo && e.prazo < hoje);
-  const contagemAbas: ContagemAbas = {
-    ...(checklist.length > 0 && { documentos: { texto: `${checklistProntos}/${checklist.length}` } }),
-    ...(exigenciasAbertas.length > 0 && { cartorio: { texto: String(exigenciasAbertas.length), alerta: exigenciasVencidas.length > 0 || (prenotacaoDiasRestantes !== null && prenotacaoDiasRestantes < 0) } }),
-    ...(tarefasAbertas.length > 0 && { tarefas: { texto: String(tarefasAbertas.length), alerta: tarefasAtrasadas.length > 0 } }),
-    ...(fin.aReceber > 0 && { financeiro: { texto: fin.atrasado > 0 ? 'atrasado' : 'a receber', alerta: fin.atrasado > 0 } }),
-  };
-  const proximosPassos: PassoTrabalho[] = [];
-  const proximoDoc = checklist.find(i => i.situacao !== 'pronto');
-  if (proximoDoc) proximosPassos.push({
-    texto: `${proximoDoc.situacao === 'em_andamento' ? 'Terminar' : 'Gerar'}: ${proximoDoc.template.label}`,
-    detalhe: `${checklistProntos} de ${checklist.length} documentos prontos`,
-    acao: { rotulo: 'Abrir', onClick: () => navigate(`/producao/${trabalho.id}/${proximoDoc.template.slug}`) },
-  });
-  if (prenotacaoDiasRestantes !== null && prenotacaoDiasRestantes <= 7) proximosPassos.push({
-    texto: 'Prenotação no cartório',
-    detalhe: prenotacaoDiasRestantes < 0 ? `Vencida há ${Math.abs(prenotacaoDiasRestantes)} dia(s)` : `Vence em ${prenotacaoDiasRestantes} dia(s)`,
-    urgente: prenotacaoDiasRestantes < 0,
-    acao: { rotulo: 'Cartório', onClick: () => trocarAba('cartorio') },
-  });
-  if (exigenciasAbertas.length > 0) proximosPassos.push({
-    texto: `${exigenciasAbertas.length} exigência(s) do cartório em aberto`,
-    detalhe: exigenciasVencidas.length > 0 ? `${exigenciasVencidas.length} com prazo vencido` : exigenciasAbertas[0].descricao,
-    urgente: exigenciasVencidas.length > 0,
-    acao: { rotulo: 'Cartório', onClick: () => trocarAba('cartorio') },
-  });
-  if (tarefasAbertas.length > 0) proximosPassos.push({
-    texto: tarefasAbertas[0].titulo,
-    detalhe: tarefasAtrasadas.length > 0 ? `${tarefasAtrasadas.length} tarefa(s) atrasada(s)` : tarefasAbertas.length > 1 ? `e mais ${tarefasAbertas.length - 1} tarefa(s)` : undefined,
-    urgente: tarefasAtrasadas.length > 0,
-    acao: { rotulo: 'Tarefas', onClick: () => trocarAba('tarefas') },
-  });
-  if (fin.aReceber > 0) proximosPassos.push({
-    texto: `${fmt(fin.aReceber)} a receber`,
-    detalhe: fin.atrasado > 0 ? `${fmt(fin.atrasado)} em atraso` : undefined,
-    urgente: fin.atrasado > 0,
-    acao: { rotulo: 'Financeiro', onClick: () => trocarAba('financeiro') },
-  });
+  const transacoesDoTrabalho = shell.allTransactions.filter(t => t.processId === trabalho.id);
+  const resumo = resumoTrabalho({ trabalho, documentos, transacoes: transacoesDoTrabalho, tarefas: tasks, hoje });
+  const codigo = codigoTrabalho(trabalho.id, getProcesses());
+  const concluido = resumo.indiceAtual >= resumo.etapas.length;
+  const nomeEtapaAtual = concluido ? 'Concluído' : resumo.etapaAtual!.nome;
+  const toneEtapa = concluido ? 'green' : trabalho.etapa === 'Pendência/Exigência' ? 'red' : toneDe('etapaTrabalho', resumo.etapaAtual?.kanban ?? trabalho.etapa);
+  const prazoTexto = concluido ? 'Entregue' : prazoInfo === null ? 'Sem prazo' : prazoInfo < 0 ? `${Math.abs(prazoInfo)} dia(s) de atraso` : prazoInfo === 0 ? 'Vence hoje' : `Vence em ${prazoInfo} dia(s)`;
+
+  function enviarLembrete(assunto: string) {
+    if (!cliente?.telefone?.ddd || !cliente?.telefone?.numero) { toast.error('O cliente não tem WhatsApp cadastrado.'); return; }
+    const primeiro = cliente.nome.split(' ')[0];
+    const msg = `Olá, ${primeiro}! Tudo bem? Para darmos andamento ao trabalho "${trabalho!.objeto}", precisamos de: ${assunto}. Qualquer dúvida, estou à disposição.`;
+    window.open(linkWhatsApp(cliente.telefone.ddd, cliente.telefone.numero, msg), '_blank', 'noreferrer');
+    registrarEvento({ modulo: 'Trabalhos', texto: `Lembrete enviado ao cliente: ${assunto}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
+    setKey(k => k + 1);
+  }
+
+  function avancar() {
+    const { trabalho: novo, concluida, proxima } = avancarEtapa(trabalho!, hoje, resumo.indiceAtual);
+    if (!concluida) return;
+    updateProcess(novo);
+    registrarEvento({ modulo: 'Trabalhos', texto: `Etapa concluída: ${concluida.nome}${proxima ? ` · início de ${proxima.nome}` : ' · trabalho concluído'}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
+    toast.success(proxima ? `Etapa "${concluida.nome}" concluída. Agora: ${proxima.nome}.` : 'Trabalho concluído.');
+    setKey(k => k + 1);
+  }
+
+  function marcar(chave: string, label: string, feito: boolean) {
+    updateProcess(marcarItem(trabalho!, chave, feito, hoje));
+    if (feito) registrarEvento({ modulo: 'Trabalhos', texto: `Feito: ${label}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
+    setKey(k => k + 1);
+  }
+
+  function mudarEtapa(etapaId: string) {
+    const novo = definirEtapaDoFluxo(trabalho!, etapaId, hoje);
+    updateProcess(novo);
+    const nome = etapaId === CONCLUIDO ? 'Concluído' : resumo.tipo.etapas.find(e => e.id === etapaId)?.nome;
+    registrarEvento({ modulo: 'Trabalhos', texto: `Etapa alterada para ${nome}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
+    toast.success(`Trabalho movido para "${nome}".`);
+    setKey(k => k + 1);
+  }
+
+  function registrarProtocoloPrefeitura() {
+    if (!protPrefNumero.trim()) { toast.error('Informe o número do protocolo.'); return; }
+    updateProcess({ ...trabalho!, protocolo: protPrefNumero.trim(), dataProtocolo: protPrefData });
+    registrarEvento({ modulo: 'Trabalhos', texto: `Protocolo na prefeitura: nº ${protPrefNumero.trim()}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
+    toast.success('Protocolo registrado.');
+    setProtPrefOpen(false); setProtPrefNumero('');
+    setKey(k => k + 1);
+  }
+
+  function rotuloAcao(a: AcaoFluxo): string {
+    switch (a.tipo) {
+      case 'lembrete': return 'Enviar lembrete';
+      case 'documento': return documentos.some(d => d.tipoTecnico === a.slug) ? 'Continuar' : 'Gerar';
+      case 'marcar': return 'Marcar feito';
+      case 'protocolo_prefeitura': return 'Registrar protocolo';
+      case 'cartorio': return temRegistro ? 'Abrir cartório' : 'Registrar protocolo';
+      case 'cobrar': return 'Cobrar';
+      case 'tarefa': return 'Ver tarefa';
+      case 'avancar': return 'Avançar etapa';
+    }
+  }
+
+  function executar(a: AcaoFluxo, texto = '') {
+    switch (a.tipo) {
+      case 'lembrete': enviarLembrete(a.assunto); break;
+      case 'documento': navigate(`/producao/${trabalho!.id}/${a.slug}`); break;
+      case 'marcar': marcar(a.chave, texto, true); break;
+      case 'protocolo_prefeitura': setProtPrefOpen(true); break;
+      case 'cartorio': if (temRegistro) irPara('cartorio'); else setProtocoloOpen(true); break;
+      case 'cobrar': enviarLembrete(`o pagamento da ${texto.toLowerCase()}`); break;
+      case 'tarefa': irPara('tarefas'); break;
+      case 'avancar': avancar(); break;
+    }
+  }
+
+  function executavel(i: (typeof resumo.checklist)[number]): AcaoFluxo | null {
+    if (i.item.doCliente) return { tipo: 'lembrete', assunto: i.item.label };
+    const a = i.item.auto;
+    if (a?.tipo === 'documento') return { tipo: 'documento', slug: a.slug };
+    if (a?.tipo === 'protocolo_prefeitura') return { tipo: 'protocolo_prefeitura' };
+    if (a?.tipo === 'protocolo_cartorio' || a?.tipo === 'matricula') return { tipo: 'cartorio' };
+    return null;
+  }
+
+  const ancoras: Ancora[] = [
+    { id: 'resumo', label: 'Resumo' },
+    { id: 'etapas', label: 'Etapas', contador: concluido ? undefined : `${resumo.indiceAtual + 1}/${resumo.etapas.length}` },
+    { id: 'checklist', label: 'Checklist', contador: concluido ? undefined : `${resumo.obrigatoriosFeitos}/${resumo.obrigatoriosTotal}` },
+    { id: 'documentos', label: 'Documentos', contador: checklist.length ? `${checklistProntos}/${checklist.length}` : undefined },
+    { id: 'tarefas', label: 'Tarefas', contador: tarefasAbertas.length || undefined, alerta: tarefasAtrasadas.length > 0 },
+    { id: 'cartorio', label: 'Cartório', contador: exigenciasAbertas.length || undefined, alerta: exigenciasVencidas.length > 0 },
+    { id: 'valores', label: 'Valores', alerta: fin.atrasado > 0, contador: fin.atrasado > 0 ? 'atraso' : undefined },
+    { id: 'linha-do-tempo', label: 'Linha do tempo' },
+  ];
 
   function handleDeleteTrabalho() {
     documentos.forEach(d => deleteDocument(d.id));
@@ -569,25 +642,65 @@ export default function TrabalhoDetailPage() {
   }
 
   return (
-    <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
-      <div className="flex items-center justify-between">
-        <button onClick={() => navigate('/trabalhos')} className="self-start text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-          <ArrowLeft className="w-3 h-3" /> Trabalhos
-        </button>
-        <div className="flex items-center gap-3.5">
-          {cliente?.telefone?.ddd && cliente?.telefone?.numero && (
-            <button onClick={abrirBoasVindas} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-              <MessageCircle className="w-3.5 h-3.5" /> Enviar boas-vindas
-            </button>
-          )}
-          <button onClick={() => setEditOpen(true)} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-            <Pencil className="w-3.5 h-3.5" /> Editar trabalho
-          </button>
-          <button onClick={() => setDeleteOpen(true)} className="text-xs text-muted-foreground hover:text-destructive transition-colors flex items-center gap-1">
-            <Trash2 className="w-3.5 h-3.5" /> Excluir trabalho
-          </button>
-        </div>
-      </div>
+    <div className="flex flex-col gap-5 pb-10 animate-hbs-in">
+      <PageHeader
+        trilha={[{ label: 'Trabalhos', to: '/trabalhos' }, { label: codigo }]}
+        titulo={trabalho.tipoTrabalho || 'Trabalho'}
+        chips={<>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue" title="Mudar a etapa">
+                <StatusChip tone={toneEtapa}>{nomeEtapaAtual} <ChevronDown className="w-3 h-3" /></StatusChip>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {resumo.tipo.etapas.map(e => (
+                <DropdownMenuItem key={e.id} onClick={() => mudarEtapa(e.id)} className="flex items-center justify-between gap-3">
+                  <span>{e.nome}</span>
+                  {resumo.etapaAtual?.id === e.id && <Check className="w-3.5 h-3.5 text-blue" />}
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuItem onClick={() => mudarEtapa(CONCLUIDO)} className="flex items-center justify-between gap-3">
+                <span>Concluído</span>
+                {concluido && <Check className="w-3.5 h-3.5 text-blue" />}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <StatusChip tone={tonePrazo(prazoInfo, concluido)}>{prazoTexto}</StatusChip>
+        </>}
+        contexto={trabalho.objeto}
+        meta={<>
+          <span>Cliente: <Link to={`/clientes/${trabalho.clienteId}`} className="text-blue font-semibold hover:underline">{cliente?.nome || 'Cliente'}</Link></span>
+          {trabalho.endereco && <span>Imóvel: <span className="text-foreground">{trabalho.endereco}</span></span>}
+          <span>Prazo final: <span className="text-foreground font-mono-hbs">{trabalho.prazo ? dataBR(trabalho.prazo) : 'sem prazo'}</span></span>
+        </>}
+        acoes={<>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Botao variante="primario"><Plus className="w-4 h-4" /> Documento</Botao>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64 max-h-[60vh] overflow-y-auto">
+              {DOCUMENT_REGISTRY.map(d => (
+                <DropdownMenuItem key={d.slug} onClick={() => { if (!checklist.some(i => i.template.slug === d.slug)) alterarChecklist(d.slug, 'adicionar'); navigate(`/producao/${trabalho.id}/${d.slug}`); }}>
+                  {d.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Botao aria-label="Mais ações" title="Mais ações" className="w-11 px-0"><MoreHorizontal className="w-4 h-4" /></Botao>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {cliente?.telefone?.ddd && cliente?.telefone?.numero && (
+                <DropdownMenuItem onClick={abrirBoasVindas} className="gap-2"><MessageCircle className="w-3.5 h-3.5" /> Enviar boas-vindas</DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => setEditOpen(true)} className="gap-2"><Pencil className="w-3.5 h-3.5" /> Editar trabalho</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setDeleteOpen(true)} className="gap-2 text-destructive focus:text-destructive"><Trash2 className="w-3.5 h-3.5" /> Excluir trabalho</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </>}
+      />
 
       <NovoTrabalhoDiretoDialog
         open={editOpen}
@@ -596,491 +709,547 @@ export default function TrabalhoDetailPage() {
         trabalho={trabalho}
       />
 
-      <div className="bg-card border border-border rounded-xl p-[18px]">
-        <div className="flex flex-wrap gap-3.5 items-start">
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] uppercase tracking-[.07em] text-mute-2">{trabalho.tipoTrabalho || 'Trabalho'}</div>
-            <div className="text-[20px] font-semibold -tracking-[.02em] mt-1">{trabalho.objeto}</div>
-            <div className="text-[12.5px] text-muted-foreground mt-1">
-              {trabalho.endereco && <>{trabalho.endereco} · </>}
-              Cliente: <button onClick={() => navigate(`/clientes/${trabalho.clienteId}`)} className="text-accent font-medium hover:underline">{cliente?.nome || 'Cliente'}</button>
-            </div>
+      <AnchorNav itens={ancoras} />
+
+      {/* Feito · Pendente · Próximo passo */}
+      <section id="resumo" className="scroll-mt-20 grid gap-4 md:grid-cols-2 min-[1180px]:grid-cols-3">
+        <div className="bg-card border border-border rounded-[14px] p-5">
+          <div className="text-[12px] font-semibold uppercase tracking-[.06em] text-tone-green-fg mb-3">Feito</div>
+          {resumo.feito.length === 0 ? <p className="text-[14px] text-muted-foreground">Nada concluído ainda.</p> : (
+            <ul className="flex flex-col gap-2.5">
+              {resumo.feito.map((m, i) => (
+                <li key={i} className="flex gap-2.5">
+                  <CheckCircle2 className="w-[18px] h-[18px] text-tone-green-fg flex-none mt-px" strokeWidth={1.8} />
+                  <div className="min-w-0">
+                    <div className="text-[14px] text-foreground leading-snug">{m.texto}</div>
+                    {m.data && <div className="text-[12.5px] text-muted-foreground font-mono-hbs">{dataBR(m.data)}</div>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="bg-card border border-border rounded-[14px] p-5">
+          <div className="text-[12px] font-semibold uppercase tracking-[.06em] text-tone-yellow-fg mb-3">Pendente</div>
+          {resumo.pendentes.length === 0 ? <p className="text-[14px] text-muted-foreground">Nada travando o trabalho.</p> : (
+            <ul className="flex flex-col gap-3">
+              {resumo.pendentes.slice(0, 5).map(p => (
+                <li key={p.id} className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
+                  <span className={cn('w-2 h-2 rounded-full flex-none mt-[7px]', p.tom === 'red' ? 'bg-tone-red-fg' : 'bg-tone-yellow-fg')} />
+                  <div className="min-w-[140px] flex-1">
+                    <div className="text-[14px] text-foreground leading-snug">{p.texto}</div>
+                    {p.detalhe && <div className={cn('text-[12.5px]', p.tom === 'red' ? 'text-tone-red-fg' : 'text-muted-foreground')}>{p.detalhe}</div>}
+                  </div>
+                  <Botao pequeno onClick={() => executar(p.acao, p.texto)}>{rotuloAcao(p.acao)}</Botao>
+                </li>
+              ))}
+              {resumo.pendentes.length > 5 && <li className="text-[13px] text-muted-foreground">e mais {resumo.pendentes.length - 5}</li>}
+            </ul>
+          )}
+        </div>
+        <NextStepBanner
+          className="md:col-span-2 min-[1180px]:col-span-1"
+          frase={resumo.proximo?.texto || (concluido ? 'Trabalho concluído' : 'Sem próximo passo definido')}
+          detalhe={resumo.proximo ? [resumo.proximo.quando, resumo.proximo.libera].filter(Boolean).join(' · ') || undefined : concluido ? 'Todas as etapas foram feitas.' : 'Adicione uma tarefa ou marque os itens do checklist.'}
+          acao={resumo.proximo && <Botao variante="claro" onClick={() => executar(resumo.proximo!.acao, resumo.proximo!.texto)}>{rotuloAcao(resumo.proximo.acao)}</Botao>}
+        />
+      </section>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px] items-start">
+        <div className="flex flex-col gap-5 min-w-0">
+          <SectionCard id="etapas" titulo="Etapas" contador={concluido ? 'concluído' : `${resumo.indiceAtual + 1} de ${resumo.etapas.length}`}>
+            <ol className="flex gap-2 overflow-x-auto pb-1">
+              {resumo.etapas.map(e => (
+                <li key={e.etapa.id} className="flex-1 min-w-[108px]">
+                  <div className={cn('h-1.5 rounded-full', e.estado === 'feita' ? 'bg-tone-green-fg' : e.estado === 'atual' ? 'bg-blue' : 'bg-tone-gray-bg')} />
+                  <div className={cn('text-[13.5px] font-semibold mt-2', e.estado === 'futura' ? 'text-muted-foreground' : 'text-foreground')}>{e.etapa.nome}</div>
+                  <div className={cn('text-[12px]', e.estado === 'feita' ? 'text-tone-green-fg' : e.estado === 'atual' ? 'text-blue' : 'text-muted-foreground')}>
+                    {e.estado === 'feita' ? (e.data ? `Feita em ${dataBR(e.data)}` : 'Feita') : e.estado === 'atual' ? (e.data ? `Desde ${dataBR(e.data)}` : 'Em andamento') : 'A fazer'}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </SectionCard>
+
+          <SectionCard
+            id="checklist"
+            titulo={concluido ? 'Checklist' : `Checklist: ${resumo.etapaAtual!.nome}`}
+            contador={concluido ? undefined : `${resumo.obrigatoriosFeitos} de ${resumo.obrigatoriosTotal}`}
+            acoes={!concluido && <Botao variante="primario" pequeno disabled={!resumo.podeAvancar} onClick={avancar} title={resumo.podeAvancar ? undefined : 'Conclua os itens obrigatórios para avançar'}>Avançar etapa</Botao>}
+            semPadding
+          >
+            {concluido ? <EmptyState texto="Todas as etapas deste trabalho foram concluídas." /> : (
+              <ul className="divide-y divide-divider border-t border-divider">
+                {resumo.checklist.map(i => {
+                  const acao = executavel(i);
+                  return (
+                    <li key={i.chave} className="flex items-center gap-3 px-5 py-3">
+                      <input
+                        type="checkbox"
+                        checked={i.feito}
+                        disabled={i.feito && i.automatico}
+                        onChange={e => marcar(i.chave, i.item.label, e.target.checked)}
+                        aria-label={i.item.label}
+                        className="w-5 h-5 accent-[#08703F] flex-none"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className={cn('text-[14.5px]', i.feito ? 'text-muted-foreground line-through' : 'text-foreground font-medium')}>{i.item.label}</div>
+                        <div className="text-[12.5px] text-muted-foreground">
+                          {[i.item.obrigatorio === false && 'Opcional', i.item.doCliente && 'Depende do cliente', i.feito && i.automatico && 'Marcado pelo sistema', i.feito && i.data && `Feito em ${dataBR(i.data)}`].filter(Boolean).join(' · ') || 'Obrigatório'}
+                        </div>
+                      </div>
+                      {!i.feito && acao && <Botao pequeno onClick={() => executar(acao, i.item.label)}>{rotuloAcao(acao)}</Botao>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </SectionCard>
+
+          <div id="documentos" className="scroll-mt-20 flex flex-col gap-5">
+              {/* Documentos do trabalho — o que este tipo de serviço precisa, com a situação de cada um e o
+                  botão que abre o gerador já neste trabalho. */}
+              <section className="bg-card border border-border rounded-[14px] overflow-hidden">
+                <div className="px-[18px] py-[14px] border-b border-3 flex items-center justify-between gap-3 flex-wrap">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-mute-2" />
+                      <span className="text-[13.5px] font-semibold">Documentos deste trabalho</span>
+                      {checklist.length > 0 && <span className="text-[11.5px] text-muted-foreground"><span className="font-mono-hbs text-foreground">{checklistProntos}</span> de {checklist.length} prontos</span>}
+                    </div>
+                    {checklist.length > 0 && (
+                      <div className="h-1.5 w-[220px] max-w-full rounded-full bg-surface-3 mt-2 overflow-hidden">
+                        <div className="h-full rounded-full bg-success transition-all" style={{ width: `${(checklistProntos / checklist.length) * 100}%` }} />
+                      </div>
+                    )}
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button className="h-8 px-3 rounded-lg border-2 text-[12px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
+                        <Plus className="w-3.5 h-3.5" /> Adicionar documento
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-64">
+                      {foraDaLista.length === 0 && <div className="px-2 py-1.5 text-[12px] text-muted-foreground">Todos os documentos já estão na lista.</div>}
+                      {foraDaLista.map(d => (
+                        <DropdownMenuItem key={d.slug} onClick={() => alterarChecklist(d.slug, 'adicionar')}>
+                          <span>{d.icon} {d.label}</span>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+
+                {checklist.length === 0 ? (
+                  <div className="px-[18px] py-6 text-[12px] text-muted-foreground">
+                    {temListaPadrao
+                      ? 'Você tirou todos os documentos da lista. Use "Adicionar documento" para incluir de novo.'
+                      : <>{trabalho.tipoTrabalho ? <>"{trabalho.tipoTrabalho}" não tem uma lista padrão de documentos.</> : 'Este trabalho não tem tipo de serviço definido.'} Use <strong className="text-foreground font-medium">"Adicionar documento"</strong> para montar a lista dele.</>}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2">
+                    {checklist.map(item => {
+                      const ehProximo = item.template.slug === proximoSlug;
+                      return (
+                        <div key={item.template.slug} className={cn('group flex items-center gap-3 px-[18px] py-3 border-t border-3 md:odd:border-r', ehProximo && 'bg-accent-soft/40')}>
+                          {item.situacao === 'pronto'
+                            ? <CheckCircle2 className="w-[18px] h-[18px] text-success flex-none" />
+                            : item.situacao === 'em_andamento'
+                              ? <Clock3 className="w-[18px] h-[18px] text-warning flex-none" />
+                              : <Circle className="w-[18px] h-[18px] text-mute-3 flex-none" />}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[12.5px] font-medium truncate">{item.template.label}</span>
+                              {ehProximo && <span className="text-[9px] uppercase tracking-wide font-semibold text-accent bg-accent-soft px-1.5 py-px rounded">Próximo</span>}
+                            </div>
+                            <div className={cn('text-[10.5px] truncate mt-0.5', item.situacao === 'falta' && item.faltando.length > 0 ? 'text-warning' : 'text-mute-2')}>
+                              {item.documento
+                                ? <span className="font-mono-hbs">{item.documento.situacao} · v{item.documento.versao || '1'} · {new Date(item.documento.updatedAt).toLocaleDateString('pt-BR')}</span>
+                                : item.faltando.length > 0 ? `Falta: ${item.faltando.join(', ').toLowerCase()}` : 'Ainda não gerado'}
+                            </div>
+                          </div>
+                          {!item.documento && (
+                            <button onClick={() => alterarChecklist(item.template.slug, 'remover')} title="Este trabalho não precisa deste documento" className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-foreground flex-none">
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          <button
+                            onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)}
+                            className={cn('h-7 px-2.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1 flex-none whitespace-nowrap transition-colors',
+                              item.situacao === 'pronto' ? 'border-2 hover:border-hover' : 'bg-primary text-primary-foreground hover:bg-primary-hover')}
+                          >
+                            {item.situacao === 'pronto' ? 'Abrir' : item.situacao === 'em_andamento' ? 'Continuar' : 'Fazer'} <ArrowRight className="w-3 h-3" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
+              {/* Documentação */}
+              <section className="bg-card border border-border rounded-[14px] overflow-hidden">
+                <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
+                  <span className="text-[13.5px] font-semibold">Outros arquivos</span>
+                  <div className="flex items-center gap-3">
+                    <button onClick={() => setAnexarOpen(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
+                      <Link2 className="w-3.5 h-3.5" /> Anexar link
+                    </button>
+                  </div>
+                </div>
+                {outrosArquivos.length === 0 ? (
+                  <div className="px-[18px] py-6 text-xs text-muted-foreground">Plantas, fotos, PDFs do cliente… Use <strong className="text-foreground font-medium">"Anexar link"</strong> para vincular um arquivo do Drive ou de outro lugar.</div>
+                ) : (
+                  outrosArquivos.map(d => (
+                    <div key={d.id} className={cn('group flex items-center gap-[11px] px-[18px] py-[10px] border-t border-3 hover:bg-surface-3 transition-colors')}>
+                      {d.tipoTecnico ? (
+                        <FileText className="w-3.5 h-3.5 text-mute-2 flex-none" />
+                      ) : (
+                        <ExternalLink className="w-3.5 h-3.5 text-mute-2 flex-none" />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <button
+                          onClick={() => {
+                            if (d.tipoTecnico) navigate(`/producao/${trabalho.id}/${d.tipoTecnico}`);
+                            else if (d.link) window.open(d.link, '_blank', 'noreferrer');
+                          }}
+                          className={cn('text-[12.5px] block truncate text-left', (d.tipoTecnico || d.link) && 'hover:underline')}
+                        >
+                          {d.nome}
+                        </button>
+                        <div className="text-[10.5px] text-mute-3 font-mono-hbs">{d.versao ? `v${d.versao} · ` : ''}atualizado {new Date(d.updatedAt).toLocaleDateString('pt-BR')}</div>
+                      </div>
+                      <StatusBadge tone={DOC_TONE[d.situacao] || 'neutral'}>{d.situacao}</StatusBadge>
+                      <button onClick={() => removerDocumento(d.id, d.nome)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-destructive flex-none">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </section>
           </div>
-          <div className="flex items-center gap-2 flex-none">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="hover:opacity-80 transition-opacity">
-                  <StatusBadge tone={ETAPA_TONE[etapaAtual]} size="md" info={ETAPA_DESCRICAO[etapaAtual]}>
-                    {etapaAtual} <ChevronDown className="w-3 h-3" />
-                  </StatusBadge>
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {ETAPAS.map(e => (
-                  <DropdownMenuItem key={e} onClick={() => definirEtapa(e)} className="flex items-center justify-between gap-2">
-                    <span>{e}</span>
-                    {e === etapaAtual && <Check className="w-3.5 h-3.5 text-accent" />}
-                  </DropdownMenuItem>
+
+          <div id="tarefas" className="scroll-mt-20 flex flex-col gap-5">
+              {/* Etapas / Tarefas */}
+              <section className="bg-card border border-border rounded-[14px] overflow-hidden">
+                <div className="px-[18px] py-[15px] border-b border-3 text-[13.5px] font-semibold">Tarefas</div>
+                {tasks.length === 0 && <div className="px-[18px] py-6 text-xs text-muted-foreground">Nenhuma tarefa ainda.</div>}
+                {tasks.map(t => (
+                  editandoTarefaId === t.id ? (
+                    <div key={t.id} className="flex items-center gap-2 px-[18px] py-[11px] border-t border-3 bg-surface-3">
+                      <Input value={tituloTarefaEdit} onChange={e => setTituloTarefaEdit(e.target.value)} onKeyDown={e => e.key === 'Enter' && salvarTarefa(t.id)} className="h-8 text-xs flex-1" autoFocus />
+                      <Input type="date" value={prazoTarefaEdit} onChange={e => setPrazoTarefaEdit(e.target.value)} className="h-8 text-xs w-[150px] font-mono-hbs" />
+                      <button onClick={() => salvarTarefa(t.id)} className="h-8 w-8 flex-none grid place-items-center rounded-lg bg-primary text-primary-foreground"><Check className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => setEditandoTarefaId(null)} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 text-mute-2 hover:border-hover">✕</button>
+                    </div>
+                  ) : (
+                    <div key={t.id} className="group flex items-center gap-[11px] px-[18px] py-[11px] border-t border-3 hover:bg-surface-3 transition-colors">
+                      <label className="flex items-center gap-[11px] flex-1 min-w-0 cursor-pointer">
+                        <input type="checkbox" checked={t.status === 'Concluída'} onChange={e => toggleTarefa(t.id, e.target.checked)} className="w-4 h-4 accent-primary flex-none" />
+                        <span className={cn('text-[12.5px] flex-1 min-w-0', t.status === 'Concluída' && 'line-through text-muted-foreground')}>{t.titulo}</span>
+                      </label>
+                      {t.prazo && <span className={cn('text-[11px] font-mono-hbs text-mute-2', t.prazo < new Date().toISOString().slice(0, 10) && t.status !== 'Concluída' && 'text-destructive')}>{new Date(t.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}</span>}
+                      <button onClick={() => iniciarEdicaoTarefa(t)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-foreground flex-none">
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button onClick={() => removerTarefa(t.id)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-destructive flex-none">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )
                 ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                <div className="flex gap-2 px-[18px] py-3 border-t border-3">
+                  <Input value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa…" className="h-8 text-xs flex-1" />
+                  <Input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className="h-8 text-xs w-[136px] font-mono-hbs" />
+                  <button onClick={adicionarTarefa} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 hover:border-hover transition-colors"><Plus className="w-3.5 h-3.5" /></button>
+                </div>
+                <div className="px-[18px] py-3 border-t border-3">
+                  <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Observações</div>
+                  <Textarea
+                    value={observacoesDraft}
+                    onChange={e => setObservacoesDraft(e.target.value)}
+                    onBlur={salvarObservacoes}
+                    placeholder="Anotações livres sobre este trabalho…"
+                    className="min-h-[70px] text-[12.5px]"
+                  />
+                </div>
+              </section>
+          </div>
+
+          <div id="cartorio" className="scroll-mt-20 flex flex-col gap-5">
+              {/* Cartório */}
+              <section className="bg-card border border-border rounded-[14px] p-[17px_18px]">
+                <div className="flex items-center justify-between flex-wrap gap-3">
+                  <div className="flex items-center gap-2">
+                    <ScrollText className="w-4 h-4 text-mute-2" />
+                    <span className="text-[13.5px] font-semibold">Cartório</span>
+                  </div>
+                  {temRegistro ? (
+                    <Stepper stages={cartorioStages} />
+                  ) : (
+                    <button onClick={() => setProtocoloOpen(true)} className="h-8 px-3 bg-primary text-primary-foreground rounded-lg text-[12px] font-medium">
+                      Iniciar registro em cartório
+                    </button>
+                  )}
+                </div>
+
+                {temRegistro && (
+                  <div className="mt-4 pt-4 border-t border-3 flex flex-col gap-3.5">
+                    <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-[11.5px] text-muted-foreground">
+                      {registro?.oficio && <span>{registro.oficio}</span>}
+                      {registro?.protocolo && <span>Protocolo <strong className="text-foreground font-medium font-mono-hbs">{registro.protocolo}</strong></span>}
+                      {registro?.dataPrenotacao && (
+                        <span className={cn(
+                          prenotacaoDiasRestantes !== null && !registro.matricula && prenotacaoDiasRestantes < 0 && 'text-destructive',
+                          prenotacaoDiasRestantes !== null && !registro.matricula && prenotacaoDiasRestantes >= 0 && prenotacaoDiasRestantes <= 5 && 'text-warning'
+                        )}>
+                          Prenotação {new Date(registro.dataPrenotacao + 'T12:00:00').toLocaleDateString('pt-BR')}
+                          {prenotacaoDiasRestantes !== null && !registro.matricula && (
+                            prenotacaoDiasRestantes < 0 ? ` · vencida há ${Math.abs(prenotacaoDiasRestantes)}d` : ` · vence em ${prenotacaoDiasRestantes}d`
+                          )}
+                          {limiteAtualPrenotacao && !registro.matricula && ` (limite ${dataBR(limiteAtualPrenotacao)})`}
+                        </span>
+                      )}
+                      {registro?.matricula && (
+                        <span>Matrícula <strong className="text-foreground font-medium font-mono-hbs">{registro.matricula}</strong>{registro.matriculaEmitidaEm && ` · emitida ${new Date(registro.matriculaEmitidaEm + 'T12:00:00').toLocaleDateString('pt-BR')}`}</span>
+                      )}
+                    </div>
+
+                    {(registro?.prorrogacoes?.length ?? 0) > 0 && (
+                      <div className="text-[11px] text-mute-2 -mt-1.5 flex flex-col gap-0.5">
+                        {registro!.prorrogacoes!.slice(-3).map(p => (
+                          <span key={p.id}>Prenotação prorrogada: {dataBR(p.de)} → <strong className="text-foreground font-medium">{dataBR(p.ate)}</strong>{p.motivo ? ` · ${p.motivo}` : ''}</span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <div className="text-[11px] uppercase tracking-[.07em] text-mute-2">Exigências</div>
+                        <button onClick={() => setExigenciaOpen(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
+                          <Plus className="w-3.5 h-3.5" /> Registrar exigência
+                        </button>
+                      </div>
+                      {exigenciasAbertas.length === 0 ? (
+                        <div className="text-[11.5px] text-muted-foreground">Nenhuma exigência em aberto.</div>
+                      ) : (
+                        <div className="flex flex-col gap-1.5">
+                          {exigenciasAbertas.map(e => {
+                            const vencida = e.prazo && e.prazo < hoje;
+                            return (
+                              <div key={e.id} className="flex items-center gap-2.5 bg-warning-soft rounded-lg px-3 py-2">
+                                <ShieldAlert className={cn('w-3.5 h-3.5 flex-none', vencida ? 'text-destructive' : 'text-warning')} />
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-[12px] leading-tight">{e.descricao}</div>
+                                  {e.prazo && (
+                                    <div className={cn('text-[10.5px] font-mono-hbs mt-0.5 flex items-center gap-2', vencida ? 'text-destructive' : 'text-mute-2')}>
+                                      <span>prazo {new Date(e.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}{(e.prorrogacoes?.length ?? 0) > 0 && ` · prorrogado ${e.prorrogacoes!.length}×`}</span>
+                                      <button onClick={() => abrirProrrogacao({ tipo: 'exigencia', id: e.id })} className="font-sans text-[10.5px] font-medium text-accent hover:underline">Prorrogar</button>
+                                    </div>
+                                  )}
+                                </div>
+                                <button onClick={() => resolverExigencia(e.id, 'Cumprida')} className="h-7 px-2.5 rounded-lg bg-success text-white text-[11px] font-medium flex-none whitespace-nowrap">Cumprida</button>
+                                <button onClick={() => resolverExigencia(e.id, 'Dispensada')} className="h-7 px-2.5 rounded-lg border-2 text-[11px] font-medium flex-none whitespace-nowrap">Dispensar</button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {!registro?.matricula && (cartorioIdx === 3 || !!registro?.dataPrenotacao) && (
+                      <div className="self-start flex flex-wrap gap-2">
+                        {cartorioIdx === 3 && (
+                          <button onClick={() => setMatriculaOpen(true)} className="h-8 px-3 bg-primary text-primary-foreground rounded-lg text-[12px] font-medium">
+                            Registrar matrícula
+                          </button>
+                        )}
+                        {registro?.dataPrenotacao && (
+                          <button onClick={() => abrirProrrogacao({ tipo: 'prenotacao' })} className="h-8 px-3 border-2 rounded-lg text-[12px] font-medium hover:border-hover transition-colors">
+                            Prorrogar prenotação
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-5 min-w-0">
+          <div id="valores" className="scroll-mt-20 flex flex-col gap-5">
+              {/* Financeiro */}
+              <section className="bg-card border border-border rounded-[14px] p-[17px_18px]">
+                <div className="text-[13.5px] font-semibold">Financeiro do trabalho</div>
+
+                <div className="flex gap-[14px] mt-3.5 flex-wrap items-start">
+                  <div className="px-[8px] sm:px-[14px] py-[11px]">
+                    <div className="text-[10.5px] uppercase tracking-[.07em] text-mute-2">Contratado</div>
+                    {editandoContratado ? (
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <Input
+                          type="number"
+                          autoFocus
+                          value={contratadoInput}
+                          onChange={e => setContratadoInput(e.target.value)}
+                          onKeyDown={e => e.key === 'Enter' && salvarContratado()}
+                          className="h-8 w-28 text-[15px] font-mono-hbs px-2"
+                        />
+                        <button onClick={salvarContratado} className="h-7 w-7 grid place-items-center rounded-lg bg-primary text-primary-foreground flex-none"><Check className="w-3.5 h-3.5" /></button>
+                      </div>
+                    ) : (
+                      <button onClick={() => { setContratadoInput(String(fin.contratado || '')); setEditandoContratado(true); }} className="font-mono-hbs text-[18px] mt-1 hover:text-accent transition-colors flex items-center gap-1.5 group">
+                        {fmt(fin.contratado)}
+                        <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-60 transition-opacity" />
+                      </button>
+                    )}
+                  </div>
+                  <KpiCard label="Recebido" value={fmt(fin.recebido)} tone="success" size="compact" className="min-w-[110px]" />
+                  <KpiCard label="A receber" value={fmt(fin.aReceber)} tone={fin.aReceber > 0 ? 'destructive' : 'default'} size="compact" className="min-w-[110px]" />
+                  <KpiCard label="Lucro líquido até agora" value={fmt(fin.resultadoRealizado)} size="compact" className="min-w-[110px]" />
+                  <KpiCard label="Lucro líquido previsto" value={fmt(fin.resultadoPrevisto)} tone="accent" size="compact" className="min-w-[110px]" />
+                </div>
+                <div className="text-[11px] text-mute-2 mt-1.5">Já descontando repasses a parceiros — é o que efetivamente fica com a HBS neste trabalho.</div>
+
+                {fin.semParcelaRegistrada > 0 && (
+                  <div className="flex items-center justify-between gap-3 bg-warning-soft text-warning rounded-lg px-3 py-2.5 mt-3 text-[12px]">
+                    <span>{fmt(fin.semParcelaRegistrada)} do valor contratado ainda não tem parcela registrada como a receber.</span>
+                    <button onClick={() => { setRecebimentoValorInicial(fin.semParcelaRegistrada); setRecebimentoOpen(true); }} className="h-7 px-2.5 rounded-lg bg-warning text-white text-[11px] font-medium flex-none whitespace-nowrap">Registrar como a receber</button>
+                  </div>
+                )}
+
+                {(fin.repassado > 0 || fin.repasseAPagar > 0 || fin.proximoVencimento || fin.atrasado > 0) && (
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground mt-3 pt-3 border-t border-3">
+                    {(fin.repassado > 0 || fin.repasseAPagar > 0) && <span>Repassado a parceiros: <strong className="text-foreground font-medium">{fmt(fin.repassado)}</strong>{fin.repasseAPagar > 0 && ` (+ ${fmt(fin.repasseAPagar)} previsto)`}</span>}
+                    {fin.proximoVencimento && <span>Próximo vencimento: <strong className="text-foreground font-medium">{fmt(fin.proximoVencimento.valor)} em {new Date(fin.proximoVencimento.data + 'T12:00:00').toLocaleDateString('pt-BR')}</strong></span>}
+                    {fin.atrasado > 0 && <span className="text-destructive">{fmt(fin.atrasado)} em atraso</span>}
+                  </div>
+                )}
+                {contrato && (
+                  <div className="text-[11.5px] text-mute-2 mt-2">Origem: contrato {contrato.codigo}{contrato.assinadoEm ? ` · assinado em ${new Date(contrato.assinadoEm).toLocaleDateString('pt-BR')}` : ''}</div>
+                )}
+
+                <div className="mt-4 pt-4 border-t border-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="text-[11px] uppercase tracking-[.07em] text-mute-2">Lançamentos</div>
+                    <div className="flex items-center gap-3">
+                      {!novoLancamentoAberto && (
+                        <button onClick={() => setNovoLancamentoAberto(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
+                          <Plus className="w-3.5 h-3.5" /> Adicionar
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {novoLancamentoAberto && (
+                    <div className="bg-surface-2 border border-3 rounded-lg p-3 mb-3 space-y-2.5">
+                      <div className="flex bg-card border-2 rounded-lg overflow-hidden w-fit">
+                        <button onClick={() => setNovoTipo('Receita')} className={cn('px-3 py-1.5 text-[11.5px] font-medium', novoTipo === 'Receita' ? 'bg-success text-white' : 'text-muted-foreground')}>Receita</button>
+                        <button onClick={() => setNovoTipo('Despesa')} className={cn('px-3 py-1.5 text-[11.5px] font-medium', novoTipo === 'Despesa' ? 'bg-warning text-white' : 'text-muted-foreground')}>Despesa</button>
+                      </div>
+                      <div className="grid gap-2" style={{ gridTemplateColumns: '2fr 1fr 1fr' }}>
+                        <Input value={novaDescricao} onChange={e => setNovaDescricao(e.target.value)} placeholder="Descrição (ex: Parcela 2)" className="h-8 text-xs" autoFocus />
+                        <Input type="number" value={novoValor} onChange={e => setNovoValor(e.target.value)} placeholder="Valor" className="h-8 text-xs" />
+                        <Input type="date" value={novaData} onChange={e => setNovaData(e.target.value)} className="h-8 text-xs" />
+                      </div>
+                      {novoTipo === 'Despesa' && /repasse/i.test(novaDescricao) && (
+                        <div className="text-[11px] text-warning bg-warning-soft rounded-lg px-2.5 py-2">
+                          Isso parece um repasse a parceiro. Se lançar aqui, ele <strong>não</strong> é descontado do lucro líquido — use{' '}
+                          <button type="button" onClick={() => { setNovoLancamentoAberto(false); setRepasseOpen(true); }} className="underline font-medium">Repasse a um parceiro</button> abaixo.
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between">
+                        <label className="flex items-center gap-1.5 text-[11.5px] text-mute-2 cursor-pointer">
+                          <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-3.5 h-3.5 accent-primary" />
+                          {novoTipo === 'Receita' ? 'Já recebi' : 'Já paguei'}
+                        </label>
+                        <div className="flex gap-2">
+                          <button onClick={() => setNovoLancamentoAberto(false)} className="h-7 px-2.5 rounded-lg text-[11.5px] text-muted-foreground">Cancelar</button>
+                          <button onClick={adicionarLancamentoRapido} className="h-7 px-3 bg-primary text-primary-foreground rounded-lg text-[11.5px] font-medium">Adicionar</button>
+                        </div>
+                      </div>
+                      <div className="flex gap-3 pt-1 border-t border-3">
+                        <button onClick={() => { setNovoLancamentoAberto(false); setRecebimentoValorInicial(undefined); setRecebimentoOpen(true); }} className="text-[10.5px] text-mute-2 hover:text-accent underline">Receita parcelada em várias vezes</button>
+                        <button onClick={() => { setNovoLancamentoAberto(false); setRepasseOpen(true); }} className="text-[10.5px] text-mute-2 hover:text-accent underline">Repasse a um parceiro</button>
+                      </div>
+                    </div>
+                  )}
+
+                  {lancamentosDiretos.length === 0 && repassesPorParceiro.length === 0 && !novoLancamentoAberto ? (
+                    <div className="text-xs text-muted-foreground py-2">Nenhum lançamento ainda.</div>
+                  ) : (
+                    <>
+                      {lancamentosDiretos.map(t => linhaLancamento(t))}
+                      {repassesPorParceiro.map(grupo => {
+                        const aberto = repasseGrupoAberto === grupo.partnerId;
+                        const resumo = grupo.valorPago > 0 && grupo.valorPendente > 0
+                          ? `${fmt(grupo.valorPago)} pago + ${fmt(grupo.valorPendente)} previsto`
+                          : `${grupo.itens.length} parcela${grupo.itens.length > 1 ? 's' : ''} ${grupo.valorPendente > 0 ? 'prevista' : 'paga'}${grupo.itens.length > 1 ? 's' : ''}`;
+                        return (
+                          <div key={grupo.partnerId} className="border-t border-3">
+                            <button onClick={() => setRepasseGrupoAberto(aberto ? null : grupo.partnerId)} className="w-full flex items-center gap-2.5 py-2 text-left hover:bg-surface-3 transition-colors -mx-1 px-1 rounded-md">
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-[12.5px] font-medium truncate">{grupo.partnerNome}</span>
+                                  <span className="text-[9px] px-1.5 py-[1px] rounded-[4px] bg-accent-soft text-accent font-medium uppercase tracking-wide flex-none">🤝 Repasse</span>
+                                </div>
+                                <div className="text-[10.5px] text-mute-3">{resumo}</div>
+                              </div>
+                              <span className="font-mono-hbs text-[12.5px] text-warning">{fmt(grupo.valorTotal)}</span>
+                              <ChevronDown className={cn('w-3.5 h-3.5 text-mute-3 flex-none transition-transform', aberto && 'rotate-180')} />
+                            </button>
+                            {aberto && (
+                              <div className="pl-3 ml-1 border-l-2 border-3 mb-2">
+                                {grupo.itens.map(t => linhaLancamento(t))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
+              </section>
+          </div>
+
+          <div id="linha-do-tempo" className="scroll-mt-20">
+              <section className="bg-card border border-border rounded-[14px] p-[17px_18px]">
+                <div className="text-[13.5px] font-semibold mb-3.5">Linha do tempo</div>
+                {historico.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">Nenhum evento registrado ainda.</p>
+                ) : (
+                  historico.map((h, i) => (
+                    <div key={h.id} className="flex gap-3">
+                      <div className="flex flex-col items-center flex-none">
+                        <span className="w-[7px] h-[7px] rounded-full bg-border-hover mt-[5px]" />
+                        {i < historico.length - 1 && <span className="flex-1 w-px bg-border" />}
+                      </div>
+                      <div className="pb-[15px] min-w-0">
+                        <div className="text-[12.5px] leading-[1.4]">{h.texto} <span className="text-mute-3">· {NOME_MODULO[h.modulo] || h.modulo}</span></div>
+                        <div className="text-[10.5px] text-mute-3 font-mono-hbs mt-[3px]">{new Date(h.createdAt).toLocaleDateString('pt-BR')}</div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </section>
           </div>
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid gap-px bg-border border border-border rounded-xl overflow-hidden" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(212px, 1fr))' }}>
-        <KpiCard onClick={() => trocarAba('financeiro')} label="Valor do trabalho" value={fmt(fin.contratado)} subtext={`${fmt(fin.recebido)} recebidos`} />
-        <KpiCard label="Prazo" value={prazoLabel} tone={prazoTone} subtext={trabalho.prazo ? `Entrega ${new Date(trabalho.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}` : 'Sem prazo definido'} />
-        <KpiCard
-          onClick={() => trocarAba('documentos')}
-          label="Documentos"
-          value={`${checklistProntos} / ${checklist.length}`}
-          subtext={checklist.length === 0 ? 'Nenhum documento na lista' : checklistProntos === checklist.length ? 'Tudo pronto' : `Próximo: ${checklist.find(i => i.situacao !== 'pronto')?.template.label}`}
-        />
-        <KpiCard onClick={() => trocarAba('tarefas')} label="Tarefas" value={`${tarefasConcluidas} / ${tasks.length}`} subtext={tasks.find(t => t.status !== 'Concluída')?.titulo || 'Tudo em dia'} />
-      </div>
-
-      <AbasDoTrabalho aba={aba} onChange={trocarAba} contagem={contagemAbas} />
-
-      {aba === 'resumo' && (
-        <>
-          <ProximosPassos itens={proximosPassos} />
-          {/* Histórico */}
-          <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-            <div className="text-[13.5px] font-semibold mb-3.5">Histórico</div>
-            {historico.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Nenhum evento registrado ainda.</p>
-            ) : (
-              historico.map((h, i) => (
-                <div key={h.id} className="flex gap-3">
-                  <div className="flex flex-col items-center flex-none">
-                    <span className="w-[7px] h-[7px] rounded-full bg-border-hover mt-[5px]" />
-                    {i < historico.length - 1 && <span className="flex-1 w-px bg-border" />}
-                  </div>
-                  <div className="pb-[15px] min-w-0">
-                    <div className="text-[12.5px] leading-[1.4]">{h.texto} <span className="text-mute-3">· {NOME_MODULO[h.modulo] || h.modulo}</span></div>
-                    <div className="text-[10.5px] text-mute-3 font-mono-hbs mt-[3px]">{new Date(h.createdAt).toLocaleDateString('pt-BR')}</div>
-                  </div>
-                </div>
-              ))
-            )}
-          </section>
-        </>
-      )}
-
-      {aba === 'documentos' && (
-        <>
-          {/* Documentos do trabalho — o que este tipo de serviço precisa, com a situação de cada um e o
-              botão que abre o gerador já neste trabalho. */}
-          <section className="bg-card border border-border rounded-xl overflow-hidden">
-            <div className="px-[18px] py-[14px] border-b border-3 flex items-center justify-between gap-3 flex-wrap">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-mute-2" />
-                  <span className="text-[13.5px] font-semibold">Documentos deste trabalho</span>
-                  {checklist.length > 0 && <span className="text-[11.5px] text-muted-foreground"><span className="font-mono-hbs text-foreground">{checklistProntos}</span> de {checklist.length} prontos</span>}
-                </div>
-                {checklist.length > 0 && (
-                  <div className="h-1.5 w-[220px] max-w-full rounded-full bg-surface-3 mt-2 overflow-hidden">
-                    <div className="h-full rounded-full bg-success transition-all" style={{ width: `${(checklistProntos / checklist.length) * 100}%` }} />
-                  </div>
-                )}
-              </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="h-8 px-3 rounded-lg border-2 text-[12px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
-                    <Plus className="w-3.5 h-3.5" /> Adicionar documento
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  {foraDaLista.length === 0 && <div className="px-2 py-1.5 text-[12px] text-muted-foreground">Todos os documentos já estão na lista.</div>}
-                  {foraDaLista.map(d => (
-                    <DropdownMenuItem key={d.slug} onClick={() => alterarChecklist(d.slug, 'adicionar')}>
-                      <span>{d.icon} {d.label}</span>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-
-            {checklist.length === 0 ? (
-              <div className="px-[18px] py-6 text-[12px] text-muted-foreground">
-                {temListaPadrao
-                  ? 'Você tirou todos os documentos da lista. Use "Adicionar documento" para incluir de novo.'
-                  : <>{trabalho.tipoTrabalho ? <>"{trabalho.tipoTrabalho}" não tem uma lista padrão de documentos.</> : 'Este trabalho não tem tipo de serviço definido.'} Use <strong className="text-foreground font-medium">"Adicionar documento"</strong> para montar a lista dele.</>}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2">
-                {checklist.map(item => {
-                  const ehProximo = item.template.slug === proximoSlug;
-                  return (
-                    <div key={item.template.slug} className={cn('group flex items-center gap-3 px-[18px] py-3 border-t border-3 md:odd:border-r', ehProximo && 'bg-accent-soft/40')}>
-                      {item.situacao === 'pronto'
-                        ? <CheckCircle2 className="w-[18px] h-[18px] text-success flex-none" />
-                        : item.situacao === 'em_andamento'
-                          ? <Clock3 className="w-[18px] h-[18px] text-warning flex-none" />
-                          : <Circle className="w-[18px] h-[18px] text-mute-3 flex-none" />}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[12.5px] font-medium truncate">{item.template.label}</span>
-                          {ehProximo && <span className="text-[9px] uppercase tracking-wide font-semibold text-accent bg-accent-soft px-1.5 py-px rounded">Próximo</span>}
-                        </div>
-                        <div className={cn('text-[10.5px] truncate mt-0.5', item.situacao === 'falta' && item.faltando.length > 0 ? 'text-warning' : 'text-mute-2')}>
-                          {item.documento
-                            ? <span className="font-mono-hbs">{item.documento.situacao} · v{item.documento.versao || '1'} · {new Date(item.documento.updatedAt).toLocaleDateString('pt-BR')}</span>
-                            : item.faltando.length > 0 ? `Falta: ${item.faltando.join(', ').toLowerCase()}` : 'Ainda não gerado'}
-                        </div>
-                      </div>
-                      {!item.documento && (
-                        <button onClick={() => alterarChecklist(item.template.slug, 'remover')} title="Este trabalho não precisa deste documento" className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-foreground flex-none">
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                      <button
-                        onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)}
-                        className={cn('h-7 px-2.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1 flex-none whitespace-nowrap transition-colors',
-                          item.situacao === 'pronto' ? 'border-2 hover:border-hover' : 'bg-primary text-primary-foreground hover:bg-primary-hover')}
-                      >
-                        {item.situacao === 'pronto' ? 'Abrir' : item.situacao === 'em_andamento' ? 'Continuar' : 'Fazer'} <ArrowRight className="w-3 h-3" />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-
-          {/* Documentação */}
-          <section className="bg-card border border-border rounded-xl overflow-hidden">
-            <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
-              <span className="text-[13.5px] font-semibold">Outros arquivos</span>
-              <div className="flex items-center gap-3">
-                <button onClick={() => setAnexarOpen(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
-                  <Link2 className="w-3.5 h-3.5" /> Anexar link
-                </button>
-              </div>
-            </div>
-            {outrosArquivos.length === 0 ? (
-              <div className="px-[18px] py-6 text-xs text-muted-foreground">Plantas, fotos, PDFs do cliente… Use <strong className="text-foreground font-medium">"Anexar link"</strong> para vincular um arquivo do Drive ou de outro lugar.</div>
-            ) : (
-              outrosArquivos.map(d => (
-                <div key={d.id} className={cn('group flex items-center gap-[11px] px-[18px] py-[10px] border-t border-3 hover:bg-surface-3 transition-colors')}>
-                  {d.tipoTecnico ? (
-                    <FileText className="w-3.5 h-3.5 text-mute-2 flex-none" />
-                  ) : (
-                    <ExternalLink className="w-3.5 h-3.5 text-mute-2 flex-none" />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <button
-                      onClick={() => {
-                        if (d.tipoTecnico) navigate(`/producao/${trabalho.id}/${d.tipoTecnico}`);
-                        else if (d.link) window.open(d.link, '_blank', 'noreferrer');
-                      }}
-                      className={cn('text-[12.5px] block truncate text-left', (d.tipoTecnico || d.link) && 'hover:underline')}
-                    >
-                      {d.nome}
-                    </button>
-                    <div className="text-[10.5px] text-mute-3 font-mono-hbs">{d.versao ? `v${d.versao} · ` : ''}atualizado {new Date(d.updatedAt).toLocaleDateString('pt-BR')}</div>
-                  </div>
-                  <StatusBadge tone={DOC_TONE[d.situacao] || 'neutral'}>{d.situacao}</StatusBadge>
-                  <button onClick={() => removerDocumento(d.id, d.nome)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-destructive flex-none">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))
-            )}
-          </section>
-        </>
-      )}
-
-      {aba === 'cartorio' && (
-        <>
-          {/* Cartório */}
-          <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-            <div className="flex items-center justify-between flex-wrap gap-3">
-              <div className="flex items-center gap-2">
-                <ScrollText className="w-4 h-4 text-mute-2" />
-                <span className="text-[13.5px] font-semibold">Cartório</span>
-              </div>
-              {temRegistro ? (
-                <Stepper stages={cartorioStages} />
-              ) : (
-                <button onClick={() => setProtocoloOpen(true)} className="h-8 px-3 bg-primary text-primary-foreground rounded-lg text-[12px] font-medium">
-                  Iniciar registro em cartório
-                </button>
-              )}
-            </div>
-
-            {temRegistro && (
-              <div className="mt-4 pt-4 border-t border-3 flex flex-col gap-3.5">
-                <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-[11.5px] text-muted-foreground">
-                  {registro?.oficio && <span>{registro.oficio}</span>}
-                  {registro?.protocolo && <span>Protocolo <strong className="text-foreground font-medium font-mono-hbs">{registro.protocolo}</strong></span>}
-                  {registro?.dataPrenotacao && (
-                    <span className={cn(
-                      prenotacaoDiasRestantes !== null && !registro.matricula && prenotacaoDiasRestantes < 0 && 'text-destructive',
-                      prenotacaoDiasRestantes !== null && !registro.matricula && prenotacaoDiasRestantes >= 0 && prenotacaoDiasRestantes <= 5 && 'text-warning'
-                    )}>
-                      Prenotação {new Date(registro.dataPrenotacao + 'T12:00:00').toLocaleDateString('pt-BR')}
-                      {prenotacaoDiasRestantes !== null && !registro.matricula && (
-                        prenotacaoDiasRestantes < 0 ? ` · vencida há ${Math.abs(prenotacaoDiasRestantes)}d` : ` · vence em ${prenotacaoDiasRestantes}d`
-                      )}
-                      {limiteAtualPrenotacao && !registro.matricula && ` (limite ${dataBR(limiteAtualPrenotacao)})`}
-                    </span>
-                  )}
-                  {registro?.matricula && (
-                    <span>Matrícula <strong className="text-foreground font-medium font-mono-hbs">{registro.matricula}</strong>{registro.matriculaEmitidaEm && ` · emitida ${new Date(registro.matriculaEmitidaEm + 'T12:00:00').toLocaleDateString('pt-BR')}`}</span>
-                  )}
-                </div>
-
-                {(registro?.prorrogacoes?.length ?? 0) > 0 && (
-                  <div className="text-[11px] text-mute-2 -mt-1.5 flex flex-col gap-0.5">
-                    {registro!.prorrogacoes!.slice(-3).map(p => (
-                      <span key={p.id}>Prenotação prorrogada: {dataBR(p.de)} → <strong className="text-foreground font-medium">{dataBR(p.ate)}</strong>{p.motivo ? ` · ${p.motivo}` : ''}</span>
-                    ))}
-                  </div>
-                )}
-
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="text-[11px] uppercase tracking-[.07em] text-mute-2">Exigências</div>
-                    <button onClick={() => setExigenciaOpen(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
-                      <Plus className="w-3.5 h-3.5" /> Registrar exigência
-                    </button>
-                  </div>
-                  {exigenciasAbertas.length === 0 ? (
-                    <div className="text-[11.5px] text-muted-foreground">Nenhuma exigência em aberto.</div>
-                  ) : (
-                    <div className="flex flex-col gap-1.5">
-                      {exigenciasAbertas.map(e => {
-                        const vencida = e.prazo && e.prazo < hoje;
-                        return (
-                          <div key={e.id} className="flex items-center gap-2.5 bg-warning-soft rounded-lg px-3 py-2">
-                            <ShieldAlert className={cn('w-3.5 h-3.5 flex-none', vencida ? 'text-destructive' : 'text-warning')} />
-                            <div className="min-w-0 flex-1">
-                              <div className="text-[12px] leading-tight">{e.descricao}</div>
-                              {e.prazo && (
-                                <div className={cn('text-[10.5px] font-mono-hbs mt-0.5 flex items-center gap-2', vencida ? 'text-destructive' : 'text-mute-2')}>
-                                  <span>prazo {new Date(e.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}{(e.prorrogacoes?.length ?? 0) > 0 && ` · prorrogado ${e.prorrogacoes!.length}×`}</span>
-                                  <button onClick={() => abrirProrrogacao({ tipo: 'exigencia', id: e.id })} className="font-sans text-[10.5px] font-medium text-accent hover:underline">Prorrogar</button>
-                                </div>
-                              )}
-                            </div>
-                            <button onClick={() => resolverExigencia(e.id, 'Cumprida')} className="h-7 px-2.5 rounded-lg bg-success text-white text-[11px] font-medium flex-none whitespace-nowrap">Cumprida</button>
-                            <button onClick={() => resolverExigencia(e.id, 'Dispensada')} className="h-7 px-2.5 rounded-lg border-2 text-[11px] font-medium flex-none whitespace-nowrap">Dispensar</button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {!registro?.matricula && (cartorioIdx === 3 || !!registro?.dataPrenotacao) && (
-                  <div className="self-start flex flex-wrap gap-2">
-                    {cartorioIdx === 3 && (
-                      <button onClick={() => setMatriculaOpen(true)} className="h-8 px-3 bg-primary text-primary-foreground rounded-lg text-[12px] font-medium">
-                        Registrar matrícula
-                      </button>
-                    )}
-                    {registro?.dataPrenotacao && (
-                      <button onClick={() => abrirProrrogacao({ tipo: 'prenotacao' })} className="h-8 px-3 border-2 rounded-lg text-[12px] font-medium hover:border-hover transition-colors">
-                        Prorrogar prenotação
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
-        </>
-      )}
-
-      {aba === 'tarefas' && (
-        <>
-          {/* Etapas / Tarefas */}
-          <section className="bg-card border border-border rounded-xl overflow-hidden">
-            <div className="px-[18px] py-[15px] border-b border-3 text-[13.5px] font-semibold">Tarefas</div>
-            {tasks.length === 0 && <div className="px-[18px] py-6 text-xs text-muted-foreground">Nenhuma tarefa ainda.</div>}
-            {tasks.map(t => (
-              editandoTarefaId === t.id ? (
-                <div key={t.id} className="flex items-center gap-2 px-[18px] py-[11px] border-t border-3 bg-surface-3">
-                  <Input value={tituloTarefaEdit} onChange={e => setTituloTarefaEdit(e.target.value)} onKeyDown={e => e.key === 'Enter' && salvarTarefa(t.id)} className="h-8 text-xs flex-1" autoFocus />
-                  <Input type="date" value={prazoTarefaEdit} onChange={e => setPrazoTarefaEdit(e.target.value)} className="h-8 text-xs w-[150px] font-mono-hbs" />
-                  <button onClick={() => salvarTarefa(t.id)} className="h-8 w-8 flex-none grid place-items-center rounded-lg bg-primary text-primary-foreground"><Check className="w-3.5 h-3.5" /></button>
-                  <button onClick={() => setEditandoTarefaId(null)} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 text-mute-2 hover:border-hover">✕</button>
-                </div>
-              ) : (
-                <div key={t.id} className="group flex items-center gap-[11px] px-[18px] py-[11px] border-t border-3 hover:bg-surface-3 transition-colors">
-                  <label className="flex items-center gap-[11px] flex-1 min-w-0 cursor-pointer">
-                    <input type="checkbox" checked={t.status === 'Concluída'} onChange={e => toggleTarefa(t.id, e.target.checked)} className="w-4 h-4 accent-primary flex-none" />
-                    <span className={cn('text-[12.5px] flex-1 min-w-0', t.status === 'Concluída' && 'line-through text-muted-foreground')}>{t.titulo}</span>
-                  </label>
-                  {t.prazo && <span className={cn('text-[11px] font-mono-hbs text-mute-2', t.prazo < new Date().toISOString().slice(0, 10) && t.status !== 'Concluída' && 'text-destructive')}>{new Date(t.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}</span>}
-                  <button onClick={() => iniciarEdicaoTarefa(t)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-foreground flex-none">
-                    <Pencil className="w-3.5 h-3.5" />
-                  </button>
-                  <button onClick={() => removerTarefa(t.id)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-destructive flex-none">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )
-            ))}
-            <div className="flex gap-2 px-[18px] py-3 border-t border-3">
-              <Input value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa…" className="h-8 text-xs flex-1" />
-              <Input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className="h-8 text-xs w-[136px] font-mono-hbs" />
-              <button onClick={adicionarTarefa} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 hover:border-hover transition-colors"><Plus className="w-3.5 h-3.5" /></button>
-            </div>
-            <div className="px-[18px] py-3 border-t border-3">
-              <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Observações</div>
-              <Textarea
-                value={observacoesDraft}
-                onChange={e => setObservacoesDraft(e.target.value)}
-                onBlur={salvarObservacoes}
-                placeholder="Anotações livres sobre este trabalho…"
-                className="min-h-[70px] text-[12.5px]"
-              />
-            </div>
-          </section>
-        </>
-      )}
-
-      {aba === 'financeiro' && (
-        <>
-          {/* Financeiro */}
-          <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-            <div className="text-[13.5px] font-semibold">Financeiro do trabalho</div>
-
-            <div className="flex gap-[14px] mt-3.5 flex-wrap items-start">
-              <div className="px-[8px] sm:px-[14px] py-[11px]">
-                <div className="text-[10.5px] uppercase tracking-[.07em] text-mute-2">Contratado</div>
-                {editandoContratado ? (
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <Input
-                      type="number"
-                      autoFocus
-                      value={contratadoInput}
-                      onChange={e => setContratadoInput(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && salvarContratado()}
-                      className="h-8 w-28 text-[15px] font-mono-hbs px-2"
-                    />
-                    <button onClick={salvarContratado} className="h-7 w-7 grid place-items-center rounded-lg bg-primary text-primary-foreground flex-none"><Check className="w-3.5 h-3.5" /></button>
-                  </div>
-                ) : (
-                  <button onClick={() => { setContratadoInput(String(fin.contratado || '')); setEditandoContratado(true); }} className="font-mono-hbs text-[18px] mt-1 hover:text-accent transition-colors flex items-center gap-1.5 group">
-                    {fmt(fin.contratado)}
-                    <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-60 transition-opacity" />
-                  </button>
-                )}
-              </div>
-              <KpiCard label="Recebido" value={fmt(fin.recebido)} tone="success" size="compact" className="min-w-[110px]" />
-              <KpiCard label="A receber" value={fmt(fin.aReceber)} tone={fin.aReceber > 0 ? 'destructive' : 'default'} size="compact" className="min-w-[110px]" />
-              <KpiCard label="Lucro líquido até agora" value={fmt(fin.resultadoRealizado)} size="compact" className="min-w-[110px]" />
-              <KpiCard label="Lucro líquido previsto" value={fmt(fin.resultadoPrevisto)} tone="accent" size="compact" className="min-w-[110px]" />
-            </div>
-            <div className="text-[11px] text-mute-2 mt-1.5">Já descontando repasses a parceiros — é o que efetivamente fica com a HBS neste trabalho.</div>
-
-            {fin.semParcelaRegistrada > 0 && (
-              <div className="flex items-center justify-between gap-3 bg-warning-soft text-warning rounded-lg px-3 py-2.5 mt-3 text-[12px]">
-                <span>{fmt(fin.semParcelaRegistrada)} do valor contratado ainda não tem parcela registrada como a receber.</span>
-                <button onClick={() => { setRecebimentoValorInicial(fin.semParcelaRegistrada); setRecebimentoOpen(true); }} className="h-7 px-2.5 rounded-lg bg-warning text-white text-[11px] font-medium flex-none whitespace-nowrap">Registrar como a receber</button>
-              </div>
-            )}
-
-            {(fin.repassado > 0 || fin.repasseAPagar > 0 || fin.proximoVencimento || fin.atrasado > 0) && (
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground mt-3 pt-3 border-t border-3">
-                {(fin.repassado > 0 || fin.repasseAPagar > 0) && <span>Repassado a parceiros: <strong className="text-foreground font-medium">{fmt(fin.repassado)}</strong>{fin.repasseAPagar > 0 && ` (+ ${fmt(fin.repasseAPagar)} previsto)`}</span>}
-                {fin.proximoVencimento && <span>Próximo vencimento: <strong className="text-foreground font-medium">{fmt(fin.proximoVencimento.valor)} em {new Date(fin.proximoVencimento.data + 'T12:00:00').toLocaleDateString('pt-BR')}</strong></span>}
-                {fin.atrasado > 0 && <span className="text-destructive">{fmt(fin.atrasado)} em atraso</span>}
-              </div>
-            )}
-            {contrato && (
-              <div className="text-[11.5px] text-mute-2 mt-2">Origem: contrato {contrato.codigo}{contrato.assinadoEm ? ` · assinado em ${new Date(contrato.assinadoEm).toLocaleDateString('pt-BR')}` : ''}</div>
-            )}
-
-            <div className="mt-4 pt-4 border-t border-3">
-              <div className="flex items-center justify-between mb-2">
-                <div className="text-[11px] uppercase tracking-[.07em] text-mute-2">Lançamentos</div>
-                <div className="flex items-center gap-3">
-                  {!novoLancamentoAberto && (
-                    <button onClick={() => setNovoLancamentoAberto(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
-                      <Plus className="w-3.5 h-3.5" /> Adicionar
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {novoLancamentoAberto && (
-                <div className="bg-surface-2 border border-3 rounded-lg p-3 mb-3 space-y-2.5">
-                  <div className="flex bg-card border-2 rounded-lg overflow-hidden w-fit">
-                    <button onClick={() => setNovoTipo('Receita')} className={cn('px-3 py-1.5 text-[11.5px] font-medium', novoTipo === 'Receita' ? 'bg-success text-white' : 'text-muted-foreground')}>Receita</button>
-                    <button onClick={() => setNovoTipo('Despesa')} className={cn('px-3 py-1.5 text-[11.5px] font-medium', novoTipo === 'Despesa' ? 'bg-warning text-white' : 'text-muted-foreground')}>Despesa</button>
-                  </div>
-                  <div className="grid gap-2" style={{ gridTemplateColumns: '2fr 1fr 1fr' }}>
-                    <Input value={novaDescricao} onChange={e => setNovaDescricao(e.target.value)} placeholder="Descrição (ex: Parcela 2)" className="h-8 text-xs" autoFocus />
-                    <Input type="number" value={novoValor} onChange={e => setNovoValor(e.target.value)} placeholder="Valor" className="h-8 text-xs" />
-                    <Input type="date" value={novaData} onChange={e => setNovaData(e.target.value)} className="h-8 text-xs" />
-                  </div>
-                  {novoTipo === 'Despesa' && /repasse/i.test(novaDescricao) && (
-                    <div className="text-[11px] text-warning bg-warning-soft rounded-lg px-2.5 py-2">
-                      Isso parece um repasse a parceiro. Se lançar aqui, ele <strong>não</strong> é descontado do lucro líquido — use{' '}
-                      <button type="button" onClick={() => { setNovoLancamentoAberto(false); setRepasseOpen(true); }} className="underline font-medium">Repasse a um parceiro</button> abaixo.
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-1.5 text-[11.5px] text-mute-2 cursor-pointer">
-                      <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-3.5 h-3.5 accent-primary" />
-                      {novoTipo === 'Receita' ? 'Já recebi' : 'Já paguei'}
-                    </label>
-                    <div className="flex gap-2">
-                      <button onClick={() => setNovoLancamentoAberto(false)} className="h-7 px-2.5 rounded-lg text-[11.5px] text-muted-foreground">Cancelar</button>
-                      <button onClick={adicionarLancamentoRapido} className="h-7 px-3 bg-primary text-primary-foreground rounded-lg text-[11.5px] font-medium">Adicionar</button>
-                    </div>
-                  </div>
-                  <div className="flex gap-3 pt-1 border-t border-3">
-                    <button onClick={() => { setNovoLancamentoAberto(false); setRecebimentoValorInicial(undefined); setRecebimentoOpen(true); }} className="text-[10.5px] text-mute-2 hover:text-accent underline">Receita parcelada em várias vezes</button>
-                    <button onClick={() => { setNovoLancamentoAberto(false); setRepasseOpen(true); }} className="text-[10.5px] text-mute-2 hover:text-accent underline">Repasse a um parceiro</button>
-                  </div>
-                </div>
-              )}
-
-              {lancamentosDiretos.length === 0 && repassesPorParceiro.length === 0 && !novoLancamentoAberto ? (
-                <div className="text-xs text-muted-foreground py-2">Nenhum lançamento ainda.</div>
-              ) : (
-                <>
-                  {lancamentosDiretos.map(t => linhaLancamento(t))}
-                  {repassesPorParceiro.map(grupo => {
-                    const aberto = repasseGrupoAberto === grupo.partnerId;
-                    const resumo = grupo.valorPago > 0 && grupo.valorPendente > 0
-                      ? `${fmt(grupo.valorPago)} pago + ${fmt(grupo.valorPendente)} previsto`
-                      : `${grupo.itens.length} parcela${grupo.itens.length > 1 ? 's' : ''} ${grupo.valorPendente > 0 ? 'prevista' : 'paga'}${grupo.itens.length > 1 ? 's' : ''}`;
-                    return (
-                      <div key={grupo.partnerId} className="border-t border-3">
-                        <button onClick={() => setRepasseGrupoAberto(aberto ? null : grupo.partnerId)} className="w-full flex items-center gap-2.5 py-2 text-left hover:bg-surface-3 transition-colors -mx-1 px-1 rounded-md">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[12.5px] font-medium truncate">{grupo.partnerNome}</span>
-                              <span className="text-[9px] px-1.5 py-[1px] rounded-[4px] bg-accent-soft text-accent font-medium uppercase tracking-wide flex-none">🤝 Repasse</span>
-                            </div>
-                            <div className="text-[10.5px] text-mute-3">{resumo}</div>
-                          </div>
-                          <span className="font-mono-hbs text-[12.5px] text-warning">{fmt(grupo.valorTotal)}</span>
-                          <ChevronDown className={cn('w-3.5 h-3.5 text-mute-3 flex-none transition-transform', aberto && 'rotate-180')} />
-                        </button>
-                        {aberto && (
-                          <div className="pl-3 ml-1 border-l-2 border-3 mb-2">
-                            {grupo.itens.map(t => linhaLancamento(t))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </>
-              )}
-            </div>
-          </section>
-        </>
-      )}
+      <Dialog open={protPrefOpen} onOpenChange={setProtPrefOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader><DialogTitle>Registrar protocolo na prefeitura</DialogTitle></DialogHeader>
+          <div className="grid gap-3">
+            <label className="grid gap-1 text-[13px] font-medium">Número do protocolo<Input value={protPrefNumero} onChange={e => setProtPrefNumero(e.target.value)} autoFocus /></label>
+            <label className="grid gap-1 text-[13px] font-medium">Data<Input type="date" value={protPrefData} onChange={e => setProtPrefData(e.target.value)} /></label>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Botao onClick={() => setProtPrefOpen(false)}>Cancelar</Botao>
+            <Botao variante="primario" onClick={registrarProtocoloPrefeitura}>Registrar protocolo</Botao>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={boasVindasOpen} onOpenChange={setBoasVindasOpen}>
         <DialogContent className="sm:max-w-lg">
