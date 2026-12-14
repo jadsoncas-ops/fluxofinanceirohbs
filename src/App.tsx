@@ -13,6 +13,7 @@ import InicioPage from "./pages/InicioPage";
 import ClientesPage from "./pages/ClientesPage";
 import ClienteDetailPage from "./pages/ClienteDetailPage";
 import TrabalhosPage from "./pages/TrabalhosPage";
+import TrabalhosListaPage from "./pages/TrabalhosListaPage";
 import TrabalhoDetailPage from "./pages/TrabalhoDetailPage";
 import TarefasPage from "./pages/TarefasPage";
 import AgendaPage from "./pages/AgendaPage";
@@ -54,7 +55,9 @@ const App = () => (
             <Route path="/dashboard" element={<Navigate to="/" replace />} />
             <Route path="/clientes" element={<ClientesPage />} />
             <Route path="/clientes/:clienteId" element={<ClienteDetailPage />} />
-            <Route path="/trabalhos" element={<TrabalhosPage />} />
+            <Route path="/trabalhos" element={<TrabalhosListaPage />} />
+            {/* Visão antiga (Fluxo/Kanban), fora da navegação. */}
+            <Route path="/trabalhos/quadro" element={<TrabalhosPage />} />
             <Route path="/trabalhos/:trabalhoId" element={<TrabalhoDetailPage />} />
             <Route path="/projetos" element={<Navigate to="/trabalhos" replace />} />
             <Route path="/processos" element={<Navigate to="/trabalhos" replace />} />
