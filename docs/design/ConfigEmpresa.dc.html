@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Configurações · Empresa e marca</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F4F6F9;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1A56A6}a:hover{color:#133F7A}
+.sb{flex:1 1 240px;background:#0F1B2D;padding:22px 14px;display:flex;flex-direction:column;gap:28px}
+.nv{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:8px;color:#C7D0DD;text-decoration:none;font-size:15px;font-weight:500}
+.nv:hover{background:#17263D;color:#FFFFFF}
+.nv2{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:36px;border-radius:8px;color:#9AA8BC;text-decoration:none;font-size:14px}
+.nv2:hover{color:#FFFFFF}
+.nv2.on{background:#21385C;color:#FFFFFF;font-weight:600}
+.card{background:#FFFFFF;border:1px solid #E3E8EF;border-radius:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bp{background:#1A56A6;color:#FFFFFF}.bp:hover{background:#154887;color:#FFFFFF}
+.bs{background:#FFFFFF;color:#0F1B2D;border-color:#CDD5E0}.bs:hover{background:#F4F6F9;color:#0F1B2D}
+.sm{min-height:34px;padding:0 12px;font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor}
+.s-grn{background:#E7F6EE;color:#08703F}.s-gry{background:#EEF1F5;color:#4B5768}
+.mu{color:#566377}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#566377}
+.h2{margin:0;font-size:17px;font-weight:700}
+.sn{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:9px;text-decoration:none;color:#0F1B2D}
+.sn:hover{background:#E9EEF5}
+.sn.on{background:#FFFFFF;box-shadow:0 1px 3px rgba(15,27,45,.08)}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#33404F}
+.fld input,.fld select{min-height:42px;padding:0 12px;border:1px solid #CDD5E0;border-radius:9px;font:inherit;font-size:14px;font-weight:400;color:#0F1B2D;background:#FFFFFF}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid #EDF0F4}
+.li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 22px;border-top:1px solid #EDF0F4}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;background:#F4F6F9">
+<nav class="sb" aria-label="Principal">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:36px;height:36px;border-radius:9px;background:#1A56A6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;letter-spacing:.04em">HBS</div>
+<div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:15px;color:#FFFFFF">HBS Engineering</span><span style="font-size:12px;color:#9AA8BC">Gestão técnica</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<a class="nv" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a class="nv" href="Clientes.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>Clientes</a>
+<a class="nv" href="Trabalhos.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"></path></svg>Trabalhos</a>
+<a class="nv" href="Financeiro.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg>Financeiro</a>
+<a class="nv" href="Comando.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>Comando HBS</a>
+</div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:16px;border-top:1px solid #22344F">
+<a class="nv2" href="#">Relatórios</a>
+<a class="nv2 on" href="ConfigEmpresa.dc.html">Configurações</a>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px 0"><div style="width:32px;height:32px;border-radius:999px;background:#21385C;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">RL</div><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600;color:#FFFFFF">Rafael Lima</span><span style="font-size:12px;color:#9AA8BC">Administrador</span></div></div>
+</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px 56px">
+<div style="max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:22px">
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="eb">Configurações / Empresa e marca</span>
+<h1 style="margin:0;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.015em">Empresa e marca</h1>
+<p class="mu" style="margin:0;font-size:15px">O que você muda aqui vale para todos os novos documentos, propostas e cobranças.</p>
+</div>
+<div style="display:flex;gap:8px;align-items:center"><span class="mu" style="font-size:13px">Salvo há 2 min</span><a class="b bp" href="#">Salvar alterações</a></div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<nav aria-label="Configurações" style="flex:0 1 250px;display:flex;flex-direction:column;gap:2px">
+<a class="sn on" href="ConfigEmpresa.dc.html"><span style="font-weight:600;font-size:15px">Empresa e marca</span><span class="mu" style="font-size:12px">Logo, dados, cor</span></a>
+<a class="sn" href="#"><span style="font-weight:600;font-size:15px">Responsáveis técnicos</span><span class="mu" style="font-size:12px">Registros e assinaturas</span></a>
+<a class="sn" href="#"><span style="font-weight:600;font-size:15px">Tipos de serviço</span><span class="mu" style="font-size:12px">Etapas, checklist, parcelas</span></a>
+<a class="sn" href="#"><span style="font-weight:600;font-size:15px">Modelos de documento</span><span class="mu" style="font-size:12px">Laudos, memoriais, contratos</span></a>
+<a class="sn" href="#"><span style="font-weight:600;font-size:15px">Cobrança</span><span class="mu" style="font-size:12px">Pix, lembretes, mensagens</span></a>
+<a class="sn" href="#"><span style="font-weight:600;font-size:15px">Equipe e acessos</span><span class="mu" style="font-size:12px">Convites e permissões</span></a>
+<a class="sn" href="#"><span style="font-weight:600;font-size:15px">Plano e assinatura</span><span class="mu" style="font-size:12px">Plano, faturas, uso</span></a>
+</nav>
+
+<div style="flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section class="card" style="overflow:hidden">
+<div class="ch"><div style="display:flex;flex-direction:column;gap:3px"><h2 class="h2">Marca</h2><span class="mu" style="font-size:13px">Aparece no topo dos documentos, nas propostas e na página de pagamento.</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;padding:22px;align-items:flex-start">
+<div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+<div style="width:120px;height:120px;border-radius:18px;background:#1A56A6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:34px">AE</div>
+<div style="display:flex;gap:8px"><label class="b bs sm" style="position:relative">Trocar logo<input type="file" accept="image/png,image/svg+xml,image/jpeg" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label><button type="button" class="b bs sm">Remover</button></div>
+<span class="mu" style="font-size:12px">PNG ou SVG · mínimo 400 px</span>
+</div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:600;color:#33404F">Cor da marca</span><div style="display:flex;gap:10px;align-items:center"><span style="width:36px;height:36px;border-radius:999px;background:#1A56A6;box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px #0F1B2D"></span><span style="width:36px;height:36px;border-radius:999px;background:#0F766E"></span><span style="width:36px;height:36px;border-radius:999px;background:#B4532A"></span><span style="width:36px;height:36px;border-radius:999px;background:#4338CA"></span><span style="width:36px;height:36px;border-radius:999px;background:#1F2937"></span><span class="mu" style="font-size:13px;margin-left:6px">#1A56A6</span></div></div>
+<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #E3E8EF;border-radius:10px;border-bottom:3px solid #1A56A6"><div style="width:36px;height:36px;border-radius:9px;background:#1A56A6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">AE</div><div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:13px">Atlântica Engenharia e Laudos</span><span class="mu" style="font-size:11px">CNPJ 12.345.678/0001-90 · Itabuna/BA · (73) 99100-2200</span></div><span class="mu" style="margin-left:auto;font-size:11px">Prévia do cabeçalho</span></div>
+</div>
+</div>
+</section>
+
+<section class="card" style="overflow:hidden">
+<div class="ch"><div style="display:flex;flex-direction:column;gap:3px"><h2 class="h2">Dados da empresa</h2><span class="mu" style="font-size:13px">Usados em contratos, recibos e cabeçalhos.</span></div><button type="button" class="b bs sm">Atualizar pelo CNPJ</button></div>
+<div style="padding:22px;display:flex;flex-direction:column;gap:14px">
+<div class="g2">
+<label class="fld">Nome da empresa<input type="text" defaultValue="Atlântica Engenharia e Laudos"></label>
+<label class="fld">Razão social<input type="text" defaultValue="Atlântica Engenharia e Laudos Ltda."></label>
+<label class="fld">CNPJ<input type="text" defaultValue="12.345.678/0001-90"></label>
+<label class="fld">Inscrição municipal<input type="text" placeholder="Opcional"></label>
+<label class="fld">WhatsApp comercial<input type="tel" defaultValue="(73) 99100-2200"></label>
+<label class="fld">E-mail comercial<input type="email" defaultValue="contato@atlanticaeng.com.br"></label>
+<label class="fld">Endereço<input type="text" defaultValue="Av. Cinquentenário, 920, sala 4 · Centro"></label>
+<label class="fld">Cidade e UF<input type="text" defaultValue="Itabuna/BA"></label>
+<label class="fld">Site<input type="text" placeholder="www.suaempresa.com.br"></label>
+<label class="fld">Instagram<input type="text" placeholder="@suaempresa"></label>
+</div>
+</div>
+</section>
+
+<section class="card" style="overflow:hidden">
+<div class="ch"><div style="display:flex;flex-direction:column;gap:3px"><h2 class="h2">Responsáveis técnicos</h2><span class="mu" style="font-size:13px">Só eles podem aprovar e assinar documentos.</span></div><a class="b bs sm" href="#">+ Adicionar</a></div>
+<div class="li" style="border-top:0"><div style="width:40px;height:40px;border-radius:999px;background:#EAF1FB;color:#1A56A6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">CM</div><div style="flex:1 1 240px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Eng. Carla Menezes</span><span class="mu" style="font-size:13px">Engenheira civil · CREA-BA · assinatura cadastrada</span></div><span class="st s-grn">Ativa</span><a class="b bs sm" href="#">Editar</a></div>
+<div class="li"><div style="width:40px;height:40px;border-radius:999px;background:#EAF1FB;color:#1A56A6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">RL</div><div style="flex:1 1 240px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Eng. Rafael Lima</span><span class="mu" style="font-size:13px">Engenheiro civil · CREA-BA · falta assinatura</span></div><span class="st s-gry">Pendente</span><a class="b bp sm" href="#">Cadastrar assinatura</a></div>
+</section>
+
+<section class="card" style="overflow:hidden">
+<div class="ch"><div style="display:flex;flex-direction:column;gap:3px"><h2 class="h2">Padrões dos documentos</h2><span class="mu" style="font-size:13px">Numeração e textos que entram em todo documento.</span></div></div>
+<div style="padding:22px;display:flex;flex-direction:column;gap:14px">
+<div class="g2">
+<label class="fld">Numeração de laudos<input type="text" defaultValue="LAU-2026-0001"></label>
+<label class="fld">Numeração de propostas<input type="text" defaultValue="PRO-2026-0001"></label>
+</div>
+<label class="fld">Rodapé padrão<input type="text" defaultValue="Atlântica Engenharia e Laudos · CNPJ 12.345.678/0001-90 · contato@atlanticaeng.com.br"></label>
+</div>
+</section>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

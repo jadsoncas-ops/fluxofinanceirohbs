@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Ficha do cliente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F4F6F9;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+a{color:#1A56A6}a:hover{color:#133F7A}
+.sb{flex:1 1 240px;background:#0F1B2D;padding:22px 14px;display:flex;flex-direction:column;gap:28px}
+.nv{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:8px;color:#C7D0DD;text-decoration:none;font-size:15px;font-weight:500}
+.nv:hover{background:#17263D;color:#FFFFFF}
+.nv.on{background:#21385C;color:#FFFFFF;font-weight:600}
+.kb{margin-left:auto;font-size:11px;font-weight:600;color:#9AA8BC;border:1px solid #2E4363;border-radius:5px;padding:2px 6px}
+.nv2{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:36px;border-radius:8px;color:#9AA8BC;text-decoration:none;font-size:14px}
+.nv2:hover{color:#FFFFFF}
+.card{background:#FFFFFF;border:1px solid #E3E8EF;border-radius:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bp{background:#1A56A6;color:#FFFFFF}.bp:hover{background:#154887;color:#FFFFFF}
+.bs{background:#FFFFFF;color:#0F1B2D;border-color:#CDD5E0}.bs:hover{background:#F4F6F9;color:#0F1B2D}
+.sm{min-height:34px;padding:0 12px;font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor}
+.s-blu{background:#EAF1FB;color:#1A56A6}.s-grn{background:#E7F6EE;color:#08703F}.s-yel{background:#FEF3C7;color:#8A4B00}.s-red{background:#FDECEC;color:#B42318}.s-gry{background:#EEF1F5;color:#4B5768}
+.mu{color:#566377}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#566377}
+.h2{margin:0;font-size:17px;font-weight:700}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px}
+.li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 20px;border-top:1px solid #EDF0F4}
+.tt{font-weight:600;font-size:15px;color:#0F1B2D;text-decoration:none}
+.tt:hover{color:#1A56A6}
+.an{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;color:#0F1B2D;text-decoration:none}
+.an:hover{background:#E9EEF5}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #EDF0F4;font-size:14px}
+.kv span:last-child{text-align:right}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;background:#F4F6F9">
+<nav class="sb" aria-label="Principal">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:36px;height:36px;border-radius:9px;background:#1A56A6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;letter-spacing:.04em">HBS</div>
+<div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:15px;color:#FFFFFF">HBS Engineering</span><span style="font-size:12px;color:#9AA8BC">Gestão técnica</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<a class="nv" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a class="nv on" href="Clientes.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>Clientes</a>
+<a class="nv" href="Trabalhos.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"></path></svg>Trabalhos</a>
+<a class="nv" href="Financeiro.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg>Financeiro</a>
+<a class="nv" href="Comando.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>Comando HBS</a>
+</div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:16px;border-top:1px solid #22344F">
+<a class="nv2" href="#">Relatórios</a>
+<a class="nv2" href="ConfigEmpresa.dc.html">Configurações</a>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px 0"><div style="width:32px;height:32px;border-radius:999px;background:#21385C;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">RL</div><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600;color:#FFFFFF">Rafael Lima</span><span style="font-size:12px;color:#9AA8BC">Engenheiro responsável</span></div></div>
+</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px 56px">
+<div style="max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div style="display:flex;align-items:center;gap:16px">
+<div style="width:60px;height:60px;border-radius:999px;background:#EAF1FB;color:#1A56A6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px">MS</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="eb"><a href="Clientes.dc.html" style="color:#566377;text-decoration:none">Clientes</a> / ficha</span>
+<h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.01em">Maria Aparecida Santos</h1>
+<span class="mu" style="font-size:14px">Pessoa física · Itabuna/BA · cliente desde mar/2025 · 1 trabalho ativo</span>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<a class="b bs" href="#">WhatsApp</a>
+<a class="b bs" href="#">Ligar</a>
+<a class="b bp" href="TrabalhoFicha.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo trabalho</a>
+</div>
+</header>
+
+<section style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:18px 24px;border-radius:14px;background:#0F1B2D;color:#FFFFFF">
+<div style="flex:1 1 420px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8FB4E8">Próximo passo com esta cliente</span>
+<span style="font-size:17px;font-weight:600;line-height:1.4">Protocolar a usucapião amanhã às 14:30. A parcela de R$ 2.450,00 vence em 17/12.</span>
+</div>
+<a class="b bp" href="TrabalhoFicha.dc.html" style="min-height:44px">Abrir trabalho</a>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:#E9EEF5">
+<a class="an" href="#trabalhos">Trabalhos</a>
+<a class="an" href="#documentos">Documentos</a>
+<a class="an" href="#valores">Valores e cobranças</a>
+<a class="an" href="#comunicacao">Comunicação</a>
+<a class="an" href="#dados">Dados cadastrais</a>
+<a class="an" href="#historico">Histórico</a>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section id="trabalhos" class="card" style="overflow:hidden">
+<div class="ch"><h2 class="h2">Trabalhos</h2><a href="TrabalhoFicha.dc.html" style="font-size:14px;font-weight:600;text-decoration:none">+ Novo trabalho</a></div>
+<div class="li">
+<div style="flex:1 1 280px;display:flex;flex-direction:column;gap:5px"><a class="tt" href="TrabalhoFicha.dc.html">Usucapião extrajudicial · TRB-0142</a><span class="mu" style="font-size:13px">Lote 14, Qd. C · Jardim Primavera · etapa 3 de 6, Documentação</span></div>
+<span class="st s-yel">Prazo amanhã</span>
+<a class="b bp sm" href="TrabalhoFicha.dc.html">Abrir</a>
+</div>
+<div class="li">
+<div style="flex:1 1 280px;display:flex;flex-direction:column;gap:5px"><a class="tt" href="TrabalhoFicha.dc.html">Levantamento topográfico · TRB-0097</a><span class="mu" style="font-size:13px">Mesmo imóvel · entregue em 22/04/2025</span></div>
+<span class="st s-grn">Concluído</span>
+<a class="b bs sm" href="TrabalhoFicha.dc.html">Ver</a>
+</div>
+</section>
+
+<section id="documentos" class="card" style="overflow:hidden">
+<div class="ch"><h2 class="h2">Documentos</h2><span class="mu" style="font-size:13px">Gerados dentro de cada trabalho</span></div>
+<div class="li"><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:3px"><span class="tt">Declaração de confrontantes</span><span class="mu" style="font-size:13px">TRB-0142 · 2 de 4 assinaturas</span></div><span class="st s-blu">Enviado</span><a class="b bs sm" href="Comando.dc.html">Enviar lembrete</a></div>
+<div class="li"><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:3px"><span class="tt">Memorial descritivo</span><span class="mu" style="font-size:13px">TRB-0142 · aprovado em 02/12</span></div><span class="st s-grn">Aprovado</span><a class="b bs sm" href="#">Baixar</a></div>
+<div class="li"><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:3px"><span class="tt">Contrato de prestação de serviços</span><span class="mu" style="font-size:13px">TRB-0142 · assinado em 18/11</span></div><span class="st s-grn">Aprovado</span><a class="b bs sm" href="#">Baixar</a></div>
+<div class="li"><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:3px"><span class="tt">Planta topográfica 2025</span><span class="mu" style="font-size:13px">TRB-0097</span></div><span class="st s-gry">Arquivado</span><a class="b bs sm" href="#">Baixar</a></div>
+</section>
+
+<section id="comunicacao" class="card" style="overflow:hidden">
+<div class="ch"><h2 class="h2">Comunicação</h2><a class="b bs sm" href="#">Registrar contato</a></div>
+<div class="li"><span class="st s-grn" style="flex:0 0 auto">WhatsApp</span><span style="flex:1 1 300px;font-size:14px">Enviada a declaração para os confrontantes assinarem</span><span class="mu" style="font-size:13px">Hoje 11:20</span></div>
+<div class="li"><span class="st s-grn" style="flex:0 0 auto">WhatsApp</span><span style="flex:1 1 300px;font-size:14px">Cliente confirmou presença no protocolo de terça</span><span class="mu" style="font-size:13px">12/12</span></div>
+<div class="li"><span class="st s-blu" style="flex:0 0 auto">E-mail</span><span style="flex:1 1 300px;font-size:14px">Recibo da parcela 2 de 4 enviado</span><span class="mu" style="font-size:13px">10/12</span></div>
+</section>
+</div>
+
+<aside style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section id="valores" class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 class="h2">Valores e cobranças</h2>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span class="mu">Recebido</span><span style="font-weight:700">R$ 4.900 de R$ 9.800</span></div>
+<div style="height:8px;border-radius:999px;background:#E9EEF5"><div style="width:50%;height:8px;border-radius:999px;background:#12B76A"></div></div>
+<div class="kv"><span>Parcela 3 de 4 · <span class="st s-blu">Vence 17/12</span></span><span style="font-weight:600">R$ 2.450,00</span></div>
+<div class="kv"><span>Parcela 4 de 4 · <span class="st s-gry">No registro</span></span><span style="font-weight:600">R$ 2.450,00</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="b bp sm" href="Financeiro.dc.html">Registrar pagamento</a><a class="b bs sm" href="Comando.dc.html">Enviar lembrete</a></div>
+</section>
+<section id="dados" class="card" style="padding:18px 20px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h2 class="h2">Dados cadastrais</h2><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">Editar</a></div>
+<div class="kv"><span class="mu">CPF</span><span>412.***.***-09</span></div>
+<div class="kv"><span class="mu">Estado civil</span><span>Casada · comunhão parcial</span></div>
+<div class="kv"><span class="mu">Cônjuge</span><span>Antônio C. Santos</span></div>
+<div class="kv"><span class="mu">Endereço</span><span>Rua Itália, 88 · Jardim Vitória · Itabuna</span></div>
+<div class="kv"><span class="mu">Contato</span><span>(73) 99812-4410 · maria.santos@email.com</span></div>
+<div class="kv"><span class="mu">Imóveis</span><span>2 cadastrados</span></div>
+<p class="mu" style="margin:10px 0 0;font-size:13px;line-height:1.5">Esses dados preenchem sozinhos contratos, cobranças e documentos técnicos.</p>
+</section>
+</aside>
+</div>
+
+<section id="historico" class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between"><h2 class="h2">Histórico</h2><span class="mu" style="font-size:13px">Tudo o que aconteceu com esta cliente, em um só lugar</span></div>
+<div style="display:flex;gap:16px;font-size:14px;padding-top:10px;border-top:1px solid #EDF0F4"><span class="mu" style="flex:0 0 90px">Hoje 11:20</span><span style="flex:1 1 auto">Declaração de confrontantes enviada · TRB-0142</span></div>
+<div style="display:flex;gap:16px;font-size:14px;padding-top:10px;border-top:1px solid #EDF0F4"><span class="mu" style="flex:0 0 90px">10/12</span><span style="flex:1 1 auto">Pagamento recebido · parcela 2 de 4 · R$ 2.450,00 por Pix</span></div>
+<div style="display:flex;gap:16px;font-size:14px;padding-top:10px;border-top:1px solid #EDF0F4"><span class="mu" style="flex:0 0 90px">02/12</span><span style="flex:1 1 auto">Memorial descritivo aprovado por Rafael Lima</span></div>
+<div style="display:flex;gap:16px;font-size:14px;padding-top:10px;border-top:1px solid #EDF0F4"><span class="mu" style="flex:0 0 90px">18/11</span><span style="flex:1 1 auto">Contrato assinado · trabalho TRB-0142 criado · 4 cobranças programadas</span></div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -44,6 +44,8 @@ export interface ShellContext {
   pendingNewTask: Partial<Task> | null;
   consumePendingNewTask: () => void;
   requestNewTask: (seed?: Partial<Task>) => void;
+  /** Assistente "Novo trabalho" em 3 passos. */
+  openNovoServico: () => void;
 }
 
 function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: number) {
@@ -244,7 +246,8 @@ export function AppShell() {
   // ignoraram esse filtro — mostrar o seletor lá sugeria um filtro que não existia.
   const showMonthFilter = location.pathname.startsWith('/caixa/receitas') || location.pathname.startsWith('/caixa/despesas') || location.pathname.startsWith('/caixa/parceiros');
   const { title, meta } = useRouteMeta(location.pathname, clientCount, trabalhosAtivos);
-  const isDashboard = location.pathname === '/';
+  // O Início antigo era uma tela fixa sem rolagem; o Início do HBS v2 rola como as demais.
+  const isDashboard = false;
   // Gerador de documento: formulário e documento lado a lado pedem mais largura em telas grandes.
   const isGerador = /^\/producao\/[^/]+\/[^/]+/.test(location.pathname);
 
@@ -260,6 +263,7 @@ export function AppShell() {
     pendingNewTask,
     consumePendingNewTask: () => setPendingNewTask(null),
     requestNewTask: (seed) => setPendingNewTask(seed || {}),
+    openNovoServico: () => setNovoServicoOpen(true),
   };
 
   return (

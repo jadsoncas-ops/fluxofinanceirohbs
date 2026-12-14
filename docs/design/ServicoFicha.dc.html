@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Ficha do serviço</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#101828;background:#F5F6F8;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1A56A6}a:hover{color:#133F7A}
+.nav{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:8px;color:#344054;text-decoration:none;font-size:15px;font-weight:500}
+.nav:hover{background:#EEF2F7;color:#101828}
+.nav.on{background:#E8F0FB;color:#1A56A6;font-weight:600}
+.card{background:#fff;border:1px solid #E4E7EC;border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn.pri{background:#1A56A6;color:#fff}.btn.pri:hover{background:#154887;color:#fff}
+.btn.sec{background:#fff;color:#344054;border-color:#D0D5DD}.btn.sec:hover{background:#F9FAFB;color:#101828}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-red{background:#FEF3F2;color:#B42318}.c-amb{background:#FFFAEB;color:#B54708}.c-grn{background:#ECFDF3;color:#067647}.c-blu{background:#EFF4FB;color:#1A56A6}.c-gry{background:#F2F4F7;color:#475467}
+.muted{color:#5D6B82}
+.tab{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:15px;font-weight:500;color:#5D6B82;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;font-family:inherit;white-space:nowrap}
+.tab:hover{color:#101828}
+.tab.on{color:#1A56A6;border-bottom-color:#1A56A6;font-weight:600}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #EAECF0;font-size:14px}
+.kv span:last-child{text-align:right}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 24px;border-top:1px solid #EAECF0}
+.ck{width:20px;height:20px;border-radius:6px;border:1.5px solid #98A2B3;flex:0 0 20px}
+.ck.done{background:#1A56A6;border-color:#1A56A6}
+.stp{flex:1 1 0;min-width:110px;display:flex;flex-direction:column;gap:8px}
+.stp .ln{height:4px;border-radius:999px;background:#EAECF0}
+.h2{margin:0;font-size:17px;font-weight:700}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;background:#F5F6F8">
+<nav aria-label="Principal" style="flex:1 1 232px;background:#FFFFFF;border-right:1px solid #E4E7EC;padding:20px 16px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:36px;height:36px;border-radius:8px;background:#0F1B2D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;letter-spacing:.04em">HBS</div>
+<div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:15px">HBS Engineering</span><span class="muted" style="font-size:12px">Portal de Gestão</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<a class="nav" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a class="nav" href="Clientes.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>Clientes</a>
+<a class="nav on" href="Servicos.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"></path></svg>Serviços</a>
+<a class="nav" href="Financeiro.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg>Financeiro</a>
+<a class="nav" href="Documentos.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>Gestão</a>
+</div>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:20px 40px 56px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #E4E7EC;margin-bottom:24px">
+<a href="Comando.dc.html" style="flex:1 1 360px;max-width:600px;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 16px;border:1px solid #D0D5DD;border-radius:10px;background:#FFFFFF;text-decoration:none;color:#5D6B82;font-size:15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A56A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg><span style="flex:1 1 auto"><strong style="color:#101828;font-weight:600">Comando HBS</strong> · diga o que precisa</span><span style="font-size:12px;font-weight:600;color:#475467;background:#F2F4F7;border-radius:6px;padding:3px 8px">Ctrl K</span></a>
+<div style="display:flex;align-items:center;gap:12px">
+<a href="#" aria-label="Notificações" style="width:44px;height:44px;border-radius:10px;border:1px solid #E4E7EC;background:#FFFFFF;display:flex;align-items:center;justify-content:center;color:#344054"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg></a>
+<div style="width:44px;height:44px;border-radius:999px;background:#0F1B2D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px">HB</div>
+</div>
+</div>
+
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+<div style="font-size:14px"><a href="Servicos.dc.html" style="text-decoration:none">Serviços</a><span class="muted"> / SRV-0142</span></div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:20px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700">Usucapião extrajudicial</h1><span class="chip c-blu">Em andamento</span><span class="chip c-amb">Prazo amanhã · 15/12</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px"><span><span class="muted">Cliente </span><a href="ClienteFicha.dc.html" style="font-weight:600;text-decoration:none">Maria Aparecida Santos</a></span><span><span class="muted">Imóvel </span><span style="font-weight:500">Lote 14, Qd. C · Jardim Primavera · Itabuna</span></span><span><span class="muted">Responsável </span><span style="font-weight:500">Rafael Lima</span></span></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<a class="btn sec" href="Documentos.dc.html">Gerar documento</a>
+<a class="btn pri" href="#">Próxima ação: protocolar no cartório<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+</div>
+
+<div class="card" style="padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px">
+<div class="stp"><div class="ln" style="background:#12B76A"></div><span style="font-size:13px;font-weight:600">1 · Contrato</span><span class="muted" style="font-size:12px">18/11 · concluído</span></div>
+<div class="stp"><div class="ln" style="background:#12B76A"></div><span style="font-size:13px;font-weight:600">2 · Levantamento</span><span class="muted" style="font-size:12px">29/11 · concluído</span></div>
+<div class="stp"><div class="ln" style="background:#1A56A6"></div><span style="font-size:13px;font-weight:700;color:#1A56A6">3 · Documentação</span><span style="font-size:12px;color:#1A56A6;font-weight:500">em andamento</span></div>
+<div class="stp"><div class="ln"></div><span style="font-size:13px;font-weight:600;color:#475467">4 · Protocolo</span><span class="muted" style="font-size:12px">prevista 15/12</span></div>
+<div class="stp"><div class="ln"></div><span style="font-size:13px;font-weight:600;color:#475467">5 · Exigências</span><span class="muted" style="font-size:12px">se houver</span></div>
+<div class="stp"><div class="ln"></div><span style="font-size:13px;font-weight:600;color:#475467">6 · Registro</span><span class="muted" style="font-size:12px">matrícula final</span></div>
+</div>
+
+<div role="tablist" aria-label="Seções do serviço" style="display:flex;gap:24px;border-bottom:1px solid #E4E7EC;overflow-x:auto">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7">
+<button type="button" role="tab" class="{{ t.cls }}" onClick="{{ t.pick }}">{{ t.label }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ isResumo }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section class="card" style="overflow:hidden">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px"><h2 class="h2">Próximos passos</h2><span class="muted" style="font-size:14px">3 de 7 tarefas concluídas</span></div>
+<div class="row"><span class="ck"></span><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Colher 2 assinaturas pendentes da declaração de confrontantes</span><span class="muted" style="font-size:13px">Vizinhos dos lotes 13 e 15 · Rafael Lima</span></div><span class="chip c-amb">Hoje</span></div>
+<div class="row"><span class="ck"></span><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Anexar ART do levantamento</span><span class="muted" style="font-size:13px">Emitida no CREA-BA · Rafael Lima</span></div><span class="chip c-amb">Hoje</span></div>
+<div class="row"><span class="ck"></span><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Protocolar requerimento no Cartório de Imóveis de Itabuna</span><span class="muted" style="font-size:13px">Compromisso agendado 15/12 às 14:30</span></div><span class="chip c-gry">15/12</span></div>
+<div style="padding:12px 24px;border-top:1px solid #EAECF0"><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">+ Adicionar tarefa</a></div>
+</section>
+
+<section class="card" style="overflow:hidden">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px"><h2 class="h2">Documentos do serviço</h2><a class="btn pri" href="Documentos.dc.html" style="min-height:36px">Gerar documento</a></div>
+<div class="row"><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Planta e memorial descritivo</span><span class="muted" style="font-size:13px">Gerado pelo HBS em 02/12 · PDF</span></div><span class="chip c-grn">Pronto</span><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">Baixar</a></div>
+<div class="row"><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Declaração de confrontantes</span><span class="muted" style="font-size:13px">2 de 4 assinaturas</span></div><span class="chip c-amb">Aguardando assinatura</span><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">Reenviar</a></div>
+<div class="row"><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">ART do levantamento</span><span class="muted" style="font-size:13px">Documento externo · anexar arquivo</span></div><span class="chip c-red">Faltando</span><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">Anexar</a></div>
+<div class="row"><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Ata notarial</span><span class="muted" style="font-size:13px">Solicitada ao Tabelionato de Notas em 05/12</span></div><span class="chip c-gry">Com parceiro</span><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">Ver</a></div>
+</section>
+</div>
+
+<aside style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section class="card" style="padding:18px 24px;display:flex;flex-direction:column">
+<h2 class="h2" style="margin-bottom:10px">Dados do serviço</h2>
+<div class="kv"><span class="muted">Matrícula</span><span>23.418 · CRI de Itabuna</span></div>
+<div class="kv"><span class="muted">Área</span><span>360,00 m²</span></div>
+<div class="kv"><span class="muted">Proposta</span><span><a href="#" style="text-decoration:none">PRO-2025-088</a> · aceita</span></div>
+<div class="kv"><span class="muted">Contrato</span><span><a href="#" style="text-decoration:none">2025-061</a> · assinado</span></div>
+<div class="kv"><span class="muted">Protocolo</span><span>a gerar em 15/12</span></div>
+<div class="kv"><span class="muted">Valor</span><span style="font-weight:700">R$ 9.800,00</span></div>
+<p class="muted" style="margin:10px 0 0;font-size:13px;line-height:1.5">Vem do cadastro do cliente e do imóvel. Nada é digitado de novo.</p>
+</section>
+<section class="card" style="padding:18px 24px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between"><h2 class="h2">Financeiro</h2><a href="Financeiro.dc.html" style="font-size:14px;font-weight:600;text-decoration:none">Abrir</a></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span class="muted">Recebido</span><span style="font-weight:600">R$ 4.900 de R$ 9.800</span></div>
+<div style="height:8px;border-radius:999px;background:#EAECF0"><div style="width:50%;height:8px;border-radius:999px;background:#12B76A"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span class="muted">Próxima parcela</span><span style="font-weight:600">17/12 · R$ 2.450,00</span></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span class="muted">Repasse ao cartório</span><span style="font-weight:600">R$ 1.180,00 · a pagar</span></div>
+</section>
+<section class="card" style="padding:18px 24px;display:flex;flex-direction:column;gap:12px">
+<h2 class="h2">Parceiros</h2>
+<div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><span style="font-weight:600">Tabelionato de Notas de Itabuna</span><span class="muted">Ata notarial</span></div>
+<div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><span style="font-weight:600">Dra. Fernanda Moura · advogada</span><span class="muted">Requerimento · comissão de 10%</span></div>
+</section>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{ isExec }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="overflow:hidden">
+<div style="padding:18px 24px"><h2 class="h2">Execução por etapa</h2></div>
+<div class="row"><span class="chip c-grn">Concluída</span><div style="flex:1 1 300px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">1 · Contrato</span><span class="muted" style="font-size:13px">Proposta aceita em 14/11 · contrato assinado em 18/11</span></div></div>
+<div class="row"><span class="chip c-grn">Concluída</span><div style="flex:1 1 300px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">2 · Levantamento topográfico</span><span class="muted" style="font-size:13px">Campo em 25/11 · planta aprovada pelo cliente em 29/11</span></div></div>
+<div class="row"><span class="chip c-blu">Em andamento</span><div style="flex:1 1 300px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">3 · Documentação</span><span class="muted" style="font-size:13px">Faltam: 2 assinaturas de confrontantes e a ART</span></div></div>
+<div class="row"><span class="chip c-gry">A fazer</span><div style="flex:1 1 300px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">4 · Protocolo no cartório</span><span class="muted" style="font-size:13px">Agendado para 15/12 às 14:30</span></div></div>
+<div class="row"><span class="chip c-gry">A fazer</span><div style="flex:1 1 300px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">5 · Exigências</span><span class="muted" style="font-size:13px">Só se o cartório pedir ajustes</span></div></div>
+<div class="row"><span class="chip c-gry">A fazer</span><div style="flex:1 1 300px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">6 · Registro</span><span class="muted" style="font-size:13px">Abertura ou atualização da matrícula</span></div></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isTarefas }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="overflow:hidden">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px"><h2 class="h2">Tarefas</h2><a class="btn sec" href="#" style="min-height:36px">+ Nova tarefa</a></div>
+<div class="row"><span class="ck done"></span><span style="flex:1 1 300px;color:#5D6B82;text-decoration:line-through">Emitir contrato e colher assinatura</span><span class="muted" style="font-size:13px">Ana Souza · 18/11</span></div>
+<div class="row"><span class="ck done"></span><span style="flex:1 1 300px;color:#5D6B82;text-decoration:line-through">Levantamento em campo</span><span class="muted" style="font-size:13px">Rafael Lima · 25/11</span></div>
+<div class="row"><span class="ck done"></span><span style="flex:1 1 300px;color:#5D6B82;text-decoration:line-through">Gerar planta e memorial descritivo</span><span class="muted" style="font-size:13px">Rafael Lima · 02/12</span></div>
+<div class="row"><span class="ck"></span><span style="flex:1 1 300px;font-weight:500">Colher assinaturas dos confrontantes</span><span class="chip c-amb">Hoje</span></div>
+<div class="row"><span class="ck"></span><span style="flex:1 1 300px;font-weight:500">Anexar ART do levantamento</span><span class="chip c-amb">Hoje</span></div>
+<div class="row"><span class="ck"></span><span style="flex:1 1 300px;font-weight:500">Protocolar no cartório</span><span class="chip c-gry">15/12</span></div>
+<div class="row"><span class="ck"></span><span style="flex:1 1 300px;font-weight:500">Acompanhar prazo de notificação</span><span class="chip c-gry">Após protocolo</span></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isDocs }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px;flex:1 1 420px"><h2 class="h2">Documentos começam aqui</h2><p class="muted" style="margin:0;font-size:15px;line-height:1.5">Escolha o modelo e o HBS preenche com os dados do cliente, do imóvel, da matrícula e do contrato. Você revisa e gera o PDF.</p></div>
+<a class="btn pri" href="Documentos.dc.html">Gerar documento</a>
+</section>
+</sc-if>
+
+<sc-if value="{{ isFin }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="overflow:hidden">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px"><h2 class="h2">Financeiro do serviço</h2><a class="btn sec" href="Comando.dc.html" style="min-height:36px">Registrar recebimento</a></div>
+<div class="row"><span style="flex:1 1 260px;font-weight:500">Parcela 1 de 4 · entrada</span><span class="muted" style="font-size:14px">18/11</span><span style="font-weight:600;min-width:110px;text-align:right">R$ 2.450,00</span><span class="chip c-grn">Recebida</span></div>
+<div class="row"><span style="flex:1 1 260px;font-weight:500">Parcela 2 de 4</span><span class="muted" style="font-size:14px">10/12</span><span style="font-weight:600;min-width:110px;text-align:right">R$ 2.450,00</span><span class="chip c-grn">Recebida</span></div>
+<div class="row"><span style="flex:1 1 260px;font-weight:500">Parcela 3 de 4</span><span class="muted" style="font-size:14px">17/12</span><span style="font-weight:600;min-width:110px;text-align:right">R$ 2.450,00</span><span class="chip c-amb">A vencer</span></div>
+<div class="row"><span style="flex:1 1 260px;font-weight:500">Parcela 4 de 4 · no registro</span><span class="muted" style="font-size:14px">—</span><span style="font-weight:600;min-width:110px;text-align:right">R$ 2.450,00</span><span class="chip c-gry">Futura</span></div>
+<div class="row"><span style="flex:1 1 260px;font-weight:500">Repasse · emolumentos do cartório</span><span class="muted" style="font-size:14px">15/12</span><span style="font-weight:600;min-width:110px;text-align:right;color:#B42318">− R$ 1.180,00</span><span class="chip c-gry">A pagar</span></div>
+<div class="row"><span style="flex:1 1 260px;font-weight:500">Comissão · Dra. Fernanda Moura (10%)</span><span class="muted" style="font-size:14px">no registro</span><span style="font-weight:600;min-width:110px;text-align:right;color:#B42318">− R$ 980,00</span><span class="chip c-gry">Prevista</span></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isParc }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="overflow:hidden">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px"><h2 class="h2">Parceiros envolvidos</h2><a class="btn sec" href="#" style="min-height:36px">+ Adicionar parceiro</a></div>
+<div class="row"><div style="flex:1 1 300px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Tabelionato de Notas de Itabuna</span><span class="muted" style="font-size:13px">Ata notarial · solicitada em 05/12</span></div><span class="chip c-amb">Aguardando</span></div>
+<div class="row"><div style="flex:1 1 300px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Cartório de Registro de Imóveis de Itabuna</span><span class="muted" style="font-size:13px">Protocolo e registro · emolumentos R$ 1.180,00</span></div><span class="chip c-gry">Próxima etapa</span></div>
+<div class="row"><div style="flex:1 1 300px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Dra. Fernanda Moura · advogada</span><span class="muted" style="font-size:13px">Assina o requerimento · comissão de 10%</span></div><span class="chip c-grn">Ativo</span></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isHist }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 24px;display:flex;flex-direction:column;gap:14px">
+<h2 class="h2">Histórico</h2>
+<div style="display:flex;gap:14px;font-size:14px"><span class="muted" style="flex:0 0 96px">Hoje 11:20</span><span>Declaração de confrontantes enviada para assinatura · Rafael Lima</span></div>
+<div style="display:flex;gap:14px;font-size:14px"><span class="muted" style="flex:0 0 96px">10/12</span><span>Recebimento da parcela 2 de 4 registrado · R$ 2.450,00</span></div>
+<div style="display:flex;gap:14px;font-size:14px"><span class="muted" style="flex:0 0 96px">05/12</span><span>Ata notarial solicitada ao Tabelionato de Notas</span></div>
+<div style="display:flex;gap:14px;font-size:14px"><span class="muted" style="flex:0 0 96px">02/12</span><span>Planta e memorial descritivo gerados</span></div>
+<div style="display:flex;gap:14px;font-size:14px"><span class="muted" style="flex:0 0 96px">29/11</span><span>Etapa Levantamento concluída</span></div>
+<div style="display:flex;gap:14px;font-size:14px"><span class="muted" style="flex:0 0 96px">18/11</span><span>Contrato 2025-061 assinado · serviço criado a partir da proposta PRO-2025-088</span></div>
+</section>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'resumo' };
+  }
+  renderVals() {
+    const tab = this.state.tab;
+    const defs = [
+      ['resumo', 'Resumo'], ['exec', 'Execução'], ['tarefas', 'Tarefas · 4'],
+      ['docs', 'Documentos · 4'], ['fin', 'Financeiro'], ['parc', 'Parceiros · 3'], ['hist', 'Histórico']
+    ];
+    const tabs = defs.map(([id, label]) => ({
+      label,
+      cls: id === tab ? 'tab on' : 'tab',
+      pick: () => this.setState({ tab: id })
+    }));
+    return {
+      tabs,
+      isResumo: tab === 'resumo',
+      isExec: tab === 'exec',
+      isTarefas: tab === 'tarefas',
+      isDocs: tab === 'docs',
+      isFin: tab === 'fin',
+      isParc: tab === 'parc',
+      isHist: tab === 'hist'
+    };
+  }
+}
+</script>
+</body>
+</html>

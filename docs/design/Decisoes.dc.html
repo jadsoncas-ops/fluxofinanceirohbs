@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Decisões, removido e melhorado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.mu{color:#566377}
+.eb{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1A56A6}
+.cl{flex:1 1 0;display:flex;flex-direction:column;gap:4px;padding:22px 24px;background:#FFFFFF;border:1px solid #E3E8EF;border-radius:16px}
+.it{display:flex;flex-direction:column;gap:3px;padding:11px 0;border-top:1px solid #EDF0F4}
+.it b{font-size:15px;font-weight:700}
+.it span{font-size:14px;line-height:1.45;color:#566377}
+.rm{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid #EDF0F4;font-size:15px;line-height:1.4}
+.rm i{font-style:normal;color:#566377;font-size:13px}
+.x{flex:0 0 auto;font-size:12px;font-weight:700;color:#4B5768;background:#EEF1F5;border-radius:999px;padding:2px 8px}
+.p{flex:0 0 auto;font-size:12px;font-weight:700;color:#08703F;background:#E7F6EE;border-radius:999px;padding:2px 8px}
+</style>
+</helmet>
+<div style="width:1440px;height:1180px;box-sizing:border-box;padding:56px 64px;background:#F4F6F9;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="eb">HBS Engineering · v2</span>
+<h1 style="margin:0;font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-.02em">Por que ficou assim</h1>
+<p class="mu" style="margin:0;font-size:18px">As decisões principais, o que saiu por excesso de complexidade e o que subiu o nível.</p>
+</div>
+<div style="display:flex;gap:20px;align-items:flex-start">
+<section class="cl">
+<h2 style="margin:0 0 6px;font-size:20px;font-weight:700">Decisões principais</h2>
+<div class="it"><b>O trabalho é uma página só</b><span>Checklist, documentos, tarefas, valores e linha do tempo na mesma rolagem, com atalhos. Sem abas e sem trocar de módulo.</span></div>
+<div class="it"><b>Feito, Pendente e Próximo passo no topo</b><span>Em três segundos se sabe onde o serviço está e o que destrava o próximo.</span></div>
+<div class="it"><b>Documento em painel lateral</b><span>O fluxo de 6 passos abre por cima do trabalho, então o contexto nunca se perde.</span></div>
+<div class="it"><b>IA como item do menu</b><span>Comando HBS é um lugar só (menu, Ctrl K e o centro da barra no celular). Lê o contexto da tela e executa com confirmação.</span></div>
+<div class="it"><b>Início sem números soltos</b><span>Cada linha é uma pendência com verbo: Abrir, Resolver, Gerar, Enviar, Registrar.</span></div>
+<div class="it"><b>Financeiro operacional</b><span>Quatro situações que filtram a lista e já trazem os botões. Contabilidade fica em Relatórios.</span></div>
+<div class="it"><b>Identidade HBS</b><span>Menu azul-marinho, faixa de próximo passo em marinho e azul HBS só para ação.</span></div>
+</section>
+
+<section class="cl">
+<h2 style="margin:0 0 6px;font-size:20px;font-weight:700">Removido</h2>
+<div class="rm"><span class="x">saiu</span><span>Barra do Comando no topo <i>· duplicava a entrada da IA</i></span></div>
+<div class="rm"><span class="x">saiu</span><span>Faixa de 4 números no Início <i>· números sem ação</i></span></div>
+<div class="rm"><span class="x">saiu</span><span>Saldo, resumo financeiro e ações rápidas repetidos no Início</span></div>
+<div class="rm"><span class="x">saiu</span><span>7 abas da ficha do serviço <i>· viraram uma página</i></span></div>
+<div class="rm"><span class="x">saiu</span><span>Tela separada de Documentos e o item Gestão</span></div>
+<div class="rm"><span class="x">saiu</span><span>Fluxo de caixa, comissões e tabela de lançamentos da 1ª tela do Financeiro <i>· foram para Relatórios</i></span></div>
+<div class="rm"><span class="x">saiu</span><span>Sino de notificações <i>· as pendências já estão no Início</i></span></div>
+<div class="rm"><span class="x">saiu</span><span>Alternância Lista / Por etapa em Trabalhos</span></div>
+<div class="rm"><span class="x">saiu</span><span>Colunas de contagem de imóveis e “última atividade” em Clientes</span></div>
+</section>
+
+<section class="cl">
+<h2 style="margin:0 0 6px;font-size:20px;font-weight:700">Melhorado para o 10/10</h2>
+<div class="rm"><span class="p">novo</span><span>Toda tela responde: onde estou, o que vejo, o que pede atenção e qual é a próxima ação</span></div>
+<div class="rm"><span class="p">novo</span><span>Próximo passo em destaque no Início, no cliente e no trabalho</span></div>
+<div class="rm"><span class="p">novo</span><span>Documentos com 5 status visíveis e aprovação assinada pelo responsável técnico</span></div>
+<div class="rm"><span class="p">novo</span><span>Comando entende “este cliente” e “este trabalho”, executa e permite Desfazer</span></div>
+<div class="rm"><span class="p">novo</span><span>Lembrete e pagamento direto na linha da cobrança, e lembrete em lote para vencidas</span></div>
+<div class="rm"><span class="p">novo</span><span>Clientes com trabalho atual, status e próxima ação na lista</span></div>
+<div class="rm"><span class="p">novo</span><span>Laudos com anomalias e fotos vindas da vistoria (modelo NBR 16747)</span></div>
+<div class="rm"><span class="p">novo</span><span>Celular com Comando no centro e alvos de toque de 44 px</span></div>
+<div class="rm"><span class="p">novo</span><span>Cores com um único significado em todo o sistema</span></div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

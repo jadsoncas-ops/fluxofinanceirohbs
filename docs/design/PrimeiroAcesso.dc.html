@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Configurar sua empresa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Source+Serif+4:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F4F6F9;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1A56A6}a:hover{color:#133F7A}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bp{background:#1A56A6;color:#FFFFFF}.bp:hover{background:#154887;color:#FFFFFF}
+.bs{background:#FFFFFF;color:#0F1B2D;border-color:#CDD5E0}.bs:hover{background:#F4F6F9;color:#0F1B2D}
+.sm{min-height:36px;padding:0 12px;font-size:13px}
+.mu{color:#566377}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#566377}
+.st{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px;border:0;border-radius:10px;background:none;font-family:inherit;text-align:left;cursor:pointer;color:#0F1B2D}
+.st:hover{background:#E9EEF5}
+.st .n{width:28px;height:28px;flex:0 0 28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#E3E8EF;color:#4B5768}
+.st.done .n{background:#12B76A;color:#FFFFFF}
+.st.cur{background:#FFFFFF;box-shadow:0 1px 3px rgba(15,27,45,.08)}
+.st.cur .n{background:#1A56A6;color:#FFFFFF}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#33404F}
+.fld input,.fld select{min-height:44px;padding:0 12px;border:1px solid #CDD5E0;border-radius:10px;font:inherit;font-size:15px;font-weight:400;color:#0F1B2D;background:#FFFFFF}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sw{width:40px;height:40px;border-radius:999px;border:3px solid #FFFFFF;cursor:pointer;box-shadow:0 0 0 1px #CDD5E0}
+.sw.on{box-shadow:0 0 0 3px #0F1B2D}
+.sv{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid #E3E8EF;border-radius:12px;background:#FFFFFF;cursor:pointer}
+.sv input{width:20px;height:20px;margin:2px 0 0;accent-color:#1A56A6;flex:0 0 20px}
+.paper{font-family:'Source Serif 4',Georgia,serif;font-size:12px;line-height:1.55;color:#1D2939}
+.ok{width:24px;height:24px;flex:0 0 24px;border-radius:999px;background:#12B76A;color:#FFFFFF;display:flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div style="min-height:1040px;display:flex;flex-direction:column;background:#F4F6F9">
+<header style="display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px;padding:0 32px;background:#0F1B2D;color:#FFFFFF">
+<div style="display:flex;align-items:center;gap:12px"><div style="width:36px;height:36px;border-radius:9px;background:#1A56A6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">HBS</div><span style="font-weight:700;font-size:16px">Configurar sua empresa</span><span style="font-size:13px;color:#9AA8BC">· cerca de 5 minutos</span></div>
+<a href="Main.dc.html" style="color:#C7D0DD;font-size:14px;font-weight:600;text-decoration:none">Terminar depois</a>
+</header>
+
+<div style="flex:1 1 auto;display:flex;flex-wrap:wrap;gap:28px;padding:32px;max-width:1440px;width:100%;margin:0 auto">
+<aside style="flex:0 1 270px;display:flex;flex-direction:column;gap:6px">
+<span class="eb" style="padding:0 12px 8px">Passo {{ stepNum }} de 4</span>
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+<button type="button" class="{{ s.cls }}" onClick="{{ s.pick }}"><span class="n">{{ s.num }}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">{{ s.title }}</span><span class="mu" style="font-size:13px">{{ s.sub }}</span></span></button>
+</sc-for>
+<p class="mu" style="margin:16px 12px 0;font-size:13px;line-height:1.5">Tudo pode ser mudado depois em Configurações › Empresa.</p>
+</aside>
+
+<main style="flex:1 1 480px;min-width:0;background:#FFFFFF;border:1px solid #E3E8EF;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:22px">
+<sc-if value="{{ isS1 }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:26px;font-weight:700">Sua empresa e sua marca</h1><p class="mu" style="margin:0;font-size:15px">Aparecem em laudos, documentos, propostas e cobranças.</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:18px;border:2px dashed #B8C6DA;border-radius:14px;background:#F8FAFC">
+<div style="width:84px;height:84px;border-radius:16px;background:{{ accent }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px">AE</div>
+<div style="flex:1 1 220px;display:flex;flex-direction:column;gap:4px"><span style="font-weight:600;font-size:15px">Logo da empresa</span><span class="mu" style="font-size:13px">PNG ou SVG, de preferência com fundo transparente. Arraste aqui ou escolha o arquivo.</span></div>
+<label class="b bs sm" style="position:relative">Escolher arquivo<input type="file" accept="image/png,image/svg+xml,image/jpeg" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+<label class="fld" style="flex:1 1 240px">CNPJ<input type="text" defaultValue="12.345.678/0001-90"></label>
+<button type="button" class="b bs">Buscar dados pelo CNPJ</button>
+</div>
+<div class="g2">
+<label class="fld">Nome da empresa<input type="text" defaultValue="Atlântica Engenharia e Laudos"></label>
+<label class="fld">Razão social<input type="text" defaultValue="Atlântica Engenharia e Laudos Ltda."></label>
+<label class="fld">WhatsApp comercial<input type="tel" defaultValue="(73) 99100-2200"></label>
+<label class="fld">E-mail comercial<input type="email" defaultValue="contato@atlanticaeng.com.br"></label>
+<label class="fld">Endereço<input type="text" defaultValue="Av. Cinquentenário, 920, sala 4"></label>
+<label class="fld">Cidade e UF<input type="text" defaultValue="Itabuna/BA"></label>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;font-weight:600;color:#33404F">Cor da marca nos documentos</span>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<sc-for list="{{ colors }}" as="c" hint-placeholder-count="5">
+<button type="button" class="{{ c.cls }}" style="background:{{ c.hex }}" aria-label="{{ c.name }}" onClick="{{ c.pick }}"></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isS2 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:26px;font-weight:700">Responsável técnico</h1><p class="mu" style="margin:0;font-size:15px">Quem assina e aprova laudos e documentos. Pode haver mais de um.</p></div>
+<div class="g2">
+<label class="fld">Nome completo<input type="text" defaultValue="Eng. Carla Menezes"></label>
+<label class="fld">Formação<select><option>Engenheira civil</option><option>Engenheiro civil</option><option>Arquiteta e urbanista</option><option>Técnico em edificações</option></select></label>
+<label class="fld">Registro profissional<input type="text" placeholder="CREA ou CAU nº"></label>
+<label class="fld">UF do registro<select><option>BA</option><option>SE</option><option>MG</option></select></label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:18px;border:2px dashed #B8C6DA;border-radius:14px;background:#F8FAFC">
+<div style="width:180px;height:64px;border-bottom:1.5px solid #98A2B3;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:12px;color:#566377">assinatura</div>
+<div style="flex:1 1 220px;display:flex;flex-direction:column;gap:4px"><span style="font-weight:600;font-size:15px">Assinatura</span><span class="mu" style="font-size:13px">Desenhe com o dedo ou o mouse, ou envie uma imagem. Só entra no documento depois da aprovação.</span></div>
+<button type="button" class="b bs sm">Desenhar</button>
+</div>
+<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">+ Adicionar outro responsável</a>
+</sc-if>
+
+<sc-if value="{{ isS3 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:26px;font-weight:700">Serviços que vocês fazem</h1><p class="mu" style="margin:0;font-size:15px">Cada um já vem com etapas, checklist, modelos de documento e parcelas. Você ajusta depois.</p></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<label class="sv"><input type="checkbox" defaultChecked="true"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600">Laudo de inspeção predial</span><span class="mu" style="font-size:13px">4 etapas · checklist NBR 16747 · 2 modelos</span></span></label>
+<label class="sv"><input type="checkbox" defaultChecked="true"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600">Vistoria cautelar de vizinhança</span><span class="mu" style="font-size:13px">3 etapas · relatório fotográfico</span></span></label>
+<label class="sv"><input type="checkbox" defaultChecked="true"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600">Usucapião extrajudicial</span><span class="mu" style="font-size:13px">6 etapas · memorial, planta e requerimento</span></span></label>
+<label class="sv"><input type="checkbox"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600">Retificação de área</span><span class="mu" style="font-size:13px">5 etapas · memorial e notificações</span></span></label>
+<label class="sv"><input type="checkbox"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600">Alvará de construção</span><span class="mu" style="font-size:13px">5 etapas · exigências da prefeitura</span></span></label>
+<label class="sv"><input type="checkbox"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600">Habite-se</span><span class="mu" style="font-size:13px">4 etapas · vistoria e memorial</span></span></label>
+<label class="sv"><input type="checkbox"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600">Georreferenciamento rural</span><span class="mu" style="font-size:13px">6 etapas · cálculos e certificação</span></span></label>
+<label class="sv"><input type="checkbox"><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600">Laudo técnico avulso</span><span class="mu" style="font-size:13px">3 etapas · parecer e relatório</span></span></label>
+</div>
+<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">+ Criar um serviço do zero</a>
+</sc-if>
+
+<sc-if value="{{ isS4 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:26px;font-weight:700">Cobrança e equipe</h1><p class="mu" style="margin:0;font-size:15px">Como seus clientes pagam e quem mais usa o sistema.</p></div>
+<div class="g2">
+<label class="fld">Chave Pix<input type="text" defaultValue="contato@atlanticaeng.com.br"></label>
+<label class="fld">Lembrete automático<select><option>3 dias antes e no vencimento</option><option>Só no vencimento</option><option>Não enviar</option></select></label>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding-top:6px;border-top:1px solid #EDF0F4">
+<span style="font-size:15px;font-weight:700;margin-top:12px">Convidar equipe</span>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><label class="fld" style="flex:2 1 240px">E-mail<input type="email" defaultValue="rafael@atlanticaeng.com.br"></label><label class="fld" style="flex:1 1 160px">Acesso<select><option>Técnico</option><option>Administrador</option><option>Financeiro</option></select></label></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><label class="fld" style="flex:2 1 240px">E-mail<input type="email" placeholder="nome@suaempresa.com.br"></label><label class="fld" style="flex:1 1 160px">Acesso<select><option>Financeiro</option><option>Técnico</option><option>Administrador</option></select></label></div>
+<span class="mu" style="font-size:13px">Técnico vê trabalhos e documentos. Financeiro vê cobranças. Administrador vê tudo.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px;padding:12px 0">
+<span class="ok" style="width:48px;height:48px;flex:0 0 48px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+<h1 style="margin:0;font-size:28px;font-weight:700">Tudo pronto, Atlântica Engenharia.</h1>
+<p class="mu" style="margin:0;font-size:16px;line-height:1.5">Sua marca já está nos documentos e cobranças, e os 3 serviços escolhidos estão prontos para usar.</p>
+<div style="display:flex;flex-direction:column;gap:10px;font-size:15px">
+<span style="display:flex;gap:10px;align-items:center"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>Empresa, logo e cor da marca</span>
+<span style="display:flex;gap:10px;align-items:center"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>Responsável técnico com assinatura</span>
+<span style="display:flex;gap:10px;align-items:center"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>3 tipos de serviço</span>
+<span style="display:flex;gap:10px;align-items:center"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>Pix, lembretes e 1 convite enviado</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><a class="b bp" href="Clientes.dc.html">Cadastrar meu primeiro cliente</a><a class="b bs" href="Main.dc.html">Ir para o Início</a></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+<div style="margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:20px;border-top:1px solid #EDF0F4">
+<button type="button" class="b bs" onClick="{{ back }}">Voltar</button>
+<div style="display:flex;gap:10px;align-items:center"><button type="button" class="b" style="background:none;color:#566377" onClick="{{ next }}">Pular este passo</button><button type="button" class="b bp" onClick="{{ next }}">{{ nextLabel }}</button></div>
+</div>
+</sc-if>
+</main>
+
+<aside style="flex:0 1 400px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<span class="eb">Prévia · como seus clientes vão ver</span>
+<div class="paper" style="background:#FFFFFF;border:1px solid #E3E8EF;border-radius:8px;box-shadow:0 10px 28px rgba(15,27,45,.08);padding:28px 30px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:2px solid {{ accent }}">
+<div style="width:44px;height:44px;border-radius:10px;background:{{ accent }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-weight:800;font-size:15px">AE</div>
+<div style="display:flex;flex-direction:column;font-family:'Inter',sans-serif"><span style="font-weight:700;font-size:13px;color:#0F1B2D">Atlântica Engenharia e Laudos</span><span style="font-size:10px;color:#566377">CNPJ 12.345.678/0001-90 · Itabuna/BA · (73) 99100-2200</span></div>
+</div>
+<span style="text-align:center;font-weight:700;font-size:14px;letter-spacing:.06em;margin-top:6px;color:{{ accent }}">LAUDO DE INSPEÇÃO PREDIAL</span>
+<p style="margin:0">Edificação vistoriada em 14/12/2026, por inspeção visual segundo a ABNT NBR 16747…</p>
+<div style="height:8px;border-radius:4px;background:#EEF1F5;width:92%"></div>
+<div style="height:8px;border-radius:4px;background:#EEF1F5;width:80%"></div>
+<div style="height:8px;border-radius:4px;background:#EEF1F5;width:86%"></div>
+<div style="margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="width:160px;border-top:1px solid #98A2B3"></span><span style="margin-top:4px">Eng. Carla Menezes</span><span style="font-family:'Inter',sans-serif;font-size:10px;color:#566377">Responsável técnica · CREA-BA</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:14px;background:#E7F0EA">
+<span style="font-size:12px;font-weight:600;color:#33404F">Lembrete de cobrança por WhatsApp</span>
+<div style="align-self:flex-start;max-width:92%;padding:10px 12px;border-radius:4px 12px 12px 12px;background:#FFFFFF;font-size:13px;line-height:1.45">Olá, Maria! Aqui é da <b>Atlântica Engenharia e Laudos</b>. A parcela 3 de 4 da usucapião, de R$ 2.450,00, vence em 17/12. Pix: contato@atlanticaeng.com.br</div>
+</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 1, color: 0 };
+  }
+  renderVals() {
+    const step = this.state.step;
+    const palette = [
+      { name: 'Azul', hex: '#1A56A6' },
+      { name: 'Verde-petróleo', hex: '#0F766E' },
+      { name: 'Terracota', hex: '#B4532A' },
+      { name: 'Índigo', hex: '#4338CA' },
+      { name: 'Grafite', hex: '#1F2937' }
+    ];
+    const defs = [
+      ['Empresa e marca', 'Logo, dados e cor'],
+      ['Responsável técnico', 'Quem assina os laudos'],
+      ['Serviços', 'Etapas e modelos prontos'],
+      ['Cobrança e equipe', 'Pix, lembretes e convites']
+    ];
+    const steps = defs.map(([title, sub], i) => {
+      const n = i + 1;
+      const done = n < step;
+      return { title, sub, num: done ? '✓' : String(n), cls: n === step ? 'st cur' : (done ? 'st done' : 'st'), pick: () => this.setState({ step: n }) };
+    });
+    const colors = palette.map((c, i) => ({ ...c, cls: i === this.state.color ? 'sw on' : 'sw', pick: () => this.setState({ color: i }) }));
+    return {
+      steps, colors,
+      accent: palette[this.state.color].hex,
+      stepNum: String(Math.min(step, 4)),
+      isS1: step === 1, isS2: step === 2, isS3: step === 3, isS4: step === 4, isDone: step === 5, notDone: step < 5,
+      nextLabel: step === 4 ? 'Concluir' : 'Continuar',
+      next: () => this.setState({ step: Math.min(step + 1, 5) }),
+      back: () => this.setState({ step: Math.max(step - 1, 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>

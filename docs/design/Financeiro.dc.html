@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Financeiro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F4F6F9;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+a{color:#1A56A6}a:hover{color:#133F7A}
+.sb{flex:1 1 240px;background:#0F1B2D;padding:22px 14px;display:flex;flex-direction:column;gap:28px}
+.nv{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:8px;color:#C7D0DD;text-decoration:none;font-size:15px;font-weight:500}
+.nv:hover{background:#17263D;color:#FFFFFF}
+.nv.on{background:#21385C;color:#FFFFFF;font-weight:600}
+.kb{margin-left:auto;font-size:11px;font-weight:600;color:#9AA8BC;border:1px solid #2E4363;border-radius:5px;padding:2px 6px}
+.nv2{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:36px;border-radius:8px;color:#9AA8BC;text-decoration:none;font-size:14px}
+.nv2:hover{color:#FFFFFF}
+.card{background:#FFFFFF;border:1px solid #E3E8EF;border-radius:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bp{background:#1A56A6;color:#FFFFFF}.bp:hover{background:#154887;color:#FFFFFF}
+.bs{background:#FFFFFF;color:#0F1B2D;border-color:#CDD5E0}.bs:hover{background:#F4F6F9;color:#0F1B2D}
+.sm{min-height:34px;padding:0 12px;font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor}
+.s-blu{background:#EAF1FB;color:#1A56A6}.s-grn{background:#E7F6EE;color:#08703F}.s-yel{background:#FEF3C7;color:#8A4B00}.s-red{background:#FDECEC;color:#B42318}.s-gry{background:#EEF1F5;color:#4B5768}
+.mu{color:#566377}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#566377}
+.tb{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px 20px;border:0;border-bottom:3px solid transparent;background:#FFFFFF;font-family:inherit;text-align:left;cursor:pointer;color:#0F1B2D}
+.tb:hover{background:#F8FAFC}
+.tb.on{border-bottom-color:#1A56A6;background:#F5F9FE}
+.rw{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 20px;border-top:1px solid #EDF0F4}
+.lk{color:#0F1B2D;text-decoration:none;font-weight:600;font-size:15px}
+.lk:hover{color:#1A56A6}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;background:#F4F6F9">
+<nav class="sb" aria-label="Principal">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:36px;height:36px;border-radius:9px;background:#1A56A6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;letter-spacing:.04em">HBS</div>
+<div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:15px;color:#FFFFFF">HBS Engineering</span><span style="font-size:12px;color:#9AA8BC">Gestão técnica</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<a class="nv" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a class="nv" href="Clientes.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>Clientes</a>
+<a class="nv" href="Trabalhos.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"></path></svg>Trabalhos</a>
+<a class="nv on" href="Financeiro.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg>Financeiro</a>
+<a class="nv" href="Comando.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>Comando HBS</a>
+</div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:16px;border-top:1px solid #22344F">
+<a class="nv2" href="#">Relatórios</a>
+<a class="nv2" href="ConfigEmpresa.dc.html">Configurações</a>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px 0"><div style="width:32px;height:32px;border-radius:999px;background:#21385C;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">RL</div><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600;color:#FFFFFF">Rafael Lima</span><span style="font-size:12px;color:#9AA8BC">Engenheiro responsável</span></div></div>
+</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px 56px">
+<div style="max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="eb">Financeiro · dezembro de 2026</span>
+<h1 style="margin:0;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.015em">Financeiro</h1>
+<p class="mu" style="margin:0;font-size:15px">Cada cobrança nasce do contrato de um trabalho. Aqui você cobra, recebe e acompanha.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<a class="b bs" href="Comando.dc.html">Registrar pagamento</a>
+<a class="b bp" href="Comando.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Criar cobrança</a>
+</div>
+</header>
+
+<section class="card" style="overflow:hidden">
+<div role="tablist" aria-label="Situação das cobranças" style="display:flex;flex-wrap:wrap;border-bottom:1px solid #EDF0F4">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+<button type="button" role="tab" class="{{ t.cls }}" onClick="{{ t.pick }}"><span style="font-size:13px;font-weight:600;color:{{ t.color }}">{{ t.label }}</span><span style="font-size:24px;font-weight:700">{{ t.value }}</span><span class="mu" style="font-size:13px">{{ t.hint }}</span></button>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#F8FAFC">
+<span style="font-size:14px;font-weight:500">{{ caption }}</span>
+<sc-if value="{{ showBulk }}" hint-placeholder-val="{{ true }}"><button type="button" class="b bp sm">Enviar lembrete para todos</button></sc-if>
+</div>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+<div class="rw">
+<div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:3px"><a class="lk" href="ClienteFicha.dc.html">{{ r.client }}</a><a href="TrabalhoFicha.dc.html" style="font-size:13px;color:#566377;text-decoration:none">{{ r.work }}</a></div>
+<span class="{{ r.cls }}">{{ r.status }}</span>
+<span style="flex:0 0 120px;text-align:right;font-weight:700;font-size:15px">{{ r.value }}</span>
+<div style="display:flex;gap:8px;flex:0 0 auto">
+<sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}"><button type="button" class="b bs sm">Enviar lembrete</button><button type="button" class="b bp sm">Registrar pagamento</button></sc-if>
+<sc-if value="{{ r.paid }}" hint-placeholder-val="{{ false }}"><a class="b bs sm" href="ClienteFicha.dc.html">Ver histórico</a></sc-if>
+</div>
+</div>
+</sc-for>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border:1px dashed #CDD5E0;border-radius:14px">
+<span class="mu" style="font-size:14px">Fluxo de caixa, despesas, comissões e repasses ficam em Relatórios, fora da operação do dia a dia.</span>
+<a href="#" style="font-size:14px;font-weight:600;text-decoration:none">Abrir Relatórios →</a>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'atraso' };
+  }
+  renderVals() {
+    const all = [
+      { k: 'atraso', client: 'Fazenda Boa Esperança', work: 'TRB-0147 · Georreferenciamento · parcela 1 de 3', status: 'Vencida há 12 dias', cls: 'st s-red', value: 'R$ 3.250,00' },
+      { k: 'atraso', client: 'Construtora Cacau Ltda.', work: 'TRB-0129 · Alvará de construção · parcela 2 de 3', status: 'Vencida há 6 dias', cls: 'st s-red', value: 'R$ 2.400,00' },
+      { k: 'atraso', client: 'João Pereira da Silva', work: 'TRB-0138 · Retificação de área · parcela 2 de 2', status: 'Vencida há 4 dias', cls: 'st s-red', value: 'R$ 1.500,00' },
+      { k: 'prox', client: 'Maria Aparecida Santos', work: 'TRB-0142 · Usucapião · parcela 3 de 4', status: 'Vence 17/12', cls: 'st s-blu', value: 'R$ 2.450,00' },
+      { k: 'prox', client: 'Igreja Batista Central', work: 'TRB-0150 · Regularização · entrada', status: 'Vence 18/12', cls: 'st s-blu', value: 'R$ 1.500,00' },
+      { k: 'prox', client: 'Condomínio Edifício Atlântico', work: 'TRB-0149 · Laudo de inspeção · na entrega', status: 'Vence 20/12', cls: 'st s-blu', value: 'R$ 1.200,00' },
+      { k: 'prox', client: 'Condomínio Mar Azul', work: 'TRB-0151 · Habite-se · parcela 1 de 2', status: 'Vence 21/12', cls: 'st s-blu', value: 'R$ 1.000,00' },
+      { k: 'futuro', client: 'Construtora Cacau Ltda.', work: 'TRB-0129 · Alvará de construção · parcela 3 de 3', status: 'Vence 08/01', cls: 'st s-gry', value: 'R$ 2.400,00' },
+      { k: 'futuro', client: 'Fazenda Boa Esperança', work: 'TRB-0147 · Georreferenciamento · parcela 2 de 3', status: 'Vence 12/01', cls: 'st s-gry', value: 'R$ 3.250,00' },
+      { k: 'pago', client: 'Maria Aparecida Santos', work: 'TRB-0142 · Usucapião · parcela 2 de 4', status: 'Recebido 10/12', cls: 'st s-grn', value: 'R$ 2.450,00' },
+      { k: 'pago', client: 'Luciana Costa Oliveira', work: 'TRB-0144 · Laudo técnico · parcela 2 de 2', status: 'Recebido 09/12', cls: 'st s-grn', value: 'R$ 1.200,00' },
+      { k: 'pago', client: 'Condomínio Edifício Atlântico', work: 'TRB-0149 · Laudo de inspeção · entrada', status: 'Recebido 05/12', cls: 'st s-grn', value: 'R$ 1.800,00' },
+      { k: 'pago', client: 'Construtora Cacau Ltda.', work: 'TRB-0152 · Vistoria cautelar · parcela única', status: 'Recebido 03/12', cls: 'st s-grn', value: 'R$ 3.600,00' }
+    ];
+    const defs = [
+      { id: 'atraso', label: 'Em atraso', value: 'R$ 7.150', hint: '3 cobranças', color: '#B42318', caption: '3 cobranças vencidas, da mais antiga para a mais recente.' },
+      { id: 'prox', label: 'Próximas cobranças', value: 'R$ 6.150', hint: '4 nos próximos 7 dias', color: '#1A56A6', caption: '4 cobranças vencem nos próximos 7 dias.' },
+      { id: 'receber', label: 'A receber', value: 'R$ 36.900', hint: '14 cobranças abertas', color: '#4B5768', caption: 'Tudo o que está em aberto, incluindo atrasadas. Mostrando 9 de 14.' },
+      { id: 'pago', label: 'Recebido no mês', value: 'R$ 18.420', hint: '9 pagamentos', color: '#08703F', caption: 'Pagamentos de dezembro. Mostrando 4 de 9.' }
+    ];
+    const tab = this.state.tab;
+    const tabs = defs.map((d) => ({ ...d, cls: d.id === tab ? 'tb on' : 'tb', pick: () => this.setState({ tab: d.id }) }));
+    const cur = defs.find((d) => d.id === tab);
+    let rows;
+    if (tab === 'receber') rows = all.filter((r) => r.k !== 'pago');
+    else if (tab === 'pago') rows = all.filter((r) => r.k === 'pago');
+    else rows = all.filter((r) => r.k === tab);
+    rows = rows.map((r) => ({ ...r, open: r.k !== 'pago', paid: r.k === 'pago' }));
+    return { tabs, rows, caption: cur.caption, showBulk: tab === 'atraso' };
+  }
+}
+</script>
+</body>
+</html>

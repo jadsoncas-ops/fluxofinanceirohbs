@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Trabalho TRB-0142</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F4F6F9;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+a{color:#1A56A6}a:hover{color:#133F7A}
+.sb{flex:1 1 240px;background:#0F1B2D;padding:22px 14px;display:flex;flex-direction:column;gap:28px}
+.nv{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:8px;color:#C7D0DD;text-decoration:none;font-size:15px;font-weight:500}
+.nv:hover{background:#17263D;color:#FFFFFF}
+.nv.on{background:#21385C;color:#FFFFFF;font-weight:600}
+.kb{margin-left:auto;font-size:11px;font-weight:600;color:#9AA8BC;border:1px solid #2E4363;border-radius:5px;padding:2px 6px}
+.nv2{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:36px;border-radius:8px;color:#9AA8BC;text-decoration:none;font-size:14px}
+.nv2:hover{color:#FFFFFF}
+.card{background:#FFFFFF;border:1px solid #E3E8EF;border-radius:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bp{background:#1A56A6;color:#FFFFFF}.bp:hover{background:#154887;color:#FFFFFF}
+.bs{background:#FFFFFF;color:#0F1B2D;border-color:#CDD5E0}.bs:hover{background:#F4F6F9;color:#0F1B2D}
+.sm{min-height:34px;padding:0 12px;font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor}
+.s-blu{background:#EAF1FB;color:#1A56A6}.s-grn{background:#E7F6EE;color:#08703F}.s-yel{background:#FEF3C7;color:#8A4B00}.s-red{background:#FDECEC;color:#B42318}.s-gry{background:#EEF1F5;color:#4B5768}
+.mu{color:#566377}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#566377}
+.h2{margin:0;font-size:17px;font-weight:700}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px}
+.li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:13px 20px;border-top:1px solid #EDF0F4}
+.tt{font-weight:600;font-size:15px;color:#0F1B2D;text-decoration:none}
+.an{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;color:#0F1B2D;text-decoration:none}
+.an:hover{background:#E9EEF5}
+.ok{width:22px;height:22px;flex:0 0 22px;border-radius:999px;background:#12B76A;color:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.pd{width:22px;height:22px;flex:0 0 22px;border-radius:999px;border:2px solid #E5A000;background:#FFFFFF}
+.wt{width:22px;height:22px;flex:0 0 22px;border-radius:999px;border:2px dashed #9AA8BC;background:#FFFFFF}
+.stp{flex:1 1 0;min-width:120px;display:flex;flex-direction:column;gap:8px}
+.stp .ln{height:4px;border-radius:999px;background:#E3E8EF}
+.col{flex:1 1 260px;display:flex;flex-direction:column;gap:10px;padding:18px 20px}
+.ci{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #EDF0F4;font-size:14px}
+.tl{display:flex;gap:14px;font-size:14px;padding:10px 0;border-top:1px solid #EDF0F4}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;background:#F4F6F9">
+<nav class="sb" aria-label="Principal">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:36px;height:36px;border-radius:9px;background:#1A56A6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;letter-spacing:.04em">HBS</div>
+<div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:15px;color:#FFFFFF">HBS Engineering</span><span style="font-size:12px;color:#9AA8BC">Gestão técnica</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<a class="nv" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a class="nv" href="Clientes.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>Clientes</a>
+<a class="nv on" href="Trabalhos.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"></path></svg>Trabalhos</a>
+<a class="nv" href="Financeiro.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg>Financeiro</a>
+<a class="nv" href="Comando.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>Comando HBS</a>
+</div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:16px;border-top:1px solid #22344F">
+<a class="nv2" href="#">Relatórios</a>
+<a class="nv2" href="ConfigEmpresa.dc.html">Configurações</a>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px 0"><div style="width:32px;height:32px;border-radius:999px;background:#21385C;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">RL</div><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600;color:#FFFFFF">Rafael Lima</span><span style="font-size:12px;color:#9AA8BC">Engenheiro responsável</span></div></div>
+</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px 56px">
+<div style="max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="eb"><a href="Trabalhos.dc.html" style="color:#566377;text-decoration:none">Trabalhos</a> / TRB-0142</span>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.01em">Usucapião extrajudicial</h1><span class="st s-blu">Em andamento</span><span class="st s-yel">Prazo amanhã</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px"><span><span class="mu">Cliente </span><a href="ClienteFicha.dc.html" style="font-weight:600;text-decoration:none">Maria Aparecida Santos</a></span><span><span class="mu">Imóvel </span><span style="font-weight:500">Lote 14, Qd. C · Jardim Primavera · Itabuna</span></span><span><span class="mu">Responsável </span><span style="font-weight:500">Rafael Lima</span></span><span><span class="mu">Prazo final </span><span style="font-weight:500">30/03/2027</span></span></div>
+</div>
+<a class="b bs" href="Documentos.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Documento</a>
+</header>
+
+<section class="card" style="display:flex;flex-wrap:wrap;overflow:hidden">
+<div class="col" style="border-right:1px solid #EDF0F4">
+<span class="eb" style="color:#08703F">Feito</span>
+<div class="ci"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>Contrato assinado e 4 cobranças programadas</div>
+<div class="ci"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>Levantamento em campo e planta</div>
+<div class="ci"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>Memorial descritivo aprovado</div>
+</div>
+<div class="col" style="border-right:1px solid #EDF0F4">
+<span class="eb" style="color:#8A4B00">Pendente · 2</span>
+<div class="ci"><span class="pd"></span><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span>2 assinaturas na declaração de confrontantes</span><a class="b bs sm" href="Comando.dc.html">Enviar lembrete</a></div></div>
+<div class="ci"><span class="pd"></span><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span>ART do levantamento</span><a class="b bs sm" href="#">Anexar ART</a></div></div>
+</div>
+<div class="col" style="background:#0F1B2D;color:#FFFFFF;flex:1.2 1 300px">
+<span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8FB4E8">Próximo passo</span>
+<span style="font-size:17px;font-weight:600;line-height:1.4">Protocolar o requerimento no Cartório de Imóveis de Itabuna</span>
+<span style="font-size:14px;color:#C7D0DD">Amanhã, 14:30. Libera quando as 2 pendências forem resolvidas.</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><a class="b bp sm" href="#checklist">Resolver pendências</a></div>
+</div>
+</section>
+
+<section class="card" style="padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px">
+<div class="stp"><div class="ln" style="background:#12B76A"></div><span style="font-size:13px;font-weight:600">1 · Contrato</span><span class="mu" style="font-size:12px">Feito 18/11</span></div>
+<div class="stp"><div class="ln" style="background:#12B76A"></div><span style="font-size:13px;font-weight:600">2 · Levantamento</span><span class="mu" style="font-size:12px">Feito 29/11</span></div>
+<div class="stp"><div class="ln" style="background:#1A56A6"></div><span style="font-size:13px;font-weight:700;color:#1A56A6">3 · Documentação</span><span style="font-size:12px;color:#1A56A6;font-weight:600">Agora · 4 de 6 itens</span></div>
+<div class="stp"><div class="ln"></div><span style="font-size:13px;font-weight:600;color:#4B5768">4 · Protocolo</span><span class="mu" style="font-size:12px">Previsto 15/12</span></div>
+<div class="stp"><div class="ln"></div><span style="font-size:13px;font-weight:600;color:#4B5768">5 · Exigências</span><span class="mu" style="font-size:12px">Se o cartório pedir</span></div>
+<div class="stp"><div class="ln"></div><span style="font-size:13px;font-weight:600;color:#4B5768">6 · Registro</span><span class="mu" style="font-size:12px">Matrícula final</span></div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:#E9EEF5">
+<a class="an" href="#checklist">Checklist</a>
+<a class="an" href="#documentos">Documentos técnicos</a>
+<a class="an" href="#tarefas">Tarefas</a>
+<a class="an" href="#valores">Valores e pagamentos</a>
+<a class="an" href="#linha">Linha do tempo</a>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section id="checklist" class="card" style="overflow:hidden">
+<div class="ch"><div style="display:flex;flex-direction:column;gap:3px"><h2 class="h2">Checklist · Documentação</h2><span class="mu" style="font-size:13px">Itens exigidos pelo cartório para esta etapa</span></div><span class="st s-blu">4 de 6</span></div>
+<div class="li"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span><span style="flex:1 1 260px;font-size:15px">Planta e memorial descritivo</span><span class="mu" style="font-size:13px">02/12</span></div>
+<div class="li"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span><span style="flex:1 1 260px;font-size:15px">Certidões do imóvel e da requerente</span><span class="mu" style="font-size:13px">04/12</span></div>
+<div class="li"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span><span style="flex:1 1 260px;font-size:15px">Ata notarial</span><span class="mu" style="font-size:13px">Tabelionato · 11/12</span></div>
+<div class="li"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span><span style="flex:1 1 260px;font-size:15px">Requerimento de usucapião</span><span class="mu" style="font-size:13px">Aprovado hoje</span></div>
+<div class="li"><span class="pd"></span><span style="flex:1 1 260px;font-size:15px;font-weight:600">Declaração de confrontantes · 2 de 4 assinaturas</span><a class="b bs sm" href="Comando.dc.html">Enviar lembrete</a></div>
+<div class="li"><span class="pd"></span><span style="flex:1 1 260px;font-size:15px;font-weight:600">ART do levantamento</span><a class="b bs sm" href="#">Anexar ART</a></div>
+</section>
+
+<section id="documentos" class="card" style="overflow:hidden">
+<div class="ch"><div style="display:flex;flex-direction:column;gap:3px"><h2 class="h2">Documentos técnicos</h2><span class="mu" style="font-size:13px">Rascunho → Em revisão → Aprovado → Enviado → Arquivado</span></div><a class="b bp sm" href="Documentos.dc.html">+ Novo documento</a></div>
+<div class="li"><div style="flex:1 1 240px;display:flex;flex-direction:column;gap:3px"><span class="tt">Requerimento de usucapião</span><span class="mu" style="font-size:13px">Aprovado por Rafael Lima · hoje</span></div><span class="st s-grn">Aprovado</span><a class="b bp sm" href="Documentos.dc.html">Enviar</a></div>
+<div class="li"><div style="flex:1 1 240px;display:flex;flex-direction:column;gap:3px"><span class="tt">Procuração para o cartório</span><span class="mu" style="font-size:13px">Gerado hoje · aguardando sua revisão</span></div><span class="st s-yel">Em revisão</span><a class="b bs sm" href="Documentos.dc.html">Revisar</a></div>
+<div class="li"><div style="flex:1 1 240px;display:flex;flex-direction:column;gap:3px"><span class="tt">Declaração de confrontantes</span><span class="mu" style="font-size:13px">Enviada para 4 vizinhos · 2 assinaram</span></div><span class="st s-blu">Enviado</span><a class="b bs sm" href="Comando.dc.html">Lembrar</a></div>
+<div class="li"><div style="flex:1 1 240px;display:flex;flex-direction:column;gap:3px"><span class="tt">Memorial descritivo</span><span class="mu" style="font-size:13px">Aprovado em 02/12</span></div><span class="st s-grn">Aprovado</span><a class="b bs sm" href="#">Baixar</a></div>
+<div class="li"><div style="flex:1 1 240px;display:flex;flex-direction:column;gap:3px"><span class="tt">Notificação a confrontante ausente</span><span class="mu" style="font-size:13px">Iniciado ontem · faltam dados</span></div><span class="st s-gry">Rascunho</span><a class="b bs sm" href="Documentos.dc.html">Continuar</a></div>
+</section>
+
+<section id="tarefas" class="card" style="overflow:hidden">
+<div class="ch"><h2 class="h2">Tarefas</h2><a href="#" style="font-size:14px;font-weight:600;text-decoration:none">+ Adicionar tarefa</a></div>
+<div class="li"><span class="pd"></span><span style="flex:1 1 260px;font-size:15px">Colher assinaturas dos lotes 13 e 15</span><span class="mu" style="font-size:13px">Rafael Lima</span><span class="st s-yel">Hoje</span></div>
+<div class="li"><span class="pd"></span><span style="flex:1 1 260px;font-size:15px">Anexar ART emitida no CREA-BA</span><span class="mu" style="font-size:13px">Rafael Lima</span><span class="st s-yel">Hoje</span></div>
+<div class="li"><span class="wt"></span><span style="flex:1 1 260px;font-size:15px">Protocolar no cartório</span><span class="mu" style="font-size:13px">Ana Souza</span><span class="st s-gry">15/12 · 14:30</span></div>
+</section>
+</div>
+
+<aside style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section id="valores" class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 class="h2">Valores e pagamentos</h2>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span class="mu">Recebido</span><span style="font-weight:700">R$ 4.900 de R$ 9.800</span></div>
+<div style="height:8px;border-radius:999px;background:#E9EEF5"><div style="width:50%;height:8px;border-radius:999px;background:#12B76A"></div></div>
+<div style="display:flex;flex-direction:column">
+<div class="kv"><span>1 de 4 · 18/11</span><span class="st s-grn">Recebido</span></div>
+<div class="kv"><span>2 de 4 · 10/12</span><span class="st s-grn">Recebido</span></div>
+<div class="kv"><span style="font-weight:600">3 de 4 · 17/12 · R$ 2.450</span><span class="st s-blu">A vencer</span></div>
+<div class="kv"><span>4 de 4 · no registro</span><span class="st s-gry">Programada</span></div>
+<div class="kv"><span>Repasse ao cartório · 15/12</span><span style="font-weight:600">− R$ 1.180</span></div>
+</div>
+<a class="b bp sm" href="Financeiro.dc.html">Registrar pagamento</a>
+</section>
+
+<section id="linha" class="card" style="padding:18px 20px;display:flex;flex-direction:column">
+<h2 class="h2" style="margin-bottom:8px">Linha do tempo</h2>
+<div class="tl"><span class="mu" style="flex:0 0 74px">Hoje</span><span>Requerimento aprovado por Rafael Lima</span></div>
+<div class="tl"><span class="mu" style="flex:0 0 74px">Hoje</span><span>Declaração enviada aos confrontantes</span></div>
+<div class="tl"><span class="mu" style="flex:0 0 74px">11/12</span><span>Ata notarial recebida do Tabelionato</span></div>
+<div class="tl"><span class="mu" style="flex:0 0 74px">10/12</span><span>Pagamento da parcela 2 · R$ 2.450</span></div>
+<div class="tl"><span class="mu" style="flex:0 0 74px">29/11</span><span>Etapa Levantamento concluída</span></div>
+<div class="tl"><span class="mu" style="flex:0 0 74px">18/11</span><span>Trabalho criado a partir do contrato</span></div>
+</section>
+</aside>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

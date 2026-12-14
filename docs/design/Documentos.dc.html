@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Documento dentro do trabalho</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Source+Serif+4:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F4F6F9;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+a{color:#1A56A6}a:hover{color:#133F7A}
+.sb{flex:1 1 240px;background:#0F1B2D;padding:22px 14px;display:flex;flex-direction:column;gap:28px}
+.nv{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:8px;color:#C7D0DD;text-decoration:none;font-size:15px;font-weight:500}
+.nv.on{background:#21385C;color:#FFFFFF;font-weight:600}
+.card{background:#FFFFFF;border:1px solid #E3E8EF;border-radius:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bp{background:#1A56A6;color:#FFFFFF}.bp:hover{background:#154887;color:#FFFFFF}
+.bs{background:#FFFFFF;color:#0F1B2D;border-color:#CDD5E0}.bs:hover{background:#F4F6F9;color:#0F1B2D}
+.sm{min-height:34px;padding:0 12px;font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor}
+.s-blu{background:#EAF1FB;color:#1A56A6}.s-grn{background:#E7F6EE;color:#08703F}.s-yel{background:#FEF3C7;color:#8A4B00}.s-red{background:#FDECEC;color:#B42318}.s-gry{background:#EEF1F5;color:#4B5768}
+.mu{color:#566377}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#566377}
+.sp{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border:0;background:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;color:#4B5768;cursor:pointer}
+.sp .n{width:24px;height:24px;flex:0 0 24px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#EEF1F5;color:#4B5768}
+.sp.done .n{background:#12B76A;color:#FFFFFF}
+.sp.cur{background:#EAF1FB;color:#1A56A6}
+.sp.cur .n{background:#1A56A6;color:#FFFFFF}
+.mdl{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border:1px solid #E3E8EF;border-radius:12px;background:#FFFFFF;font-family:inherit;text-align:left;cursor:pointer;color:#0F1B2D}
+.mdl:hover{border-color:#1A56A6}
+.dr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 0;border-top:1px solid #EDF0F4;font-size:14px}
+.src{font-size:11px;font-weight:600;color:#08703F;background:#E7F6EE;border-radius:6px;padding:3px 7px}
+.paper{font-family:'Source Serif 4',Georgia,serif;color:#1D2939;font-size:14px;line-height:1.6}
+.paper b{font-weight:600}
+.hl{background:#FEF3C7;border-radius:3px;padding:0 3px}
+.ok{width:22px;height:22px;flex:0 0 22px;border-radius:999px;background:#12B76A;color:#FFFFFF;display:flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div style="position:relative;height:1180px;overflow:hidden;display:flex;flex-wrap:wrap;background:#F4F6F9">
+<nav class="sb" aria-label="Principal">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:36px;height:36px;border-radius:9px;background:#1A56A6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;letter-spacing:.04em">HBS</div>
+<div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:15px;color:#FFFFFF">HBS Engineering</span><span style="font-size:12px;color:#9AA8BC">Gestão técnica</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<a class="nv" href="Main.dc.html">Início</a>
+<a class="nv" href="Clientes.dc.html">Clientes</a>
+<a class="nv on" href="Trabalhos.dc.html">Trabalhos</a>
+<a class="nv" href="Financeiro.dc.html">Financeiro</a>
+<a class="nv" href="Comando.dc.html">Comando HBS</a>
+</div>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px" aria-hidden="true">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="eb">Trabalhos / TRB-0149</span>
+<div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px;font-weight:700">Laudo de inspeção predial</span><span class="st s-yel">Laudo em revisão</span></div>
+<span class="mu" style="font-size:14px">Condomínio Edifício Atlântico · Pontal, Ilhéus · Rafael Lima</span>
+</div>
+<div style="margin-top:24px;height:150px;border-radius:14px;background:#0F1B2D"></div>
+<div style="margin-top:20px;height:420px;border-radius:14px;background:#FFFFFF;border:1px solid #E3E8EF"></div>
+</main>
+
+<div style="position:absolute;inset:0;background:rgba(15,27,45,.48)"></div>
+
+<section aria-label="Novo documento" style="position:absolute;top:0;right:0;bottom:0;width:840px;max-width:100%;background:#FFFFFF;display:flex;flex-direction:column;box-shadow:-24px 0 48px rgba(15,27,45,.18)">
+<div style="padding:22px 28px 16px;border-bottom:1px solid #EDF0F4;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="eb">Dentro do trabalho TRB-0149 · Ed. Atlântico</span>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><h1 style="margin:0;font-size:22px;font-weight:700">Laudo de inspeção predial</h1><span class="{{ statusCls }}">{{ statusLabel }}</span></div>
+</div>
+<a class="b bs sm" href="TrabalhoFicha.dc.html">Fechar</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:2px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="6">
+<button type="button" class="{{ s.cls }}" onClick="{{ s.pick }}"><span class="n">{{ s.num }}</span>{{ s.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="flex:1 1 auto;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:18px">
+<sc-if value="{{ isS1 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h2 style="margin:0;font-size:18px;font-weight:700">Escolha o modelo</h2><span class="mu" style="font-size:14px">Sugeridos para inspeção predial. Seus modelos ficam em Configurações.</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<button type="button" class="mdl" onClick="{{ go2 }}" style="border-color:#1A56A6;box-shadow:0 0 0 3px #D3E2F7"><span class="st s-blu">Sugerido</span><span style="font-weight:700;font-size:15px">Laudo de inspeção predial</span><span class="mu" style="font-size:13px">Conforme ABNT NBR 16747, com anomalias e prioridades</span></button>
+<button type="button" class="mdl" onClick="{{ go2 }}"><span class="st s-gry">Modelo</span><span style="font-weight:700;font-size:15px">Relatório fotográfico</span><span class="mu" style="font-size:13px">Fotos da vistoria com legendas</span></button>
+<button type="button" class="mdl" onClick="{{ go2 }}"><span class="st s-gry">Modelo</span><span style="font-weight:700;font-size:15px">Parecer técnico</span><span class="mu" style="font-size:13px">Resposta objetiva a uma consulta</span></button>
+<button type="button" class="mdl" onClick="{{ go2 }}"><span class="st s-gry">Modelo</span><span style="font-weight:700;font-size:15px">Laudo de vistoria cautelar</span><span class="mu" style="font-size:13px">Estado de imóveis vizinhos antes da obra</span></button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isS2 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h2 style="margin:0;font-size:18px;font-weight:700">Dados preenchidos pelo HBS</h2><span class="mu" style="font-size:14px">Tudo veio do cliente, do imóvel e da vistoria. Falta 1 escolha sua.</span></div>
+<div style="display:flex;flex-direction:column">
+<div class="dr"><span style="flex:0 0 150px;font-weight:600">Cliente</span><span style="flex:1 1 280px">Condomínio Edifício Atlântico · síndico Paulo Reis</span><span class="src">do cliente</span></div>
+<div class="dr"><span style="flex:0 0 150px;font-weight:600">Edificação</span><span style="flex:1 1 280px">Av. Soares Lopes, 1.240 · 12 pavimentos · 28 anos</span><span class="src">do imóvel</span></div>
+<div class="dr"><span style="flex:0 0 150px;font-weight:600">Vistoria</span><span style="flex:1 1 280px">14/12/2026, 09:00 · Eng. Rafael Lima</span><span class="src">da agenda</span></div>
+<div class="dr"><span style="flex:0 0 150px;font-weight:600">Anomalias</span><span style="flex:1 1 280px">9 registradas em campo, 3 críticas, 38 fotos</span><span class="src">do checklist de campo</span></div>
+<div class="dr"><span style="flex:0 0 150px;font-weight:600">ART</span><span style="flex:1 1 280px">Vinculada ao trabalho TRB-0149</span><span class="src">do trabalho</span></div>
+<label class="dr" style="background:#FFFBEB;border-radius:10px;padding:12px;border-top:0;margin-top:6px"><span style="flex:0 0 150px;font-weight:600;color:#8A4B00">Grau de risco geral</span><select style="flex:1 1 240px;min-height:40px;border:1px solid #E5A000;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;background:#FFFFFF"><option>Escolha: mínimo, médio ou crítico</option><option>Crítico</option><option>Médio</option><option>Mínimo</option></select></label>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="b bs" onClick="{{ go1 }}">Trocar modelo</button><button type="button" class="b bp" onClick="{{ go4 }}">Gerar documento</button></div>
+</sc-if>
+
+<sc-if value="{{ isS4 }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:10px;background:#FEF3C7;color:#7A2E0E;font-size:14px"><span><b>Revise 2 pontos marcados</b> antes de aprovar. Clique no texto para editar.</span><span style="font-weight:600">Página 1 de 7</span></div>
+<div class="paper" style="border:1px solid #E3E8EF;border-radius:6px;box-shadow:0 8px 24px rgba(15,27,45,.08);padding:40px 48px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;font-family:'Inter',sans-serif;font-size:11px;color:#566377;border-bottom:1px solid #EDF0F4;padding-bottom:10px"><span style="font-weight:800;color:#0F1B2D;letter-spacing:.06em">HBS ENGENHARIA</span><span>TRB-0149 · ART vinculada</span></div>
+<h3 style="margin:6px 0 0;text-align:center;font-size:18px;font-weight:700;letter-spacing:.06em">LAUDO DE INSPEÇÃO PREDIAL</h3>
+<p style="margin:0"><b>Edificação:</b> Condomínio Edifício Atlântico, Av. Soares Lopes, 1.240, Pontal, Ilhéus/BA. Doze pavimentos, construída há 28 anos.</p>
+<p style="margin:0"><b>Vistoria:</b> realizada em 14/12/2026 pelo Eng. Rafael Lima, por inspeção visual segundo a ABNT NBR 16747.</p>
+<p style="margin:0"><b>Principais anomalias:</b></p>
+<div style="display:flex;flex-direction:column;font-family:'Inter',sans-serif;font-size:13px;border:1px solid #E3E8EF;border-radius:6px;overflow:hidden">
+<div style="display:flex;gap:12px;padding:9px 12px;background:#F8FAFC;font-weight:600"><span style="flex:1 1 auto">Local e anomalia</span><span style="flex:0 0 80px">Risco</span></div>
+<div style="display:flex;gap:12px;padding:9px 12px;border-top:1px solid #EDF0F4"><span style="flex:1 1 auto">Fachada leste · desplacamento de revestimento cerâmico</span><span style="flex:0 0 80px;color:#B42318;font-weight:600">Crítico</span></div>
+<div style="display:flex;gap:12px;padding:9px 12px;border-top:1px solid #EDF0F4"><span style="flex:1 1 auto" class="hl">Garagem · infiltração na laje do subsolo (foto 12 ausente)</span><span style="flex:0 0 80px;color:#8A4B00;font-weight:600">Médio</span></div>
+<div style="display:flex;gap:12px;padding:9px 12px;border-top:1px solid #EDF0F4"><span style="flex:1 1 auto">Cobertura · impermeabilização degradada</span><span style="flex:0 0 80px;color:#8A4B00;font-weight:600">Médio</span></div>
+</div>
+<p style="margin:0"><b>Classificação geral:</b> <span class="hl">crítico, com intervenção na fachada em até 30 dias</span>.</p>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="b bs" onClick="{{ go2 }}">Voltar aos dados</button><button type="button" class="b bp" onClick="{{ go5 }}">Concluir revisão</button></div>
+</sc-if>
+
+<sc-if value="{{ isS5 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h2 style="margin:0;font-size:18px;font-weight:700">Aprovação do responsável técnico</h2><span class="mu" style="font-size:14px">Ao aprovar, o laudo recebe sua assinatura e não pode mais ser editado.</span></div>
+<div style="display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #E3E8EF;border-radius:12px">
+<div style="display:flex;gap:10px;align-items:center;font-size:15px"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>Dados do cliente e da edificação conferidos</div>
+<div style="display:flex;gap:10px;align-items:center;font-size:15px"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>9 anomalias, todas com foto</div>
+<div style="display:flex;gap:10px;align-items:center;font-size:15px"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>ART vinculada ao trabalho</div>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="b bs" onClick="{{ go4 }}">Devolver para ajuste</button><button type="button" class="b bp" onClick="{{ go6 }}">Aprovar e assinar</button></div>
+</sc-if>
+
+<sc-if value="{{ isS6 }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h2 style="margin:0;font-size:18px;font-weight:700">Enviar ou baixar</h2><span class="mu" style="font-size:14px">Laudo aprovado e assinado. Escolha como entregar.</span></div>
+<sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #E3E8EF;border-radius:12px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:15px"><span><b>Para:</b> Paulo Reis, síndico · paulo.reis@edatlantico.com.br</span><span class="src">do cliente</span></div>
+<div style="font-size:14px" class="mu">Mensagem: “Segue o laudo de inspeção predial do Edifício Atlântico. Fico à disposição.”</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px"><a class="b bs" href="#">Baixar PDF</a><button type="button" class="b bs" onClick="{{ send }}">Enviar por WhatsApp</button><button type="button" class="b bp" onClick="{{ send }}">Enviar por e-mail</button></div>
+</sc-if>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:18px;border-radius:12px;background:#E7F6EE">
+<span class="ok" style="width:32px;height:32px;flex:0 0 32px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700">Laudo enviado ao síndico</span><span style="font-size:14px;color:#08703F">Registrado na linha do tempo do trabalho e na ficha do cliente.</span></div>
+<a class="b bp" href="TrabalhoFicha.dc.html">Voltar ao trabalho</a>
+</div>
+</sc-if>
+</sc-if>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 4, sent: false };
+  }
+  renderVals() {
+    const step = this.state.step;
+    const sent = this.state.sent;
+    const go = (n) => () => this.setState({ step: n, sent: false });
+    const labels = ['Modelo', 'Dados', 'Gerar', 'Revisar', 'Aprovar', 'Enviar'];
+    const steps = labels.map((label, i) => {
+      const n = i + 1;
+      const done = n < step || (n === 6 && sent);
+      const cls = n === step && !done ? 'sp cur' : (done ? 'sp done' : 'sp');
+      return { label, num: done ? '✓' : String(n), cls, pick: go(n === 3 ? 4 : n) };
+    });
+    let statusLabel = 'Rascunho', statusCls = 'st s-gry';
+    if (step === 4 || step === 5) { statusLabel = 'Em revisão'; statusCls = 'st s-yel'; }
+    if (step === 6) { statusLabel = sent ? 'Enviado' : 'Aprovado'; statusCls = sent ? 'st s-blu' : 'st s-grn'; }
+    return {
+      steps, statusLabel, statusCls,
+      isS1: step === 1, isS2: step === 2, isS4: step === 4 || step === 3, isS5: step === 5, isS6: step === 6,
+      sent, notSent: !sent,
+      go1: go(1), go2: go(2), go4: go(4), go5: go(5), go6: go(6),
+      send: () => this.setState({ sent: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

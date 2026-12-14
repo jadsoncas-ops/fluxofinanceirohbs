@@ -8,7 +8,8 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { AuthProvider } from "@/hooks/useAuth";
 import LoginPage from "./pages/LoginPage";
 import CadastroPage from "./pages/CadastroPage";
-import InicioPage from "./pages/DashboardPage";
+// O Início anterior (src/pages/DashboardPage.tsx) continua no código, sem rota.
+import InicioPage from "./pages/InicioPage";
 import ClientesPage from "./pages/ClientesPage";
 import ClienteDetailPage from "./pages/ClienteDetailPage";
 import TrabalhosPage from "./pages/TrabalhosPage";

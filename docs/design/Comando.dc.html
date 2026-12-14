@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Comando HBS</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F4F6F9;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+a{color:#1A56A6}a:hover{color:#133F7A}
+.sb{flex:1 1 240px;background:#0F1B2D;padding:22px 14px;display:flex;flex-direction:column;gap:28px}
+.nv{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:8px;color:#C7D0DD;text-decoration:none;font-size:15px;font-weight:500}
+.nv:hover{background:#17263D;color:#FFFFFF}
+.nv.on{background:#21385C;color:#FFFFFF;font-weight:600}
+.kb{margin-left:auto;font-size:11px;font-weight:600;color:#9AA8BC;border:1px solid #2E4363;border-radius:5px;padding:2px 6px}
+.nv2{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:36px;border-radius:8px;color:#9AA8BC;text-decoration:none;font-size:14px}
+.nv2:hover{color:#FFFFFF}
+.card{background:#FFFFFF;border:1px solid #E3E8EF;border-radius:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bp{background:#1A56A6;color:#FFFFFF}.bp:hover{background:#154887;color:#FFFFFF}
+.bs{background:#FFFFFF;color:#0F1B2D;border-color:#CDD5E0}.bs:hover{background:#F4F6F9;color:#0F1B2D}
+.sm{min-height:34px;padding:0 12px;font-size:13px}
+.mu{color:#566377}
+.eb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#566377}
+.ex{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:500;border:1px solid #CDD5E0;background:#FFFFFF;color:#0F1B2D;cursor:pointer}
+.ex:hover{border-color:#1A56A6;color:#1A56A6}
+.ex.on{background:#EAF1FB;border-color:#1A56A6;color:#1A56A6;font-weight:600}
+.it{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:13px 0;border-top:1px solid #EDF0F4;font-size:15px}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;background:#F4F6F9">
+<nav class="sb" aria-label="Principal">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:36px;height:36px;border-radius:9px;background:#1A56A6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;letter-spacing:.04em">HBS</div>
+<div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:15px;color:#FFFFFF">HBS Engineering</span><span style="font-size:12px;color:#9AA8BC">Gestão técnica</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<a class="nv" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a class="nv" href="Clientes.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>Clientes</a>
+<a class="nv" href="Trabalhos.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"></path></svg>Trabalhos</a>
+<a class="nv" href="Financeiro.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg>Financeiro</a>
+<a class="nv on" href="Comando.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>Comando HBS</a>
+</div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:16px;border-top:1px solid #22344F">
+<a class="nv2" href="#">Relatórios</a>
+<a class="nv2" href="ConfigEmpresa.dc.html">Configurações</a>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px 0"><div style="width:32px;height:32px;border-radius:999px;background:#21385C;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">RL</div><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600;color:#FFFFFF">Rafael Lima</span><span style="font-size:12px;color:#9AA8BC">Engenheiro responsável</span></div></div>
+</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px 56px">
+<div style="max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+<header style="display:flex;flex-direction:column;gap:6px">
+<span class="eb">Comando HBS</span>
+<h1 style="margin:0;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.015em">O que você precisa?</h1>
+<p class="mu" style="margin:0;font-size:15px">Peça em português. O HBS encontra a área, prepara a ação e só executa depois do seu OK.</p>
+</header>
+
+<section class="card" style="overflow:hidden;box-shadow:0 12px 32px rgba(15,27,45,.08)">
+<div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;border-bottom:1px solid #EDF0F4">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px"><span class="mu" style="font-weight:600">Contexto</span><span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:#EEF1F5;color:#0F1B2D;font-weight:600">{{ ctx }}</span><span class="mu">· vem da tela em que você estava</span></div>
+<label style="display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:2px solid #1A56A6;border-radius:12px;background:#FFFFFF">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A56A6" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>
+<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Pedido ao Comando HBS</span>
+<span style="flex:1 1 auto;font-size:18px;font-weight:500">{{ cmd }}</span>
+<span style="font-size:12px;font-weight:600;color:#4B5768;background:#EEF1F5;border-radius:6px;padding:3px 8px">Enter</span>
+</label>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ examples }}" as="e" hint-placeholder-count="6">
+<button type="button" class="{{ e.cls }}" onClick="{{ e.pick }}">{{ e.cmd }}</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+<div style="padding:20px 24px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><span class="mu" style="font-size:13px;font-weight:600">Área</span><span style="display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:999px;background:#0F1B2D;color:#FFFFFF;font-size:13px;font-weight:600">{{ area }}</span></div>
+<p style="margin:0;font-size:16px;line-height:1.55;font-weight:500">{{ answer }}</p>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{ items }}" as="i" hint-placeholder-count="3">
+<div class="it"><span style="flex:0 0 230px;font-weight:600">{{ i.a }}</span><span class="mu" style="flex:1 1 240px">{{ i.b }}</span><sc-if value="{{ i.hasAct }}" hint-placeholder-val="{{ true }}"><a class="b bs sm" href="{{ i.href }}">{{ i.act }}</a></sc-if></div>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;background:#F8FAFC;border-top:1px solid #EDF0F4">
+<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:#33404F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>{{ note }}</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="b bs">Ajustar</button><button type="button" class="b bp" onClick="{{ confirm }}">{{ confirmLabel }}</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div style="padding:24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+<span style="width:40px;height:40px;border-radius:999px;background:#E7F6EE;color:#08703F;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+<div style="flex:1 1 340px;display:flex;flex-direction:column;gap:4px"><span style="font-weight:700;font-size:17px">Feito.</span><span class="mu" style="font-size:15px">{{ doneMsg }}</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b bs" onClick="{{ undo }}">Desfazer</button><a class="b bp" href="{{ doneHref }}">{{ doneLink }}</a></div>
+</div>
+</sc-if>
+</section>
+<p class="mu" style="margin:0;font-size:14px;line-height:1.55">Um só lugar para a IA: no menu, por Ctrl K ou no centro da barra do celular. Ele lê o contexto da tela atual, então “este cliente” e “este trabalho” já são entendidos.</p>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 0, done: false };
+  }
+  renderVals() {
+    const data = [
+      { cmd: 'O que está atrasado?', ctx: 'Início', area: 'Trabalhos e Financeiro',
+        answer: '3 trabalhos atrasados e 3 cobranças vencidas. Ordenei pelo impacto e deixei o botão de cada um.',
+        items: [
+          { a: 'TRB-0129 · Alvará', b: 'Exigência atrasada 1 dia · segura R$ 2.400', act: 'Resolver', href: 'TrabalhoFicha.dc.html' },
+          { a: 'TRB-0138 · Retificação', b: 'Cliente não enviou a planta assinada · 3 dias', act: 'Cobrar planta', href: 'TrabalhoFicha.dc.html' },
+          { a: 'Fazenda Boa Esperança', b: 'R$ 3.250,00 vencida há 12 dias', act: 'Ver cobrança', href: 'Financeiro.dc.html' }
+        ],
+        note: 'Nada é enviado sem a sua confirmação.', confirmLabel: 'Enviar 3 lembretes',
+        doneMsg: '3 lembretes enviados por WhatsApp e registrados no histórico de cada cliente.', doneHref: 'Financeiro.dc.html', doneLink: 'Ver no Financeiro' },
+      { cmd: 'Crie uma cobrança para este cliente.', ctx: 'Cliente · Maria Aparecida Santos', area: 'Financeiro · nova cobrança',
+        answer: 'A parcela 3 de 4 do TRB-0142 vence em 17/12. Preparei a cobrança com Pix e boleto.',
+        items: [
+          { a: 'Trabalho', b: 'TRB-0142 · Usucapião extrajudicial' },
+          { a: 'Valor e vencimento', b: 'R$ 2.450,00 · 17/12/2026' },
+          { a: 'Envio', b: 'WhatsApp hoje e lembrete automático no vencimento' }
+        ],
+        note: 'A cobrança só é criada e enviada com a sua confirmação.', confirmLabel: 'Criar e enviar cobrança',
+        doneMsg: 'Cobrança criada, enviada e vinculada ao TRB-0142.', doneHref: 'Financeiro.dc.html', doneLink: 'Ver cobrança' },
+      { cmd: 'Gere o documento deste trabalho.', ctx: 'Trabalho · TRB-0149 Laudo de inspeção', area: 'Trabalho · documentos',
+        answer: 'A etapa atual pede o laudo de inspeção predial. As 9 anomalias e as 38 fotos já estão no trabalho.',
+        items: [
+          { a: 'Modelo', b: 'Laudo de inspeção predial · ABNT NBR 16747' },
+          { a: 'Preenchido', b: 'Cliente, edificação, vistoria e ART' },
+          { a: 'Falta você decidir', b: 'Grau de risco geral' }
+        ],
+        note: 'Gera um rascunho. Você revisa e aprova antes de enviar.', confirmLabel: 'Gerar rascunho',
+        doneMsg: 'Rascunho do laudo criado dentro do TRB-0149, pronto para revisão.', doneHref: 'Documentos.dc.html', doneLink: 'Revisar laudo' },
+      { cmd: 'Quais trabalhos precisam de atenção?', ctx: 'Início', area: 'Trabalhos',
+        answer: '5 trabalhos pedem algo de você hoje.',
+        items: [
+          { a: 'TRB-0129 · Alvará', b: 'Responder exigência da prefeitura', act: 'Resolver', href: 'TrabalhoFicha.dc.html' },
+          { a: 'TRB-0149 · Laudo', b: 'Aguardando sua aprovação', act: 'Revisar', href: 'Documentos.dc.html' },
+          { a: 'TRB-0142 · Usucapião', b: 'Protocolo amanhã, 2 pendências', act: 'Abrir', href: 'TrabalhoFicha.dc.html' },
+          { a: 'TRB-0150 · Regularização', b: 'Parado há 12 dias, falta matrícula', act: 'Abrir', href: 'TrabalhoFicha.dc.html' },
+          { a: 'TRB-0138 · Retificação', b: 'Falta planta assinada do cliente', act: 'Cobrar', href: 'TrabalhoFicha.dc.html' }
+        ],
+        note: 'Só consulta: nada será alterado.', confirmLabel: 'Abrir em Trabalhos',
+        doneMsg: 'Lista aberta em Trabalhos com esses 5 filtrados.', doneHref: 'Trabalhos.dc.html', doneLink: 'Ir para Trabalhos' },
+      { cmd: 'Priorize minha semana.', ctx: 'Início', area: 'Agenda',
+        answer: 'Ordenei a semana pelo prazo e pelo valor em jogo. O que está atrasado vem primeiro.',
+        items: [
+          { a: 'Segunda 14', b: 'Exigência do alvará e vistoria do Ed. Atlântico' },
+          { a: 'Terça 15', b: 'Protocolo da usucapião às 14:30' },
+          { a: 'Quarta 16', b: 'Aprovar o laudo e reunião com a Construtora Cacau' },
+          { a: 'Quinta 17', b: 'Gerar memorial do Habite-se (vence no dia)' },
+          { a: 'Sexta 18', b: 'Cálculos do georreferenciamento' }
+        ],
+        note: 'A agenda só muda depois da sua confirmação.', confirmLabel: 'Salvar na agenda',
+        doneMsg: '5 blocos salvos na sua agenda da semana.', doneHref: 'Main.dc.html', doneLink: 'Voltar ao Início' },
+      { cmd: 'Resuma a situação financeira.', ctx: 'Início', area: 'Financeiro',
+        answer: 'Dezembro: R$ 18.420 recebidos e R$ 36.900 em aberto. O ponto de atenção são R$ 7.150 vencidos com 3 clientes.',
+        items: [
+          { a: 'Em atraso', b: 'R$ 7.150 · Fazenda Boa Esperança, Cacau e João Pereira', act: 'Ver', href: 'Financeiro.dc.html' },
+          { a: 'Próximos 7 dias', b: 'R$ 6.150 em 4 cobranças' },
+          { a: 'Recebido no mês', b: 'R$ 18.420 em 9 pagamentos' }
+        ],
+        note: 'Nada é enviado sem a sua confirmação.', confirmLabel: 'Enviar lembretes das vencidas',
+        doneMsg: '3 lembretes enviados e registrados.', doneHref: 'Financeiro.dc.html', doneLink: 'Abrir Financeiro' }
+    ];
+    const sel = this.state.sel;
+    const cur = data[sel];
+    const examples = data.map((d, i) => ({ cmd: d.cmd, cls: i === sel ? 'ex on' : 'ex', pick: () => this.setState({ sel: i, done: false }) }));
+    const items = cur.items.map((it) => ({ ...it, hasAct: !!it.act }));
+    return {
+      examples, items,
+      cmd: cur.cmd, ctx: cur.ctx, area: cur.area, answer: cur.answer, note: cur.note, confirmLabel: cur.confirmLabel,
+      doneMsg: cur.doneMsg, doneHref: cur.doneHref, doneLink: cur.doneLink,
+      done: this.state.done, notDone: !this.state.done,
+      confirm: () => this.setState({ done: true }),
+      undo: () => this.setState({ done: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

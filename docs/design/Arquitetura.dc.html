@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Arquitetura e fluxo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.mu{color:#566377}
+.eb{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1A56A6}
+.bx{background:#FFFFFF;border:1px solid #E3E8EF;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.ar{font-size:24px;color:#9AA8BC;font-weight:600}
+.nv{flex:1 1 0;background:#FFFFFF;border:1px solid #E3E8EF;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.ni{width:36px;height:36px;border-radius:9px;background:#EAF1FB;color:#1A56A6;display:flex;align-items:center;justify-content:center}
+.fs{flex:1 1 0;display:flex;flex-direction:column;gap:8px;padding:16px;background:#FFFFFF;border:1px solid #E3E8EF;border-radius:14px}
+.fn{width:30px;height:30px;border-radius:999px;background:#0F1B2D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.cl{align-self:flex-start;font-size:12px;font-weight:600;color:#08703F;background:#E7F6EE;border-radius:999px;padding:3px 9px}
+</style>
+</helmet>
+<div style="width:1440px;height:1180px;box-sizing:border-box;padding:56px 64px;background:#F4F6F9;display:flex;flex-direction:column;gap:36px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="eb">HBS Engineering · v2</span>
+<h1 style="margin:0;font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-.02em">Arquitetura final e fluxo do usuário</h1>
+<p class="mu" style="margin:0;font-size:18px;max-width:880px">Um sistema para engenharia, inspeção e laudos em que o trabalho é o centro. Tudo o que pertence a um serviço fica dentro dele.</p>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:420px;font-size:13px;font-weight:600">
+<span style="padding:5px 10px;border-radius:999px;background:#EAF1FB;color:#1A56A6">Azul · ação e informação</span>
+<span style="padding:5px 10px;border-radius:999px;background:#E7F6EE;color:#08703F">Verde · concluído ou recebido</span>
+<span style="padding:5px 10px;border-radius:999px;background:#FEF3C7;color:#8A4B00">Amarelo · atenção</span>
+<span style="padding:5px 10px;border-radius:999px;background:#FDECEC;color:#B42318">Vermelho · atraso ou problema</span>
+<span style="padding:5px 10px;border-radius:999px;background:#EEF1F5;color:#4B5768">Cinza · arquivado ou inativo</span>
+</div>
+</div>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<span class="eb">1 · O centro da operação</span>
+<div style="display:flex;align-items:center;gap:16px">
+<div class="bx" style="flex:0 0 200px"><span style="font-weight:700;font-size:17px">Cliente</span><span class="mu" style="font-size:14px">Cadastro único, usado em tudo</span></div>
+<span class="ar" aria-hidden="true">→</span>
+<div style="flex:0 0 260px;background:#0F1B2D;color:#FFFFFF;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px"><span style="font-weight:800;font-size:22px">Trabalho</span><span style="font-size:14px;color:#C7D0DD">Etapas, responsável, prazo e o próximo passo sempre no topo</span></div>
+<span class="ar" aria-hidden="true">→</span>
+<div style="flex:1 1 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px;border:2px dashed #B8C6DA;border-radius:16px">
+<div class="bx"><span style="font-weight:700">Documentos</span><span class="mu" style="font-size:13px">Gerados e aprovados no trabalho</span></div>
+<div class="bx"><span style="font-weight:700">Tarefas e checklist</span><span class="mu" style="font-size:13px">O que falta na etapa</span></div>
+<div class="bx"><span style="font-weight:700">Financeiro</span><span class="mu" style="font-size:13px">Parcelas viram cobranças</span></div>
+<div class="bx"><span style="font-weight:700">Histórico</span><span class="mu" style="font-size:13px">Registrado sozinho</span></div>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<span class="eb">2 · Navegação: 5 itens fixos</span>
+<div style="display:flex;gap:12px">
+<div class="nv"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg></span><span style="font-weight:700;font-size:17px">Início</span><span class="mu" style="font-size:14px;line-height:1.45">Só o que pede ação hoje, cada item com o botão que resolve</span></div>
+<div class="nv"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path></svg></span><span style="font-weight:700;font-size:17px">Clientes</span><span class="mu" style="font-size:14px;line-height:1.45">Quem é, o que tem em andamento e quanto deve</span></div>
+<div class="nv" style="border:2px solid #1A56A6"><span class="ni" style="background:#1A56A6;color:#FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"></path></svg></span><span style="font-weight:700;font-size:17px">Trabalhos</span><span class="mu" style="font-size:14px;line-height:1.45">A operação. Documentos, tarefas e valores moram aqui</span></div>
+<div class="nv"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg></span><span style="font-weight:700;font-size:17px">Financeiro</span><span class="mu" style="font-size:14px;line-height:1.45">Cobrar, receber e acompanhar, sempre ligado ao trabalho</span></div>
+<div class="nv"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg></span><span style="font-weight:700;font-size:17px">Comando HBS</span><span class="mu" style="font-size:14px;line-height:1.45">A única entrada da IA. Entende a tela atual e executa com seu OK</span></div>
+</div>
+<span class="mu" style="font-size:15px">Áreas secundárias, no rodapé do menu: <b style="color:#0F1B2D">Relatórios</b> (fluxo de caixa, comissões, repasses, histórico geral) e <b style="color:#0F1B2D">Configurações</b> (modelos de documento, tipos de serviço, equipe).</span>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<span class="eb">3 · Fluxo completo: do pedido ao recebimento</span>
+<div style="display:flex;gap:12px">
+<div class="fs"><span class="fn">1</span><span style="font-weight:700;font-size:16px">Cadastrar o cliente</span><span class="mu" style="font-size:14px;line-height:1.45">Clientes › Novo cliente. Uma vez só.</span><span class="cl">1 tela</span></div>
+<div class="fs"><span class="fn">2</span><span style="font-weight:700;font-size:16px">Abrir o trabalho</span><span class="mu" style="font-size:14px;line-height:1.45">Na ficha › Novo trabalho. O tipo de serviço já traz etapas, checklist e parcelas.</span><span class="cl">2 cliques</span></div>
+<div class="fs"><span class="fn">3</span><span style="font-weight:700;font-size:16px">Executar</span><span class="mu" style="font-size:14px;line-height:1.45">O próximo passo fica no topo. Marque checklist e tarefas.</span><span class="cl">1 clique por item</span></div>
+<div class="fs"><span class="fn">4</span><span style="font-weight:700;font-size:16px">Gerar o documento</span><span class="mu" style="font-size:14px;line-height:1.45">No trabalho › + Documento: modelo, dados, gerar, revisar, aprovar, enviar. Sem sair da tela.</span><span class="cl">3 decisões</span></div>
+<div class="fs"><span class="fn">5</span><span style="font-weight:700;font-size:16px">Cobrar</span><span class="mu" style="font-size:14px;line-height:1.45">As parcelas viram cobranças com lembrete automático.</span><span class="cl">1 clique</span></div>
+<div class="fs"><span class="fn">6</span><span style="font-weight:700;font-size:16px">Receber</span><span class="mu" style="font-size:14px;line-height:1.45">Registrar pagamento. Vai sozinho para o histórico do cliente e do trabalho.</span><span class="cl">1 clique</span></div>
+</div>
+<span class="mu" style="font-size:15px">Em qualquer passo, o Comando HBS faz o mesmo por texto: “crie uma cobrança para este cliente”, “gere o documento deste trabalho”.</span>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

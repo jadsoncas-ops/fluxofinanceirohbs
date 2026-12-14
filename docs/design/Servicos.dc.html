@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HBS — Serviços</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#101828;background:#F5F6F8;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1A56A6}a:hover{color:#133F7A}
+.nav{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:8px;color:#344054;text-decoration:none;font-size:15px;font-weight:500}
+.nav:hover{background:#EEF2F7;color:#101828}
+.nav.on{background:#E8F0FB;color:#1A56A6;font-weight:600}
+.card{background:#fff;border:1px solid #E4E7EC;border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn.pri{background:#1A56A6;color:#fff}.btn.pri:hover{background:#154887;color:#fff}
+.btn.sec{background:#fff;color:#344054;border-color:#D0D5DD}.btn.sec:hover{background:#F9FAFB;color:#101828}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-red{background:#FEF3F2;color:#B42318}.c-amb{background:#FFFAEB;color:#B54708}.c-grn{background:#ECFDF3;color:#067647}.c-blu{background:#EFF4FB;color:#1A56A6}.c-gry{background:#F2F4F7;color:#475467}
+.muted{color:#5D6B82}
+.fl{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;color:#344054;text-decoration:none;border:1px solid #D0D5DD;background:#fff}
+.fl.on{background:#101828;border-color:#101828;color:#fff;font-weight:600}
+.fl b{font-weight:700}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#5D6B82;padding:12px 16px;background:#F9FAFB;border-bottom:1px solid #EAECF0}
+.t td{padding:14px 16px;border-bottom:1px solid #EAECF0;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#F9FAFB}
+.nm{font-weight:600;color:#101828;text-decoration:none;font-size:15px}
+.nm:hover{color:#1A56A6}
+.bar{height:6px;border-radius:999px;background:#EAECF0;width:120px}
+.bar span{display:block;height:6px;border-radius:999px;background:#1A56A6}
+.nx{font-weight:600;text-decoration:none;font-size:14px}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;background:#F5F6F8">
+<nav aria-label="Principal" style="flex:1 1 232px;background:#FFFFFF;border-right:1px solid #E4E7EC;padding:20px 16px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:36px;height:36px;border-radius:8px;background:#0F1B2D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;letter-spacing:.04em">HBS</div>
+<div style="display:flex;flex-direction:column"><span style="font-weight:700;font-size:15px">HBS Engineering</span><span class="muted" style="font-size:12px">Portal de Gestão</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<a class="nav" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Início</a>
+<a class="nav" href="Clientes.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>Clientes</a>
+<a class="nav on" href="Servicos.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"></path></svg>Serviços</a>
+<a class="nav" href="Financeiro.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg>Financeiro</a>
+<a class="nav" href="Documentos.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>Gestão</a>
+</div>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:20px 40px 56px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #E4E7EC;margin-bottom:28px">
+<a href="Comando.dc.html" style="flex:1 1 360px;max-width:600px;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 16px;border:1px solid #D0D5DD;border-radius:10px;background:#FFFFFF;text-decoration:none;color:#5D6B82;font-size:15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A56A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg><span style="flex:1 1 auto"><strong style="color:#101828;font-weight:600">Comando HBS</strong> · diga o que precisa</span><span style="font-size:12px;font-weight:600;color:#475467;background:#F2F4F7;border-radius:6px;padding:3px 8px">Ctrl K</span></a>
+<div style="display:flex;align-items:center;gap:12px">
+<a href="#" aria-label="Notificações" style="width:44px;height:44px;border-radius:10px;border:1px solid #E4E7EC;background:#FFFFFF;display:flex;align-items:center;justify-content:center;color:#344054"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg></a>
+<div style="width:44px;height:44px;border-radius:999px;background:#0F1B2D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px">HB</div>
+</div>
+</div>
+
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.01em">Serviços</h1>
+<p class="muted" style="margin:0;font-size:16px">A execução da empresa. Cada linha mostra a etapa, o prazo e a próxima ação.</p>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<div style="display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#EAECF0"><a href="#" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:600;color:#101828;background:#FFFFFF;text-decoration:none">Lista</a><a href="#" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;color:#344054;text-decoration:none">Por etapa</a></div>
+<a class="btn pri" href="ServicoFicha.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo serviço</a>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<a class="fl on" href="#">Em andamento <b>24</b></a>
+<a class="fl" href="#"><span style="width:8px;height:8px;border-radius:999px;background:#D92D20"></span>Atrasados <b>3</b></a>
+<a class="fl" href="#"><span style="width:8px;height:8px;border-radius:999px;background:#F79009"></span>Prazo nesta semana <b>6</b></a>
+<a class="fl" href="#">Aguardando cliente <b>5</b></a>
+<a class="fl" href="#">Falta documento <b>4</b></a>
+<a class="fl" href="#">Meus <b>9</b></a>
+<a class="fl" href="#">Concluídos</a>
+</div>
+
+<div class="card" style="overflow-x:auto">
+<table class="t" style="min-width:980px">
+<thead>
+<tr>
+<th scope="col" style="width:27%">Serviço</th>
+<th scope="col" style="width:19%">Cliente e imóvel</th>
+<th scope="col" style="width:16%">Etapa</th>
+<th scope="col" style="width:11%">Responsável</th>
+<th scope="col" style="width:11%">Prazo</th>
+<th scope="col" style="width:16%">Próxima ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div style="display:flex;flex-direction:column;gap:2px"><a class="nm" href="ServicoFicha.dc.html">Retificação de área</a><span class="muted" style="font-size:13px">SRV-0138</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:2px"><span>João Pereira da Silva</span><span class="muted" style="font-size:13px">Chácara Ouro Verde · Itabuna</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px">2 de 5 · Levantamento</span><div class="bar"><span style="width:40%"></span></div></div></td>
+<td>Rafael Lima</td>
+<td><span class="chip c-red">Atrasado 3 dias</span></td>
+<td><a class="nx" href="Comando.dc.html">Cobrar planta assinada</a></td>
+</tr>
+<tr>
+<td><div style="display:flex;flex-direction:column;gap:2px"><a class="nm" href="ServicoFicha.dc.html">Alvará de construção</a><span class="muted" style="font-size:13px">SRV-0129</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:2px"><span>Construtora Cacau Ltda.</span><span class="muted" style="font-size:13px">Res. Vila Cacau · Ilhéus</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px">4 de 5 · Em exigência</span><div class="bar"><span style="width:80%"></span></div></div></td>
+<td>Ana Souza</td>
+<td><span class="chip c-red">Atrasado 1 dia</span></td>
+<td><a class="nx" href="ServicoFicha.dc.html">Responder exigência</a></td>
+</tr>
+<tr>
+<td><div style="display:flex;flex-direction:column;gap:2px"><a class="nm" href="ServicoFicha.dc.html">Usucapião extrajudicial</a><span class="muted" style="font-size:13px">SRV-0142</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:2px"><a href="ClienteFicha.dc.html" style="color:#101828;text-decoration:none">Maria Aparecida Santos</a><span class="muted" style="font-size:13px">Lote 14, Qd. C · Itabuna</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px">3 de 6 · Documentação</span><div class="bar"><span style="width:50%"></span></div></div></td>
+<td>Rafael Lima</td>
+<td><span class="chip c-amb">Amanhã</span></td>
+<td><a class="nx" href="ServicoFicha.dc.html">Protocolar no cartório</a></td>
+</tr>
+<tr>
+<td><div style="display:flex;flex-direction:column;gap:2px"><a class="nm" href="ServicoFicha.dc.html">Habite-se</a><span class="muted" style="font-size:13px">SRV-0151</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:2px"><span>Condomínio Mar Azul</span><span class="muted" style="font-size:13px">Av. Soares Lopes · Ilhéus</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px">2 de 4 · Documentação</span><div class="bar"><span style="width:50%"></span></div></div></td>
+<td>Ana Souza</td>
+<td><span class="chip c-amb">17/12</span></td>
+<td><a class="nx" href="Documentos.dc.html">Gerar memorial</a></td>
+</tr>
+<tr>
+<td><div style="display:flex;flex-direction:column;gap:2px"><a class="nm" href="ServicoFicha.dc.html">Georreferenciamento rural</a><span class="muted" style="font-size:13px">SRV-0147</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:2px"><span>Fazenda Boa Esperança</span><span class="muted" style="font-size:13px">Uruçuca</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px">3 de 6 · Processamento</span><div class="bar"><span style="width:50%"></span></div></div></td>
+<td>Rafael Lima</td>
+<td><span class="chip c-amb">19/12</span></td>
+<td><a class="nx" href="ServicoFicha.dc.html">Concluir cálculos</a></td>
+</tr>
+<tr>
+<td><div style="display:flex;flex-direction:column;gap:2px"><a class="nm" href="ServicoFicha.dc.html">Regularização de condomínio</a><span class="muted" style="font-size:13px">SRV-0150</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:2px"><span>Igreja Batista Central</span><span class="muted" style="font-size:13px">Centro · Itabuna</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px">1 de 6 · Contrato</span><div class="bar"><span style="width:16%"></span></div></div></td>
+<td>Ana Souza</td>
+<td><span class="chip c-gry">08/01</span></td>
+<td><a class="nx" href="ServicoFicha.dc.html">Agendar vistoria</a></td>
+</tr>
+<tr>
+<td><div style="display:flex;flex-direction:column;gap:2px"><a class="nm" href="ServicoFicha.dc.html">Desmembramento de lote</a><span class="muted" style="font-size:13px">SRV-0153</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:2px"><span>Pedro Almeida</span><span class="muted" style="font-size:13px">Bairro São Caetano · Itabuna</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px">Proposta enviada</span><div class="bar"><span style="width:6%"></span></div></div></td>
+<td>Rafael Lima</td>
+<td><span class="chip c-gry">—</span></td>
+<td><a class="nx" href="Comando.dc.html">Fazer follow-up</a></td>
+</tr>
+<tr>
+<td><div style="display:flex;flex-direction:column;gap:2px"><a class="nm" href="ServicoFicha.dc.html">Laudo técnico de vistoria</a><span class="muted" style="font-size:13px">SRV-0149</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:2px"><span>Luciana Costa Oliveira</span><span class="muted" style="font-size:13px">Pontal · Ilhéus</span></div></td>
+<td><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px">3 de 3 · Entrega</span><div class="bar"><span style="width:90%;background:#12B76A"></span></div></div></td>
+<td>Ana Souza</td>
+<td><span class="chip c-grn">No prazo</span></td>
+<td><a class="nx" href="Documentos.dc.html">Enviar laudo</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="muted" style="margin:0;font-size:14px">Mostrando 8 de 24 em andamento · clique no serviço para abrir a ficha completa.</p>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

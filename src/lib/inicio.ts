@@ -117,6 +117,7 @@ export function montarInicio(d: DadosInicio): Inicio {
   const tarefasHoje = tarefasAbertas.filter(t => t.prazo === hoje).map(t => linhaTarefa(t, 'Hoje'));
   const propostasSemResposta: LinhaInicio[] = d.propostas
     .filter(p => p.status === 'Enviada' && p.enviadaEm && agora - p.enviadaEm > 7 * DIA)
+    .filter(p => !d.eventos.some(e => e.propostaId === p.id && agora - e.createdAt < 7 * DIA))
     .map(p => {
       const nome = cliente(p.clienteId)?.nome || p.prospect?.nome || 'cliente';
       return {
