@@ -11,7 +11,8 @@ import {
   calcularCustoOperacionalTotal, calcularHorasProdutivas, calcularCustoHora,
   calcularCustoEtapa, calcularTotalProtocolos, calcularPrecoFinal, EtapaServico,
 } from '@/lib/comercial/precificacao';
-import { Proposta, PropostaParcela, Transaction, Process, Task, Compromisso, CATEGORIAS_ENTRADA, CATEGORIAS_SAIDA } from '@/lib/types';
+import { Proposta, PropostaParcela, Transaction, Process, Task, Compromisso, CATEGORIAS_SAIDA } from '@/lib/types';
+import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 
 function hoje(): string {
   return new Date().toISOString().slice(0, 10);
@@ -85,7 +86,7 @@ export function criarEntradaDireta(opts: CriarEntradaOpts): Transaction {
     id: crypto.randomUUID(),
     data: opts.prazoDias ? new Date(Date.now() + opts.prazoDias * 86400000).toISOString().slice(0, 10) : hoje(),
     tipo: 'A Receber',
-    categoria: CATEGORIAS_ENTRADA[0],
+    categoria: categoriaDoTrabalho(undefined),
     descricao: opts.descricao,
     valor: opts.valor,
     status: 'Pendente',
@@ -140,7 +141,7 @@ export function criarTrabalhoDireto(opts: CriarTrabalhoOpts): Process {
       id: crypto.randomUUID(),
       data: opts.prazo || hoje(),
       tipo: 'A Receber',
-      categoria: CATEGORIAS_ENTRADA[0],
+      categoria: categoriaDoTrabalho(opts.tipoTrabalho),
       descricao: trabalho.objeto,
       valor: opts.valor,
       status: 'Pendente',

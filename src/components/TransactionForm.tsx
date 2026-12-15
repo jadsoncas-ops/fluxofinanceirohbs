@@ -5,7 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Transaction, TransactionType, TransactionStatus, getCategorias } from '@/lib/types';
+import { Transaction, TransactionType, TransactionStatus } from '@/lib/types';
+import { CampoCategoria } from '@/components/financeiro/CampoCategoria';
+import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
+
 import { updateTransaction, addTransaction, deleteTransaction, getClients, getProcesses } from '@/lib/storage';
 import { toast } from 'sonner';
 import { Trash2, ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
@@ -56,7 +59,6 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
     }
   }, [editItem, open]);
 
-  const categorias = getCategorias(tipo);
   const numValor = parseFloat(valor) || 0;
   const clientes = getClients();
   const trabalhosDoCliente = clienteId ? getProcesses().filter(p => p.clienteId === clienteId && !p.isArchived) : [];
@@ -162,7 +164,12 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Trabalho (opcional)</Label>
-                <Select value={processId || '__none__'} onValueChange={v => setProcessId(v === '__none__' ? '' : v)} disabled={!clienteId || trabalhosDoCliente.length === 0}>
+                <Select value={processId || '__none__'} onValueChange={v => {
+                  setProcessId(v === '__none__' ? '' : v);
+                  // Entrada ligada a um trabalho: categoria = serviço do trabalho, se ainda não escolheu.
+                  const proc = getProcesses().find(p => p.id === v);
+                  if (proc && !categoria && (tipo === 'Entrada' || tipo === 'A Receber')) setCategoria(categoriaDoTrabalho(proc.tipoTrabalho));
+                }} disabled={!clienteId || trabalhosDoCliente.length === 0}>
                   <SelectTrigger><SelectValue placeholder="Nenhum" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="__none__">Nenhum</SelectItem>
@@ -188,12 +195,8 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label className="text-xs">Categoria</Label>
-                <Select value={categoria} onValueChange={setCategoria}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                  <SelectContent>
-                    {categorias.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+                <CampoCategoria key={tipo} tipo={tipo} value={categoria} onChange={setCategoria}
+                  className="h-10 px-3 rounded-md border border-input bg-background text-sm" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Data</Label>

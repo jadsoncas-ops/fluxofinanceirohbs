@@ -4,7 +4,9 @@ import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDraw
 import { Botao } from '@/components/hbs/Botao';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { CATEGORIAS_ENTRADA, Process } from '@/lib/types';
+import { Process } from '@/lib/types';
+import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
+import { CampoCategoria } from '@/components/financeiro/CampoCategoria';
 import { getClients, getProcesses, addTransaction, registrarEvento } from '@/lib/storage';
 
 interface ParcelaInput {
@@ -43,7 +45,9 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
   const trabalhosDoCliente = useMemo(() => getProcesses().filter(p => !p.isArchived && p.clienteId === clienteId), [clienteId]);
   const [trabalhoId, setTrabalhoId] = useState(trabalhoFixo?.id || '');
   const [descricaoBase, setDescricaoBase] = useState(descricaoInicial || '');
-  const [categoria, setCategoria] = useState(CATEGORIAS_ENTRADA[0]);
+  // A categoria segue o serviço do trabalho escolhido; dá para trocar ou escrever outra.
+  const categoriaPadrao = (id?: string) => categoriaDoTrabalho(getProcesses().find(p => p.id === id)?.tipoTrabalho);
+  const [categoria, setCategoria] = useState(() => categoriaPadrao(trabalhoFixo?.id));
   const [modo, setModo] = useState<'unico' | 'parcelado'>('unico');
   const [valorTotal, setValorTotal] = useState(valorInicial ? String(valorInicial) : '');
   const [parcelas, setParcelas] = useState<ParcelaInput[]>([{ descricao: '', valor: valorInicial || 0, data: todayPlus(0) }]);
@@ -52,6 +56,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
     if (!open) return;
     setClienteId(trabalhoFixo?.clienteId || clienteIdInicial || '');
     setTrabalhoId(trabalhoFixo?.id || '');
+    setCategoria(categoriaPadrao(trabalhoFixo?.id));
     setDescricaoBase(descricaoInicial || '');
     setValorTotal(valorInicial ? String(valorInicial) : '');
     setParcelas([{ descricao: '', valor: valorInicial || 0, data: todayPlus(0) }]);
@@ -99,7 +104,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
   }
 
   function reset() {
-    setClienteId(trabalhoFixo?.clienteId || clienteIdInicial || ''); setTrabalhoId(trabalhoFixo?.id || ''); setDescricaoBase(descricaoInicial || ''); setCategoria(CATEGORIAS_ENTRADA[0]);
+    setClienteId(trabalhoFixo?.clienteId || clienteIdInicial || ''); setTrabalhoId(trabalhoFixo?.id || ''); setDescricaoBase(descricaoInicial || ''); setCategoria(categoriaPadrao(trabalhoFixo?.id));
     setModo('unico'); setValorTotal(valorInicial ? String(valorInicial) : ''); setParcelas([{ descricao: '', valor: valorInicial || 0, data: todayPlus(0) }]);
   }
 
@@ -165,7 +170,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
               {trabalhoFixo
                 ? <input className={CAMPO} disabled value={clients.find(c => c.id === clienteId)?.nome || '—'} />
                 : (
-                  <select className={CAMPO} value={clienteId} onChange={e => { setClienteId(e.target.value); setTrabalhoId(''); }}>
+                  <select className={CAMPO} value={clienteId} onChange={e => { setClienteId(e.target.value); setTrabalhoId(''); setCategoria(categoriaPadrao()); }}>
                     <option value="">Selecione</option>
                     {[...clients].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                   </select>
@@ -175,7 +180,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
               {trabalhoFixo
                 ? <input className={CAMPO} disabled value={trabalhoFixo.objeto} />
                 : (
-                  <select className={CAMPO} value={trabalhoId} onChange={e => setTrabalhoId(e.target.value)} disabled={!clienteId || trabalhosDoCliente.length === 0}>
+                  <select className={CAMPO} value={trabalhoId} onChange={e => { setTrabalhoId(e.target.value); setCategoria(categoriaPadrao(e.target.value)); }} disabled={!clienteId || trabalhosDoCliente.length === 0}>
                     <option value="">Sem trabalho</option>
                     {trabalhosDoCliente.map(p => <option key={p.id} value={p.id}>{p.tipoTrabalho ? `${p.tipoTrabalho} · ${p.objeto}` : p.objeto}</option>)}
                   </select>
@@ -237,10 +242,9 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
 
         <BlocoPainel titulo="Categoria">
           <Campo rotulo="Categoria da receita">
-            <select className={CAMPO} value={categoria} onChange={e => setCategoria(e.target.value)}>
-              {CATEGORIAS_ENTRADA.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <CampoCategoria tipo="A Receber" className={CAMPO} value={categoria} onChange={setCategoria} />
           </Campo>
+          <p className="text-[12.5px] text-muted-foreground">Vem do serviço do trabalho. Não é nenhuma da lista? Escolha "Outra…" e escreva.</p>
         </BlocoPainel>
       </div>
     </SideDrawer>

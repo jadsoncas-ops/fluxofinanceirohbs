@@ -5,7 +5,9 @@ import { Botao } from '@/components/hbs/Botao';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getClients, getPartners, updateProcess, registrarEvento, addTransactions } from '@/lib/storage';
-import { Client, Process, Transaction, CATEGORIAS_ENTRADA } from '@/lib/types';
+import { Client, Process, Transaction } from '@/lib/types';
+import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
+
 import { cn } from '@/lib/utils';
 
 function fmt(v: number) {
@@ -135,7 +137,7 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
           id: crypto.randomUUID(),
           data: dataLancamento,
           tipo: 'A Receber',
-          categoria: CATEGORIAS_ENTRADA[0],
+          categoria: categoriaDoTrabalho(salvo.tipoTrabalho),
           descricao: salvo.objeto,
           valor: valorContratoNum,
           status: 'Pendente',

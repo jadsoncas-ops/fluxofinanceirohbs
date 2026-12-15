@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, FileText, Search, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { addClient, addTransactions, getClients, registrarEvento, updateProcess } from '@/lib/storage';
-import { CATEGORIAS_ENTRADA, Client, Process, Transaction } from '@/lib/types';
+import { Client, Process, Transaction } from '@/lib/types';
+import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
+
 import { documentosPadraoDoServico } from '@/lib/producao/checklist';
 import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
 import { tipoDoTrabalho } from '@/lib/trabalhos/tiposServico';
@@ -137,7 +139,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
         id: crypto.randomUUID(),
         data: p.data,
         tipo: 'A Receber',
-        categoria: CATEGORIAS_ENTRADA[0],
+        categoria: categoriaDoTrabalho(trabalho.tipoTrabalho),
         descricao: parcelado ? `${trabalho.objeto} — Parcela ${i + 1}/${parcelas.length}` : trabalho.objeto,
         valor: p.valor,
         status: 'Pendente',
