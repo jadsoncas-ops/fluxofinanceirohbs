@@ -14,8 +14,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import { StatusChip } from '@/components/ui/StatusChip';
+import { ServicosEditor } from '@/components/configuracoes/ServicosEditor';
 
-type Secao = 'empresa' | 'responsavel' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
+type Secao = 'empresa' | 'responsavel' | 'servicos' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -296,6 +297,7 @@ export default function ConfiguracoesPage() {
   const SECOES: { id: Secao; titulo: string; sub: string }[] = [
     { id: 'empresa', titulo: 'Empresa', sub: 'Dados usados nos documentos' },
     { id: 'responsavel', titulo: 'Responsável técnico', sub: 'Quem assina e o contrato' },
+    { id: 'servicos', titulo: 'Serviços', sub: 'Etapas, checklist e documentos' },
     { id: 'precificacao', titulo: 'Precificação', sub: 'Custos, horas e taxas' },
     { id: 'equipe', titulo: 'Equipe e acesso', sub: 'Seu perfil de acesso' },
     { id: 'dados', titulo: 'Dados e backup', sub: 'Exportar, restaurar, limpar' },
@@ -438,6 +440,13 @@ export default function ConfiguracoesPage() {
                 </div>
         
               </div>
+            </section>
+          )}
+
+          {secao === 'servicos' && (
+            <section className={cartao}>
+              {cabecalho('Serviços', 'Cada serviço define as etapas, o checklist e os documentos sugeridos dos trabalhos. Mudanças valem na hora para todos os trabalhos daquele serviço; nada do que já foi marcado se perde.')}
+              <ServicosEditor podeEditar={souAdmin} />
             </section>
           )}
 
