@@ -8,6 +8,9 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { AuthProvider } from "@/hooks/useAuth";
 import LoginPage from "./pages/LoginPage";
 import CadastroPage from "./pages/CadastroPage";
+import EsqueciSenhaPage from "./pages/EsqueciSenhaPage";
+import DefinirSenhaPage from "./pages/DefinirSenhaPage";
+import PrimeiroAcessoPage from "./pages/PrimeiroAcessoPage";
 // O Início anterior (src/pages/DashboardPage.tsx) continua no código, sem rota.
 import InicioPage from "./pages/InicioPage";
 import ClientesPage from "./pages/ClientesPage";
@@ -51,7 +54,10 @@ const App = () => (
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/cadastro" element={<CadastroPage />} />
+          <Route path="/esqueci-senha" element={<EsqueciSenhaPage />} />
+          <Route path="/definir-senha" element={<DefinirSenhaPage />} />
           <Route element={<RequireAuth />}>
+          <Route path="/primeiro-acesso" element={<PrimeiroAcessoPage />} />
           <Route element={<AppShell />}>
             <Route path="/" element={<InicioPage />} />
             <Route path="/dashboard" element={<Navigate to="/" replace />} />
