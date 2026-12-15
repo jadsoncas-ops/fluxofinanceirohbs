@@ -11,6 +11,7 @@ import CadastroPage from "./pages/CadastroPage";
 // O Início anterior (src/pages/DashboardPage.tsx) continua no código, sem rota.
 import InicioPage from "./pages/InicioPage";
 import ClientesPage from "./pages/ClientesPage";
+import ClientesListaPage from "./pages/ClientesListaPage";
 import ClienteDetailPage from "./pages/ClienteDetailPage";
 import TrabalhosPage from "./pages/TrabalhosPage";
 import TrabalhosListaPage from "./pages/TrabalhosListaPage";
@@ -53,7 +54,9 @@ const App = () => (
           <Route element={<AppShell />}>
             <Route path="/" element={<InicioPage />} />
             <Route path="/dashboard" element={<Navigate to="/" replace />} />
-            <Route path="/clientes" element={<ClientesPage />} />
+            <Route path="/clientes" element={<ClientesListaPage />} />
+            {/* Hub antigo de clientes (indicadores e cards): mantido, sem link no menu */}
+            <Route path="/clientes/painel" element={<ClientesPage />} />
             <Route path="/clientes/:clienteId" element={<ClienteDetailPage />} />
             <Route path="/trabalhos" element={<TrabalhosListaPage />} />
             {/* Visão antiga (Fluxo/Kanban), fora da navegação. */}
