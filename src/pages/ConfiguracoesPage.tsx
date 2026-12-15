@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useRef } from 'react';
 import { Moon, Download, Upload, Trash2, Plus, CloudUpload, ImagePlus, Palette, ExternalLink } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
+import { useSearchParams } from 'react-router-dom';
+import { pendenciasDeConfiguracao } from '@/lib/configuracaoPendente';
 import { useAuth } from '@/hooks/useAuth';
 import { nomeDoPapel } from '@/lib/permissoes';
 import { listarEquipe, definirPapel, definirAprovador, verConvite, gerarConvite, convidarPorEmail, listarConvites, cancelarConvite, type ConvitePendente } from '@/lib/auth';
@@ -64,7 +66,10 @@ function CustoList({ titulo, campo, itens, onAdd, onUpdate, onRemove }: {
 export default function ConfiguracoesPage() {
   const shell = useShell();
   const { profile } = useAuth();
-  const [secao, setSecao] = useState<Secao>('empresa');
+  // ?secao=servicos abre direto na seção (atalhos de outras telas).
+  const [params] = useSearchParams();
+  const [secao, setSecao] = useState<Secao>(() => (params.get('secao') as Secao | null) ?? 'empresa');
+  useEffect(() => { const s = params.get('secao') as Secao | null; if (s) setSecao(s); }, [params]);
   const [equipe, setEquipe] = useState<{ id: string; nome: string | null; role: string; pode_aprovar_documentos: boolean }[]>([]);
   const [convite, setConvite] = useState('');
   const [pendentes, setPendentes] = useState<ConvitePendente[]>([]);
@@ -295,17 +300,18 @@ export default function ConfiguracoesPage() {
     shell.refresh();
   }
 
-  const SECOES: { id: Secao; titulo: string; sub: string }[] = [
-    { id: 'empresa', titulo: 'Empresa', sub: 'Dados usados nos documentos' },
-    { id: 'responsavel', titulo: 'Responsável técnico', sub: 'Quem assina e o contrato' },
-    { id: 'servicos', titulo: 'Serviços', sub: 'Etapas, checklist e documentos' },
-    { id: 'modelos', titulo: 'Modelos de documento', sub: 'Textos dos documentos' },
-    { id: 'precificacao', titulo: 'Precificação', sub: 'Custos, horas e taxas' },
-    { id: 'equipe', titulo: 'Equipe e acesso', sub: 'Seu perfil de acesso' },
-    { id: 'dados', titulo: 'Dados e backup', sub: 'Exportar, restaurar, limpar' },
-    { id: 'aparencia', titulo: 'Aparência', sub: 'Modo escuro' },
+  const SECOES: { id: Secao; titulo: string; sub: string; grupo: string }[] = [
+    { id: 'empresa', titulo: 'Empresa', sub: 'Dados usados nos documentos', grupo: 'Sua empresa' },
+    { id: 'responsavel', titulo: 'Responsável técnico', sub: 'Quem assina e o contrato', grupo: 'Sua empresa' },
+    { id: 'servicos', titulo: 'Serviços', sub: 'Etapas, checklist e documentos', grupo: 'Como você trabalha' },
+    { id: 'modelos', titulo: 'Modelos de documento', sub: 'Textos dos documentos', grupo: 'Como você trabalha' },
+    { id: 'precificacao', titulo: 'Precificação', sub: 'Custos, horas e taxas', grupo: 'Como você trabalha' },
+    { id: 'equipe', titulo: 'Equipe e acesso', sub: 'Seu perfil de acesso', grupo: 'Conta' },
+    { id: 'dados', titulo: 'Dados e backup', sub: 'Exportar, restaurar, limpar', grupo: 'Conta' },
+    { id: 'aparencia', titulo: 'Aparência', sub: 'Modo escuro', grupo: 'Conta' },
   ];
-  const atual = SECOES.find(x => x.id === secao)!;
+  const atual = SECOES.find(x => x.id === secao) ?? SECOES[0];
+  const faltam = pendenciasDeConfiguracao(config);
   const cartao = 'bg-card border border-border rounded-[14px] overflow-hidden';
   const cabecalho = (titulo: string, sub: string) => (
     <div className="flex flex-col gap-[3px] px-[22px] pt-[18px] pb-4 border-b border-divider">
@@ -325,14 +331,30 @@ export default function ConfiguracoesPage() {
         <span className="text-[13px] text-muted-foreground">Salvo automaticamente</span>
       </header>
 
+      {faltam.length > 0 && (
+        <section className="rounded-[14px] border border-[#F5D48A] bg-[#FFF8E6] px-[22px] py-4 flex flex-col gap-2.5">
+          <span className="text-[14px] font-semibold">Falta configurar · {faltam.length}</span>
+          <div className="flex flex-wrap gap-2">
+            {faltam.map(f => (
+              <button key={f.texto} onClick={() => setSecao(f.secao)} title={f.porque} className="min-h-8 px-3 rounded-full bg-white border border-[#F5D48A] text-[13px] font-medium text-left">
+                {f.texto} <span className="text-muted-foreground font-normal">· {f.porque}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="flex flex-wrap gap-6 items-start">
         <nav aria-label="Seções das configurações" className="flex-[0_1_250px] min-w-[200px] flex flex-col gap-0.5">
-          {SECOES.map(x => (
-            <button key={x.id} onClick={() => setSecao(x.id)} aria-current={secao === x.id ? 'page' : undefined}
+          {SECOES.map((x, i) => (
+            <div key={x.id} className="contents">
+            {(i === 0 || SECOES[i - 1].grupo !== x.grupo) && <span className={'px-3.5 text-[11px] font-semibold uppercase tracking-[.08em] text-muted-foreground ' + (i === 0 ? 'pb-1' : 'pt-4 pb-1')}>{x.grupo}</span>}
+            <button onClick={() => setSecao(x.id)} aria-current={secao === x.id ? 'page' : undefined}
               className={'flex flex-col items-start gap-0.5 px-3.5 py-2.5 rounded-[10px] text-left transition-colors ' + (secao === x.id ? 'bg-card border border-border shadow-sm' : 'border border-transparent hover:bg-white/70')}>
               <span className="font-semibold text-[15px]">{x.titulo}</span>
               <span className="text-[12px] text-muted-foreground">{x.sub}</span>
             </button>
+            </div>
           ))}
         </nav>
 
