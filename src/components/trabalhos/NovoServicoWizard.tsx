@@ -6,7 +6,7 @@ import { CATEGORIAS_ENTRADA, Client, Process, Transaction } from '@/lib/types';
 import { documentosPadraoDoServico } from '@/lib/producao/checklist';
 import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
 import { tipoDoTrabalho } from '@/lib/trabalhos/tiposServico';
-import { TIPOS_TRABALHO } from '@/components/trabalhos/NovoTrabalhoDiretoDialog';
+import { nomesDeServicos } from '@/lib/trabalhos/tiposServico';
 import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
 import { cn } from '@/lib/utils';
@@ -44,6 +44,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
   const [busca, setBusca] = useState('');
   const [clienteId, setClienteId] = useState('');
   const [novoCliente, setNovoCliente] = useState<{ nome: string; ddd: string; telefone: string } | null>(null);
+  const TIPOS_TRABALHO = nomesDeServicos();
   const [tipo, setTipo] = useState(TIPOS_TRABALHO[0]);
   const [objeto, setObjeto] = useState('');
   const [endereco, setEndereco] = useState('');

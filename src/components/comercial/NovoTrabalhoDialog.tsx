@@ -9,11 +9,8 @@ import { toast } from 'sonner';
 import { Contrato, Proposta } from '@/lib/types';
 import { criarTrabalhoDoContrato, ParcelaInput } from '@/lib/comercial/fluxo';
 import { getClients } from '@/lib/storage';
+import { nomesDeServicos } from '@/lib/trabalhos/tiposServico';
 
-const TIPOS_TRABALHO = [
-  'Regularização de imóvel', 'Instituição de condomínio', 'Convenção de condomínio',
-  'Projeto arquitetônico', 'As Built', 'Vistoria', 'Consultoria', 'Serviço técnico',
-];
 
 function enderecoDoCliente(clienteId: string | undefined): string {
   const cliente = clienteId ? getClients().find(c => c.id === clienteId) : undefined;
@@ -37,6 +34,7 @@ function todayPlus(days: number) {
 }
 
 export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, proposta }: Props) {
+  const TIPOS_TRABALHO = nomesDeServicos();
   const [tipoTrabalho, setTipoTrabalho] = useState(TIPOS_TRABALHO[0]);
   const [endereco, setEndereco] = useState('');
   const [prazo, setPrazo] = useState(todayPlus(30));

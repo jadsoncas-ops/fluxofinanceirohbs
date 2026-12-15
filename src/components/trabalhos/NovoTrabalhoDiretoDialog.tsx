@@ -1,3 +1,4 @@
+import { nomesDeServicos } from '@/lib/trabalhos/tiposServico';
 import { useState, useEffect } from 'react';
 import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
@@ -16,6 +17,7 @@ interface RepasseInput {
   valor: string;
 }
 
+/** Lista fixa antiga, mantida para quem ainda importa. As telas usam nomesDeServicos(). */
 export const TIPOS_TRABALHO = [
   'Regularização de imóvel', 'Instituição de condomínio', 'Convenção de condomínio',
   'Projeto arquitetônico', 'As Built', 'Vistoria', 'Consultoria', 'Serviço técnico',
@@ -48,7 +50,8 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
   const editando = !!trabalho;
   const [clienteId, setClienteId] = useState('');
   const [objeto, setObjeto] = useState('');
-  const [tipoTrabalho, setTipoTrabalho] = useState(TIPOS_TRABALHO[0]);
+  const tiposDisponiveis = nomesDeServicos();
+  const [tipoTrabalho, setTipoTrabalho] = useState(tiposDisponiveis[0]);
   const [endereco, setEndereco] = useState('');
   const [valorContrato, setValorContrato] = useState('');
   const [prazo, setPrazo] = useState('');
@@ -60,14 +63,14 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
     if (trabalho) {
       setClienteId(trabalho.clienteId);
       setObjeto(trabalho.objeto);
-      setTipoTrabalho(trabalho.tipoTrabalho || TIPOS_TRABALHO[0]);
+      setTipoTrabalho(trabalho.tipoTrabalho || tiposDisponiveis[0]);
       setEndereco(trabalho.endereco || '');
       setValorContrato(trabalho.valorContrato != null ? String(trabalho.valorContrato) : '');
       setPrazo(trabalho.prazo || '');
     } else {
       setClienteId(clienteIdInicial || '');
       setObjeto(objetoInicial || '');
-      setTipoTrabalho(tipoTrabalhoInicial && TIPOS_TRABALHO.includes(tipoTrabalhoInicial) ? tipoTrabalhoInicial : TIPOS_TRABALHO[0]);
+      setTipoTrabalho(tipoTrabalhoInicial && tiposDisponiveis.includes(tipoTrabalhoInicial) ? tipoTrabalhoInicial : tiposDisponiveis[0]);
       setEndereco(''); setValorContrato(''); setPrazo(prazoInicial || '');
     }
     setUsarEnderecoCliente(false);
@@ -212,7 +215,7 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
           </Campo>
           <Campo rotulo="Tipo de serviço">
             <select className={CAMPO} value={tipoTrabalho} onChange={e => setTipoTrabalho(e.target.value)}>
-              {TIPOS_TRABALHO.map(t => <option key={t} value={t}>{t}</option>)}
+              {(tiposDisponiveis.includes(tipoTrabalho) ? tiposDisponiveis : [tipoTrabalho, ...tiposDisponiveis]).map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </Campo>
           <Campo rotulo="Nome do trabalho" obrigatorio>
