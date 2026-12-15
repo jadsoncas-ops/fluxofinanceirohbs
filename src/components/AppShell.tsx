@@ -78,8 +78,8 @@ function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: nu
   if (pathname.startsWith('/agenda')) return { title: 'Calendário', meta: 'Agenda' };
   if (pathname.startsWith('/tarefas')) return { title: 'Tarefas', meta: 'Agenda' };
   if (pathname.startsWith('/cartorio')) return { title: 'Cartório', meta: 'Trabalhos' };
-  if (pathname.startsWith('/configuracoes')) return { title: 'Configurações', meta: 'HBS Engenharia' };
-  return { title: 'HBS Engineering', meta: null };
+  if (pathname.startsWith('/configuracoes')) return { title: 'Configurações', meta: nomeDaEmpresa() };
+  return { title: 'Portal de Gestão', meta: null };
 }
 
 export function AppShell() {
@@ -467,6 +467,7 @@ export function AppShell() {
 }
 
 import { Layers, UserPlus, Handshake, ArrowUpCircle, ArrowDownCircle, ChevronDown, CalendarPlus, ListPlus } from 'lucide-react';
+import { nomeDaEmpresa } from '@/lib/empresa';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface NovoDropdownProps {

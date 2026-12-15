@@ -22,7 +22,7 @@ const LIMITE_SEM_BUSCA = 8;
 
 const GLOSSARIO:{ termo: string; definicao: string }[] = [
   { termo: 'Trabalho', definicao: 'O serviço técnico que a HBS presta para um cliente — reúne etapa, produção técnica, financeiro e cartório num só lugar.' },
-  { termo: 'Produção técnica', definicao: 'Onde os documentos técnicos do trabalho (memorial, plantas, laudos etc.) são gerados e organizados.' },
+  { termo: 'Documentos', definicao: 'Onde os documentos técnicos do trabalho (memorial, plantas, laudos etc.) são gerados e organizados.' },
   { termo: 'Reserva', definicao: 'Conta marcada como "reserva da empresa" em Contas — protegida do valor disponível para retirada.' },
   { termo: 'A receber', definicao: 'Lançamentos de entrada ainda pendentes de recebimento.' },
   { termo: 'A pagar', definicao: 'Lançamentos de saída ainda pendentes de pagamento.' },

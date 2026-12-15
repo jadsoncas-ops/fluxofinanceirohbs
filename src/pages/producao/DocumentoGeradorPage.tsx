@@ -78,7 +78,7 @@ export default function DocumentoGeradorPage() {
     return (
       <div className="py-20 text-center text-muted-foreground">
         <p className="text-sm font-semibold">Trabalho ou documento não encontrado</p>
-        <button onClick={() => navigate('/producao')} className="mt-4 h-9 px-3.5 border-2 rounded-lg text-xs">Voltar para Produção Técnica</button>
+        <button onClick={() => navigate('/producao')} className="mt-4 h-9 px-3.5 border-2 rounded-lg text-xs">Voltar para Documentos</button>
       </div>
     );
   }
