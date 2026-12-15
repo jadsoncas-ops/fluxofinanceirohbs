@@ -4,7 +4,7 @@ import { Moon, Download, Upload, Trash2, Plus, CloudUpload, ImagePlus, Palette, 
 import { useShell } from '@/hooks/use-shell';
 import { useAuth } from '@/hooks/useAuth';
 import { nomeDoPapel } from '@/lib/permissoes';
-import { listarEquipe, definirPapel, definirAprovador, verConvite, gerarConvite } from '@/lib/auth';
+import { listarEquipe, definirPapel, definirAprovador, verConvite, gerarConvite, convidarPorEmail, listarConvites, cancelarConvite, type ConvitePendente } from '@/lib/auth';
 import { enviarLogoEmpresa, getCompanyConfig, saveCompanyConfig, getPrecificacaoConfig, savePrecificacaoConfig, exportBackup, importBackup, clearAllTransactions } from '@/lib/storage';
 import { importarDadosLocaisParaSupabase } from '@/lib/localImport';
 import { calcularCustoOperacionalTotal, calcularHorasProdutivas, calcularCustoHora, formatBRL } from '@/lib/comercial/precificacao';
@@ -65,13 +65,46 @@ export default function ConfiguracoesPage() {
   const [secao, setSecao] = useState<Secao>('empresa');
   const [equipe, setEquipe] = useState<{ id: string; nome: string | null; role: string; pode_aprovar_documentos: boolean }[]>([]);
   const [convite, setConvite] = useState('');
+  const [pendentes, setPendentes] = useState<ConvitePendente[]>([]);
+  const [novoEmail, setNovoEmail] = useState('');
+  const [novoPapel, setNovoPapel] = useState<'membro' | 'admin'>('membro');
+  const [enviandoConvite, setEnviandoConvite] = useState(false);
   const souAdmin = profile?.role === 'admin';
 
   useEffect(() => {
     if (secao !== 'equipe') return;
     listarEquipe().then(setEquipe).catch(() => setEquipe([]));
-    if (souAdmin) verConvite().then(setConvite).catch(() => setConvite(''));
+    if (souAdmin) {
+      verConvite().then(setConvite).catch(() => setConvite(''));
+      listarConvites().then(setPendentes);
+    }
   }, [secao, souAdmin]);
+
+  async function enviarConviteEmail() {
+    const email = novoEmail.trim();
+    if (!email) return;
+    setEnviandoConvite(true);
+    try {
+      await convidarPorEmail(email, novoPapel, false);
+      setNovoEmail('');
+      setPendentes(await listarConvites());
+      toast.success(`Convite enviado para ${email}.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Não foi possível enviar o convite.');
+    } finally {
+      setEnviandoConvite(false);
+    }
+  }
+
+  async function cancelarConvitePendente(id: string) {
+    try {
+      await cancelarConvite(id);
+      setPendentes(await listarConvites());
+      toast.success('Convite cancelado.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Não foi possível cancelar.');
+    }
+  }
 
   async function trocarPapel(id: string, papel: 'admin' | 'membro') {
     try {
@@ -435,6 +468,28 @@ export default function ConfiguracoesPage() {
                           </button>
                         )}
                       </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {souAdmin && (
+                <div className="flex flex-col gap-3 px-[22px] py-4 border-t border-divider">
+                  <span className="flex flex-col gap-0.5">
+                    <span className="text-[13px] font-semibold text-[#33404F]">Convidar por e-mail</span>
+                    <span className="text-[13px] text-muted-foreground">A pessoa recebe um link para criar a senha e já entra na sua empresa.</span>
+                  </span>
+                  <form onSubmit={e => { e.preventDefault(); enviarConviteEmail(); }} className="flex flex-wrap gap-2">
+                    <input type="email" required value={novoEmail} onChange={e => setNovoEmail(e.target.value)} placeholder="email@exemplo.com.br" className="flex-1 min-w-[200px] min-h-10 px-3 rounded-lg border border-border text-[14px] bg-background" />
+                    <select value={novoPapel} onChange={e => setNovoPapel(e.target.value as 'membro' | 'admin')} className="min-h-10 px-3 rounded-lg border border-border text-[14px] bg-background">
+                      <option value="membro">Membro</option>
+                      <option value="admin">Administrador</option>
+                    </select>
+                    <button type="submit" disabled={enviandoConvite} className="min-h-10 px-4 rounded-lg bg-primary text-primary-foreground text-[14px] font-medium disabled:opacity-60">{enviandoConvite ? 'Enviando…' : 'Enviar convite'}</button>
+                  </form>
+                  {pendentes.map(p => (
+                    <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
+                      <span>{p.email} <span className="text-muted-foreground">· {nomeDoPapel(p.papel)} · enviado em {new Date(p.criado_em).toLocaleDateString('pt-BR')}</span></span>
+                      <button onClick={() => cancelarConvitePendente(p.id)} className="min-h-8 px-3 rounded-lg border border-border text-[13px] font-medium">Cancelar convite</button>
                     </div>
                   ))}
                 </div>
