@@ -363,7 +363,7 @@ export function AppShell() {
           ? 'pb-24 md:pb-6 overflow-y-auto lg:pb-2 lg:overflow-hidden lg:flex lg:flex-col lg:min-h-0'
           : 'pb-24 md:pb-10 overflow-y-auto'
       )}>
-        <div key={location.pathname} className={cn('animate-hbs-route min-h-full', isDashboard && 'lg:flex-1 lg:flex lg:flex-col lg:min-h-0')}><Outlet context={ctx} /></div>
+        <div key={location.pathname} className={cn('animate-hbs-route min-h-full', isDashboard && 'lg:flex-1 lg:flex lg:flex-col lg:min-h-0')}><AvisoPlano /><Outlet context={ctx} /></div>
       </main>
       </div>
 
@@ -468,6 +468,7 @@ export function AppShell() {
 
 import { Layers, UserPlus, Handshake, ArrowUpCircle, ArrowDownCircle, ChevronDown, CalendarPlus, ListPlus } from 'lucide-react';
 import { nomeDaEmpresa } from '@/lib/empresa';
+import { AvisoPlano } from '@/components/plano/AvisoPlano';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface NovoDropdownProps {

@@ -9,6 +9,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import LoginPage from "./pages/LoginPage";
 import CadastroPage from "./pages/CadastroPage";
 import TermosPage from "./pages/legal/TermosPage";
+import PlataformaPage from "./pages/PlataformaPage";
 import PrivacidadePage from "./pages/legal/PrivacidadePage";
 import EsqueciSenhaPage from "./pages/EsqueciSenhaPage";
 import DefinirSenhaPage from "./pages/DefinirSenhaPage";
@@ -88,6 +89,7 @@ const App = () => (
             <Route path="/tarefas" element={<TarefasPage />} />
             <Route path="/agenda" element={<AgendaPage />} />
             <Route path="/configuracoes" element={<ConfiguracoesPage />} />
+            <Route path="/plataforma" element={<PlataformaPage />} />
             <Route path="/mais" element={<MaisPage />} />
             <Route path="/comando" element={null} />
 

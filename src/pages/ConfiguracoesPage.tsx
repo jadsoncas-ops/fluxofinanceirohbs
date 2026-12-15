@@ -18,8 +18,9 @@ import { toast } from 'sonner';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { ServicosEditor } from '@/components/configuracoes/ServicosEditor';
 import { ModelosEditor } from '@/components/configuracoes/ModelosEditor';
+import { SecaoPlano } from '@/components/plano/SecaoPlano';
 
-type Secao = 'empresa' | 'responsavel' | 'servicos' | 'modelos' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
+type Secao = 'empresa' | 'responsavel' | 'servicos' | 'modelos' | 'plano' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -307,6 +308,7 @@ export default function ConfiguracoesPage() {
     { id: 'modelos', titulo: 'Modelos de documento', sub: 'Textos dos documentos', grupo: 'Como você trabalha' },
     { id: 'precificacao', titulo: 'Precificação', sub: 'Custos, horas e taxas', grupo: 'Como você trabalha' },
     { id: 'equipe', titulo: 'Equipe e acesso', sub: 'Seu perfil de acesso', grupo: 'Conta' },
+    { id: 'plano', titulo: 'Plano', sub: 'Assinatura e pagamento', grupo: 'Conta' },
     { id: 'dados', titulo: 'Dados e backup', sub: 'Exportar, restaurar, limpar', grupo: 'Conta' },
     { id: 'aparencia', titulo: 'Aparência', sub: 'Modo escuro', grupo: 'Conta' },
   ];
@@ -480,6 +482,13 @@ export default function ConfiguracoesPage() {
             <section className={cartao}>
               {cabecalho('Modelos de documento', 'Reescreva os textos dos documentos com o jeito da sua empresa. Vale para os próximos documentos; os já aprovados ficam como foram aprovados.')}
               <ModelosEditor podeEditar={souAdmin} />
+            </section>
+          )}
+
+          {secao === 'plano' && (
+            <section className={cartao}>
+              {cabecalho('Plano', 'Situação da assinatura e como pagar.')}
+              <SecaoPlano />
             </section>
           )}
 
