@@ -91,6 +91,7 @@ export default function TrabalhoDetailPage() {
   const [recebimentoOpen, setRecebimentoOpen] = useState(false);
   const [recebimentoValorInicial, setRecebimentoValorInicial] = useState<number | undefined>(undefined);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [concluirOpen, setConcluirOpen] = useState(false);
   const [lancamentoParaExcluir, setLancamentoParaExcluir] = useState<{ id: string; descricao: string } | null>(null);
   const [documentoParaExcluir, setDocumentoParaExcluir] = useState<{ id: string; nome: string } | null>(null);
   const [editOpen, setEditOpen] = useState(false);
@@ -538,6 +539,16 @@ export default function TrabalhoDetailPage() {
     setKey(k => k + 1);
   }
 
+  /** Conclui o trabalho na etapa em que está: o cliente contratou só até aqui (ex.: só o alvará). */
+  function concluirAqui() {
+    const etapa = resumo.etapaAtual?.nome;
+    updateProcess(definirEtapaDoFluxo(trabalho!, CONCLUIDO, hoje));
+    registrarEvento({ modulo: 'Trabalhos', texto: `Trabalho concluído${etapa ? ` na etapa ${etapa}` : ''}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
+    toast.success('Trabalho concluído. Ele sai da lista de trabalhos em andamento.');
+    setConcluirOpen(false);
+    setKey(k => k + 1);
+  }
+
   function mudarEtapa(etapaId: string) {
     const novo = definirEtapaDoFluxo(trabalho!, etapaId, hoje);
     updateProcess(novo);
@@ -706,6 +717,9 @@ export default function TrabalhoDetailPage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
+          {!concluido && (
+            <Botao onClick={() => setConcluirOpen(true)} title="Concluir o trabalho na etapa atual"><Check className="w-4 h-4" /> Concluir trabalho</Botao>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Botao><Plus className="w-4 h-4" /> Documento</Botao>
@@ -1383,6 +1397,27 @@ export default function TrabalhoDetailPage() {
         descricaoInicial={recebimentoValorInicial ? 'Saldo restante do contrato' : undefined}
         onCreated={() => shell.refresh()}
       />
+
+      <AlertDialog open={concluirOpen} onOpenChange={setConcluirOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Concluir o trabalho aqui?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="flex flex-col gap-2">
+                <span>Use quando o cliente contratou só até esta etapa (por exemplo, só o alvará). O trabalho sai da lista em andamento e continua no histórico do cliente.</span>
+                {resumo.etapas.filter(e => e.estado === 'futura').length > 0 && (
+                  <span>Etapas que não serão feitas: {resumo.etapas.filter(e => e.estado === 'futura').map(e => e.etapa.nome).join(', ')}.</span>
+                )}
+                <span>Se este tipo de serviço sempre termina aqui, crie um serviço próprio em <Link to="/configuracoes?secao=servicos" className="text-blue font-semibold">Configurações › Serviços</Link>, só com as etapas que você faz. Para reabrir, use ⋯ › Mudar etapa.</span>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={concluirAqui}>Concluir trabalho</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
