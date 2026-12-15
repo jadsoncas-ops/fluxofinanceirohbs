@@ -28,3 +28,7 @@ supabase/.temp
 *.sw?
 .vercel
 .env*
+
+# Playwright
+test-results/
+playwright-report/
