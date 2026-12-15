@@ -452,6 +452,8 @@ export interface ProcuracaoData {
   outorganteRg?: string;
   outorganteCpf?: string;
   outorganteEndereco?: string;
+  /** Demais proprietários que também outorgam (o primeiro continua nos campos outorgante*). */
+  outorgantesExtras?: ProprietarioGeral[];
   /** Descrição do processo/imóvel objeto da procuração (endereço ou inscrição imobiliária). */
   objetoProcesso?: string;
   cidade?: string;
@@ -470,6 +472,8 @@ export interface CartaReformaData {
 export interface AnuenciaData {
   declaranteNome?: string;
   declaranteCpf?: string;
+  /** Demais confrontantes que assinam juntos (cônjuge, coproprietários do imóvel vizinho). */
+  declarantesExtras?: { nome?: string; cpf?: string }[];
   proprietarioNome?: string;
   imovelEndereco?: string;
   matricula?: string;

@@ -95,7 +95,7 @@ function EditorModelo({ modelo, podeEditar, onFechar }: { modelo: ModeloDocument
     <div className="flex flex-col gap-6 p-[22px]">
       <div className="flex flex-col gap-1">
         <h3 className="text-[17px] font-bold">{modelo.nome}</h3>
-        <span className="text-[13px] text-muted-foreground">Toque num campo para colocá-lo no texto. Linha em branco separa parágrafos; linhas começando com "1." ou "-" viram lista; **texto** sai em negrito.</span>
+        <span className="text-[13px] text-muted-foreground">Toque num campo para colocá-lo no texto. Linha em branco separa parágrafos; linhas começando com "1." ou "-" viram lista; **texto** sai em negrito; [[singular|plural]] escolhe a forma conforme o número de pessoas.</span>
       </div>
       {modelo.trechos.map(t => (
         <EditorTrecho key={t.id} slug={modelo.slug} trecho={t} texto={textos[t.id]} exemplo={exemplo} so={!podeEditar}

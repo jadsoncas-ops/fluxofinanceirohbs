@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { AnuenciaData, Client, Process } from '@/lib/types';
-import { getCompanyConfig, updateProcess } from '@/lib/storage';
+import { getCompanyConfig, getParticipantes, getPessoas, updateProcess } from '@/lib/storage';
+import { coproprietarios, juntarNomes } from '@/lib/producao/proprietarios';
+import { OutrosProprietarios } from './OutrosProprietarios';
 import { dadosIniciaisAnuencia, montarAnuencia } from '@/lib/producao/anuencia';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
 import { TextoModelo } from './TextoModelo';
@@ -11,10 +13,13 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
   const [data, setData] = useState<AnuenciaData>(() => dadosIniciaisAnuencia(trabalho, cliente));
   const dados = montarAnuencia(data);
   const valores = {
+    confrontantes: dados.confrontantes, plural: dados.plural ? 'sim' : '',
     'confrontante.nome': dados.declaranteNome, 'confrontante.cpf': dados.declaranteCpf, 'proprietario.nome': dados.proprietarioNome,
     'imovel.endereco': dados.imovelEndereco, 'imovel.matricula': dados.matricula, cartorio: dados.cartorio, comarca: dados.comarca,
   };
   const config = getCompanyConfig();
+  // Imóvel com mais de um dono: oferece "João Silva e Maria Silva" com um toque, sem trocar sozinho.
+  const todosDonos = juntarNomes([cliente?.nome ?? '', ...coproprietarios(trabalho, cliente, getParticipantes(), getPessoas()).map(p => p.nome)]);
 
   function set<K extends keyof AnuenciaData>(key: K, value: AnuenciaData[K]) {
     setData(d => ({ ...d, [key]: value }));
@@ -35,8 +40,15 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
           <CampoEdicao label="CPF"><input className={campoInputCls} value={data.declaranteCpf || ''} onChange={e => set('declaranteCpf', e.target.value)} /></CampoEdicao>
         </div>
 
+        <OutrosProprietarios rotulo="confrontante" completo={false}
+          lista={(data.declarantesExtras ?? []).map(d => ({ nome: d.nome || '', cpf: d.cpf || '' }))}
+          onChange={l => set('declarantesExtras', l.map(p => ({ nome: p.nome, cpf: p.cpf })))} />
+
         <div className="text-[12.5px] font-semibold mt-1">Imóvel demarcado (proprietário)</div>
-        <CampoEdicao label="Nome do proprietário / empresa"><input className={campoInputCls} value={data.proprietarioNome || ''} onChange={e => set('proprietarioNome', e.target.value)} /></CampoEdicao>
+        <CampoEdicao label="Nome do(s) proprietário(s) / empresa — vários: João Silva e Maria Silva"><input className={campoInputCls} value={data.proprietarioNome || ''} onChange={e => set('proprietarioNome', e.target.value)} /></CampoEdicao>
+        {todosDonos && todosDonos !== (data.proprietarioNome || '').trim() && todosDonos.includes(' e ') && (
+          <button type="button" onClick={() => set('proprietarioNome', todosDonos)} className="self-start h-8 px-3 rounded-lg border border-border bg-white text-[12px] font-medium">Usar todos os donos: {todosDonos}</button>
+        )}
         <CampoEdicao label="Endereço do imóvel"><input className={campoInputCls} value={data.imovelEndereco || ''} onChange={e => set('imovelEndereco', e.target.value)} /></CampoEdicao>
         <div className="grid gap-2.5" style={{ gridTemplateColumns: '1fr 2fr' }}>
           <CampoEdicao label="Matrícula"><input className={campoInputCls} value={data.matricula || ''} onChange={e => set('matricula', e.target.value)} /></CampoEdicao>
@@ -61,11 +73,13 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
 
       <div className="documento-assinaturas">
         <p className="documento-p" style={{ marginTop: '2rem' }}>{dados.cidade}, {dados.data}.</p>
-        <div className="documento-sign-grid">
-          <div>
-            <div className="linha">{data.declaranteNome || '(preencha o confrontante)'}</div>
-            <div className="papel">CPF: {data.declaranteCpf || '(não informado)'}</div>
-          </div>
+        <div className={dados.plural ? 'documento-sign-grid documento-sign-grid--compacto' : 'documento-sign-grid'}>
+          {dados.assinantes.map((a, i) => (
+            <div key={i}>
+              <div className="linha">{a.nome || '(preencha o confrontante)'}</div>
+              <div className="papel">CPF: {a.cpf || '(não informado)'}</div>
+            </div>
+          ))}
         </div>
       </div>
 

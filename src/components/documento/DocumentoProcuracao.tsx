@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Process, ProcuracaoData, EstadoCivil, Client } from '@/lib/types';
-import { getCompanyConfig, updateProcess } from '@/lib/storage';
+import { getCompanyConfig, getParticipantes, getPessoas, updateProcess } from '@/lib/storage';
+import { coproprietarios } from '@/lib/producao/proprietarios';
+import { OutrosProprietarios } from './OutrosProprietarios';
 import { dadosIniciaisProcuracao, montarProcuracao } from '@/lib/producao/procuracao';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
 import { CabecalhoDocumento, estiloDaMarca } from './FolhaPadrao';
@@ -11,6 +13,7 @@ const ESTADOS_CIVIS: EstadoCivil[] = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)
 
 export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: Process; cliente: Client | undefined; onSaved?: () => void }) {
   const [data, setData] = useState<ProcuracaoData>(() => dadosIniciaisProcuracao(trabalho, cliente));
+  const sugeridos = coproprietarios(trabalho, cliente, getParticipantes(), getPessoas());
   const config = getCompanyConfig();
   const dados = montarProcuracao(data, config);
   const valoresEmpresa = {
@@ -19,7 +22,7 @@ export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: 
     'responsavel.titulo': config.responsavelTitulo,
     'responsavel.registro': config.responsavelCrea,
   };
-  const valores = { ...valoresEmpresa, 'outorgado.qualificacao': dados.outorgadoQualificacaoCompleta, 'imovel.objeto': dados.objeto };
+  const valores = { ...valoresEmpresa, 'outorgado.qualificacao': dados.outorgadoQualificacaoCompleta, 'imovel.objeto': dados.objeto, plural: dados.plural ? 'sim' : '' };
 
   function set<K extends keyof ProcuracaoData>(key: K, value: ProcuracaoData[K]) {
     setData(d => ({ ...d, [key]: value }));
@@ -53,6 +56,8 @@ export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: 
           <CampoEdicao label="CPF"><input className={campoInputCls} value={data.outorganteCpf || ''} onChange={e => set('outorganteCpf', e.target.value)} /></CampoEdicao>
           <CampoEdicao label="Endereço"><input className={campoInputCls} value={data.outorganteEndereco || ''} onChange={e => set('outorganteEndereco', e.target.value)} /></CampoEdicao>
         </div>
+        <div className="text-[12.5px] font-semibold">Outros proprietários (se o imóvel tiver mais de um dono)</div>
+        <OutrosProprietarios lista={data.outorgantesExtras ?? []} onChange={l => set('outorgantesExtras', l)} sugeridos={sugeridos} />
         <CampoEdicao label="Objeto do processo (endereço ou inscrição imobiliária do imóvel)">
           <input className={campoInputCls} value={data.objetoProcesso || ''} onChange={e => set('objetoProcesso', e.target.value)} />
         </CampoEdicao>
@@ -70,8 +75,8 @@ export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: 
           <div className="sub">Representação perante a Prefeitura Municipal</div>
       </CabecalhoDocumento>
 
-      <div className="documento-section-title"><div className="n">1</div><div className="t">Outorgante</div></div>
-      <p className="documento-p">{dados.outorganteQualificacao}</p>
+      <div className="documento-section-title"><div className="n">1</div><div className="t">{dados.plural ? 'Outorgantes' : 'Outorgante'}</div></div>
+      {dados.outorgantes.map((o, i) => <p key={i} className="documento-p">{o.qualificacao}</p>)}
 
       <div className="documento-section-title"><div className="n">2</div><div className="t">Outorgado</div></div>
       <TextoModelo slug="procuracao" trecho="outorgado" valores={valores} />
@@ -82,11 +87,13 @@ export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: 
 
       <div className="documento-assinaturas">
         <p className="documento-p" style={{ marginTop: '2rem' }}>{dados.cidade}, {dados.data}.</p>
-        <div className="documento-sign-grid">
-          <div>
-            <div className="linha">{data.outorganteNome || '(preencha o outorgante)'}</div>
-            <div className="papel">CPF: {data.outorganteCpf || '(não informado)'}</div>
-          </div>
+        <div className={dados.plural ? 'documento-sign-grid documento-sign-grid--compacto' : 'documento-sign-grid'}>
+          {dados.outorgantes.map((o, i) => (
+            <div key={i}>
+              <div className="linha">{o.nome || '(preencha o outorgante)'}</div>
+              <div className="papel">CPF: {o.cpf || '(não informado)'}</div>
+            </div>
+          ))}
         </div>
       </div>
 

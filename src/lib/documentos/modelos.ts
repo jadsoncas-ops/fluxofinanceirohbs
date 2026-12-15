@@ -41,6 +41,7 @@ export const CAMPOS: Record<string, CampoModelo> = {
   'imovel.objeto': { chave: 'imovel.objeto', descricao: 'Endereço ou inscrição do imóvel', exemplo: 'Rua B, 20, Centro' },
   'cidade': { chave: 'cidade', descricao: 'Cidade do documento', exemplo: 'Itabuna' },
   'data': { chave: 'data', descricao: 'Data do documento', exemplo: '15/12/2026' },
+  confrontantes: { chave: 'confrontantes', descricao: 'Confrontante(s) com CPF', exemplo: 'Ana Lima, inscrito(a) no CPF sob nº 000.000.000-00' },
   'confrontante.nome': { chave: 'confrontante.nome', descricao: 'Nome do confrontante', exemplo: 'Ana Lima' },
   'confrontante.cpf': { chave: 'confrontante.cpf', descricao: 'CPF do confrontante', exemplo: '000.000.000-00' },
   'proprietario.nome': { chave: 'proprietario.nome', descricao: 'Nome do proprietário', exemplo: 'João Silva' },
@@ -61,7 +62,7 @@ export const MODELOS: ModeloDocumento[] = [
       { id: 'outorgado', titulo: 'Outorgado', campos: ['outorgado.qualificacao', ...EMPRESA], padrao: '{{outorgado.qualificacao}}.' },
       {
         id: 'poderes', titulo: 'Poderes', campos: ['imovel.objeto', ...EMPRESA],
-        padrao: 'O OUTORGANTE nomeia e constitui seu bastante procurador o OUTORGADO, conferindo-lhe poderes para representá-lo, exclusivamente, junto à Prefeitura Municipal, no âmbito do processo administrativo referente ao imóvel localizado em {{imovel.objeto}}.',
+        padrao: '[[O OUTORGANTE nomeia e constitui seu|OS OUTORGANTES nomeiam e constituem seu]] bastante procurador o OUTORGADO, conferindo-lhe poderes para [[representá-lo|representá-los]], exclusivamente, junto à Prefeitura Municipal, no âmbito do processo administrativo referente ao imóvel localizado em {{imovel.objeto}}.',
       },
       { id: 'validade', titulo: 'Validade', campos: [], padrao: '**Validade:** até a conclusão do referido processo administrativo.' },
     ],
@@ -90,8 +91,8 @@ export const MODELOS: ModeloDocumento[] = [
     trechos: [
       {
         id: 'corpo', titulo: 'Texto da declaração',
-        campos: ['confrontante.nome', 'confrontante.cpf', 'proprietario.nome', 'imovel.endereco', 'imovel.matricula', 'cartorio', 'comarca'],
-        padrao: 'Eu, {{confrontante.nome}}, inscrito(a) no CPF sob nº {{confrontante.cpf}}, na qualidade de confrontante, declaro que estou ciente e anuo à demarcação da área do imóvel de propriedade de {{proprietario.nome}}, situado à {{imovel.endereco}}, objeto da matrícula nº {{imovel.matricula}} do {{cartorio}} da Comarca de {{comarca}}.\n\nDeclaro, ainda, que não existe invasão, sobreposição, litígio ou qualquer oposição quanto aos limites confrontantes apresentados.\n\nPor ser expressão da verdade, firmo a presente.',
+        campos: ['confrontantes', 'confrontante.nome', 'confrontante.cpf', 'proprietario.nome', 'imovel.endereco', 'imovel.matricula', 'cartorio', 'comarca'],
+        padrao: '[[Eu|Nós]], {{confrontantes}}, na qualidade de [[confrontante, declaro que estou ciente e anuo|confrontantes, declaramos que estamos cientes e anuímos]] à demarcação da área do imóvel de propriedade de {{proprietario.nome}}, situado à {{imovel.endereco}}, objeto da matrícula nº {{imovel.matricula}} do {{cartorio}} da Comarca de {{comarca}}.\n\n[[Declaro|Declaramos]], ainda, que não existe invasão, sobreposição, litígio ou qualquer oposição quanto aos limites confrontantes apresentados.\n\nPor ser expressão da verdade, [[firmo|firmamos]] a presente.',
       },
     ],
   },
@@ -147,8 +148,15 @@ export function textoDoTrecho(slug: string, trechoId: string, valor: ModelosDaEm
 }
 
 /** Troca cada {{campo}} pelo valor. Campo sem valor aparece como [Descrição], para a revisão pegar. */
+/**
+ * Singular e plural no mesmo texto: [[o proprietário declara|os proprietários declaram]]. Sai a
+ * primeira forma com uma pessoa e a segunda com mais de uma (valor PLURAL = 'sim').
+ */
+export const PLURAL = 'plural';
+
 export function preencher(texto: string, valores: Record<string, string | undefined>): string {
-  return texto.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_m, chave: string) => {
+  const plural = valores[PLURAL] === 'sim';
+  return texto.replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g, (_m, um: string, varios: string) => (plural ? varios : um)).replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_m, chave: string) => {
     const v = valores[chave];
     if (v !== undefined && v.trim() !== '') return v;
     return `[${CAMPOS[chave]?.descricao ?? chave}]`;

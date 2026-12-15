@@ -1,4 +1,4 @@
-import { Client, CompanyConfig, ProcuracaoData, Process } from '@/lib/types';
+import { Client, CompanyConfig, ProcuracaoData, Process, ProprietarioGeral } from '@/lib/types';
 import { cidadePadrao, empresaAtualEhHbs } from '@/lib/empresa';
 
 const PLACEHOLDER = 'Informação necessária para geração.';
@@ -38,6 +38,8 @@ export function dadosIniciaisProcuracao(trabalho: Process, cliente: Client | und
     if (end) data.outorganteEndereco = end;
   }
 
+  // Coproprietários NÃO entram sozinhos: os dados técnicos às vezes trazem titulares de unidade
+  // (ex.: "Morador do Térreo") que não são outorgantes. O editor oferece "Puxar do cadastro".
   return data;
 }
 
@@ -46,21 +48,34 @@ function lowerFirst(v: string): string {
   return v.toLowerCase();
 }
 
-function qualificacaoOutorgante(data: ProcuracaoData): string {
-  const nome = (data.outorganteNome || '').toUpperCase();
+function qualificar(p: ProprietarioGeral): string {
+  const nome = (p.nome || '').toUpperCase();
   if (!nome) return PLACEHOLDER;
   const partes = [nome];
-  if (data.outorganteNacionalidade) partes.push(data.outorganteNacionalidade);
-  if (data.outorganteEstadoCivil) partes.push(lowerFirst(data.outorganteEstadoCivil));
-  if (data.outorganteProfissao) partes.push(data.outorganteProfissao);
-  if (data.outorganteRg) partes.push(`portador(a) do RG nº ${data.outorganteRg}`);
-  if (data.outorganteCpf) partes.push(`CPF nº ${data.outorganteCpf}`);
-  if (data.outorganteEndereco) partes.push(`residente e domiciliado(a) à ${data.outorganteEndereco}`);
+  if (p.nacionalidade) partes.push(p.nacionalidade);
+  if (p.estadoCivil) partes.push(p.conjugeNome && /casad|uni/i.test(p.estadoCivil) ? `${lowerFirst(p.estadoCivil)} com ${p.conjugeNome}` : lowerFirst(p.estadoCivil));
+  if (p.profissao) partes.push(p.profissao);
+  if (p.rg) partes.push(`portador(a) do RG nº ${p.rg}`);
+  if (p.cpf) partes.push(`CPF nº ${p.cpf}`);
+  if (p.endereco) partes.push(`residente e domiciliado(a) à ${p.endereco}`);
   return `${partes.join(', ')}.`;
 }
 
+/** Todos os outorgantes: o principal (campos outorgante*) e os demais proprietários. */
+export function outorgantesDaProcuracao(data: ProcuracaoData): ProprietarioGeral[] {
+  const principal: ProprietarioGeral = {
+    nome: data.outorganteNome || '', cpf: data.outorganteCpf || '', nacionalidade: data.outorganteNacionalidade,
+    estadoCivil: data.outorganteEstadoCivil, profissao: data.outorganteProfissao, rg: data.outorganteRg, endereco: data.outorganteEndereco,
+  };
+  return [principal, ...(data.outorgantesExtras ?? []).filter(p => p.nome?.trim())];
+}
+
 export interface ProcuracaoDoc {
+  /** Qualificação do primeiro outorgante (mantido para quem já lia este campo). */
   outorganteQualificacao: string;
+  /** Uma qualificação por outorgante, na ordem; com uma pessoa, igual a [outorganteQualificacao]. */
+  outorgantes: { qualificacao: string; nome: string; cpf: string }[];
+  plural: boolean;
   /** Qualificação completa de quem recebe os poderes, sem ponto final (vai no modelo). */
   outorgadoQualificacaoCompleta: string;
   outorgadoEndereco: string;
@@ -89,8 +104,12 @@ export function qualificacaoOutorgado(config: CompanyConfig): { texto: string; e
 
 export function montarProcuracao(data: ProcuracaoData, config: CompanyConfig = {}): ProcuracaoDoc {
   const outorgado = qualificacaoOutorgado(config);
+  const todos = outorgantesDaProcuracao(data);
+  const outorgantes = todos.map(p => ({ qualificacao: qualificar(p), nome: p.nome, cpf: p.cpf }));
   return {
-    outorganteQualificacao: qualificacaoOutorgante(data),
+    outorganteQualificacao: outorgantes[0].qualificacao,
+    outorgantes,
+    plural: outorgantes.length > 1,
     outorgadoQualificacaoCompleta: outorgado.texto,
     outorgadoEndereco: outorgado.endereco,
     objeto: data.objetoProcesso?.trim() || PLACEHOLDER,

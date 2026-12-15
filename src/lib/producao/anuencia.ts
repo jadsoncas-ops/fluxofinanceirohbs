@@ -1,4 +1,5 @@
 import { AnuenciaData, Client, Process } from '@/lib/types';
+import { juntarNomes } from '@/lib/producao/proprietarios';
 import { cidadePadrao } from '@/lib/empresa';
 
 const PLACEHOLDER = 'Informação necessária para geração.';
@@ -19,6 +20,11 @@ export function dadosIniciaisAnuencia(trabalho: Process, cliente: Client | undef
 }
 
 export interface AnuenciaDoc {
+  /** "Ana, inscrito(a) no CPF sob nº X" (e os demais, juntos com "e"). */
+  confrontantes: string;
+  /** Quem assina, na ordem. */
+  assinantes: { nome: string; cpf: string }[];
+  plural: boolean;
   declaranteNome: string;
   declaranteCpf: string;
   proprietarioNome: string;
@@ -31,7 +37,12 @@ export interface AnuenciaDoc {
 }
 
 export function montarAnuencia(data: AnuenciaData): AnuenciaDoc {
+  const extras = (data.declarantesExtras ?? []).filter(d => d.nome?.trim());
+  const todos = [{ nome: data.declaranteNome?.trim() || PLACEHOLDER, cpf: data.declaranteCpf?.trim() || PLACEHOLDER }, ...extras.map(d => ({ nome: d.nome!.trim(), cpf: d.cpf?.trim() || PLACEHOLDER }))];
   return {
+    confrontantes: juntarNomes(todos.map(d => `${d.nome}, inscrito(a) no CPF sob nº ${d.cpf}`)),
+    assinantes: [{ nome: data.declaranteNome || '', cpf: data.declaranteCpf || '' }, ...extras.map(d => ({ nome: d.nome || '', cpf: d.cpf || '' }))],
+    plural: todos.length > 1,
     declaranteNome: data.declaranteNome?.trim() || PLACEHOLDER,
     declaranteCpf: data.declaranteCpf?.trim() || PLACEHOLDER,
     proprietarioNome: data.proprietarioNome?.trim() || PLACEHOLDER,
