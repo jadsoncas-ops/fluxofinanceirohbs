@@ -350,6 +350,7 @@ export default function ConfiguracoesPage() {
                   <Field label="E-mail"><Input value={config.email || ''} onChange={e => salvarConfig({ email: e.target.value })} placeholder="contato@hbs.eng.br" /></Field>
                   <div className="col-span-full"><Field label="Endereço"><Input value={config.endereco || ''} onChange={e => salvarConfig({ endereco: e.target.value })} placeholder="Rua, número, bairro, cidade - UF" /></Field></div>
                   <Field label="Cidade dos documentos"><Input value={config.cidade || ''} onChange={e => salvarConfig({ cidade: e.target.value })} placeholder="Cidade que aparece em procurações e declarações" /></Field>
+                  <Field label="Chave Pix"><Input value={config.chavePix || ''} onChange={e => salvarConfig({ chavePix: e.target.value })} placeholder="CNPJ, e-mail, telefone ou chave aleatória" /></Field>
                   <Field label="Site"><Input value={config.site || ''} onChange={e => salvarConfig({ site: e.target.value })} placeholder="www.suaempresa.com.br" /></Field>
                   <Field label="Instagram"><Input value={config.instagram || ''} onChange={e => salvarConfig({ instagram: e.target.value })} placeholder="@suaempresa" /></Field>
                   <Field label="Validade padrão de proposta (dias)"><Input type="number" value={config.validadePropostaDias ?? ''} onChange={e => salvarConfig({ validadePropostaDias: parseInt(e.target.value) || undefined })} placeholder="15" /></Field>

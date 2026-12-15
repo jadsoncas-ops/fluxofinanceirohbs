@@ -1,4 +1,16 @@
-import { nomeDaEmpresa } from '@/lib/empresa';
+import { chavePixDaEmpresa, nomeDaEmpresa } from '@/lib/empresa';
+import { montarPixCopiaECola } from '@/lib/financeiro/pix';
+
+/** Pix copia e cola da empresa para um valor, ou null sem chave válida em Configurações. */
+export function pixParaCobranca(valor: number, identificador?: string, descricao?: string): string | null {
+  const p = chavePixDaEmpresa();
+  if (!p || valor <= 0) return null;
+  try {
+    return montarPixCopiaECola({ chave: p.chave, valor, nome: p.nome || nomeDaEmpresa(), cidade: p.cidade, identificador, descricao });
+  } catch {
+    return null;
+  }
+}
 export interface ItemVencimento {
   descricao: string;
   valor: number;
@@ -26,6 +38,8 @@ export function montarMensagemLembreteVencimento(params: {
   itens: ItemVencimento[];
   /** Quem assina. Padrão: o nome da empresa em Configurações. */
   empresaNome?: string;
+  /** false = sem Pix na mensagem. Padrão: inclui o Pix copia e cola do total, se houver chave. */
+  incluirPix?: boolean;
 }): string {
   const empresa = params.empresaNome || nomeDaEmpresa();
   const hojeStr = new Date().toISOString().slice(0, 10);
@@ -37,6 +51,8 @@ export function montarMensagemLembreteVencimento(params: {
     .map(i => `📄 ${i.descricao}${i.trabalho ? ` — ${i.trabalho}` : ''}\n💰 ${fmtMoneyMsg(i.valor)} · ${situacaoItem(i.data, hojeStr)}`)
     .join('\n\n');
   const totalLinha = params.itens.length > 1 ? `\n\nTotal: ${fmtMoneyMsg(total)}` : '';
+  const pix = params.incluirPix === false ? null : pixParaCobranca(total, `COB${hojeStr.replace(/-/g, '')}`);
+  const pixLinha = pix ? `\n\nPara pagar por Pix, copie o código abaixo e cole no app do seu banco, na opção Pix copia e cola:\n\n${pix}` : '';
   const abertura = temVencido
     ? 'Passando para lembrar de um compromisso financeiro em aberto:'
     : 'Passando para lembrar de um vencimento agendado:';
@@ -47,7 +63,7 @@ Aqui é a equipe da ${empresa}.
 
 ${abertura}
 
-${linhas}${totalLinha}
+${linhas}${totalLinha}${pixLinha}
 
 Se o pagamento já estiver programado, pode desconsiderar este aviso — é só um lembrete de rotina, combinado?
 

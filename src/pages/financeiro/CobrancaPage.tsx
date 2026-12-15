@@ -5,7 +5,8 @@ import { useShell } from '@/hooks/use-shell';
 import { getClients, getProcesses, updateClient } from '@/lib/storage';
 import { isReceivableFromClient, toggleLembreteCobranca } from '@/lib/attention';
 import { agruparLancamentos, LancamentoGrupo } from '@/lib/lancamentos';
-import { montarMensagemLembreteVencimento, linkWhatsApp, ItemVencimento } from '@/lib/mensagens';
+import { montarMensagemLembreteVencimento, linkWhatsApp, ItemVencimento, pixParaCobranca } from '@/lib/mensagens';
+import { PixQrCode } from '@/components/financeiro/PixQrCode';
 import { DetalheLancamentoDialog } from '@/components/financeiro/DetalheLancamentoDialog';
 import { ValorMonetario } from '@/components/ValorMonetario';
 import { KpiCard } from '@/components/KpiCard';
@@ -53,7 +54,7 @@ export default function FinanceiroCobrancaPage() {
   const [filtroCliente, setFiltroCliente] = useState<string | null>(null);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [detalhe, setDetalhe] = useState<Transaction | null>(null);
-  const [lembrete, setLembrete] = useState<{ clienteId: string; clienteNome: string; telefone: { ddd: string; numero: string }; mensagem: string } | null>(null);
+  const [lembrete, setLembrete] = useState<{ clienteId: string; clienteNome: string; telefone: { ddd: string; numero: string }; mensagem: string; pix: string | null; total: number } | null>(null);
   const [mensagemEditada, setMensagemEditada] = useState('');
 
   const { grupos, totalPorBucket, totalGeral, clientesMap, processes, clientesComPendencia } = useMemo(() => {
@@ -145,7 +146,9 @@ export default function FinanceiroCobrancaPage() {
       .filter(t => t.clienteId === clienteId && isReceivableFromClient(t) && t.status !== 'Concluído')
       .map(t => ({ descricao: t.descricao, valor: t.valor, trabalho: processes.find(p => p.id === t.processId)?.objeto, data: t.data }));
     const mensagem = montarMensagemLembreteVencimento({ clienteNome: cliente.nome, itens });
-    setLembrete({ clienteId, clienteNome: cliente.nome, telefone: { ddd: cliente.telefone.ddd, numero: cliente.telefone.numero }, mensagem });
+    const total = itens.reduce((s, i) => s + i.valor, 0);
+    const pix = pixParaCobranca(total, `COB${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`);
+    setLembrete({ clienteId, clienteNome: cliente.nome, telefone: { ddd: cliente.telefone.ddd, numero: cliente.telefone.numero }, mensagem, pix, total });
     setMensagemEditada(mensagem);
   }
 
@@ -254,6 +257,7 @@ export default function FinanceiroCobrancaPage() {
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>Cobrar {lembrete?.clienteNome}</DialogTitle></DialogHeader>
           <Textarea value={mensagemEditada} onChange={e => setMensagemEditada(e.target.value)} rows={10} className="text-[13px]" />
+          {lembrete?.pix ? <PixQrCode codigo={lembrete.pix} valor={fmt(lembrete.total)} /> : <p className="text-[12.5px] text-muted-foreground">Cadastre a chave Pix em Configurações › Empresa para o código Pix ir junto na cobrança.</p>}
           <DialogFooter>
             <Button variant="outline" onClick={() => setLembrete(null)}>Cancelar</Button>
             <Button onClick={enviarWhatsApp} className="flex items-center gap-1.5"><MessageCircle className="w-4 h-4" /> Abrir no WhatsApp</Button>

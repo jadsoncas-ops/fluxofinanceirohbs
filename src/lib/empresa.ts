@@ -23,16 +23,28 @@ export function empresaAtualEhHbs(): boolean {
 
 let cidadeDaEmpresa = '';
 let nomeDaEmpresaAtual = '';
+let nomeFantasiaAtual = '';
+let pixDaEmpresa: { chave: string; nome: string } | null = null;
 
 /** Gravado pelo storage sempre que a configuração da empresa carrega ou muda. */
-export function definirConfigDaEmpresa(config: { cidade?: string; nomeFantasia?: string; razaoSocial?: string }) {
+export function definirConfigDaEmpresa(config: { cidade?: string; nomeFantasia?: string; razaoSocial?: string; chavePix?: string }) {
   cidadeDaEmpresa = config.cidade?.trim() ?? '';
+  nomeFantasiaAtual = config.nomeFantasia?.trim() ?? '';
   nomeDaEmpresaAtual = (config.nomeFantasia || config.razaoSocial || '').trim();
+  // O nome no Pix deve ser o do titular da conta: razão social primeiro.
+  pixDaEmpresa = config.chavePix?.trim() ? { chave: config.chavePix.trim(), nome: (config.razaoSocial || config.nomeFantasia || '').trim() } : null;
+}
+
+/** Chave Pix e titular, se a empresa cadastrou a chave em Configurações. */
+export function chavePixDaEmpresa(): { chave: string; nome: string; cidade: string } | null {
+  return pixDaEmpresa ? { ...pixDaEmpresa, cidade: cidadePadrao() } : null;
 }
 
 /** Nome que assina mensagens a clientes: o de Configurações; sem ele, "HBS Engenharia" só para a HBS. */
 export function nomeDaEmpresa(): string {
-  return nomeDaEmpresaAtual || (empresaAtualEhHbs() ? 'HBS Engenharia' : 'nossa equipe');
+  // A HBS sempre assinou 'HBS Engenharia'; sem nome fantasia, continua assim em vez da razão social.
+  if (empresaAtualEhHbs()) return nomeFantasiaAtual || 'HBS Engenharia';
+  return nomeDaEmpresaAtual || 'nossa equipe';
 }
 
 /** Cidade usada como padrão nos documentos: a de Configurações › Empresa; sem ela, Itabuna só
