@@ -42,10 +42,12 @@ import { useAuth } from '@/hooks/useAuth';
 // Texto do documento como sai impresso (sem os controles de tela) — serve pra saber se mudou algo
 // desde o último salvamento. Guardado por documento neste navegador; em outro aparelho, no pior caso,
 // sobe uma versão a mais.
-function textoDoDocumento() {
+// O número e a versão são carimbados no cabeçalho depois de salvar: não contam como mudança de texto.
+// `comIdentificacao` só serve para comparar com versões guardadas antes desta regra.
+function textoDoDocumento(comIdentificacao = false) {
   return Array.from(document.querySelectorAll('.documento-folha')).map(folha => {
     const copia = folha.cloneNode(true) as HTMLElement;
-    copia.querySelectorAll('.no-print').forEach(e => e.remove());
+    copia.querySelectorAll(comIdentificacao ? '.no-print' : '.no-print, .doc-identificacao').forEach(e => e.remove());
     return copia.textContent || '';
   }).join('\n').replace(/\s+/g, ' ').trim();
 }
@@ -94,7 +96,8 @@ export default function DocumentoGeradorPage() {
     const existente = getDocuments().find(d => d.processId === trabalho!.id && d.tipoTecnico === tipo);
     const texto = textoDoDocumento();
 
-    if (existente && texto && lerAssinatura(existente.id) === texto) {
+    const salvo = existente && lerAssinatura(existente.id);
+    if (existente && texto && (salvo === texto || salvo === textoDoDocumento(true))) {
       if (!existente.numero) await numerarDocumento(existente.id);
       setGerado(existente.id);
       if (!opcoes.silencioso) toast.success('Documento já está salvo e atualizado.');

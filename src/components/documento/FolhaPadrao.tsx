@@ -33,8 +33,8 @@ export function CabecalhoDocumento({ config, direita, children }: { config: Comp
       {logo ? <img src={logo} alt={nome} className="documento-logo" /> : <span className="documento-logo-texto">{nome}</span>}
       <div style={{ flex: 1, textAlign: 'center' }}>{children}</div>
       <div className="kicker" style={{ textAlign: 'right' }}>
-        {ident?.numero && <div>{ident.numero}{versao}</div>}
-        {direita ?? (ident?.numero ? null : ESPACO)}
+        {ident?.numero && <div className="doc-identificacao">{ident.numero}{versao}</div>}
+        {direita ?? (ident?.numero ? null : <span className="doc-identificacao">{ESPACO}</span>)}
       </div>
     </div>
   );

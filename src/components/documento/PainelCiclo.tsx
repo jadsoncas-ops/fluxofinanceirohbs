@@ -30,7 +30,7 @@ export function PainelCiclo(props: {
   podeAprovar: boolean;
   errosRevisao: number;
   salvar: () => Promise<void>;
-  textoAtual: () => string;
+  textoAtual: (comIdentificacao?: boolean) => string;
   irPara: (etapa: 'revisar' | 'aprovar' | 'enviar') => void;
 }) {
   const { etapa, documento, titulo, cliente, podeAprovar, errosRevisao } = props;
@@ -69,7 +69,8 @@ export function PainelCiclo(props: {
     if (!ultima) { setMudou(false); return; }
     const t = window.setTimeout(() => {
       const normalizar = (s: string) => s.replace(/\s+/g, ' ').trim();
-      setMudou(normalizar(props.textoAtual()) !== normalizar(ultima.texto));
+      const aprovado = normalizar(ultima.texto);
+      setMudou(normalizar(props.textoAtual()) !== aprovado && normalizar(props.textoAtual(true)) !== aprovado);
     }, 300);
     return () => window.clearTimeout(t);
   }, [ultima, props]);
