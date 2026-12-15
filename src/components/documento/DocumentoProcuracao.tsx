@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Process, ProcuracaoData, EstadoCivil, Client } from '@/lib/types';
-import { updateProcess } from '@/lib/storage';
+import { getCompanyConfig, updateProcess } from '@/lib/storage';
 import { dadosIniciaisProcuracao, montarProcuracao } from '@/lib/producao/procuracao';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
 import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
@@ -11,6 +11,7 @@ const ESTADOS_CIVIS: EstadoCivil[] = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)
 export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: Process; cliente: Client | undefined; onSaved?: () => void }) {
   const [data, setData] = useState<ProcuracaoData>(() => dadosIniciaisProcuracao(trabalho, cliente));
   const dados = montarProcuracao(data);
+  const config = getCompanyConfig();
 
   function set<K extends keyof ProcuracaoData>(key: K, value: ProcuracaoData[K]) {
     setData(d => ({ ...d, [key]: value }));

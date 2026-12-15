@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { AnuenciaData, Client, Process } from '@/lib/types';
-import { updateProcess } from '@/lib/storage';
+import { getCompanyConfig, updateProcess } from '@/lib/storage';
 import { dadosIniciaisAnuencia, montarAnuencia } from '@/lib/producao/anuencia';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
 import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
@@ -9,6 +9,7 @@ import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
 export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Process; cliente: Client | undefined; onSaved?: () => void }) {
   const [data, setData] = useState<AnuenciaData>(() => dadosIniciaisAnuencia(trabalho, cliente));
   const dados = montarAnuencia(data);
+  const config = getCompanyConfig();
 
   function set<K extends keyof AnuenciaData>(key: K, value: AnuenciaData[K]) {
     setData(d => ({ ...d, [key]: value }));
