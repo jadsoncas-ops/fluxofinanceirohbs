@@ -2,8 +2,9 @@ import { Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
 export async function signIn(email: string, password: string) {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
+  return data.session;
 }
 
 export async function checkInviteCode(code: string): Promise<boolean> {
@@ -13,8 +14,14 @@ export async function checkInviteCode(code: string): Promise<boolean> {
 }
 
 export async function signUp(email: string, password: string, nome: string, inviteCode: string) {
-  const valido = await checkInviteCode(inviteCode);
-  if (!valido) throw new Error('Código de convite inválido.');
+  // O primeiro usuário é o administrador inicial da empresa e não pode depender
+  // de um convite que ainda não existe. Depois que já houver contas, o convite
+  // continua obrigatório para impedir cadastros abertos.
+  const totalPerfis = await countProfiles();
+  if (totalPerfis > 0) {
+    const valido = await checkInviteCode(inviteCode);
+    if (!valido) throw new Error('Código de convite inválido.');
+  }
 
   const { error } = await supabase.auth.signUp({
     email,

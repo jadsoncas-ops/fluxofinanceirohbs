@@ -4,6 +4,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Em zooms reduzidos, as telas internas não devem ficar presas a um max-width
+   estreito. O shell continua controlando as margens; cada rota aproveita a
+   largura útil disponível, mantendo seus próprios grids e espaçamentos. */
+@layer components {
+  .app-shell-main > .animate-hbs-route > [class*="max-w-"] {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
 /* ==========================================================================
    HBS Engineering — design tokens
    Fonte: handoff_hbs_portal/README.md (referência canônica, v3 — Portal de Gestão).

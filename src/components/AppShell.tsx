@@ -331,7 +331,7 @@ export function AppShell() {
       )}
 
       {showMonthFilter && (
-        <div className="max-w-[1360px] mx-auto w-full px-4 lg:px-[26px] pt-4 pb-1 flex items-center gap-2 flex-none">
+        <div className="w-full px-4 lg:px-8 2xl:px-10 pt-4 pb-1 flex items-center gap-2 flex-none">
           <Select value={String(month)} onValueChange={v => setMonth(Number(v))}>
             <SelectTrigger className="h-8 text-xs w-36 border-2"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -358,8 +358,7 @@ export function AppShell() {
           tudo cabe na altura exata da janela (ver DashboardPage.tsx). As demais páginas continuam
           com rolagem normal. Em telas menores que `lg`, todas as rotas rolam normalmente. */}
       <main className={cn(
-        'app-shell-main flex-1 mx-auto w-full px-4 lg:px-[26px] mt-3 lg:mt-4',
-        isGerador ? 'max-w-[1760px]' : 'max-w-[1360px]',
+        'app-shell-main flex-1 w-full px-4 lg:px-8 2xl:px-10 mt-3 lg:mt-4',
         isDashboard
           ? 'pb-24 md:pb-6 overflow-y-auto lg:pb-2 lg:overflow-hidden lg:flex lg:flex-col lg:min-h-0'
           : 'pb-24 md:pb-10 overflow-y-auto'

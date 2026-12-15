@@ -23,7 +23,9 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await signIn(email.trim(), password);
+      const session = await signIn(email.trim(), password);
+      if (!session) throw new Error('Sessão não foi criada.');
+      await new Promise(resolve => setTimeout(resolve, 150));
       navigate(from, { replace: true });
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';

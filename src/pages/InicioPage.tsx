@@ -173,7 +173,7 @@ export default function InicioPage() {
     });
 
   return (
-    <div className="max-w-[1160px] mx-auto flex flex-col gap-6 pt-2 pb-14 animate-hbs-in">
+    <div className="w-full flex flex-col gap-6 pt-2 pb-14 animate-hbs-in">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5">
           <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Início · {dataExtensa}</span>
