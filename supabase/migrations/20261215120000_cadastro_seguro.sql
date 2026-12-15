@@ -60,7 +60,7 @@ grant execute on function public.hbs_eh_admin() to authenticated;
 do $$
 declare
   p record;
-  cmd text;
+  sql_nova text;
 begin
   for p in
     select tablename, policyname, cmd as operacao
@@ -71,14 +71,14 @@ begin
       and policyname in ('authenticated_all', 'authenticated_read', 'authenticated_update', 'authenticated_insert')
   loop
     execute format('drop policy %I on public.%I', p.policyname, p.tablename);
-    cmd := case p.operacao
+    sql_nova := case p.operacao
       when 'ALL'    then format('create policy %I on public.%I for all to authenticated using (public.hbs_eh_membro()) with check (public.hbs_eh_membro())', p.policyname, p.tablename)
       when 'SELECT' then format('create policy %I on public.%I for select to authenticated using (public.hbs_eh_membro())', p.policyname, p.tablename)
       when 'UPDATE' then format('create policy %I on public.%I for update to authenticated using (public.hbs_eh_membro()) with check (public.hbs_eh_membro())', p.policyname, p.tablename)
       when 'INSERT' then format('create policy %I on public.%I for insert to authenticated with check (public.hbs_eh_membro())', p.policyname, p.tablename)
       when 'DELETE' then format('create policy %I on public.%I for delete to authenticated using (public.hbs_eh_membro())', p.policyname, p.tablename)
     end;
-    execute cmd;
+    execute sql_nova;
   end loop;
 end $$;
 
