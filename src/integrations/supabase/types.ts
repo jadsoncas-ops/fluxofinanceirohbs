@@ -375,7 +375,7 @@ export type Database = {
         ]
       }
       hbs_empresas: {
-        Row: { id: string; nome: string; criada_em: string; primeiro_acesso_concluido: boolean }
+        Row: { id: string; nome: string; criada_em: string; primeiro_acesso_concluido: boolean; plano: string; teste_ate: string | null; pago_ate: string | null; observacao_plano: string | null }
         Insert: { id?: string; nome: string; criada_em?: string; primeiro_acesso_concluido?: boolean }
         Update: { id?: string; nome?: string; criada_em?: string; primeiro_acesso_concluido?: boolean }
         Relationships: []
@@ -1158,6 +1158,13 @@ export type Database = {
       hbs_minha_empresa: { Args: Record<PropertyKey, never>; Returns: string }
       hbs_concluir_primeiro_acesso: { Args: Record<PropertyKey, never>; Returns: undefined }
       hbs_renomear_empresa: { Args: { nome: string }; Returns: undefined }
+      hbs_empresa_pode_gravar: { Args: { empresa?: string }; Returns: boolean }
+      hbs_sou_dono_da_plataforma: { Args: Record<PropertyKey, never>; Returns: boolean }
+      hbs_plataforma_empresas: {
+        Args: Record<PropertyKey, never>
+        Returns: { id: string; nome: string; criada_em: string; plano: string; teste_ate: string | null; pago_ate: string | null; observacao_plano: string | null; pode_gravar: boolean; usuarios: number; clientes: number; trabalhos: number }[]
+      }
+      hbs_plataforma_definir_plano: { Args: { empresa: string; novo_plano: string; novo_pago_ate: string | null; obs?: string | null }; Returns: undefined }
       hbs_definir_aprovador: { Args: { usuario: string; pode: boolean }; Returns: undefined }
       hbs_aprovar_documento: { Args: { documento: string; texto: string; html_path: string; pdf_path: string }; Returns: number }
       hbs_registrar_envio: { Args: { documento: string; canal: string; destinatario: string; observacao: string }; Returns: undefined }

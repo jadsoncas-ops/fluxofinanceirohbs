@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
 import { dadosDoAceite, LEGAL } from '@/lib/legal';
 
 export async function signIn(email: string, password: string) {
@@ -47,14 +48,16 @@ export async function definirSenha(password: string, aceitouTermos = false) {
   if (error) throw error;
 }
 
-export interface MinhaEmpresa { id: string; nome: string; primeiro_acesso_concluido: boolean }
+export interface MinhaEmpresa { id: string; nome: string; primeiro_acesso_concluido: boolean; plano?: string; teste_ate?: string | null; pago_ate?: string | null }
 
 /** Empresa de quem está logado. Antes da migração da fase E não há a coluna de primeiro
  *  acesso; aí trata como concluído para não prender ninguém na tela de configuração. */
 export async function minhaEmpresa(): Promise<MinhaEmpresa | null> {
-  const { data, error } = await supabase.from('hbs_empresas').select('id, nome, primeiro_acesso_concluido').maybeSingle();
-  if (error || !data) return null;
-  return data;
+  const { data, error } = await supabase.from('hbs_empresas').select('id, nome, primeiro_acesso_concluido, plano, teste_ate, pago_ate').maybeSingle();
+  if (!error && data) return data;
+  // Antes da migração de planos as colunas não existem: lê só o básico.
+  const basico = await supabase.from('hbs_empresas').select('id, nome, primeiro_acesso_concluido').maybeSingle();
+  return basico.data ?? null;
 }
 
 export async function concluirPrimeiroAcesso() {
@@ -143,4 +146,24 @@ export async function countProfiles(): Promise<number> {
 /** true se a pessoa ainda não aceitou a versão atual dos termos (convidado, ou termos mudaram). */
 export function precisaAceitarTermos(metadados: Record<string, unknown> | undefined): boolean {
   return metadados?.termos_versao !== LEGAL.versao;
+}
+
+// ── Plataforma (só o dono da plataforma) ─────────────────────────────────────
+
+export async function souDonoDaPlataforma(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('hbs_sou_dono_da_plataforma');
+  return !error && !!data;
+}
+
+export type EmpresaDaPlataforma = Database['public']['Functions']['hbs_plataforma_empresas']['Returns'][number];
+
+export async function empresasDaPlataforma(): Promise<EmpresaDaPlataforma[]> {
+  const { data, error } = await supabase.rpc('hbs_plataforma_empresas');
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function definirPlanoDaEmpresa(empresa: string, plano: string, pagoAte: string | null, obs?: string) {
+  const { error } = await supabase.rpc('hbs_plataforma_definir_plano', { empresa, novo_plano: plano, novo_pago_ate: pagoAte, obs: obs ?? null });
+  if (error) throw error;
 }
