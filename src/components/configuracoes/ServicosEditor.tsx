@@ -208,7 +208,7 @@ function EditorServico({ inicial, catalogo, salvando, podeEditar, onCancelar, on
           </div>
         ))}
         {!so && <button type="button" onClick={() => setS(x => ({ ...x, etapas: [...x.etapas, { id: novoId('etapa'), nome: '', kanban: 'Elaboração', checklist: [] }] }))} className="self-start text-[14px] font-semibold text-blue">+ Etapa</button>}
-        <span className="text-[13px] text-muted-foreground">Itens obrigatórios travam o "Avançar etapa". "Marca sozinho" acontece quando o documento é aprovado ou concluído (rascunho não conta), ou quando o protocolo, a matrícula ou o pagamento é registrado. Ao terminar a última etapa, o trabalho vai para Concluídos.</span>
+        <span className="text-[13px] text-muted-foreground">Itens obrigatórios travam o "Avançar etapa". "Marca sozinho" acontece quando você salva o documento no trabalho, ou quando registra o protocolo, a matrícula ou o pagamento. Ao terminar a última etapa, o trabalho vai para Concluídos.</span>
       </div>
 
       <div className="flex flex-col gap-2.5">
