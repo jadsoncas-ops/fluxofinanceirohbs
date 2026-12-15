@@ -1,6 +1,6 @@
 import type { CompanyConfig } from '@/lib/types';
 
-export type SecaoConfig = 'empresa' | 'responsavel' | 'servicos' | 'modelos' | 'plano' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
+export type SecaoConfig = 'empresa' | 'responsavel' | 'servicos' | 'modelos' | 'categorias' | 'plano' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
 
 export interface Pendencia { texto: string; porque: string; secao: SecaoConfig }
 

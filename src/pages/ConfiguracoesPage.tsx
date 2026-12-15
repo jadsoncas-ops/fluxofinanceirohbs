@@ -19,8 +19,9 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { ServicosEditor } from '@/components/configuracoes/ServicosEditor';
 import { ModelosEditor } from '@/components/configuracoes/ModelosEditor';
 import { SecaoPlano } from '@/components/plano/SecaoPlano';
+import { CategoriasEditor } from '@/components/configuracoes/CategoriasEditor';
 
-type Secao = 'empresa' | 'responsavel' | 'servicos' | 'modelos' | 'plano' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
+type Secao = 'empresa' | 'responsavel' | 'servicos' | 'modelos' | 'categorias' | 'plano' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -306,6 +307,7 @@ export default function ConfiguracoesPage() {
     { id: 'responsavel', titulo: 'Responsável técnico', sub: 'Quem assina e o contrato', grupo: 'Sua empresa' },
     { id: 'servicos', titulo: 'Serviços', sub: 'Etapas, checklist e documentos', grupo: 'Como você trabalha' },
     { id: 'modelos', titulo: 'Modelos de documento', sub: 'Textos dos documentos', grupo: 'Como você trabalha' },
+    { id: 'categorias', titulo: 'Categorias', sub: 'Do financeiro: entradas e saídas', grupo: 'Como você trabalha' },
     { id: 'precificacao', titulo: 'Precificação', sub: 'Custos, horas e taxas', grupo: 'Como você trabalha' },
     { id: 'equipe', titulo: 'Equipe e acesso', sub: 'Seu perfil de acesso', grupo: 'Conta' },
     { id: 'plano', titulo: 'Plano', sub: 'Assinatura e pagamento', grupo: 'Conta' },
@@ -475,6 +477,13 @@ export default function ConfiguracoesPage() {
             <section className={cartao}>
               {cabecalho('Serviços', 'Cada serviço define as etapas, o checklist e os documentos sugeridos dos trabalhos. Mudanças valem na hora para todos os trabalhos daquele serviço; nada do que já foi marcado se perde.')}
               <ServicosEditor podeEditar={souAdmin} />
+            </section>
+          )}
+
+          {secao === 'categorias' && (
+            <section className={cartao}>
+              {cabecalho('Categorias do financeiro', 'Com que nome cada receita e despesa aparece nos relatórios. Nas cobranças, a categoria vem do serviço do trabalho; e dá sempre para escrever outra na hora.')}
+              <CategoriasEditor podeEditar={souAdmin} />
             </section>
           )}
 
