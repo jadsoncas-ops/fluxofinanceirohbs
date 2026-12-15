@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Process, Client, CompanyConfig } from '@/lib/types';
 import { montarLaudo } from '@/lib/producao/laudo';
+import { TextoModelo } from './TextoModelo';
+import { cidadePadrao } from '@/lib/empresa';
 import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
 
 export function DocumentoLaudo({ trabalho, cliente, config }: { trabalho: Process; cliente: Client | undefined; config: CompanyConfig }) {
@@ -9,6 +11,8 @@ export function DocumentoLaudo({ trabalho, cliente, config }: { trabalho: Proces
   const [omitirDescricaoUnidades, setOmitirDescricaoUnidades] = useState(false);
   const dados = montarLaudo(trabalho, cliente, config, inadequacoes, construidoAntes2015, omitirDescricaoUnidades);
   const hoje = new Date().toLocaleDateString('pt-BR');
+  const r = dados.responsavel;
+  const valores = { 'empresa.nome': r.nomeFantasia || r.razaoSocial, 'responsavel.nome': r.responsavelNome, 'responsavel.titulo': r.responsavelTitulo, 'responsavel.registro': r.responsavelCrea, cidade: cidadePadrao() };
 
   return (
     <div className="documento-folha" style={estiloDaMarca(config)}>
@@ -54,24 +58,17 @@ export function DocumentoLaudo({ trabalho, cliente, config }: { trabalho: Proces
         <div className="row"><div className="lbl">Endereço</div><div className="val">{dados.endereco || '(a preencher)'}</div></div>
       </div>
 
-      <p className="documento-p">Em atendimento à solicitação, apresento laudo técnico do imóvel em questão, com intuito de verificação de seu estado atual de habitabilidade.</p>
+      <TextoModelo slug="laudo" trecho="abertura" valores={valores} />
 
       <div className="documento-section-title"><div className="n">1</div><div className="t">Procedimentos adotados</div></div>
-      <p className="documento-p">A inspeção foi conduzida através da verificação da conformidade do imóvel em relação aos requisitos exigidos e das recomendações da legislação vigente: Código de Obras e Plano Diretor Municipal.</p>
+      <TextoModelo slug="laudo" trecho="procedimentos" valores={valores} />
       <p className="documento-p">Trata-se de imóvel residencial{dados.descricaoAmbientes ? ` com ${dados.descricaoAmbientes}` : ''}. {dados.fraseInadequacoes}{dados.fraseEpocaConstrucao ? ` ${dados.fraseEpocaConstrucao}` : ''}</p>
 
       <div className="documento-section-title"><div className="n">2</div><div className="t">Declaração de conformidade</div></div>
-      <p className="documento-p">Declaro, portanto, que o imóvel descrito está em conformidade com o relatório acima, atende as condições abaixo:</p>
-      <ol style={{ margin: '0 0 0.85rem 1.2rem', padding: 0, fontSize: '13.5px', lineHeight: 1.7 }}>
-        <li>Não está localizado em área de risco, em Áreas de Proteção Ambiental, várzeas ou áreas de preservação permanente (APP);</li>
-        <li>Está localizado em loteamento regular e liberado para construção;</li>
-        <li>A atividade desenvolvida no local está de acordo com a lei de uso e ocupação do solo;</li>
-        <li>Não se trata de ÁREA PÚBLICA;</li>
-        <li>Apresenta condições de segurança, habitabilidade e higiene, ou seja, está em condições para expedição do habite-se de que trata a Lei em vigor.</li>
-      </ol>
+      <TextoModelo slug="laudo" trecho="conformidade" valores={valores} />
 
       <div className="documento-assinaturas">
-        <p className="documento-p" style={{ marginTop: '2rem' }}>Itabuna, {hoje}</p>
+        <p className="documento-p" style={{ marginTop: '2rem' }}>{cidadePadrao() ? `${cidadePadrao()}, ` : ''}{hoje}</p>
         <div className="documento-sign-grid">
           <div>
             <div className="linha">{dados.responsavel.responsavelNome || '(configure em Configurações)'}</div>

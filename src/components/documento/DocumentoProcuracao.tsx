@@ -5,13 +5,21 @@ import { getCompanyConfig, updateProcess } from '@/lib/storage';
 import { dadosIniciaisProcuracao, montarProcuracao } from '@/lib/producao/procuracao';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
 import { CabecalhoDocumento, estiloDaMarca } from './FolhaPadrao';
+import { TextoModelo } from './TextoModelo';
 
 const ESTADOS_CIVIS: EstadoCivil[] = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)', 'Viúvo(a)', 'União Estável'];
 
 export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: Process; cliente: Client | undefined; onSaved?: () => void }) {
   const [data, setData] = useState<ProcuracaoData>(() => dadosIniciaisProcuracao(trabalho, cliente));
-  const dados = montarProcuracao(data);
   const config = getCompanyConfig();
+  const dados = montarProcuracao(data, config);
+  const valoresEmpresa = {
+    'empresa.nome': config.nomeFantasia || config.razaoSocial,
+    'responsavel.nome': config.responsavelNome,
+    'responsavel.titulo': config.responsavelTitulo,
+    'responsavel.registro': config.responsavelCrea,
+  };
+  const valores = { ...valoresEmpresa, 'outorgado.qualificacao': dados.outorgadoQualificacaoCompleta, 'imovel.objeto': dados.objeto };
 
   function set<K extends keyof ProcuracaoData>(key: K, value: ProcuracaoData[K]) {
     setData(d => ({ ...d, [key]: value }));
@@ -66,15 +74,11 @@ export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: 
       <p className="documento-p">{dados.outorganteQualificacao}</p>
 
       <div className="documento-section-title"><div className="n">2</div><div className="t">Outorgado</div></div>
-      <p className="documento-p">{dados.outorgadoNome.toUpperCase()}, {dados.outorgadoQualificacao}, com endereço profissional à {dados.outorgadoEndereco}.</p>
+      <TextoModelo slug="procuracao" trecho="outorgado" valores={valores} />
 
       <div className="documento-section-title"><div className="n">3</div><div className="t">Poderes</div></div>
-      <p className="documento-p">
-        O OUTORGANTE nomeia e constitui seu bastante procurador o OUTORGADO, conferindo-lhe poderes para representá-lo,
-        exclusivamente, junto à Prefeitura Municipal, no âmbito do processo administrativo referente ao imóvel localizado
-        em {dados.objeto}.
-      </p>
-      <p className="documento-p"><strong>Validade:</strong> até a conclusão do referido processo administrativo.</p>
+      <TextoModelo slug="procuracao" trecho="poderes" valores={valores} />
+      <TextoModelo slug="procuracao" trecho="validade" valores={valores} />
 
       <div className="documento-assinaturas">
         <p className="documento-p" style={{ marginTop: '2rem' }}>{dados.cidade}, {dados.data}.</p>
@@ -86,9 +90,11 @@ export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: 
         </div>
       </div>
 
-      <div className="documento-footer">
-        <div>{dados.outorgadoEndereco}</div>
-      </div>
+      {dados.outorgadoEndereco && (
+        <div className="documento-footer">
+          <div>{dados.outorgadoEndereco}</div>
+        </div>
+      )}
     </div>
   );
 }

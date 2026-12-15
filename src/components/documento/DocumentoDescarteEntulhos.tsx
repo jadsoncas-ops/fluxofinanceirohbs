@@ -4,11 +4,19 @@ import { CompanyConfig, DescarteEntulhosData, Process } from '@/lib/types';
 import { updateProcess } from '@/lib/storage';
 import { dadosIniciaisDescarteEntulhos, montarDescarteEntulhos } from '@/lib/producao/descarteEntulhos';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
+import { TextoModelo } from './TextoModelo';
 import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
 
 export function DocumentoDescarteEntulhos({ trabalho, config, onSaved }: { trabalho: Process; config: CompanyConfig; onSaved?: () => void }) {
   const [data, setData] = useState<DescarteEntulhosData>(() => dadosIniciaisDescarteEntulhos(trabalho));
   const dados = montarDescarteEntulhos(data, config);
+  const valoresEmpresa = {
+    'empresa.nome': config.nomeFantasia || config.razaoSocial,
+    'responsavel.nome': config.responsavelNome,
+    'responsavel.titulo': config.responsavelTitulo,
+    'responsavel.registro': config.responsavelCrea,
+  };
+  const valores = { ...valoresEmpresa, cidade: dados.cidade };
 
   function set<K extends keyof DescarteEntulhosData>(key: K, value: DescarteEntulhosData[K]) {
     setData(d => ({ ...d, [key]: value }));
@@ -37,23 +45,14 @@ export function DocumentoDescarteEntulhos({ trabalho, config, onSaved }: { traba
           <div className="sub">Manejo e destinação de resíduos da construção civil</div>
       </CabecalhoDocumento>
 
-      <p className="documento-p">
-        Declaro, para os devidos fins, que todo o material proveniente da demolição será coletado, transportado e destinado
-        de forma adequada por empresa especializada em remoção de entulhos, regularmente licenciada para o manejo de
-        resíduos da construção civil.
-      </p>
-      <p className="documento-p">
-        A coleta e o transporte serão realizados conforme as normas ambientais e municipais vigentes, garantindo que nenhum
-        resíduo será descartado em vias públicas, terrenos baldios ou locais não autorizados, sendo encaminhado
-        exclusivamente para área licenciada.
-      </p>
+      <TextoModelo slug="descarte_entulhos" trecho="corpo" valores={valores} />
 
       <div className="documento-assinaturas">
         <p className="documento-p" style={{ marginTop: '2rem' }}>{dados.cidade}, {dados.data}.</p>
         <div className="documento-sign-grid">
           <div>
             <div className="linha">{dados.responsavelNome}</div>
-            <div className="papel">Responsável Técnico — Engenheiro Civil{dados.responsavelCrea ? ` — ${dados.responsavelCrea}` : ''}</div>
+            <div className="papel">Responsável Técnico{config.responsavelTitulo ? ` — ${config.responsavelTitulo}` : ''}{dados.responsavelCrea ? ` — ${dados.responsavelCrea}` : ''}</div>
           </div>
         </div>
       </div>

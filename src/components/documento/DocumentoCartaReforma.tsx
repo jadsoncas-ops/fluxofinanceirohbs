@@ -5,11 +5,19 @@ import { CartaReformaData, CompanyConfig, Process } from '@/lib/types';
 import { updateProcess } from '@/lib/storage';
 import { dadosIniciaisCartaReforma, montarCartaReforma, SERVICOS_PADRAO } from '@/lib/producao/cartaReforma';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
+import { TextoModelo } from './TextoModelo';
 import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
 
 export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho: Process; config: CompanyConfig; onSaved?: () => void }) {
   const [data, setData] = useState<CartaReformaData>(() => dadosIniciaisCartaReforma(trabalho));
   const dados = montarCartaReforma(data, config);
+  const valoresEmpresa = {
+    'empresa.nome': config.nomeFantasia || config.razaoSocial,
+    'responsavel.nome': config.responsavelNome,
+    'responsavel.titulo': config.responsavelTitulo,
+    'responsavel.registro': config.responsavelCrea,
+  };
+  const valores = { ...valoresEmpresa, cidade: dados.cidade };
   const servicos = data.servicos || [];
 
   function set<K extends keyof CartaReformaData>(key: K, value: CartaReformaData[K]) {
@@ -76,15 +84,7 @@ export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho:
       </CabecalhoDocumento>
 
       <p className="documento-p">{dados.cidade}, {dados.data}.</p>
-      <p className="documento-p">Prezados,</p>
-      <p className="documento-p">
-        Venho por meio desta apresentar a descrição dos serviços referentes à reforma simples a ser realizada no imóvel em
-        questão, para fins de análise e emissão da devida licença junto à Prefeitura Municipal de {dados.cidade}.
-      </p>
-      <p className="documento-p">
-        A intervenção possui caráter de manutenção predial, sem alteração de área construída e sem modificação estrutural,
-        compreendendo a execução dos seguintes serviços:
-      </p>
+      <TextoModelo slug="carta_reforma" trecho="abertura" valores={valores} />
       {dados.servicos.length === 0 ? (
         <p className="documento-p">(nenhum serviço informado — adicione ao menos um serviço acima)</p>
       ) : (
@@ -92,19 +92,15 @@ export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho:
           {dados.servicos.map((s, i) => <li key={i}>{s};</li>)}
         </ul>
       )}
-      <p className="documento-p">
-        Ressaltamos que os serviços têm finalidade de conservação, adequação e melhoria das condições de uso do imóvel, não
-        implicando ampliação, demolição estrutural ou alteração da configuração arquitetônica existente.
-      </p>
+      <TextoModelo slug="carta_reforma" trecho="fechamento" valores={valores} />
       {dados.observacoes && <p className="documento-p">{dados.observacoes}</p>}
-      <p className="documento-p">Sem mais para o momento, colocamo-nos à disposição para quaisquer esclarecimentos que se façam necessários.</p>
-      <p className="documento-p">Atenciosamente,</p>
+      <TextoModelo slug="carta_reforma" trecho="despedida" valores={valores} />
 
       <div className="documento-assinaturas">
         <div className="documento-sign-grid">
           <div>
             <div className="linha">{dados.responsavelNome}</div>
-            <div className="papel">Engenheiro Civil{dados.responsavelCrea ? ` — ${dados.responsavelCrea}` : ''}</div>
+            <div className="papel">{config.responsavelTitulo || 'Responsável técnico'}{dados.responsavelCrea ? ` — ${dados.responsavelCrea}` : ''}</div>
           </div>
         </div>
       </div>

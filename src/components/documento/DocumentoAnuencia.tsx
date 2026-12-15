@@ -4,11 +4,16 @@ import { AnuenciaData, Client, Process } from '@/lib/types';
 import { getCompanyConfig, updateProcess } from '@/lib/storage';
 import { dadosIniciaisAnuencia, montarAnuencia } from '@/lib/producao/anuencia';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
+import { TextoModelo } from './TextoModelo';
 import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
 
 export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Process; cliente: Client | undefined; onSaved?: () => void }) {
   const [data, setData] = useState<AnuenciaData>(() => dadosIniciaisAnuencia(trabalho, cliente));
   const dados = montarAnuencia(data);
+  const valores = {
+    'confrontante.nome': dados.declaranteNome, 'confrontante.cpf': dados.declaranteCpf, 'proprietario.nome': dados.proprietarioNome,
+    'imovel.endereco': dados.imovelEndereco, 'imovel.matricula': dados.matricula, cartorio: dados.cartorio, comarca: dados.comarca,
+  };
   const config = getCompanyConfig();
 
   function set<K extends keyof AnuenciaData>(key: K, value: AnuenciaData[K]) {
@@ -52,16 +57,7 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
           <div className="sub">Demarcação de área — confrontante</div>
       </CabecalhoDocumento>
 
-      <p className="documento-p">
-        Eu, {dados.declaranteNome}, inscrito(a) no CPF sob nº {dados.declaranteCpf}, na qualidade de confrontante, declaro que
-        estou ciente e anuo à demarcação da área do imóvel de propriedade de {dados.proprietarioNome}, situado à{' '}
-        {dados.imovelEndereco}, objeto da matrícula nº {dados.matricula} do {dados.cartorio} da Comarca de {dados.comarca}.
-      </p>
-      <p className="documento-p">
-        Declaro, ainda, que não existe invasão, sobreposição, litígio ou qualquer oposição quanto aos limites confrontantes
-        apresentados.
-      </p>
-      <p className="documento-p">Por ser expressão da verdade, firmo a presente.</p>
+      <TextoModelo slug="declaracao_anuencia" trecho="corpo" valores={valores} />
 
       <div className="documento-assinaturas">
         <p className="documento-p" style={{ marginTop: '2rem' }}>{dados.cidade}, {dados.data}.</p>
