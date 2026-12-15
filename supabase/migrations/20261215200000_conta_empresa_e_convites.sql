@@ -79,6 +79,8 @@ create unique index if not exists hbs_convites_pendente_unico on public.hbs_conv
 create index if not exists hbs_convites_email on public.hbs_convites (lower(email)) where aceito_em is null;
 
 alter table public.hbs_convites enable row level security;
+-- O Supabase libera tudo em tabela nova por padrão: tira e libera só o necessário.
+revoke all on public.hbs_convites from anon, authenticated;
 -- Admins leem os convites, mas não o código secreto.
 grant select (id, empresa_id, email, papel, pode_aprovar_documentos, convidado_por, criado_em, aceito_em, aceito_por) on public.hbs_convites to authenticated;
 grant delete on public.hbs_convites to authenticated;
