@@ -54,12 +54,12 @@ export default function CadastroPage() {
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-[28px] font-bold -tracking-[.01em] text-foreground">Criar conta</h2>
-            <p className="text-[15px] text-muted-foreground">Para quem trabalha na empresa e recebeu um código de convite.</p>
+          <p className="text-[15px] text-muted-foreground">Crie a conta administradora da sua empresa para começar a configurar o HBS.</p>
           </div>
           <label className={CAMPO_ACESSO}>Seu nome<Input value={nome} onChange={e => setNome(e.target.value)} required autoFocus autoComplete="name" /></label>
           <label className={CAMPO_ACESSO}>E-mail<Input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" placeholder="voce@suaempresa.com.br" /></label>
           <label className={CAMPO_ACESSO}>Senha<Input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} autoComplete="new-password" placeholder="Mínimo de 6 caracteres" /></label>
-          <label className={CAMPO_ACESSO}>Código de convite<Input value={inviteCode} onChange={e => setInviteCode(e.target.value)} required /></label>
+          {!fechado && <label className={CAMPO_ACESSO}>Código de convite <span className="font-normal text-muted-foreground">(necessário para usuários adicionais)</span><Input value={inviteCode} onChange={e => setInviteCode(e.target.value)} /></label>}
           <Button type="submit" className="w-full min-h-11" disabled={loading}>{loading ? 'Criando…' : 'Criar conta'}</Button>
           <div className="p-4 rounded-[12px] bg-[#F4F6F9] flex flex-wrap items-center justify-between gap-2.5 text-[14px]">
             <span>Já tem conta?</span>
