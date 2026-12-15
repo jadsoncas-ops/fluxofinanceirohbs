@@ -50,12 +50,14 @@ export type Database = {
       }
       hbs_app_settings: {
         Row: {
+          empresa_id: string
           key: string
           updated_at: string
           value: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
+          empresa_id?: string
           key: string
           updated_at?: string
           value: NonNullable<Json>

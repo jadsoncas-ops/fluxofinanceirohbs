@@ -1,3 +1,4 @@
+import { definirServicosDaEmpresa, servicosDaEmpresa, type ServicosDaEmpresa } from '@/lib/trabalhos/tiposServico';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
@@ -486,6 +487,7 @@ export function bootstrapStorage(): Promise<void> {
     const settingsMap = new Map((settings.data ?? []).map(s => [s.key, s.value]));
     cache.companyConfig = (settingsMap.get('company_config') as CompanyConfig) ?? {};
     cache.precificacaoConfig = { ...defaultPrecificacaoConfig(), ...((settingsMap.get('precificacao_config') as Partial<PrecificacaoConfig>) ?? {}) };
+    definirServicosDaEmpresa(settingsMap.get('tipos_servico') as unknown as ServicosDaEmpresa | undefined);
 
     ready = true;
     subscribeRealtime();
@@ -558,6 +560,7 @@ function subscribeRealtime() {
       const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as Row<'hbs_app_settings'>;
       if (row.key === 'company_config') cache.companyConfig = (row.value as CompanyConfig) ?? {};
       if (row.key === 'precificacao_config') cache.precificacaoConfig = { ...defaultPrecificacaoConfig(), ...((row.value as Partial<PrecificacaoConfig>) ?? {}) };
+      if (row.key === 'tipos_servico') definirServicosDaEmpresa(row.value as unknown as ServicosDaEmpresa);
       notify();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'hbs_compromissos' }, payload => {
@@ -1182,6 +1185,22 @@ export function saveCompanyConfig(config: CompanyConfig): void {
 
 export function getPrecificacaoConfig(): PrecificacaoConfig {
   return cache.precificacaoConfig ?? defaultPrecificacaoConfig();
+}
+
+/** Serviços da empresa (Configurações › Serviços): grava por cima dos padrões do código. */
+export async function salvarServicosDaEmpresa(valor: ServicosDaEmpresa): Promise<void> {
+  const anterior = servicosDaEmpresa();
+  definirServicosDaEmpresa(valor);
+  notify();
+  const { error } = await supabase.from('hbs_app_settings').upsert(
+    { empresa_id: await pastaDaEmpresa(), key: 'tipos_servico', value: valor as unknown as Database['public']['Tables']['hbs_app_settings']['Row']['value'] },
+    { onConflict: 'empresa_id,key' },
+  );
+  if (error) {
+    definirServicosDaEmpresa(anterior);
+    notify();
+    throw error;
+  }
 }
 
 export function savePrecificacaoConfig(config: PrecificacaoConfig): void {

@@ -2,8 +2,10 @@ import type { TipoDocumentoTecnico, TrabalhoEtapa } from '@/lib/types';
 
 /**
  * HBS v2 — tipos de serviço (docs/HBS-v2-especificacao.md, seção 7): cada tipo define as etapas e
- * o checklist de cada etapa. Por ora vivem no código como padrão (nenhuma migração); a edição em
- * Configurações grava por cima em `hbs_app_settings` numa fase própria.
+ * o checklist de cada etapa. Os padrões vivem no código; cada empresa ajusta em Configurações ›
+ * Serviços, que grava por cima em `hbs_app_settings` (chave `tipos_servico`, uma por empresa).
+ * O trabalho guarda o progresso pelo id da etapa e do item, então editar um serviço não apaga
+ * nada do que já foi marcado; etapa removida cai na etapa do quadro correspondente.
  *
  * Itens com `auto` se marcam sozinhos a partir de dados que o sistema já tem; os demais são
  * marcados à mão na página do trabalho (guardado em `tecnico.fluxo`, campo JSON que já existe).
@@ -38,6 +40,19 @@ export interface TipoServico {
   id: string;
   nome: string;
   etapas: EtapaServico[];
+  /** Documentos sugeridos para o trabalho. Ausente = lista padrão do código (producao/checklist.ts). */
+  documentos?: TipoDocumentoTecnico[];
+  /** Nomes que o serviço já teve: trabalhos gravados com o nome antigo continuam achando o serviço. */
+  nomesAnteriores?: string[];
+  /** Escondido das listas de novo trabalho; trabalhos que já usam continuam funcionando. */
+  oculto?: boolean;
+  /** Criado pela empresa (não existe nos padrões do código). */
+  personalizado?: boolean;
+}
+
+/** O que a empresa gravou: serviços padrão alterados (mesmo id) e serviços próprios. */
+export interface ServicosDaEmpresa {
+  servicos: TipoServico[];
 }
 
 const contratacao = (extra: ItemChecklistEtapa[] = []): EtapaServico => ({
@@ -194,8 +209,40 @@ function semAcento(t: string) {
   return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
-/** Tipo de serviço do trabalho, pelo nome gravado em `tipo_trabalho`. */
+/** Nomes que aparecem na lista de novo trabalho sem ter fluxo próprio (usam o genérico). */
+export const SERVICOS_SEM_FLUXO = ['Consultoria', 'Serviço técnico'];
+
+let daEmpresa: ServicosDaEmpresa = { servicos: [] };
+
+/** Chamado pelo storage ao carregar ou quando outra pessoa salva. */
+export function definirServicosDaEmpresa(valor: ServicosDaEmpresa | null | undefined) {
+  daEmpresa = { servicos: Array.isArray(valor?.servicos) ? valor!.servicos : [] };
+}
+
+export function servicosDaEmpresa(): ServicosDaEmpresa {
+  return daEmpresa;
+}
+
+/** Padrões com as alterações da empresa por cima, seguidos dos serviços próprios. Inclui ocultos. */
+export function catalogoDeServicos(valor: ServicosDaEmpresa = daEmpresa): TipoServico[] {
+  const porId = new Map(valor.servicos.map(s => [s.id, s]));
+  const padroes = TIPOS_SERVICO_PADRAO.map(p => porId.get(p.id) ? { ...p, ...porId.get(p.id)!, personalizado: false } : p);
+  const proprios = valor.servicos.filter(s => !TIPOS_SERVICO_PADRAO.some(p => p.id === s.id)).map(s => ({ ...s, personalizado: true }));
+  return [...padroes, ...proprios];
+}
+
+/** Nomes para escolher num trabalho novo: serviços visíveis + os genéricos. */
+export function nomesDeServicos(): string[] {
+  const nomes = catalogoDeServicos().filter(s => !s.oculto).map(s => s.nome);
+  return [...nomes, ...SERVICOS_SEM_FLUXO.filter(n => !nomes.some(x => semAcento(x) === semAcento(n)))];
+}
+
+/** Tipo de serviço do trabalho, pelo nome gravado em `tipo_trabalho` (atual ou antigo). */
 export function tipoDoTrabalho(tipoTrabalho?: string): TipoServico {
   if (!tipoTrabalho) return TIPO_GENERICO;
-  return TIPOS_SERVICO_PADRAO.find(t => semAcento(t.nome) === semAcento(tipoTrabalho)) || TIPO_GENERICO;
+  const alvo = semAcento(tipoTrabalho);
+  const catalogo = catalogoDeServicos();
+  return catalogo.find(t => semAcento(t.nome) === alvo)
+    || catalogo.find(t => t.nomesAnteriores?.some(n => semAcento(n) === alvo))
+    || TIPO_GENERICO;
 }

@@ -1,5 +1,6 @@
 import { DocumentRecord, Process, TipoDocumentoTecnico } from '@/lib/types';
 import { DOCUMENT_REGISTRY, DocumentTemplate } from '@/lib/producao/registry';
+import { tipoDoTrabalho } from '@/lib/trabalhos/tiposServico';
 
 /** Documentos que cada tipo de serviço normalmente precisa, na ordem em que costumam ser feitos.
  *  É só o ponto de partida: cada trabalho pode tirar ou acrescentar (tecnico.checklistDocumentos). */
@@ -32,8 +33,12 @@ function semAcento(t: string) {
 
 export function documentosPadraoDoServico(tipoTrabalho?: string): TipoDocumentoTecnico[] {
   if (!tipoTrabalho) return [];
-  const chave = Object.keys(DOCUMENTOS_POR_SERVICO).find(k => semAcento(k) === semAcento(tipoTrabalho));
-  return chave ? DOCUMENTOS_POR_SERVICO[chave] : [];
+  // A empresa pode ter definido a lista no serviço (Configurações › Serviços).
+  const tipo = tipoDoTrabalho(tipoTrabalho);
+  if (tipo.documentos) return tipo.documentos;
+  const nomes = [tipoTrabalho, ...(tipo.id !== 'generico' ? [tipo.nome, ...(tipo.nomesAnteriores || [])] : [])];
+  const chaveTipo = Object.keys(DOCUMENTOS_POR_SERVICO).find(k => nomes.some(n => semAcento(k) === semAcento(n)));
+  return chaveTipo ? DOCUMENTOS_POR_SERVICO[chaveTipo] : [];
 }
 
 /** Lista de documentos do trabalho: padrão do serviço − removidos + acrescentados, cada um com a
