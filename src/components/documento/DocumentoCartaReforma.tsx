@@ -71,7 +71,7 @@ export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho:
       </div>
 
       <div className="documento-header">
-        <img src={logoJadsonCastro} alt="Jadson Castro — Engenheiro Civil" className="documento-logo" />
+        <img src={config.logoUrl || logoJadsonCastro} alt={config.nomeFantasia || config.razaoSocial || 'Logo da empresa'} className="documento-logo" />
         <div style={{ flex: 1, textAlign: 'center' }}>
           <h1>Solicitação de licença para reforma simples</h1>
           <div className="sub">À Prefeitura Municipal de {dados.cidade}</div>
@@ -114,8 +114,9 @@ export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho:
       </div>
 
       <div className="documento-footer">
-        <div>{config.endereco || 'HBS Engenharia'}</div>
-        <div>{[config.telefone, config.email].filter(Boolean).join(' | ')}</div>
+        <div>{config.endereco || config.nomeFantasia || config.razaoSocial || 'HBS Engenharia'}</div>
+        <div>{[config.telefone, config.email, config.site].filter(Boolean).join(' | ')}</div>
+        {config.numeracaoDocumentos && <div>{config.numeracaoDocumentos}</div>}
       </div>
     </div>
   );

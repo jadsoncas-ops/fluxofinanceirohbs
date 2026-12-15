@@ -47,7 +47,7 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
       </div>
 
       <div className="documento-header">
-        <img src={logoJadsonCastro} alt="Jadson Castro — Engenheiro Civil" className="documento-logo" />
+        <img src={config.logoUrl || logoJadsonCastro} alt={config.nomeFantasia || config.razaoSocial || 'Logo da empresa'} className="documento-logo" />
         <div style={{ flex: 1, textAlign: 'center' }}>
           <h1>Declaração de anuência</h1>
           <div className="sub">Demarcação de área — confrontante</div>

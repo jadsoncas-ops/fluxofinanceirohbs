@@ -1,8 +1,6 @@
 import { BrainCircuit, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ShellContext } from '@/components/AppShell';
-import { useCerebroChat } from '@/hooks/use-cerebro-chat';
-import { CerebroConversationPanel } from '@/components/cerebro/CerebroConversationPanel';
 
 export type CerebroAgente = {
   nome: string;
@@ -31,13 +29,6 @@ interface Props {
  *  status ao vivo (mesmos dados já calculados em DashboardPage) e um chat embutido aqui mesmo:
  *  pedir algo não abre mais nenhum diálogo, a conversa já acontece na própria tela inicial. */
 export function CerebroHero({ shell, agentes, saudacaoTexto, dataTexto, statusTitulo, statusTom, proximaAtencaoLabel }: Props) {
-  const chat = useCerebroChat(shell);
-
-  function pedirDoCard(pedido: string) {
-    chat.resetConversa();
-    void chat.enviarPedido(pedido, { reiniciar: true });
-  }
-
   return (
     <div className="hbs-dashboard-card relative overflow-hidden rounded-3xl bg-[linear-gradient(135deg,hsl(var(--primary-hover)),hsl(var(--primary))_55%,hsl(var(--accent)))] text-primary-foreground px-4 py-4 sm:px-5 sm:py-5 shadow-lg shadow-primary/20 h-full flex flex-col lg:min-h-0">
       <div className="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-white/10 blur-3xl pointer-events-none" />
@@ -80,13 +71,12 @@ export function CerebroHero({ shell, agentes, saudacaoTexto, dataTexto, statusTi
 
         <div className="grid grid-cols-2 gap-2 w-full max-w-md mt-0.5">
           {agentes.map(a => (
-            <button
+            <div
               key={a.nome}
-              onClick={() => pedirDoCard(a.pedido)}
-              className="rounded-xl border border-white/15 bg-white/10 backdrop-blur-sm px-2.5 py-2 text-left hover:bg-white/15 hover:border-white/25 transition-all group"
+              className="rounded-xl border border-white/15 bg-white/10 backdrop-blur-sm px-2.5 py-2 text-left"
             >
               <div className="flex items-center gap-1.5">
-                <span className="hbs-agent-float w-7 h-7 rounded-lg grid place-items-center flex-none bg-white/20 group-hover:scale-105 transition-transform">
+                <span className="hbs-agent-float w-7 h-7 rounded-lg grid place-items-center flex-none bg-white/20">
                   <a.icon className="w-3.5 h-3.5" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -105,15 +95,20 @@ export function CerebroHero({ shell, agentes, saudacaoTexto, dataTexto, statusTi
                 </div>
                 <span className="font-mono-hbs text-[9px] text-primary-foreground/70 flex-none w-6 text-right">{a.progresso}%</span>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       </div>
 
-      {/* Chat embutido — pedir algo aqui mesmo, sem abrir diálogo nenhum. Rola internamente se a
-          conversa crescer, sem empurrar o resto do hero (núcleo/status ficam sempre visíveis). */}
-      <div className="relative mt-3 w-full flex-1 min-h-0 rounded-2xl bg-white dark:bg-card p-3 text-foreground shadow-xl overflow-y-auto">
-        <CerebroConversationPanel chat={chat} placeholder="Peça algo ao Cérebro: preciso gerar uma proposta..." compact />
+      {/* Um único caminho de IA: o botão abre o mesmo comando global usado no cabeçalho. */}
+      <div className="relative mt-4 w-full rounded-2xl bg-white/10 border border-white/15 p-3 text-primary-foreground">
+        <button
+          onClick={() => window.dispatchEvent(new CustomEvent('hbs:assistente'))}
+          className="w-full rounded-xl bg-white text-primary px-4 py-3 text-left text-[12px] font-medium shadow-xl hover:bg-white/90 transition-colors"
+        >
+          <span className="block text-[10px] uppercase tracking-[.08em] text-primary/60 font-semibold">Comando HBS</span>
+          <span className="block mt-1">Diga o que você precisa resolver e o HBS encontra o caminho.</span>
+        </button>
       </div>
     </div>
   );

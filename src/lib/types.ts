@@ -511,12 +511,19 @@ export interface DocumentRecord {
 
 /** Dados da empresa e do responsável técnico — usados como cabeçalho/rodapé em todo documento gerado. */
 export interface CompanyConfig {
+  nomeFantasia?: string;
   razaoSocial?: string;
   cnpj?: string;
+  inscricaoMunicipal?: string;
   endereco?: string;
   telefone?: string;
   email?: string;
+  site?: string;
+  instagram?: string;
   logoUrl?: string;
+  corPrimaria?: string;
+  chavePix?: string;
+  numeracaoDocumentos?: string;
   responsavelNome?: string;
   responsavelCrea?: string;
   responsavelTitulo?: string;

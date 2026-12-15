@@ -37,7 +37,7 @@ export function DocumentoLaudo({ trabalho, cliente, config }: { trabalho: Proces
       </div>
 
       <div className="documento-header">
-        <img src={logoJadsonCastro} alt="Jadson Castro — Engenheiro Civil" className="documento-logo" />
+        <img src={config.logoUrl || logoJadsonCastro} alt={config.nomeFantasia || config.razaoSocial || 'Logo da empresa'} className="documento-logo" />
         <div style={{ flex: 1, textAlign: 'center' }}>
           <h1>Relatório de vistoria e laudo de habitabilidade</h1>
           <div className="sub">Conforme vistoria técnica realizada no imóvel</div>
@@ -88,8 +88,9 @@ export function DocumentoLaudo({ trabalho, cliente, config }: { trabalho: Proces
       </div>
 
       <div className="documento-footer">
-        <div>{dados.responsavel.endereco || 'HBS Engenharia'}</div>
-        <div>{[dados.responsavel.telefone, dados.responsavel.email].filter(Boolean).join(' | ')}</div>
+        <div>{dados.responsavel.endereco || dados.responsavel.nomeFantasia || dados.responsavel.razaoSocial || 'HBS Engenharia'}</div>
+        <div>{[dados.responsavel.telefone, dados.responsavel.email, dados.responsavel.site].filter(Boolean).join(' | ')}</div>
+        {dados.responsavel.numeracaoDocumentos && <div>{dados.responsavel.numeracaoDocumentos}</div>}
       </div>
     </div>
   );

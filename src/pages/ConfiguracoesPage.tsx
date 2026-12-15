@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useRef } from 'react';
-import { Moon, Download, Upload, Trash2, Plus, CloudUpload } from 'lucide-react';
+import { Moon, Download, Upload, Trash2, Plus, CloudUpload, ImagePlus, Palette, ExternalLink } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import { useAuth } from '@/hooks/useAuth';
 import { nomeDoPapel } from '@/lib/permissoes';
@@ -73,6 +73,15 @@ export default function ConfiguracoesPage() {
   const [backupPendente, setBackupPendente] = useState<string | null>(null);
   const [palavraLimpar, setPalavraLimpar] = useState('');
   const [palavraRestaurar, setPalavraRestaurar] = useState('');
+
+  function handleLogo(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast.error('Escolha uma imagem PNG, JPG ou SVG.'); return; }
+    if (file.size > 2 * 1024 * 1024) { toast.error('A logo deve ter no máximo 2 MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => salvarConfig({ logoUrl: String(reader.result) });
+    reader.readAsDataURL(file);
+  }
 
   useEffect(() => {
     const temDadoLocal = !!localStorage.getItem('hbs_clients') || !!localStorage.getItem('hbs_transactions');
@@ -248,19 +257,51 @@ export default function ConfiguracoesPage() {
               <section className={cartao}>
                 {cabecalho('Dados da empresa', 'Usados em contratos, propostas e no cabeçalho dos documentos.')}
                 <div className="grid gap-4 p-[22px]" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
-                  <Field label="Razão social"><Input value={config.razaoSocial || ''} onChange={e => salvarConfig({ razaoSocial: e.target.value })} placeholder="HBS Engenharia" /></Field>
+                  <Field label="Nome fantasia"><Input value={config.nomeFantasia || ''} onChange={e => salvarConfig({ nomeFantasia: e.target.value })} placeholder="HBS Engenharia" /></Field>
+                  <Field label="Razão social"><Input value={config.razaoSocial || ''} onChange={e => salvarConfig({ razaoSocial: e.target.value })} placeholder="HBS Engenharia Civil LTDA" /></Field>
                   <Field label="CNPJ"><Input value={config.cnpj || ''} onChange={e => salvarConfig({ cnpj: e.target.value })} placeholder="00.000.000/0001-00" /></Field>
+                  <Field label="Inscrição municipal"><Input value={config.inscricaoMunicipal || ''} onChange={e => salvarConfig({ inscricaoMunicipal: e.target.value })} placeholder="Opcional" /></Field>
                   <Field label="Telefone"><Input value={config.telefone || ''} onChange={e => salvarConfig({ telefone: e.target.value })} placeholder="(73) 9 9118-9164" /></Field>
                   <Field label="E-mail"><Input value={config.email || ''} onChange={e => salvarConfig({ email: e.target.value })} placeholder="contato@hbs.eng.br" /></Field>
                   <div className="col-span-full"><Field label="Endereço"><Input value={config.endereco || ''} onChange={e => salvarConfig({ endereco: e.target.value })} placeholder="Rua, número, bairro, cidade - UF" /></Field></div>
+                  <Field label="Site"><Input value={config.site || ''} onChange={e => salvarConfig({ site: e.target.value })} placeholder="www.suaempresa.com.br" /></Field>
+                  <Field label="Instagram"><Input value={config.instagram || ''} onChange={e => salvarConfig({ instagram: e.target.value })} placeholder="@suaempresa" /></Field>
                   <Field label="Validade padrão de proposta (dias)"><Input type="number" value={config.validadePropostaDias ?? ''} onChange={e => salvarConfig({ validadePropostaDias: parseInt(e.target.value) || undefined })} placeholder="15" /></Field>
+                </div>
+              </section>
+              <section className={cartao}>
+                {cabecalho('Identidade visual e papel timbrado', 'A logo e a cor serão usadas nos novos documentos da empresa.')}
+                <div className="p-[22px] flex flex-col gap-5">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="w-[180px] h-[92px] rounded-xl border border-dashed border-border bg-[#F8FAFC] grid place-items-center overflow-hidden">
+                      {config.logoUrl ? <img src={config.logoUrl} alt="Logo da empresa" className="max-w-[160px] max-h-[76px] object-contain" /> : <div className="flex flex-col items-center gap-1 text-muted-foreground"><ImagePlus className="w-5 h-5" /><span className="text-[11px]">Sem logo</span></div>}
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <input id="company-logo" type="file" accept="image/png,image/jpeg,image/svg+xml" className="hidden" onChange={e => handleLogo(e.target.files?.[0])} />
+                      <label htmlFor="company-logo" className="h-9 px-3.5 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium inline-flex items-center gap-2 cursor-pointer w-fit"><ImagePlus className="w-4 h-4" /> Enviar logo</label>
+                      {config.logoUrl && <button type="button" onClick={() => salvarConfig({ logoUrl: undefined })} className="text-left text-[12px] text-destructive hover:underline">Remover logo</button>}
+                      <span className="text-[11px] text-muted-foreground">PNG, JPG ou SVG · até 2 MB</span>
+                    </div>
+                  </div>
+                  <div className="grid gap-4" style={{ gridTemplateColumns: 'minmax(180px, 240px) 1fr' }}>
+                    <Field label="Cor principal"><div className="flex items-center gap-2"><input type="color" value={config.corPrimaria || '#1F5EAE'} onChange={e => salvarConfig({ corPrimaria: e.target.value })} className="w-10 h-10 rounded-lg border border-border p-1 bg-white cursor-pointer" /><Input value={config.corPrimaria || '#1F5EAE'} onChange={e => salvarConfig({ corPrimaria: e.target.value })} placeholder="#1F5EAE" /></div></Field>
+                    <Field label="Texto do rodapé / identificação"><Input value={config.numeracaoDocumentos || ''} onChange={e => salvarConfig({ numeracaoDocumentos: e.target.value })} placeholder="Ex.: Documento emitido pela HBS Engenharia · CNPJ ..." /></Field>
+                  </div>
+                  <div className="rounded-xl border border-border bg-white p-5">
+                    <div className="flex items-center gap-2 text-[11px] uppercase tracking-[.07em] text-muted-foreground mb-3"><Palette className="w-3.5 h-3.5" /> Prévia do papel timbrado</div>
+                    <div className="flex items-start gap-4 border-b-2 pb-3" style={{ borderColor: config.corPrimaria || '#1F5EAE' }}>
+                      {config.logoUrl && <img src={config.logoUrl} alt="Logo" className="w-20 h-12 object-contain" />}
+                      <div className="min-w-0"><div className="font-bold text-[14px]">{config.nomeFantasia || config.razaoSocial || 'Nome da empresa'}</div><div className="text-[11px] text-muted-foreground">{[config.cnpj && `CNPJ ${config.cnpj}`, config.telefone, config.email].filter(Boolean).join(' · ') || 'Configure os dados da empresa'}</div></div>
+                    </div>
+                    <div className="h-14 grid place-items-center text-[11px] text-muted-foreground">Conteúdo do documento técnico</div>
+                  </div>
                 </div>
               </section>
               <section className={cartao}>
                 {cabecalho('Prévia do cabeçalho', 'Como a empresa aparece nos documentos.')}
                 <div className="p-[22px]">
                   <div className="flex flex-col gap-1 px-5 py-4 rounded-[10px] border border-border bg-[#F8FAFC]">
-                    <span className="font-bold text-[16px]">{config.razaoSocial || 'Razão social não preenchida'}</span>
+                    <span className="font-bold text-[16px]">{config.nomeFantasia || config.razaoSocial || 'Razão social não preenchida'}</span>
                     <span className="text-[13px] text-muted-foreground">{[config.cnpj && `CNPJ ${config.cnpj}`, config.endereco, config.telefone, config.email].filter(Boolean).join(' · ') || 'Preencha os dados acima.'}</span>
                   </div>
                 </div>

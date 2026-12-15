@@ -18,7 +18,7 @@ export function DocumentoMemorial({ dados, trabalho, onSaved }: { dados: Memoria
   return (
     <div className="documento-folha">
       <div className="documento-header">
-        <img src={logoJadsonCastro} alt="Jadson Castro — Engenheiro Civil" className="documento-logo" />
+        <img src={responsavel.logoUrl || logoJadsonCastro} alt={responsavel.nomeFantasia || responsavel.razaoSocial || 'Logo da empresa'} className="documento-logo" />
         <div style={{ flex: 1, textAlign: 'center' }}>
           <h1>Memorial descritivo · fração ideal</h1>
           <div className="sub">Conforme levantamento cadastral e projeto arquitetônico apresentados à prefeitura municipal</div>
@@ -146,8 +146,9 @@ export function DocumentoMemorial({ dados, trabalho, onSaved }: { dados: Memoria
       </div>
 
       <div className="documento-footer">
-        <div>{dados.responsavel.endereco || 'HBS Engenharia'}</div>
-        <div>{[dados.responsavel.telefone, dados.responsavel.email].filter(Boolean).join(' | ')}</div>
+        <div>{dados.responsavel.endereco || dados.responsavel.nomeFantasia || dados.responsavel.razaoSocial || 'HBS Engenharia'}</div>
+        <div>{[dados.responsavel.telefone, dados.responsavel.email, dados.responsavel.site].filter(Boolean).join(' | ')}</div>
+        {dados.responsavel.numeracaoDocumentos && <div>{dados.responsavel.numeracaoDocumentos}</div>}
       </div>
     </div>
   );

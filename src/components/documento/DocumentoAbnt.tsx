@@ -104,7 +104,7 @@ export function DocumentoAbnt({
       </div>
 
       <div className="documento-header">
-        <img src={logoJadsonCastro} alt="Jadson Castro — Engenheiro Civil" className="documento-logo" />
+        <img src={responsavel.logoUrl || logoJadsonCastro} alt={responsavel.nomeFantasia || responsavel.razaoSocial || 'Logo da empresa'} className="documento-logo" />
         <div style={{ flex: 1, textAlign: 'center' }}>
           <div className="kicker">Conforme ABNT NBR 12721:2006</div>
           <h1>Quadros IV-A e IV-B</h1>
@@ -243,8 +243,9 @@ export function DocumentoAbnt({
       </div>
 
       <div className="documento-footer">
-        <div>{responsavel.endereco || 'HBS Engenharia'}</div>
-        <div>{[responsavel.telefone, responsavel.email].filter(Boolean).join(' | ')}</div>
+        <div>{responsavel.endereco || responsavel.nomeFantasia || responsavel.razaoSocial || 'HBS Engenharia'}</div>
+        <div>{[responsavel.telefone, responsavel.email, responsavel.site].filter(Boolean).join(' | ')}</div>
+        {responsavel.numeracaoDocumentos && <div>{responsavel.numeracaoDocumentos}</div>}
       </div>
     </div>
   );
