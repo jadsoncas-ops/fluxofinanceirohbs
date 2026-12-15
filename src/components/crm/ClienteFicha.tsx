@@ -1,7 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useShell } from '@/hooks/use-shell';
-import { ArrowLeft, Plus, ExternalLink, ArrowRight, Trash2, MessageCircle, Camera, X } from 'lucide-react';
+import { Plus, ExternalLink, ArrowRight, Trash2, MessageCircle, Camera, X, Check, Phone, Pencil, MoreHorizontal } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { StatusChip } from '@/components/ui/StatusChip';
+import { Botao } from '@/components/hbs/Botao';
+import { EmptyState } from '@/components/hbs/EmptyState';
+import { AnchorNav, type Ancora } from '@/components/hbs/AnchorNav';
+import { toneDe } from '@/lib/statusTone';
+import { linhasTrabalhos } from '@/lib/trabalhos/situacao';
 import {
   getClients, getProcesses, getDocuments, getPropostas, getContratos, getHistorico, deleteClient, getCompanyConfig,
   getTasks, addTask, updateTask, deleteTask, addTransaction, registrarEvento, updateClient,
@@ -9,7 +16,7 @@ import {
 } from '@/lib/storage';
 import { computeClientFinancials, computeTrabalhoFinancials } from '@/lib/financials';
 import { formatBRL } from '@/lib/comercial/precificacao';
-import { montarMensagemBoasVindas, linkWhatsApp } from '@/lib/mensagens';
+import { montarMensagemBoasVindas, montarMensagemLembreteVencimento, linkWhatsApp } from '@/lib/mensagens';
 import { comprimirFoto } from '@/lib/clientes/foto';
 import { ClientForm } from '@/components/ClientForm';
 import { ParticipantesEditor } from '@/components/crm/ParticipantesEditor';
@@ -18,18 +25,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { KpiCard } from '@/components/KpiCard';
-import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-
-const PROPOSTA_TONE: Record<string, BadgeTone> = {
-  Rascunho: 'neutral',
-  Enviada: 'accent',
-  'Em aprovação': 'warning',
-  Aprovada: 'success',
-  Perdida: 'destructive',
-};
 
 function initials(nome: string) {
   const parts = nome.trim().split(/\s+/);
@@ -39,20 +36,6 @@ function initials(nome: string) {
 function fmt(v: number) {
   return `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
-
-const ETAPA_TONE: Record<string, BadgeTone> = {
-  'Aguardando cliente': 'warning',
-  'Elaboração': 'neutral',
-  'Tramitando prefeitura': 'accent',
-  'Tramitando cartório': 'accent',
-  'Pendência/Exigência': 'destructive',
-  'Concluído': 'success',
-};
-
-const DOC_TONE: Record<string, BadgeTone> = {
-  Pendente: 'warning',
-  Vigente: 'success',
-};
 
 interface Props {
   clienteId: string;
@@ -88,8 +71,12 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
   const [novaData, setNovaData] = useState(() => new Date().toISOString().slice(0, 10));
   const [novoJaAconteceu, setNovoJaAconteceu] = useState(false);
   const [fotoEnviando, setFotoEnviando] = useState(false);
+  const [contatoOpen, setContatoOpen] = useState(false);
+  const [contatoTexto, setContatoTexto] = useState('');
+  const [maisValores, setMaisValores] = useState(false);
+  const [docsCompletos, setDocsCompletos] = useState(false);
 
-  const { client, processes, financials, txs, documents, propostas, contratos, eventos, trabalhoPendente, tasks, participantes } = useMemo(() => {
+  const { client, processes, financials, txs, documents, propostas, contratos, eventos, trabalhoPendente, tasks, participantes, linhasDoCliente } = useMemo(() => {
     void shell.refreshKey;
     void localKey;
     const clients = getClients();
@@ -113,7 +100,12 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
       .filter(x => x.fin.atrasado > 0 || x.fin.aReceber > 0)
       .sort((a, b) => (b.fin.atrasado - a.fin.atrasado) || (b.fin.aReceber - a.fin.aReceber))[0] || null;
 
-    return { client, processes, financials, txs, documents, propostas, contratos, eventos, trabalhoPendente, tasks, participantes };
+    const linhasDoCliente = client ? linhasTrabalhos({
+      hoje: new Date().toISOString().slice(0, 10), processes, clients: [client], documentos: getDocuments(),
+      transacoes: shell.allTransactions, tarefas: getTasks(), eventos: getHistorico(),
+    }) : [];
+
+    return { client, processes, financials, txs, documents, propostas, contratos, eventos, trabalhoPendente, tasks, participantes, linhasDoCliente };
   }, [clienteId, shell.allTransactions, shell.refreshKey, localKey]);
 
   function irPara(to: string) {
@@ -161,8 +153,6 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
 
   const txsAvulsos = txs.filter(t => !t.processId);
   const trabalhosAtivos = processes.filter(p => !p.isArchived && (p.etapa || 'Elaboração') !== 'Concluído').length;
-  const propostasAprovadas = propostas.filter(p => p.status === 'Aprovada').length;
-  const docsPendentes = documents.filter(d => d.situacao === 'Pendente' || d.situacao === 'Em produção').length;
   const podeExcluir = processes.length === 0 && txs.length === 0 && propostas.length === 0;
 
   function abrirBoasVindas() {
@@ -249,274 +239,408 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
       ts: new Date(t.data + 'T12:00:00').getTime(),
       modulo: 'Financeiro',
     })),
-  ].sort((a, b) => b.ts - a.ts).slice(0, 10);
+  ].sort((a, b) => b.ts - a.ts).slice(0, 12);
+
+  // ---------- HBS v2: ficha do cliente no layout do molde (docs/design/ClienteFicha.dc.html)
+  const hoje = new Date().toISOString().slice(0, 10);
+  const dataCurta = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/');
+  const quando = (ms: number) => { const d = new Date(ms).toISOString().slice(0, 10); return d === hoje ? `Hoje ${new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : dataCurta(d); };
+  const urgente = linhasDoCliente.find(l => l.situacao.chave !== 'concluido');
+  const abertas = txs.filter(t => (t.tipo === 'A Receber' || t.tipo === 'Entrada') && !t.isRepasse && t.status !== 'Concluído').sort((a, b) => a.data.localeCompare(b.data));
+  const proximaCobranca = abertas[0];
+  const emAtraso = abertas.filter(t => t.data < hoje);
+  const propostaEmAberto = propostas.find(p => p.status === 'Enviada' || p.status === 'Em aprovação');
+  const comunicacao = eventos.filter(e => /contato|lembrete|whatsapp|boas-vindas|cobran/i.test(e.texto)).slice(0, 6);
+  const cidadeUf = [client.endereco?.cidade, client.endereco?.estado].filter(Boolean).join('/');
+  const arquivados = processes.filter(p => p.isArchived);
+  const q = client.qualificacao;
+
+  const fraseProximo = (() => {
+    const partes: string[] = [];
+    if (urgente) partes.push(`${urgente.proximo.rotulo} em ${urgente.trabalho.tipoTrabalho || urgente.trabalho.objeto} (${urgente.situacao.texto.toLowerCase()}).`);
+    else if (propostaEmAberto) partes.push(`Proposta ${propostaEmAberto.codigo} aguardando retorno do cliente.`);
+    if (emAtraso.length > 0) partes.push(`${fmt(emAtraso.reduce((s, t) => s + t.valor, 0))} em atraso.`);
+    else if (proximaCobranca) partes.push(`A parcela de ${fmt(proximaCobranca.valor)} vence em ${dataCurta(proximaCobranca.data)}.`);
+    return partes.join(' ');
+  })();
+
+  function enviarLembreteCobranca() {
+    if (!client || abertas.length === 0) return;
+    if (!client.telefone?.ddd || !client.telefone?.numero) { toast.error('Este cliente não tem WhatsApp cadastrado.'); return; }
+    const itens = (emAtraso.length > 0 ? emAtraso : [abertas[0]]).map(t => ({ descricao: t.descricao, valor: t.valor, data: t.data, trabalho: processes.find(p => p.id === t.processId)?.objeto }));
+    window.open(linkWhatsApp(client.telefone.ddd, client.telefone.numero, montarMensagemLembreteVencimento({ clienteNome: client.nome, itens })), '_blank', 'noreferrer');
+    const jaHoje = (client.lembretesCobranca || []).some(ts => new Date(ts).toISOString().slice(0, 10) === hoje);
+    if (!jaHoje) updateClient({ ...client, lembretesCobranca: [...(client.lembretesCobranca || []), Date.now()] });
+    registrarEvento({ modulo: 'Financeiro', texto: `Lembrete de cobrança enviado por WhatsApp`, clienteId: client.id });
+    setLocalKey(k => k + 1);
+  }
+
+  function salvarContato() {
+    if (!client) return;
+    if (!contatoTexto.trim()) { toast.error('Escreva o que foi conversado.'); return; }
+    registrarEvento({ modulo: 'Clientes', texto: `Contato: ${contatoTexto.trim()}`, clienteId: client.id });
+    toast.success('Contato registrado.');
+    setContatoOpen(false);
+    setContatoTexto('');
+    setLocalKey(k => k + 1);
+  }
+
+  function abrirDocumento(d: (typeof documents)[number]) {
+    if (d.tipoTecnico && d.processId) irPara(`/producao/${d.processId}/${d.tipoTecnico}`);
+    else if (d.link) window.open(d.link, '_blank', 'noreferrer');
+    else if (d.processId) irPara(`/trabalhos/${d.processId}?aba=documentos`);
+  }
+
+  const ancoras: Ancora[] = [
+    { id: 'trabalhos', label: 'Trabalhos' },
+    { id: 'documentos', label: 'Documentos' },
+    { id: 'valores', label: 'Valores e cobranças' },
+    { id: 'comunicacao', label: 'Comunicação' },
+    { id: 'dados', label: 'Dados cadastrais' },
+    { id: 'historico', label: 'Histórico' },
+  ];
+  const cartao = 'bg-card border border-border rounded-[14px]';
+  const kv = 'flex justify-between gap-4 py-[11px] border-t border-divider text-[14px]';
 
   return (
-    <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
-      {showBackLink && (
-        <button onClick={() => irPara('/clientes')} className="self-start text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-          <ArrowLeft className="w-3 h-3" /> Clientes
-        </button>
-      )}
-
-      <div className="flex flex-wrap gap-4 items-center bg-card border border-border rounded-xl p-[18px]">
-        <div className="relative w-[46px] h-[46px] flex-none group">
+    <div className="max-w-[1160px] w-full mx-auto flex flex-col gap-5 pt-2 pb-14 animate-hbs-in">
+      <header className="flex flex-wrap items-center gap-4">
+        <div className="relative w-14 h-14 flex-none group">
           {client.foto ? (
-            <img src={client.foto} alt={client.nome} className="w-[46px] h-[46px] rounded-full object-cover" />
+            <img src={client.foto} alt={client.nome} className="w-14 h-14 rounded-full object-cover" />
           ) : (
-            <span className="w-[46px] h-[46px] flex rounded-full bg-accent-soft text-accent items-center justify-center text-[15px] font-semibold font-mono-hbs">{initials(client.nome)}</span>
+            <span className="w-14 h-14 flex rounded-full bg-[#E8F0FB] text-blue items-center justify-center text-[18px] font-bold">{initials(client.nome)}</span>
           )}
-          <label className={cn('absolute inset-0 rounded-full bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity grid place-items-center cursor-pointer', fotoEnviando && 'opacity-100')}>
-            <input type="file" accept="image/*" className="hidden" onChange={trocarFoto} disabled={fotoEnviando} />
-            {fotoEnviando ? <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Camera className="w-3.5 h-3.5 text-white" />}
+          <label title="Trocar foto" className={cn('absolute inset-0 rounded-full bg-black/55 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity grid place-items-center cursor-pointer', fotoEnviando && 'opacity-100')}>
+            <input type="file" accept="image/*" className="sr-only" onChange={trocarFoto} disabled={fotoEnviando} aria-label="Trocar foto do cliente" />
+            {fotoEnviando ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Camera className="w-4 h-4 text-white" />}
           </label>
           {client.foto && !fotoEnviando && (
-            <button onClick={removerFoto} title="Remover foto" className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
-              <X className="w-2.5 h-2.5" />
+            <button onClick={removerFoto} title="Remover foto" aria-label="Remover foto" className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <X className="w-3 h-3" />
             </button>
           )}
         </div>
-        <div className="min-w-0">
-          <div className="text-[20px] font-semibold -tracking-[.02em]">{client.nome}</div>
-          <div className="text-[12.5px] text-mute-2 mt-[3px] font-mono-hbs">
-            {client.documento || 'sem documento'} · {client.endereco?.cidade || 'sem cidade'} · cliente desde {desde}
-          </div>
+        <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-1.5">
+          <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">
+            {showBackLink || !onLeave ? <button onClick={() => irPara('/clientes')} className="uppercase hover:text-foreground">Clientes</button> : 'Clientes'} / ficha
+          </span>
+          <h1 className="text-[28px] leading-tight font-bold -tracking-[.01em] text-foreground">{client.nome}</h1>
+          <span className="text-[14px] text-muted-foreground">
+            {[client.tipo || 'Pessoa física', cidadeUf, client.createdAt ? `cliente desde ${desde}` : null, trabalhosAtivos > 0 ? `${trabalhosAtivos} ${trabalhosAtivos === 1 ? 'trabalho ativo' : 'trabalhos ativos'}` : 'nenhum trabalho ativo'].filter(Boolean).join(' · ')}
+          </span>
         </div>
-        <div className="ml-auto flex gap-2">
-          {hasWhatsApp && (
-            <>
-              <button onClick={abrirBoasVindas} className="h-[34px] px-3.5 bg-card border-2 rounded-lg text-[12.5px] flex items-center gap-1.5 hover:border-hover transition-colors">
-                <MessageCircle className="w-3.5 h-3.5" /> Enviar boas-vindas
-              </button>
-              <a href={linkWa!} target="_blank" rel="noreferrer" className="h-[34px] px-3.5 bg-card border-2 rounded-lg text-[12.5px] flex items-center hover:border-hover transition-colors">
-                Registrar contato
-              </a>
-            </>
-          )}
-          <button onClick={() => setEditOpen(true)} className="h-[34px] px-3.5 bg-card border-2 rounded-lg text-[12.5px] hover:border-hover transition-colors">Editar</button>
-          <button
-            onClick={() => podeExcluir ? setDeleteOpen(true) : toast.error('Este cliente tem trabalhos, propostas ou lançamentos vinculados — remova-os primeiro.')}
-            className={cn('h-[34px] w-[34px] flex-none grid place-items-center rounded-lg border-2 transition-colors', podeExcluir ? 'text-destructive hover:border-destructive' : 'text-mute-3 hover:border-hover')}
-            title="Excluir cliente"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
+        <div className="flex flex-wrap gap-2">
+          {hasWhatsApp && <Botao onClick={() => window.open(linkWa!, "_blank", "noreferrer")}><MessageCircle className="w-4 h-4" /> WhatsApp</Botao>}
+          {hasWhatsApp && <Botao onClick={() => { window.location.href = `tel:+55${client.telefone!.ddd}${client.telefone!.numero}`; }}><Phone className="w-4 h-4" /> Ligar</Botao>}
+          <Botao variante="primario" onClick={() => { onLeave?.(); shell.openNovoTrabalho({ clienteId: client.id }); }}><Plus className="w-4 h-4" /> Novo trabalho</Botao>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Botao aria-label="Mais ações" title="Mais ações" className="w-10 px-0"><MoreHorizontal className="w-4 h-4" /></Botao>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              {hasWhatsApp && <DropdownMenuItem onClick={abrirBoasVindas} className="gap-2"><MessageCircle className="w-3.5 h-3.5" /> Enviar boas-vindas</DropdownMenuItem>}
+              <DropdownMenuItem onClick={() => setEditOpen(true)} className="gap-2"><Pencil className="w-3.5 h-3.5" /> Editar cadastro</DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => podeExcluir ? setDeleteOpen(true) : toast.error('Este cliente tem trabalhos, propostas ou lançamentos vinculados. Remova-os primeiro.')}
+                className="gap-2 text-destructive focus:text-destructive"
+              ><Trash2 className="w-3.5 h-3.5" /> Excluir cliente</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-      </div>
+      </header>
 
-      {/* Resumo */}
-      <div className="grid gap-px bg-border border border-border rounded-xl overflow-hidden" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
-        <KpiCard label="Trabalhos ativos" value={String(trabalhosAtivos)} />
-        <KpiCard label="Prop. aprovadas" value={String(propostasAprovadas)} />
-        <KpiCard label="Contratado" value={fmt(financials?.totalContratado || 0)} />
-        <KpiCard label="Recebido" value={fmt(financials?.recebido || 0)} tone="success" />
-        <KpiCard label="Docs pendentes" value={String(docsPendentes)} tone={docsPendentes > 0 ? 'warning' : 'default'} />
-      </div>
+      {fraseProximo && (
+        <section className="rounded-[14px] bg-navy text-white px-5 py-[18px] flex flex-wrap items-center gap-4">
+          <div className="flex-[1_1_360px] flex flex-col gap-1.5">
+            <span className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8FB4E8]">Próximo passo com este cliente</span>
+            <span className="text-[16px] font-semibold leading-snug">{fraseProximo}</span>
+          </div>
+          {urgente
+            ? <Botao variante="primario" onClick={() => irPara(`/trabalhos/${urgente.trabalho.id}`)}>Abrir trabalho</Botao>
+            : propostaEmAberto ? <Botao variante="primario" onClick={() => setPropostaAberta(propostaEmAberto.id)}>Ver proposta</Botao>
+            : proximaCobranca ? <Botao variante="primario" onClick={() => shell.openCompleteTransaction(proximaCobranca)}>Registrar pagamento</Botao> : null}
+        </section>
+      )}
 
-      <div className="grid gap-[18px] items-start" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))' }}>
-        {/* Financeiro */}
-        <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-          <div className="text-[13.5px] font-semibold">Financeiro</div>
-          <div className="flex gap-[18px] mt-3.5 flex-wrap">
-            <div>
-              <div className="text-[10.5px] tracking-[.07em] uppercase text-mute-2">Contratado</div>
-              <div className="font-mono-hbs text-[18px] mt-1">{fmt(financials?.totalContratado || 0)}</div>
-            </div>
-            <div>
-              <div className="text-[10.5px] tracking-[.07em] uppercase text-mute-2">Recebido</div>
-              <div className="font-mono-hbs text-[18px] mt-1 text-success">{fmt(financials?.recebido || 0)}</div>
-            </div>
-            <div>
-              <div className="text-[10.5px] tracking-[.07em] uppercase text-mute-2">A receber</div>
-              <div className="font-mono-hbs text-[18px] mt-1 text-destructive">{fmt(financials?.aReceber || 0)}</div>
-            </div>
-          </div>
-          <div className="h-1.5 rounded-[3px] bg-bar-track mt-3.5 overflow-hidden">
-            <div className="h-full bg-accent" style={{ width: `${pctFin}%` }} />
-          </div>
-          <div className="text-[11.5px] text-muted-foreground mt-2.5">
-            {financials && financials.totalContratado > 0
-              ? (pctFin >= 100 ? 'Contrato integralmente quitado.' : `${pctFin}% recebido.${financials.atrasado > 0 ? ` ${fmt(financials.atrasado)} em atraso.` : ''}`)
-              : 'Sem contrato de valor definido ainda.'}
-          </div>
-          <div className="text-[11px] text-mute-2 mt-3 pt-3 border-t border-3 flex items-center justify-between gap-2 flex-wrap">
-            <span>Este resumo é a soma dos Trabalhos deste cliente. Para lançar ou editar valores, entre no Trabalho correspondente.</span>
-            {trabalhoPendente && (
-              <button
-                onClick={() => irPara(`/trabalhos/${trabalhoPendente.p.id}`)}
-                className="flex-none h-7 px-2.5 rounded-lg border-2 text-[11px] font-medium hover:border-hover transition-colors flex items-center gap-1"
-              >
-                Ir para {trabalhoPendente.p.objeto || 'o trabalho'} <ArrowRight className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-          {txsAvulsos.length > 0 && (
-            <div className="text-[11px] text-warning bg-warning-soft rounded-lg px-2.5 py-2 mt-2.5">
-              {txsAvulsos.length} lançamento{txsAvulsos.length > 1 ? 's' : ''} deste cliente sem trabalho vinculado. Edite em{' '}
-              <button onClick={() => irPara('/caixa/receitas')} className="underline font-medium">Fluxo de Caixa</button> (busque pelo nome do cliente).
-            </div>
-          )}
+      <AnchorNav itens={ancoras} />
 
-          <div className="mt-3 pt-3 border-t border-3">
-            {!novoLancamentoAberto ? (
-              <button onClick={() => setNovoLancamentoAberto(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
-                <Plus className="w-3.5 h-3.5" /> Lançamento avulso pra este cliente
-              </button>
+      <div className="flex flex-wrap gap-6 items-start">
+        <div className="flex-[2_1_560px] min-w-0 flex flex-col gap-5">
+          {/* Trabalhos */}
+          <section id="trabalhos" className={cn(cartao, 'overflow-hidden scroll-mt-20')}>
+            <div className="flex items-center justify-between gap-3 px-5 py-4">
+              <h2 className="text-[17px] font-bold">Trabalhos</h2>
+              <button onClick={() => { onLeave?.(); shell.openNovoTrabalho({ clienteId: client.id }); }} className="text-[14px] font-semibold text-blue hover:text-blue-hover">+ Novo trabalho</button>
+            </div>
+            {linhasDoCliente.length === 0 && arquivados.length === 0 ? (
+              <div className="border-t border-divider"><EmptyState texto="Nenhum trabalho deste cliente ainda." acao={<Botao pequeno onClick={() => { onLeave?.(); shell.openNovoTrabalho({ clienteId: client.id }); }}>Novo trabalho</Botao>} /></div>
             ) : (
-              <div className="bg-surface-2 border border-3 rounded-lg p-3 space-y-2.5">
-                <div className="flex bg-card border-2 rounded-lg overflow-hidden w-fit">
-                  <button onClick={() => setNovoTipo('Receita')} className={cn('px-3 py-1.5 text-[11.5px] font-medium', novoTipo === 'Receita' ? 'bg-success text-white' : 'text-muted-foreground')}>Receita</button>
-                  <button onClick={() => setNovoTipo('Despesa')} className={cn('px-3 py-1.5 text-[11.5px] font-medium', novoTipo === 'Despesa' ? 'bg-warning text-white' : 'text-muted-foreground')}>Despesa</button>
-                </div>
-                <div className="grid gap-2" style={{ gridTemplateColumns: '2fr 1fr 1fr' }}>
-                  <Input value={novaDescricao} onChange={e => setNovaDescricao(e.target.value)} placeholder="Descrição" className="h-8 text-xs" autoFocus />
-                  <Input type="number" value={novoValor} onChange={e => setNovoValor(e.target.value)} placeholder="Valor" className="h-8 text-xs" />
-                  <Input type="date" value={novaData} onChange={e => setNovaData(e.target.value)} className="h-8 text-xs" />
-                </div>
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 text-[11.5px] text-mute-2 cursor-pointer">
-                    <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-3.5 h-3.5 accent-primary" />
-                    {novoTipo === 'Receita' ? 'Já recebi' : 'Já paguei'}
-                  </label>
-                  <div className="flex gap-2">
-                    <button onClick={() => setNovoLancamentoAberto(false)} className="h-7 px-2.5 rounded-lg text-[11.5px] text-muted-foreground">Cancelar</button>
-                    <button onClick={adicionarLancamentoRapido} className="h-7 px-3 bg-primary text-primary-foreground rounded-lg text-[11.5px] font-medium">Adicionar</button>
+              <>
+                {linhasDoCliente.map(l => {
+                  const feito = l.situacao.chave === 'concluido';
+                  return (
+                    <div key={l.trabalho.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
+                      <div className="flex-[1_1_260px] min-w-0 flex flex-col gap-[3px]">
+                        <button onClick={() => irPara(`/trabalhos/${l.trabalho.id}`)} className="text-left text-[15px] font-semibold text-foreground hover:text-blue truncate">{l.trabalho.tipoTrabalho || l.trabalho.objeto}</button>
+                        <span className="text-[13px] text-muted-foreground truncate">{[l.trabalho.tipoTrabalho ? l.trabalho.objeto : null, feito ? 'concluído' : `etapa ${l.etapaTexto}`].filter(Boolean).join(' · ')}</span>
+                      </div>
+                      <StatusChip tone={l.situacao.tone}>{l.situacao.texto}</StatusChip>
+                      <Botao pequeno variante={feito ? 'secundario' : 'primario'} onClick={() => irPara(`/trabalhos/${l.trabalho.id}`)}>{feito ? 'Ver' : 'Abrir'}</Botao>
+                    </div>
+                  );
+                })}
+                {arquivados.map(p => (
+                  <div key={p.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider opacity-70">
+                    <div className="flex-[1_1_260px] min-w-0 flex flex-col gap-[3px]">
+                      <span className="text-[15px] font-semibold truncate">{p.tipoTrabalho || p.objeto}</span>
+                      <span className="text-[13px] text-muted-foreground truncate">{p.objeto}</span>
+                    </div>
+                    <StatusChip tone="gray">Arquivado</StatusChip>
+                    <Botao pequeno onClick={() => irPara(`/trabalhos/${p.id}`)}>Ver</Botao>
                   </div>
-                </div>
-              </div>
+                ))}
+              </>
             )}
-          </div>
-        </section>
+          </section>
 
-        {/* Trabalhos */}
-        <section className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="px-[18px] pt-[15px] pb-[13px] text-[13.5px] font-semibold">Trabalhos</div>
-          {processes.length === 0 ? (
-            <div className="px-[18px] pb-4 text-xs text-muted-foreground">Nenhum trabalho vinculado ainda.</div>
-          ) : (
-            processes.map(p => (
-              <div key={p.id} onClick={() => irPara(`/trabalhos/${p.id}`)} className={cn('flex items-center gap-3 px-[18px] py-[11px] border-t border-3 cursor-pointer hover:bg-surface-3 transition-colors', p.isArchived && 'opacity-60')}>
-                <div className="flex-1 min-w-0">
-                  <div className="text-[12.5px] font-medium truncate">{p.objeto || '(sem descrição)'}{p.isArchived && ' · arquivado'}</div>
-                  <div className="text-[11px] text-mute-2 font-mono-hbs mt-0.5">{typeof p.valorContrato === 'number' && p.valorContrato > 0 ? fmt(p.valorContrato) : 'sem valor definido'}</div>
-                </div>
-                <StatusBadge tone={ETAPA_TONE[p.etapa || 'Elaboração']}>{p.etapa || 'Elaboração'}</StatusBadge>
-              </div>
-            ))
-          )}
-        </section>
-
-        {/* Tarefas */}
-        <section className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="px-[18px] pt-[15px] pb-[13px] text-[13.5px] font-semibold">Tarefas</div>
-          {tasks.length === 0 && <div className="px-[18px] pb-4 text-xs text-muted-foreground">Nenhuma tarefa ainda.</div>}
-          {tasks.map(t => (
-            <div key={t.id} className="group flex items-center gap-[11px] px-[18px] py-[10px] border-t border-3 hover:bg-surface-3 transition-colors">
-              <label className="flex items-center gap-[11px] flex-1 min-w-0 cursor-pointer">
-                <input type="checkbox" checked={t.status === 'Concluída'} onChange={e => toggleTarefa(t.id, e.target.checked)} className="w-4 h-4 accent-primary flex-none" />
-                <span className={cn('text-[12.5px] flex-1 min-w-0 truncate', t.status === 'Concluída' && 'line-through text-muted-foreground')}>{t.titulo}</span>
-              </label>
-              {t.prazo && <span className={cn('text-[11px] font-mono-hbs text-mute-2 flex-none', t.prazo < new Date().toISOString().slice(0, 10) && t.status !== 'Concluída' && 'text-destructive')}>{new Date(t.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}</span>}
-              <button onClick={() => removerTarefa(t.id)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-destructive flex-none">
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+          {/* Documentos */}
+          <section id="documentos" className={cn(cartao, 'overflow-hidden scroll-mt-20')}>
+            <div className="flex items-center justify-between gap-3 px-5 py-4">
+              <h2 className="text-[17px] font-bold">Documentos</h2>
+              <span className="text-[13px] text-muted-foreground">Gerados dentro de cada trabalho</span>
             </div>
-          ))}
-          <div className="flex gap-2 px-[18px] py-3 border-t border-3">
-            <Input value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa…" className="h-8 text-xs flex-1" />
-            <Input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className="h-8 text-xs w-[130px] font-mono-hbs" />
-            <button onClick={adicionarTarefa} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 hover:border-hover transition-colors"><Plus className="w-3.5 h-3.5" /></button>
-          </div>
-        </section>
-
-        {/* Comercial */}
-        <section className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="px-[18px] pt-[15px] pb-[13px] text-[13.5px] font-semibold">Propostas e contratos</div>
-          {propostas.length === 0 && contratos.length === 0 ? (
-            <div className="px-[18px] pb-4 text-xs text-muted-foreground">Nenhuma proposta ou contrato ainda.</div>
-          ) : (
-            <>
-              {propostas.map(p => (
-                <div key={p.id} onClick={() => setPropostaAberta(p.id)} className="flex items-center gap-3 px-[18px] py-[11px] border-t border-3 cursor-pointer hover:bg-surface-3 transition-colors">
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[12.5px] font-medium truncate">{p.codigo} · {p.titulo}</div>
-                    <div className="text-[11px] text-mute-2 font-mono-hbs mt-0.5">{formatBRL(p.resultado.precoVenda)}</div>
+            {documents.length === 0 && processes.every(p => !p.driveLink) && <p className="px-5 py-3.5 border-t border-divider text-[14px] text-muted-foreground">Nenhum documento ainda. Eles são gerados dentro de cada trabalho.</p>}
+            {[...documents].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, docsCompletos ? undefined : 6).map(d => {
+              const trab = processes.find(p => p.id === d.processId);
+              return (
+                <div key={d.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
+                  <div className="flex-[1_1_260px] min-w-0 flex flex-col gap-[3px]">
+                    <span className="text-[15px] font-semibold truncate">{d.nome}</span>
+                    <span className="text-[13px] text-muted-foreground truncate">{[trab?.objeto, d.versao ? `versão ${d.versao}` : null, `atualizado ${new Date(d.updatedAt).toLocaleDateString('pt-BR')}`].filter(Boolean).join(' · ')}</span>
                   </div>
-                  <StatusBadge tone={PROPOSTA_TONE[p.status]}>{p.status}</StatusBadge>
+                  <StatusChip tone={toneDe('documento', d.situacao)}>{d.situacao}</StatusChip>
+                  {(d.tipoTecnico || d.link || d.processId) && <Botao pequeno onClick={() => abrirDocumento(d)}>Abrir</Botao>}
+                </div>
+              );
+            })}
+            {documents.length > 6 && (
+              <div className="px-5 py-3 border-t border-divider"><button onClick={() => setDocsCompletos(v => !v)} className="text-[14px] font-semibold text-blue hover:text-blue-hover">{docsCompletos ? 'Mostrar menos' : `Ver todos (${documents.length})`}</button></div>
+            )}
+            {processes.filter(p => p.driveLink).map(p => (
+              <a key={p.id} href={p.driveLink} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-5 py-3 border-t border-divider text-[14px] hover:bg-[#F8FAFC]">
+                <ExternalLink className="w-4 h-4 text-blue flex-none" />
+                <span className="min-w-0 truncate">Pasta do trabalho · {p.objeto || 'link externo'}</span>
+              </a>
+            ))}
+          </section>
+
+          {/* Comunicação */}
+          <section id="comunicacao" className={cn(cartao, 'overflow-hidden scroll-mt-20')}>
+            <div className="flex items-center justify-between gap-3 px-5 py-4">
+              <h2 className="text-[17px] font-bold">Comunicação</h2>
+              <Botao pequeno onClick={() => { setContatoTexto(''); setContatoOpen(true); }}>Registrar contato</Botao>
+            </div>
+            {comunicacao.length === 0 ? (
+              <p className="px-5 py-3.5 border-t border-divider text-[14px] text-muted-foreground">Nenhum contato registrado. Registre ligações e conversas para lembrar o que foi combinado.</p>
+            ) : comunicacao.map(e => (
+              <div key={e.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 px-5 py-[13px] border-t border-divider">
+                <StatusChip tone={/whatsapp|lembrete|boas-vindas/i.test(e.texto) ? 'green' : 'gray'}>{/whatsapp|lembrete|boas-vindas/i.test(e.texto) ? 'WhatsApp' : 'Contato'}</StatusChip>
+                <span className="flex-[1_1_240px] min-w-0 text-[14px]">{e.texto.replace(/^Contato( sobre a proposta)?: /, '')}</span>
+                <span className="text-[13px] text-muted-foreground font-mono-hbs">{quando(e.createdAt)}</span>
+              </div>
+            ))}
+          </section>
+
+          {/* Tarefas do cliente (fora de trabalho) */}
+          <section id="tarefas" className={cn(cartao, 'overflow-hidden scroll-mt-20')}>
+            <div className="px-5 py-4"><h2 className="text-[17px] font-bold">Tarefas</h2></div>
+            {tasks.length === 0 && <p className="px-5 py-3.5 border-t border-divider text-[14px] text-muted-foreground">Nenhuma tarefa deste cliente.</p>}
+            {tasks.map(t => {
+              const feita = t.status === 'Concluída';
+              const atrasada = !feita && !!t.prazo && t.prazo < hoje;
+              return (
+                <div key={t.id} className="group flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
+                  <button type="button" onClick={() => toggleTarefa(t.id, !feita)} aria-label={feita ? `Reabrir ${t.titulo}` : `Concluir ${t.titulo}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue">
+                    {feita
+                      ? <span className="w-[22px] h-[22px] rounded-full bg-[#12B76A] text-white grid place-items-center"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
+                      : <span className={cn('block w-[22px] h-[22px] rounded-full border-2 bg-white', atrasada ? 'border-[#D92D20]' : 'border-[#E5A000]')} />}
+                  </button>
+                  <span className={cn('flex-[1_1_240px] min-w-0 text-[15px]', feita ? 'line-through text-muted-foreground' : 'font-semibold')}>{t.titulo}</span>
+                  {t.prazo && <StatusChip tone={feita ? 'green' : atrasada ? 'red' : t.prazo === hoje ? 'yellow' : 'gray'}>{t.prazo === hoje ? 'Hoje' : dataCurta(t.prazo)}</StatusChip>}
+                  <button onClick={() => removerTarefa(t.id)} aria-label={`Excluir ${t.titulo}`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-tone-red-bg hover:text-tone-red-fg"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              );
+            })}
+            <div className="flex flex-wrap gap-2 px-5 py-3 border-t border-divider bg-[#F8FAFC]">
+              <Input value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa" className="flex-[1_1_220px]" aria-label="Nova tarefa" />
+              <Input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className="w-[160px]" aria-label="Prazo da nova tarefa" />
+              <Botao pequeno onClick={adicionarTarefa} disabled={!novaTarefa.trim()}>Adicionar</Botao>
+            </div>
+          </section>
+
+          {/* Propostas e contratos: só quando existem */}
+          {(propostas.length > 0 || contratos.length > 0) && (
+            <section id="propostas" className={cn(cartao, 'overflow-hidden scroll-mt-20')}>
+              <div className="px-5 py-4"><h2 className="text-[17px] font-bold">Propostas e contratos</h2></div>
+              {propostas.map(p => (
+                <div key={p.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
+                  <div className="flex-[1_1_240px] min-w-0 flex flex-col gap-[3px]">
+                    <span className="text-[15px] font-semibold truncate">{p.titulo}</span>
+                    <span className="text-[13px] text-muted-foreground font-mono-hbs">{p.codigo} · {formatBRL(p.resultado.precoVenda)}</span>
+                  </div>
+                  <StatusChip tone={toneDe("proposta", p.status)}>{p.status}</StatusChip>
+                  <Botao pequeno onClick={() => setPropostaAberta(p.id)}>Abrir</Botao>
                 </div>
               ))}
               {contratos.map(c => (
-                <div key={c.id} onClick={() => c.trabalhoId && irPara(`/trabalhos/${c.trabalhoId}`)} className="flex items-center gap-3 px-[18px] py-[11px] border-t border-3 cursor-pointer hover:bg-surface-3 transition-colors">
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[12.5px] font-medium truncate">Contrato {c.codigo}</div>
-                    <div className="text-[11px] text-mute-2 font-mono-hbs mt-0.5">{formatBRL(c.valor)}</div>
+                <div key={c.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
+                  <div className="flex-[1_1_240px] min-w-0 flex flex-col gap-[3px]">
+                    <span className="text-[15px] font-semibold truncate">Contrato {c.codigo}</span>
+                    <span className="text-[13px] text-muted-foreground font-mono-hbs">{formatBRL(c.valor)}</span>
                   </div>
-                  {c.trabalhoId ? <ArrowRight className="w-3.5 h-3.5 text-mute-2" /> : <span className="text-[11px] text-mute-2">Sem trabalho</span>}
+                  {c.trabalhoId ? <Botao pequeno onClick={() => irPara(`/trabalhos/${c.trabalhoId}`)}>Abrir trabalho</Botao> : <span className="text-[13px] text-muted-foreground">Sem trabalho</span>}
                 </div>
               ))}
-            </>
+            </section>
           )}
-        </section>
+        </div>
 
-        {/* Documentos */}
-        <section className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="px-[18px] pt-[15px] pb-[13px] flex items-baseline justify-between">
-            <span className="text-[13.5px] font-semibold">Documentos</span>
-            <span className="text-[11px] text-mute-2 font-mono-hbs">{documents.length} · {documents.filter(d => d.situacao === 'Pendente').length} pendentes</span>
-          </div>
-          {documents.length === 0 ? (
-            <div className="px-[18px] pb-4 text-xs text-muted-foreground">Nenhum documento vinculado. Envie um em Documentos.</div>
-          ) : (
-            documents.slice(0, 6).map(d => (
-              <div key={d.id} className="flex items-center gap-[11px] px-[18px] py-[10px] border-t border-3">
-                <span className="text-[11px] font-mono-hbs text-mute-2 w-[30px] flex-none">{(d.nome.match(/\.([a-zA-Z0-9]{2,4})$/)?.[1] || '—').toUpperCase()}</span>
-                <span className="text-[12.5px] flex-1 min-w-0 truncate">{d.nome}</span>
-                <StatusBadge tone={DOC_TONE[d.situacao] || 'neutral'}>{d.situacao}</StatusBadge>
-              </div>
-            ))
-          )}
-          {processes.filter(p => p.driveLink).map(p => (
-            <a key={p.id} href={p.driveLink} target="_blank" rel="noreferrer" className="flex items-center gap-[11px] px-[18px] py-[10px] border-t border-3 hover:bg-surface-3 transition-colors">
-              <ExternalLink className="w-3.5 h-3.5 text-accent flex-none" />
-              <span className="text-[12.5px] flex-1 min-w-0 truncate">Pasta do trabalho — {p.objeto || 'link externo'}</span>
-            </a>
-          ))}
-        </section>
-
-        {/* Participantes — cônjuges, sócios, coproprietários, representantes... (Fase 1 do CRM).
-            Pessoas reutilizáveis entre clientes/propostas/contratos/serviços; aqui mostra só as
-            vinculadas a este cliente. Adicionar aqui já persiste de verdade (diferente da etapa 5
-            do cadastro, que é um rascunho até salvar). */}
-        <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-          <div className="text-[13.5px] font-semibold mb-2.5">Participantes</div>
-          <ParticipantesEditor
-            items={participantes.map(({ participante, nome }) => ({ key: participante.id, pessoaId: participante.pessoaId, nome, papeis: participante.papeis }))}
-            onAdd={d => { addParticipante({ id: crypto.randomUUID(), pessoaId: d.pessoaId, contextoTipo: 'cliente', contextoId: client.id, papeis: d.papeis, createdAt: Date.now() }); setLocalKey(k => k + 1); }}
-            onRemove={key => { removeParticipante(key); setLocalKey(k => k + 1); }}
-          />
-        </section>
-
-        {/* Histórico */}
-        <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-          <div className="text-[13.5px] font-semibold mb-3.5">Histórico</div>
-          {historico.length === 0 ? (
-            <div className="text-xs text-muted-foreground">Nenhum evento registrado ainda.</div>
-          ) : (
-            historico.map((h, i) => (
-              <div key={h.key} className="flex gap-3">
-                <div className="flex flex-col items-center flex-none">
-                  <span className="w-[7px] h-[7px] rounded-full bg-border-hover mt-[5px]" />
-                  {i < historico.length - 1 && <span className="flex-1 w-px bg-border" />}
+        <aside className="flex-[1_1_320px] min-w-0 flex flex-col gap-5">
+          {/* Valores e cobranças */}
+          <section id="valores" className={cn(cartao, 'px-5 py-[18px] flex flex-col gap-3 scroll-mt-20')}>
+            <h2 className="text-[17px] font-bold">Valores e cobranças</h2>
+            {financials && financials.totalContratado > 0 ? (
+              <>
+                <div className="flex justify-between gap-3 text-[14px]">
+                  <span className="text-muted-foreground">Recebido</span>
+                  <span className="font-bold font-mono-hbs">{fmt(financials.recebido)} de {fmt(financials.totalContratado)}</span>
                 </div>
-                <div className="pb-[15px] min-w-0">
-                  <div className="text-[12.5px] leading-[1.4]">{h.texto}</div>
-                  <div className="text-[10.5px] text-mute-3 font-mono-hbs mt-[3px]">{new Date(h.ts).toLocaleDateString('pt-BR')}</div>
-                </div>
+                <div className="h-2 rounded-full bg-[#E9EEF5]"><div className="h-2 rounded-full bg-[#12B76A]" style={{ width: `${pctFin}%` }} /></div>
+              </>
+            ) : <p className="text-[14px] text-muted-foreground">Nenhum valor contratado ainda.</p>}
+            {abertas.length > 0 && (
+              <div className="flex flex-col">
+                {abertas.slice(0, 6).map(t => {
+                  const vencida = t.data < hoje;
+                  return (
+                    <div key={t.id} className="flex justify-between items-center gap-3 py-[11px] border-t border-divider text-[14px]">
+                      <button onClick={() => shell.openEditTransaction(t)} className="text-left min-w-0 flex flex-col items-start gap-1 hover:text-blue">
+                        <span className="truncate">{t.descricao}</span>
+                        <StatusChip tone={t.status === 'Parcial' ? 'yellow' : vencida ? 'red' : 'blue'}>{t.status === 'Parcial' ? 'Parcial' : vencida ? `Vencida ${dataCurta(t.data)}` : `Vence ${dataCurta(t.data)}`}</StatusChip>
+                      </button>
+                      <span className="font-semibold font-mono-hbs whitespace-nowrap">{fmt(t.valor)}</span>
+                    </div>
+                  );
+                })}
+                {abertas.length > 6 && <span className="text-[13px] text-muted-foreground pt-1">e mais {abertas.length - 6} em aberto</span>}
               </div>
-            ))
-          )}
-        </section>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {proximaCobranca && <Botao pequeno variante="primario" onClick={() => shell.openCompleteTransaction(emAtraso[0] || proximaCobranca)}>Registrar pagamento</Botao>}
+              {abertas.length > 0 && hasWhatsApp && <Botao pequeno onClick={enviarLembreteCobranca}>Enviar lembrete</Botao>}
+              <Botao pequeno onClick={() => setMaisValores(v => !v)} aria-expanded={maisValores}>{maisValores ? 'Menos detalhes' : 'Mais detalhes'}</Botao>
+            </div>
+            {maisValores && (
+              <div className="flex flex-col gap-3 pt-3 border-t border-divider text-[14px]">
+                <div className="flex justify-between gap-3"><span className="text-muted-foreground">A receber</span><span className="font-mono-hbs">{fmt(financials?.aReceber || 0)}</span></div>
+                <div className="flex justify-between gap-3"><span className="text-muted-foreground">Em atraso</span><span className="font-mono-hbs">{fmt(financials?.atrasado || 0)}</span></div>
+                <div className="flex justify-between gap-3"><span className="text-muted-foreground">Lucro líquido previsto</span><span className="font-mono-hbs font-semibold">{fmt(financials?.resultadoPrevisto || 0)}</span></div>
+                <p className="text-[13px] text-muted-foreground">Os valores são a soma dos trabalhos deste cliente. Para editar, abra o trabalho.</p>
+                {trabalhoPendente && <div><Botao pequeno onClick={() => irPara(`/trabalhos/${trabalhoPendente.p.id}`)}>Ir para {trabalhoPendente.p.objeto || 'o trabalho'} <ArrowRight className="w-3.5 h-3.5" /></Botao></div>}
+                {txsAvulsos.length > 0 && (
+                  <p className="text-[13px] rounded-[10px] bg-tone-yellow-bg text-tone-yellow-fg px-3 py-2.5">
+                    {txsAvulsos.length} {txsAvulsos.length > 1 ? 'lançamentos' : 'lançamento'} sem trabalho vinculado. Edite no <button onClick={() => irPara('/caixa/receitas')} className="underline font-semibold">Financeiro</button>.
+                  </p>
+                )}
+                {!novoLancamentoAberto ? (
+                  <div><Botao pequeno onClick={() => setNovoLancamentoAberto(true)}><Plus className="w-4 h-4" /> Lançamento avulso</Botao></div>
+                ) : (
+                  <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-[#F8FAFC] p-3">
+                    <div className="flex gap-1 p-1 rounded-[10px] bg-[#E9EEF5] w-fit">
+                      {(['Receita', 'Despesa'] as const).map(op => (
+                        <button key={op} onClick={() => setNovoTipo(op)} className={cn('min-h-8 px-3 rounded-[8px] text-[13px]', novoTipo === op ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground font-medium')}>{op}</button>
+                      ))}
+                    </div>
+                    <Input value={novaDescricao} onChange={e => setNovaDescricao(e.target.value)} placeholder="Descrição" autoFocus aria-label="Descrição" />
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input type="number" value={novoValor} onChange={e => setNovoValor(e.target.value)} placeholder="Valor" aria-label="Valor" />
+                      <Input type="date" value={novaData} onChange={e => setNovaData(e.target.value)} aria-label="Data" />
+                    </div>
+                    <label className="flex items-center gap-2 text-[13px] text-muted-foreground cursor-pointer">
+                      <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-4 h-4 accent-[#1A56A6]" />
+                      {novoTipo === 'Receita' ? 'Já recebi' : 'Já paguei'}
+                    </label>
+                    <div className="flex justify-end gap-2">
+                      <Botao pequeno onClick={() => setNovoLancamentoAberto(false)}>Cancelar</Botao>
+                      <Botao pequeno variante="primario" onClick={adicionarLancamentoRapido}>Adicionar</Botao>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* Dados cadastrais */}
+          <section id="dados" className={cn(cartao, 'px-5 py-[18px] flex flex-col scroll-mt-20')}>
+            <div className="flex items-center justify-between gap-3 mb-2">
+              <h2 className="text-[17px] font-bold">Dados cadastrais</h2>
+              <button onClick={() => setEditOpen(true)} className="text-[14px] font-semibold text-blue hover:text-blue-hover">Editar</button>
+            </div>
+            {[
+              [client.tipo === 'Pessoa jurídica' ? 'CNPJ' : 'CPF', client.documento],
+              ['RG', q?.rg],
+              ['Estado civil', [q?.estadoCivil, q?.regimeBens].filter(Boolean).join(' · ')],
+              ['Cônjuge', q?.conjuge?.nome],
+              ['Profissão', q?.profissao],
+              ['Endereço', [[client.endereco?.rua, client.endereco?.numero].filter(Boolean).join(', '), client.endereco?.bairro, client.endereco?.cidade].filter(Boolean).join(' · ')],
+              ['Contato', hasWhatsApp ? `(${client.telefone!.ddd}) ${client.telefone!.numero}` : null],
+            ].filter(([, v]) => !!v).map(([k, v]) => (
+              <div key={k as string} className={kv}><span className="text-muted-foreground flex-none">{k}</span><span className="text-right min-w-0 break-words">{v}</span></div>
+            ))}
+            {!client.documento && !hasWhatsApp && !client.endereco?.cidade && (
+              <div className="py-3 border-t border-divider flex flex-wrap items-center justify-between gap-2 text-[14px] text-muted-foreground">
+                Cadastro incompleto. <Botao pequeno onClick={() => setEditOpen(true)}>Completar cadastro</Botao>
+              </div>
+            )}
+            <div className="pt-3 mt-1 border-t border-divider flex flex-col gap-2">
+              <span className="text-[14px] font-semibold">Participantes</span>
+              <ParticipantesEditor
+                items={participantes.map(({ participante, nome }) => ({ key: participante.id, pessoaId: participante.pessoaId, nome, papeis: participante.papeis }))}
+                onAdd={d => { addParticipante({ id: crypto.randomUUID(), pessoaId: d.pessoaId, contextoTipo: 'cliente', contextoId: client.id, papeis: d.papeis, createdAt: Date.now() }); setLocalKey(k => k + 1); }}
+                onRemove={key => { removeParticipante(key); setLocalKey(k => k + 1); }}
+              />
+            </div>
+            <p className="text-[13px] text-muted-foreground mt-3">Esses dados preenchem sozinhos contratos, cobranças e documentos técnicos.</p>
+          </section>
+        </aside>
       </div>
+
+      {/* Histórico */}
+      <section id="historico" className={cn(cartao, 'px-5 py-[18px] flex flex-col scroll-mt-20')}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+          <h2 className="text-[17px] font-bold">Histórico</h2>
+          <span className="text-[13px] text-muted-foreground">Tudo o que aconteceu com este cliente, em um só lugar</span>
+        </div>
+        {historico.length === 0 ? <p className="text-[14px] text-muted-foreground">Nenhum evento registrado ainda.</p> : historico.map(h => (
+          <div key={h.key} className="flex gap-3.5 text-[14px] py-2.5 border-t border-divider">
+            <span className="flex-[0_0_96px] text-muted-foreground font-mono-hbs">{quando(h.ts)}</span>
+            <span className="min-w-0">{h.texto}</span>
+          </div>
+        ))}
+      </section>
+
+      <Dialog open={contatoOpen} onOpenChange={setContatoOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader><DialogTitle>Registrar contato</DialogTitle></DialogHeader>
+          <p className="text-[13.5px] text-muted-foreground -mt-2">{client.nome}</p>
+          <Textarea value={contatoTexto} onChange={e => setContatoTexto(e.target.value)} placeholder="O que foi conversado e qual o próximo passo" className="min-h-[110px] text-[14px]" autoFocus />
+          <div className="flex justify-end gap-2">
+            <Botao onClick={() => setContatoOpen(false)}>Cancelar</Botao>
+            <Botao variante="primario" onClick={salvarContato}>Registrar contato</Botao>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={boasVindasOpen} onOpenChange={setBoasVindasOpen}>
         <DialogContent className="sm:max-w-lg">
