@@ -26,24 +26,24 @@ export interface Transaction {
 }
 
 export const CATEGORIAS_ENTRADA = [
-  '📐 Elaboração de Projeto',
-  '📋 Vistoria',
-  '🏠 Regularização Parcial',
-  '🏢 Regularização Total',
-  '👷 Administração de Obra',
+  'Elaboração de Projeto',
+  'Vistoria',
+  'Regularização Parcial',
+  'Regularização Total',
+  'Administração de Obra',
 ];
 
 export const CATEGORIAS_SAIDA = [
-  '🖨️ Impressão de projetos',
-  '📄 Pagamento de ART',
-  '🏃 Despachante',
-  '🤝 Comissão',
-  '⚙️ Custos operacionais',
-  '⛽ Deslocamento/Combustível',
-  '🔄 Outros',
+  'Impressão de projetos',
+  'Pagamento de ART',
+  'Despachante',
+  'Comissão',
+  'Custos operacionais',
+  'Deslocamento/Combustível',
+  'Outros',
 ];
 
-export const CATEGORIAS_REPASSE = ['🖨️ Impressão de projetos', '📄 Pagamento de ART', '🏃 Despachante', '🤝 Comissão', '⚙️ Custos operacionais'];
+export const CATEGORIAS_REPASSE = ['Impressão de projetos', 'Pagamento de ART', 'Despachante', 'Comissão', 'Custos operacionais'];
 
 export function getCategorias(tipo: TransactionType): string[] {
   if (tipo === 'Entrada' || tipo === 'A Receber') return CATEGORIAS_ENTRADA;

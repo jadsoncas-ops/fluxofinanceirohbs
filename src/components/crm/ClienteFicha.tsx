@@ -211,7 +211,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
       id: crypto.randomUUID(),
       data: novaData,
       tipo: isIncome ? 'A Receber' : 'A Pagar',
-      categoria: isIncome ? categoriaDoTrabalho(undefined) : '⚙️ Custos operacionais',
+      categoria: isIncome ? categoriaDoTrabalho(undefined) : 'Custos operacionais',
       descricao: novaDescricao.trim(),
       valor,
       status: novoJaAconteceu ? 'Concluído' : 'Pendente',

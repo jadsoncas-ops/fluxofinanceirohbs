@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Trash2, Pencil, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Transaction } from '@/lib/types';
+import { nomeCategoria } from '@/lib/financeiro/categorias';
 import { getClients, getProcesses, getPartners, deleteTransaction } from '@/lib/storage';
 import { dataEfetiva } from '@/lib/financials';
 import { isIncome, statusLabel, irmaosDoGrupo } from '@/lib/lancamentos';
@@ -99,7 +100,7 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
             </div>
             <div>
               <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2">Categoria</div>
-              <div className="mt-0.5 truncate">{transaction.categoria}</div>
+              <div className="mt-0.5 truncate">{nomeCategoria(transaction.categoria)}</div>
             </div>
             <div>
               <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2">Cliente</div>

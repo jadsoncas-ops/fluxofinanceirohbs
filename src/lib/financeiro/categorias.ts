@@ -40,17 +40,37 @@ export function categoriasDaEmpresa(): CategoriasDaEmpresa {
   return daEmpresa;
 }
 
-/** Chave de comparação: sem emoji, sem acento, minúsculas. "🏠 Regularização" = "regularizacao". */
+/** Nome como aparece na tela: sem ícone. Lançamentos antigos têm o ícone gravado no texto ("📋 Vistoria");
+ *  o banco não é alterado, só a exibição e as somas. */
+export function nomeCategoria(c: string | null | undefined): string {
+  const limpo = (c ?? '').replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}]|\uFE0F|\u200D/gu, '').replace(/\s+/g, ' ').trim();
+  return limpo || (c ?? '').trim();
+}
+
+/** Chave de comparação: sem ícone, sem acento, minúsculas. "🏠 Regularização" = "regularizacao". */
 export function chaveCategoria(c: string): string {
   return c
-    .replace(/[\p{Extended_Pictographic}️‍]/gu, '')
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}]|\uFE0F|\u200D/gu, '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+/** Total por categoria, do maior para o menor. Junta as que só diferem por ícone, acento ou maiúscula. */
+export function somarPorCategoria(transacoes: Pick<Transaction, 'categoria' | 'valor'>[]): { nome: string; valor: number }[] {
+  const mapa = new Map<string, { nome: string; valor: number }>();
+  for (const t of transacoes) {
+    const nome = nomeCategoria(t.categoria) || 'Outros';
+    const k = chaveCategoria(nome) || nome;
+    const item = mapa.get(k);
+    if (item) item.valor += t.valor;
+    else mapa.set(k, { nome, valor: t.valor });
+  }
+  return [...mapa.values()].sort((a, b) => b.valor - a.valor);
 }
 
 function unicas(lista: string[]): string[] {
   const vistas = new Set<string>();
-  return lista.filter(c => {
+  return lista.map(nomeCategoria).filter(c => {
     const k = chaveCategoria(c);
     if (!k || vistas.has(k)) return false;
     vistas.add(k);
@@ -72,7 +92,7 @@ export function categoriasUsadas(transacoes: Transaction[], entrada: boolean): s
 
 export function categoriasDeEntrada(transacoes: Transaction[] = [], valor: CategoriasDaEmpresa = daEmpresa): string[] {
   const ocultas = new Set([...(valor.ocultas ?? []), ...(valor.apagadasEntrada ?? [])].map(chaveCategoria));
-  // Se a empresa reescreveu o nome de um serviço (só emoji, acento ou maiúscula), vale o dela.
+  // Se a empresa reescreveu o nome de um serviço (só acento ou maiúscula), vale o dela.
   const servicos = nomesDeServicos().map(s => valor.entradas?.find(c => chaveCategoria(c) === chaveCategoria(s)) ?? s);
   return unicas([...servicos, ...(valor.entradas ?? []), ...categoriasUsadas(transacoes, true)])
     .filter(c => !ocultas.has(chaveCategoria(c)));
@@ -145,5 +165,5 @@ export function categoriaDoTrabalho(tipoTrabalho: string | undefined, padrao = C
     nome = r.para;
   }
   // Categoria apagada pela empresa não volta sozinha pelo serviço do trabalho.
-  return (daEmpresa.apagadasEntrada ?? []).some(c => chaveCategoria(c) === chaveCategoria(nome)) ? padrao : nome;
+  return (daEmpresa.apagadasEntrada ?? []).some(c => chaveCategoria(c) === chaveCategoria(nome)) ? padrao : nomeCategoria(nome);
 }

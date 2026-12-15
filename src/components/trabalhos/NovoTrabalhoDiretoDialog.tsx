@@ -163,7 +163,7 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
           id: crypto.randomUUID(),
           data: dataLancamento,
           tipo: 'A Pagar',
-          categoria: '🤝 Comissão',
+          categoria: 'Comissão',
           descricao: `Repasse — ${partner?.nome || 'Parceiro'} — ${salvo.objeto}`,
           valor: valorRepasse,
           status: 'Pendente',

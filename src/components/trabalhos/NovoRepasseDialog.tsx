@@ -74,7 +74,7 @@ export function NovoRepasseDialog({ open, onClose, clienteId, processId, onCreat
         id: crypto.randomUUID(),
         data: p.data,
         tipo: 'A Pagar',
-        categoria: '🤝 Comissão',
+        categoria: 'Comissão',
         descricao: `Repasse — ${partner.nome} — ${p.descricao}`,
         valor: p.valor,
         status: 'Pendente',

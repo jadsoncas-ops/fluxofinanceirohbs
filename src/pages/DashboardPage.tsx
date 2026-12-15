@@ -14,6 +14,7 @@ import { computeFunilComercial } from '@/lib/comercial/funil';
 import { computeReserva } from '@/lib/reserva';
 import { entradasNoMes, saidasNoMes, totalAReceber, totalAPagar, dataEfetiva } from '@/lib/financials';
 import { linkWhatsApp } from '@/lib/mensagens';
+import { somarPorCategoria } from '@/lib/financeiro/categorias';
 import { TrabalhoEtapa, HistoricoModulo } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -162,9 +163,7 @@ export default function DashboardPage() {
       const d = new Date(dataEfetiva(t) + 'T12:00:00');
       return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
     });
-    const porCategoria = new Map<string, number>();
-    entradasMesTx.forEach(t => porCategoria.set(t.categoria || 'Outros', (porCategoria.get(t.categoria || 'Outros') || 0) + t.valor));
-    const categoriasOrdenadas = Array.from(porCategoria.entries()).map(([categoria, valor]) => ({ categoria, valor })).sort((a, b) => b.valor - a.valor);
+    const categoriasOrdenadas = somarPorCategoria(entradasMesTx).map(({ nome, valor }) => ({ categoria: nome, valor }));
     const servicosMes = categoriasOrdenadas.length > 5
       ? [...categoriasOrdenadas.slice(0, 4), { categoria: 'Outros', valor: categoriasOrdenadas.slice(4).reduce((s, c) => s + c.valor, 0) }]
       : categoriasOrdenadas;

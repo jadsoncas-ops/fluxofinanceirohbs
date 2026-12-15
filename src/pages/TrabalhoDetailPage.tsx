@@ -409,7 +409,7 @@ export default function TrabalhoDetailPage() {
       id: crypto.randomUUID(),
       data: novaData,
       tipo: isIncome ? 'A Receber' : 'A Pagar',
-      categoria: isIncome ? categoriaDoTrabalho(trabalho.tipoTrabalho) : '⚙️ Custos operacionais',
+      categoria: isIncome ? categoriaDoTrabalho(trabalho.tipoTrabalho) : 'Custos operacionais',
       descricao: novaDescricao.trim(),
       valor,
       status: novoJaAconteceu ? 'Concluído' : 'Pendente',

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Transaction, Process } from '@/lib/types';
 import { getClients, getProcesses } from '@/lib/storage';
 import { dataEfetiva } from '@/lib/financials';
+import { nomeCategoria } from '@/lib/financeiro/categorias';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -33,11 +34,6 @@ function getNext3MonthsOptions(originalDateStr: string) {
     options.push({ label: `${MONTHS[targetMonth]} ${targetYear}`, newDate: `${targetYear}-${mFmt}-${dFmt}`, displayDate: `${dFmt}/${mFmt}/${targetYear}` });
   }
   return options;
-}
-
-function getCategoryEmoji(categoria: string): string {
-  const match = categoria.match(/^(\p{Emoji_Presentation}|\p{Emoji}️?)/u);
-  return match ? match[0] : '📄';
 }
 
 type SortOrder = 'Data' | 'Valor' | 'Cliente';
@@ -141,7 +137,6 @@ export function TransactionList({ transactions, tipo, onEdit, onComplete, onDele
               return (
                 <div key={t.id} className={cn('flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 px-[18px] py-[13px] border-t border-3 first:border-t-0', isLate && 'bg-destructive-soft/30')}>
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-[34px] h-[34px] flex-none rounded-lg bg-surface-2 grid place-items-center text-[15px]">{getCategoryEmoji(t.categoria)}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-[13px] font-medium sm:truncate">{t.descricao}</span>
@@ -151,6 +146,7 @@ export function TransactionList({ transactions, tipo, onEdit, onComplete, onDele
                       <div className="text-[11px] text-mute-2 mt-0.5 sm:truncate">
                         {clienteNome || 'Sem cliente'}
                         {trabalho && <> · {trabalho.objeto}</>}
+                        {t.categoria && <> · {nomeCategoria(t.categoria)}</>}
                       </div>
                       <div className="text-[10.5px] text-mute-3 font-mono-hbs mt-0.5">
                         {new Date(dataEfetiva(t) + 'T12:00:00').toLocaleDateString('pt-BR')}
@@ -158,7 +154,7 @@ export function TransactionList({ transactions, tipo, onEdit, onComplete, onDele
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap pl-[46px] sm:pl-0 sm:flex-none">
+                  <div className="flex items-center gap-2 flex-wrap sm:flex-none">
                     <span className={cn('font-mono-hbs text-[14px] flex-none', isIncome ? 'text-success' : 'text-warning')}>
                       {isIncome ? '+' : '-'} R$ {t.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>

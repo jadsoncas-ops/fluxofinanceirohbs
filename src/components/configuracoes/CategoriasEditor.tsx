@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { getTransactions, moverLancamentosDeCategoria, salvarCategoriasDaEmpresa } from '@/lib/storage';
-import { categoriasDaEmpresa, categoriasDeEntrada, categoriasDeSaida, chaveCategoria, comCategoria, lancamentosDaCategoria, categoriaDoTrabalho, podeMudarCategoria, renomearCategoria, semCategoria, type CategoriasDaEmpresa } from '@/lib/financeiro/categorias';
+import { categoriasDaEmpresa, categoriasDeEntrada, categoriasDeSaida, chaveCategoria, comCategoria, lancamentosDaCategoria, nomeCategoria, categoriaDoTrabalho, podeMudarCategoria, renomearCategoria, semCategoria, type CategoriasDaEmpresa } from '@/lib/financeiro/categorias';
 import { nomesDeServicos } from '@/lib/trabalhos/tiposServico';
 import { CATEGORIAS_SAIDA } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -155,7 +155,7 @@ function EditarCategoria({ nome, usos, ehServico, existentes, salvando, onFechar
 }) {
   const [texto, setTexto] = useState(nome);
   const [mover, setMover] = useState(true);
-  const para = texto.trim();
+  const para = nomeCategoria(texto);
   const repetida = chaveCategoria(para) !== chaveCategoria(nome) && existentes.some(c => chaveCategoria(c) === chaveCategoria(para));
   const valido = !!chaveCategoria(para) && para !== nome && !repetida;
   return (
@@ -257,7 +257,7 @@ function Bloco({ titulo, dica, itens, origem, entrada, transacoes, ocultas, pode
   }, [transacoes, entrada]);
   const jaExiste = !!nova.trim() && itens.some(c => chaveCategoria(c) === chaveCategoria(nova)) && !ocultas.has(chaveCategoria(nova));
   const enviar = () => {
-    const n = nova.trim();
+    const n = nomeCategoria(nova);
     if (!n || jaExiste) return;
     onAdicionar(n);
     setNova('');

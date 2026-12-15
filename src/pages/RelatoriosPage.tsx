@@ -1,3 +1,4 @@
+import { somarPorCategoria } from '@/lib/financeiro/categorias';
 import { useMemo } from 'react';
 import { getTransactions, getClients, getProcesses, getTasks } from '@/lib/storage';
 
@@ -49,13 +50,10 @@ export default function RelatoriosPage() {
     const faturamento = receitas.reduce((s, t) => s + t.valor, 0);
     const despesas = despesasTx.reduce((s, t) => s + t.valor, 0);
 
-    const catMap = new Map<string, number>();
-    receitas.forEach(t => catMap.set(t.categoria, (catMap.get(t.categoria) || 0) + t.valor));
-    const faturamentoPorCategoria = Array.from(catMap.entries()).map(([label, val]) => ({ label, val })).sort((a, b) => b.val - a.val).slice(0, 4);
+    const porCategoria = (lista: typeof receitas) => somarPorCategoria(lista).map(c => ({ label: c.nome, val: c.valor })).slice(0, 4);
+    const faturamentoPorCategoria = porCategoria(receitas);
 
-    const despCatMap = new Map<string, number>();
-    despesasTx.forEach(t => despCatMap.set(t.categoria, (despCatMap.get(t.categoria) || 0) + t.valor));
-    const despesasPorCategoria = Array.from(despCatMap.entries()).map(([label, val]) => ({ label, val })).sort((a, b) => b.val - a.val).slice(0, 4);
+    const despesasPorCategoria = porCategoria(despesasTx);
 
     const clienteMap = new Map<string, number>();
     receitas.forEach(t => { if (t.clienteId) clienteMap.set(t.clienteId, (clienteMap.get(t.clienteId) || 0) + t.valor); });

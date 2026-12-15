@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { getTransactions } from '@/lib/storage';
-import { categoriasPara } from '@/lib/financeiro/categorias';
+import { categoriasPara, chaveCategoria, nomeCategoria } from '@/lib/financeiro/categorias';
 import type { TransactionType } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -19,14 +19,16 @@ export function CampoCategoria({ tipo, value, onChange, className, id }: {
   id?: string;
 }) {
   const lista = useMemo(() => categoriasPara(tipo, getTransactions()), [tipo]);
-  // Valor que não está na lista (ex.: categoria antiga oculta) continua aparecendo como opção.
-  const opcoes = value && !lista.includes(value) ? [value, ...lista] : lista;
+  // O valor atual fica como foi gravado (lançamento antigo pode ter ícone no nome); se não estiver na
+  // lista (ex.: categoria oculta), entra como opção.
+  const mesma = (c: string) => chaveCategoria(c) === chaveCategoria(value);
+  const opcoes = !value ? lista : lista.some(mesma) ? lista.map(c => (mesma(c) ? value : c)) : [value, ...lista];
   const [escrevendo, setEscrevendo] = useState(false);
   const [texto, setTexto] = useState('');
 
   if (escrevendo) {
     const confirmar = () => {
-      const t = texto.trim();
+      const t = nomeCategoria(texto);
       if (t) onChange(t);
       setEscrevendo(false);
       setTexto('');
@@ -57,7 +59,7 @@ export function CampoCategoria({ tipo, value, onChange, className, id }: {
       onChange={e => { if (e.target.value === OUTRA) setEscrevendo(true); else onChange(e.target.value); }}
     >
       {!value && <option value="">Selecione</option>}
-      {opcoes.map(c => <option key={c} value={c}>{c}</option>)}
+      {opcoes.map(c => <option key={c} value={c}>{nomeCategoria(c)}</option>)}
       <option value={OUTRA}>Outra… (escrever)</option>
     </select>
   );
