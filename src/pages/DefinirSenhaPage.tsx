@@ -1,0 +1,70 @@
+import { useState, FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Input } from '@/components/ui/input';
+import { TelaAcesso, CAMPO_ACESSO } from '@/components/hbs/TelaAcesso';
+import { Button } from '@/components/ui/button';
+import { definirSenha } from '@/lib/auth';
+import { useAuth } from '@/hooks/useAuth';
+import { toast } from 'sonner';
+
+/** Destino dos links de "Esqueci a senha" e do convite por e-mail. O Supabase já abre a sessão
+ *  a partir do link; aqui a pessoa só escolhe a senha. */
+export default function DefinirSenhaPage() {
+  const { session, loading: carregando } = useAuth();
+  const [password, setPassword] = useState('');
+  const [repetir, setRepetir] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (password !== repetir) { toast.error('As duas senhas não são iguais.'); return; }
+    setLoading(true);
+    try {
+      await definirSenha(password);
+      toast.success('Senha criada.');
+      navigate('/', { replace: true });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      toast.error(/different from the old/i.test(msg) ? 'Use uma senha diferente da anterior.' : /weak|at least/i.test(msg) ? 'Senha fraca. Use pelo menos 8 caracteres.' : 'Não foi possível salvar a senha.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (carregando) {
+    return <TelaAcesso><p className="text-[15px] text-muted-foreground">Abrindo o link…</p></TelaAcesso>;
+  }
+
+  if (!session) {
+    return (
+      <TelaAcesso>
+        <div className="flex flex-col gap-3">
+          <h2 className="text-[28px] font-bold -tracking-[.01em] text-foreground">Link vencido</h2>
+          <p className="text-[15px] text-muted-foreground">Este link já foi usado ou passou da validade. Peça outro e use o mais recente.</p>
+          <Link to="/esqueci-senha" className="font-bold text-blue hover:text-blue-hover text-[14px]">Pedir outro link →</Link>
+        </div>
+      </TelaAcesso>
+    );
+  }
+
+  return (
+    <TelaAcesso>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-[28px] font-bold -tracking-[.01em] text-foreground">Criar senha</h2>
+          <p className="text-[15px] text-muted-foreground">Para a conta <strong className="text-foreground">{session.user.email}</strong>.</p>
+        </div>
+        <label className={CAMPO_ACESSO}>
+          Senha nova
+          <Input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoFocus autoComplete="new-password" placeholder="Mínimo de 8 caracteres" />
+        </label>
+        <label className={CAMPO_ACESSO}>
+          Repita a senha
+          <Input type="password" value={repetir} onChange={e => setRepetir(e.target.value)} required minLength={8} autoComplete="new-password" />
+        </label>
+        <Button type="submit" className="w-full min-h-11" disabled={loading}>{loading ? 'Salvando…' : 'Salvar e entrar'}</Button>
+      </form>
+    </TelaAcesso>
+  );
+}

@@ -12,12 +12,13 @@ export async function checkInviteCode(code: string): Promise<boolean> {
   return !!data;
 }
 
-export async function signUp(email: string, password: string, nome: string, inviteCode: string) {
-  // O primeiro usuário é o administrador inicial da empresa e não pode depender
-  // de um convite que ainda não existe. Depois que já houver contas, o convite
-  // continua obrigatório para impedir cadastros abertos.
-  const totalPerfis = await countProfiles();
-  if (totalPerfis > 0) {
+/** Cria a conta. Com `empresaNome`, abre uma empresa nova (a pessoa vira administradora);
+ *  com `inviteCode`, entra na empresa dona do código. Quem decide o acesso é o banco
+ *  (gatilho hbs_criar_perfil_no_cadastro), não esta tela. */
+export async function signUp(email: string, password: string, nome: string, opcoes: { inviteCode?: string; empresaNome?: string }) {
+  const inviteCode = opcoes.inviteCode?.trim() ?? '';
+  const empresaNome = opcoes.empresaNome?.trim() ?? '';
+  if (!empresaNome) {
     const valido = await checkInviteCode(inviteCode);
     if (!valido) throw new Error('Código de convite inválido.');
   }
@@ -25,10 +26,69 @@ export async function signUp(email: string, password: string, nome: string, invi
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    // O convite vai junto: quem decide se a conta ganha acesso é o banco
-    // (gatilho hbs_criar_perfil_no_cadastro), não esta tela.
-    options: { data: { nome, convite: inviteCode } },
+    options: {
+      data: empresaNome ? { nome, empresa_nome: empresaNome } : { nome, convite: inviteCode },
+      emailRedirectTo: `${window.location.origin}/`,
+    },
   });
+  if (error) throw error;
+}
+
+/** Envia o e-mail com o link para criar uma senha nova. */
+export async function pedirNovaSenha(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/definir-senha` });
+  if (error) throw error;
+}
+
+/** Grava a senha nova de quem chegou pelo link do e-mail (recuperação ou convite). */
+export async function definirSenha(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
+
+export interface MinhaEmpresa { id: string; nome: string; primeiro_acesso_concluido: boolean }
+
+/** Empresa de quem está logado. Antes da migração da fase E não há a coluna de primeiro
+ *  acesso; aí trata como concluído para não prender ninguém na tela de configuração. */
+export async function minhaEmpresa(): Promise<MinhaEmpresa | null> {
+  const { data, error } = await supabase.from('hbs_empresas').select('id, nome, primeiro_acesso_concluido').maybeSingle();
+  if (error || !data) return null;
+  return data;
+}
+
+export async function concluirPrimeiroAcesso() {
+  const { error } = await supabase.rpc('hbs_concluir_primeiro_acesso');
+  if (error) throw error;
+}
+
+export async function renomearEmpresa(nome: string) {
+  const { error } = await supabase.rpc('hbs_renomear_empresa', { nome });
+  if (error) throw error;
+}
+
+export interface ConvitePendente { id: string; email: string; papel: string; pode_aprovar_documentos: boolean; criado_em: string; aceito_em: string | null }
+
+/** Só administradores: manda o convite por e-mail (função do servidor convidar-membro). */
+export async function convidarPorEmail(email: string, papel: 'admin' | 'membro', podeAprovar: boolean, nome?: string) {
+  const { data, error } = await supabase.functions.invoke('convidar-membro', { body: { email, papel, podeAprovar, nome } });
+  if (error) {
+    const corpo = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error(corpo?.error || 'Não foi possível enviar o convite.');
+  }
+  if (data?.error) throw new Error(data.error);
+}
+
+/** Só administradores: convites da empresa ainda não aceitos. */
+export async function listarConvites(): Promise<ConvitePendente[]> {
+  const { data, error } = await supabase.from('hbs_convites')
+    .select('id, email, papel, pode_aprovar_documentos, criado_em, aceito_em').is('aceito_em', null).order('criado_em', { ascending: false });
+  if (error) return [];
+  return data ?? [];
+}
+
+/** Só administradores: cancela um convite que ainda não foi aceito. */
+export async function cancelarConvite(id: string) {
+  const { error } = await supabase.from('hbs_convites').delete().eq('id', id);
   if (error) throw error;
 }
 
