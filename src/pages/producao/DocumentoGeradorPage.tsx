@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ChevronRight, Printer, Save, ShieldCheck, AlertTriangle, XCircle } from 'lucide-react';
+import { ArrowRight, Check, Printer, Save, ShieldCheck, AlertTriangle, XCircle } from 'lucide-react';
+import { StatusChip } from '@/components/ui/StatusChip';
+import { Botao } from '@/components/hbs/Botao';
+import { EmptyState } from '@/components/hbs/EmptyState';
+import { toneDe } from '@/lib/statusTone';
 import { getProcesses, getClients, getCompanyConfig, getDocuments, addDocument, updateDocument, registrarEvento } from '@/lib/storage';
 import { TipoDocumentoTecnico } from '@/lib/types';
 import { buscarTemplate } from '@/lib/producao/registry';
@@ -51,6 +55,7 @@ export default function DocumentoGeradorPage() {
   const navigate = useNavigate();
   const [key, setKey] = useState(0);
   const [gerado, setGerado] = useState<string | null>(null);
+  const [passo, setPasso] = useState<'dados' | 'revisar'>('dados');
 
   const { trabalho, cliente, clientes, config, template } = useMemo(() => {
     void key;
@@ -123,76 +128,83 @@ export default function DocumentoGeradorPage() {
   const revisao = revisarDocumento(trabalho, tipo!);
   const errosRevisao = revisao.filter(p => p.nivel === 'erro').length;
 
+  const docSalvo = getDocuments().find(d => d.processId === trabalho.id && d.tipoTecnico === tipo);
+  const passos = [...(temFormulario ? [{ id: 'dados' as const, label: 'Dados' }] : []), { id: 'revisar' as const, label: 'Revisar' }, { id: 'salvar' as const, label: 'Salvar' }];
+  const etapa: 'dados' | 'revisar' = temFormulario ? passo : 'revisar';
+  const idxAtual = passos.findIndex(p => p.id === etapa);
+  const salvo = !!(gerado || jaExiste);
+
   return (
-    <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
-      <div className="no-print flex flex-col gap-1">
-        <div className="flex items-center gap-1 text-[11px] text-mute-2 flex-wrap">
-          <button onClick={() => navigate('/trabalhos')} className="hover:text-foreground transition-colors">Trabalhos</button>
-          <ChevronRight className="w-2.5 h-2.5 text-mute-3" />
-          <button onClick={() => navigate(`/trabalhos/${trabalho.id}`)} className="hover:text-foreground transition-colors">{trabalho.objeto}</button>
-          <ChevronRight className="w-2.5 h-2.5 text-mute-3" />
-          <span className="text-mute-3">{template.label}</span>
-        </div>
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-1">
-            <button onClick={() => navigate(`/trabalhos/${trabalho.id}`)} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-              <ArrowLeft className="w-3 h-3" />
-            </button>
-            <span className="text-[13px] font-semibold">Gerando: {template.label} <span className="font-normal text-muted-foreground">para {trabalho.objeto}</span></span>
+    <div className="max-w-[920px] w-full mx-auto flex flex-col pb-10 animate-hbs-in">
+      <div className="no-print bg-card border border-border rounded-t-[14px] px-7 pt-[22px] pb-4 flex flex-col gap-3.5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground truncate">
+              Dentro do trabalho <button onClick={() => navigate(`/trabalhos/${trabalho.id}`)} className="uppercase hover:text-foreground">{trabalho.objeto}</button>{cliente ? ` · ${cliente.nome}` : ''}
+            </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-[22px] font-bold leading-tight">{template.label}</h1>
+              {docSalvo ? <StatusChip tone={toneDe('documento', docSalvo.situacao)}>{docSalvo.situacao}{docSalvo.versao ? ` · v${docSalvo.versao}` : ''}</StatusChip> : <StatusChip tone="gray">Rascunho</StatusChip>}
+            </div>
           </div>
-          {template.disponivel && (
-          <div className="flex items-center gap-2">
-            {(gerado || jaExiste) && <span className="text-[11.5px] text-success font-medium">✓ Salvo no trabalho</span>}
-            {(gerado || jaExiste) && proximo && (
-              <button onClick={() => navigate(`/producao/${trabalho.id}/${proximo.template.slug}`)} title="Próximo documento que falta neste trabalho" className="h-9 px-3 rounded-lg text-[12.5px] font-medium text-accent hover:bg-accent-soft transition-colors flex items-center gap-1.5">
-                Próximo: {proximo.template.label} <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
-            <button onClick={() => salvarDocumento()} title="Salva no trabalho sem imprimir" className="h-9 px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground hover:bg-surface-3 transition-colors flex items-center gap-1.5">
-              <Save className="w-3.5 h-3.5" /> Salvar
-            </button>
-            <button onClick={() => { salvarDocumento({ silencioso: true }); setTimeout(() => window.print(), 50); }} title="Salva no trabalho e abre a impressão" className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
-              <Printer className="w-3.5 h-3.5" /> Salvar e imprimir / PDF
-            </button>
-          </div>
-          )}
+          <Botao pequeno onClick={() => navigate(`/trabalhos/${trabalho.id}?aba=documentos`)}>Fechar</Botao>
         </div>
+        {template.disponivel && (
+          <ol className="flex flex-wrap gap-0.5 p-1 rounded-[10px] bg-[#E9EEF5] w-fit" aria-label="Passos">
+            {passos.map((p, i) => {
+              const feito = p.id === 'salvar' ? salvo : i < idxAtual;
+              const atual = i === idxAtual;
+              return (
+                <li key={p.id}>
+                  <button
+                    onClick={() => { if (p.id === 'salvar') salvarDocumento(); else setPasso(p.id); }}
+                    aria-current={atual ? 'step' : undefined}
+                    className={cn('inline-flex items-center gap-2 min-h-9 px-3 rounded-[8px] text-[14px]', atual ? 'bg-card font-semibold shadow-sm' : 'font-medium text-foreground hover:bg-white/60')}
+                  >
+                    <span className={cn('w-[22px] h-[22px] rounded-full grid place-items-center text-[12px] font-bold', feito ? 'bg-[#12B76A] text-white' : atual ? 'bg-blue text-white' : 'bg-white text-muted-foreground border border-[#CDD5E0]')}>
+                      {feito ? <Check className="w-3.5 h-3.5" strokeWidth={3} /> : i + 1}
+                    </span>
+                    {p.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        )}
       </div>
 
       {!template.disponivel ? (
-        <div className="no-print bg-card border border-border rounded-xl py-16 text-center">
-          <div className="text-3xl mb-3">{template.icon}</div>
-          <p className="text-sm font-semibold">{template.label} — em desenvolvimento</p>
-          <p className="text-xs text-muted-foreground mt-1.5 max-w-[420px] mx-auto">Este gerador ainda não foi portado para a HBS Engineering. Memorial Descritivo e Quadro NBR 12721 já estão disponíveis.</p>
+        <div className="no-print bg-card border border-t-0 border-border rounded-b-[14px]">
+          <EmptyState texto={`${template.label} ainda não tem gerador no HBS. Memorial descritivo e Quadro NBR 12721 já estão disponíveis.`} />
         </div>
       ) : (
-        // Telas largas: formulário à esquerda (rola sozinho) e documento ao vivo à direita.
-        <div className={cn('flex flex-col gap-[18px]', temFormulario && 'min-[1380px]:grid min-[1380px]:grid-cols-[minmax(400px,520px)_minmax(0,1fr)] min-[1380px]:gap-5 min-[1380px]:items-start')}>
+        <div className="bg-card border border-t-0 border-border rounded-b-[14px] print:border-0 print:bg-transparent">
           {temFormulario && (
-            <div className="no-print flex flex-col gap-2.5 [&>*]:shrink-0 min-[1380px]:overscroll-contain min-[1380px]:sticky min-[1380px]:top-0 min-[1380px]:max-h-[calc(100vh-150px)] min-[1380px]:overflow-y-auto min-[1380px]:rounded-xl">
+            <div className={cn('no-print px-7 py-6 flex flex-col gap-3 [&>*]:shrink-0', etapa !== 'dados' && 'hidden')}>
+              <div className="flex flex-col gap-1">
+                <h2 className="text-[18px] font-bold">Dados do documento</h2>
+                <span className="text-[14px] text-muted-foreground">O que já está no cliente e no trabalho vem preenchido. Complete o que falta.</span>
+              </div>
               <PreencherDeArquivo trabalho={trabalho} onApplied={() => setKey(k => k + 1)} />
               <DadosTecnicosForm trabalho={trabalho} onChange={() => setKey(k => k + 1)} />
             </div>
           )}
 
-          {/* overflow-x-auto contém a rolagem do preview de impressão (largura fixa, .documento-folha,
-              pra espelhar a página impressa) dentro do próprio card — sem isso a página inteira rola
-              de lado no mobile. Não afeta a formatação de impressão/PDF em si. */}
-          <div className="flex flex-col gap-3 min-w-0">
-          {/* Revisão automática — o que costuma voltar como exigência, conferido antes de imprimir. */}
-          <div className={cn('no-print rounded-xl border px-4 py-2.5 text-[12px]',
-            revisao.length === 0 ? 'border-success/30 bg-success-soft' : errosRevisao > 0 ? 'border-destructive/30 bg-destructive-soft' : 'border-warning/30 bg-warning-soft')}>
+          <div className={cn('flex flex-col gap-3 min-w-0 px-7 py-6 print:p-0', etapa !== 'revisar' && 'hidden print:flex')}>
+          {/* Revisão automática: o que costuma voltar como exigência, conferido antes de imprimir. */}
+          <div className={cn('no-print rounded-[10px] px-4 py-3 text-[14px]',
+            revisao.length === 0 ? 'bg-tone-green-bg text-tone-green-fg' : errosRevisao > 0 ? 'bg-tone-red-bg text-tone-red-fg' : 'bg-tone-yellow-bg text-tone-yellow-fg')}>
             {revisao.length === 0 ? (
-              <div className="flex items-center gap-2 text-success font-medium"><ShieldCheck className="w-4 h-4" /> Revisão automática: nada a corrigir.</div>
+              <div className="flex items-center gap-2 font-semibold"><ShieldCheck className="w-4 h-4" /> Revisão automática: nada a corrigir.</div>
             ) : (
               <>
-                <div className={cn('flex items-center gap-2 font-semibold', errosRevisao > 0 ? 'text-destructive' : 'text-warning')}>
+                <div className="flex items-center gap-2 font-semibold">
                   {errosRevisao > 0 ? <XCircle className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
-                  Revisão automática: {errosRevisao > 0 ? `${errosRevisao} ${errosRevisao === 1 ? 'erro' : 'erros'}` : ''}{errosRevisao > 0 && revisao.length > errosRevisao ? ' e ' : ''}{revisao.length > errosRevisao ? `${revisao.length - errosRevisao} ${revisao.length - errosRevisao === 1 ? 'aviso' : 'avisos'}` : ''}
+                  Revise {revisao.length === 1 ? '1 ponto' : `${revisao.length} pontos`} antes de imprimir
                 </div>
-                <ul className="mt-1 flex flex-col gap-0.5 pl-6">
+                <ul className="mt-1.5 flex flex-col gap-0.5 pl-6">
                   {revisao.map((p, i) => (
-                    <li key={i} className={cn('list-disc', p.nivel === 'erro' ? 'text-destructive' : 'text-foreground/80')}>{p.texto}</li>
+                    <li key={i} className={cn('list-disc', p.nivel === 'erro' ? 'font-semibold' : 'text-foreground/80')}>{p.texto}</li>
                   ))}
                 </ul>
               </>
@@ -240,6 +252,24 @@ export default function DocumentoGeradorPage() {
               <DocumentoDescarteEntulhos trabalho={trabalho} config={config} onSaved={() => setKey(k => k + 1)} />
             )}
           </div>
+          </div>
+
+          <div className="no-print sticky bottom-0 flex flex-wrap items-center justify-between gap-3 px-7 py-4 border-t border-divider bg-card rounded-b-[14px]">
+            <div className="flex flex-wrap items-center gap-2">
+              {temFormulario && etapa === 'revisar' && <Botao onClick={() => setPasso('dados')}>Voltar aos dados</Botao>}
+              {salvo && <span className="text-[14px] font-semibold text-tone-green-fg">Salvo no trabalho</span>}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {etapa === 'dados' ? (
+                <Botao variante="primario" onClick={() => { setPasso('revisar'); document.querySelector('.app-shell-main')?.scrollTo({ top: 0 }); }}>Revisar documento</Botao>
+              ) : (
+                <>
+                  {salvo && proximo && <Botao onClick={() => navigate(`/producao/${trabalho.id}/${proximo.template.slug}`)}>Próximo: {proximo.template.label} <ArrowRight className="w-4 h-4" /></Botao>}
+                  <Botao onClick={() => salvarDocumento()}><Save className="w-4 h-4" /> Salvar</Botao>
+                  <Botao variante="primario" onClick={() => { salvarDocumento({ silencioso: true }); setTimeout(() => window.print(), 50); }}><Printer className="w-4 h-4" /> Salvar e imprimir / PDF</Botao>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
