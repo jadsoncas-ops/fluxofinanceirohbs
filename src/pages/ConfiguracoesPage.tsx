@@ -4,6 +4,7 @@ import { Moon, Download, Upload, Trash2, Plus, CloudUpload, ImagePlus, Palette, 
 import { useShell } from '@/hooks/use-shell';
 import { useAuth } from '@/hooks/useAuth';
 import { nomeDoPapel } from '@/lib/permissoes';
+import { listarEquipe, definirPapel, verConvite, gerarConvite } from '@/lib/auth';
 import { getCompanyConfig, saveCompanyConfig, getPrecificacaoConfig, savePrecificacaoConfig, exportBackup, importBackup, clearAllTransactions } from '@/lib/storage';
 import { importarDadosLocaisParaSupabase } from '@/lib/localImport';
 import { calcularCustoOperacionalTotal, calcularHorasProdutivas, calcularCustoHora, formatBRL } from '@/lib/comercial/precificacao';
@@ -62,6 +63,34 @@ export default function ConfiguracoesPage() {
   const shell = useShell();
   const { profile } = useAuth();
   const [secao, setSecao] = useState<Secao>('empresa');
+  const [equipe, setEquipe] = useState<{ id: string; nome: string | null; role: string }[]>([]);
+  const [convite, setConvite] = useState('');
+  const souAdmin = profile?.role === 'admin';
+
+  useEffect(() => {
+    if (secao !== 'equipe') return;
+    listarEquipe().then(setEquipe).catch(() => setEquipe([]));
+    if (souAdmin) verConvite().then(setConvite).catch(() => setConvite(''));
+  }, [secao, souAdmin]);
+
+  async function trocarPapel(id: string, papel: 'admin' | 'membro') {
+    try {
+      await definirPapel(id, papel);
+      setEquipe(await listarEquipe());
+      toast.success('Papel atualizado.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Não foi possível mudar o papel.');
+    }
+  }
+
+  async function novoConvite() {
+    try {
+      setConvite(await gerarConvite());
+      toast.success('Novo código gerado. O anterior não vale mais.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Não foi possível gerar o código.');
+    }
+  }
   const fileRef = useRef<HTMLInputElement>(null);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const [config, setConfig] = useState(() => getCompanyConfig());
@@ -368,6 +397,35 @@ export default function ConfiguracoesPage() {
                 <StatusChip tone="green">Operação liberada</StatusChip>
                 {profile?.role !== 'admin' && <StatusChip tone="gray">Configurações restritas</StatusChip>}
               </div>
+              {equipe.length > 0 && (
+                <div>
+                  {equipe.map(m => (
+                    <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 px-[22px] py-[13px] border-t border-divider">
+                      <span className="font-semibold text-[15px]">{m.nome || 'Sem nome'}{m.id === profile?.id && <span className="font-normal text-muted-foreground"> · você</span>}</span>
+                      <span className="flex items-center gap-2">
+                        <StatusChip tone={m.role === 'admin' ? 'blue' : 'gray'}>{nomeDoPapel(m.role)}</StatusChip>
+                        {souAdmin && m.id !== profile?.id && (
+                          <button onClick={() => trocarPapel(m.id, m.role === 'admin' ? 'membro' : 'admin')} className="min-h-8 px-3 rounded-lg border border-border text-[13px] font-medium">
+                            {m.role === 'admin' ? 'Tornar membro' : 'Tornar administrador'}
+                          </button>
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {souAdmin && (
+                <div className="flex flex-wrap items-center justify-between gap-3 px-[22px] py-4 border-t border-divider">
+                  <span className="flex flex-col gap-0.5">
+                    <span className="text-[13px] font-semibold text-[#33404F]">Código de convite</span>
+                    <span className="text-[13px] text-muted-foreground">Quem criar conta com este código entra como membro.</span>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <code className="px-3 py-1.5 rounded-lg bg-[#F4F6F9] text-[15px] font-semibold tracking-wider">{convite || '—'}</code>
+                    <button onClick={novoConvite} className="min-h-8 px-3 rounded-lg border border-border text-[13px] font-medium">Gerar novo</button>
+                  </span>
+                </div>
+              )}
             </section>
           )}
 

@@ -1053,6 +1053,11 @@ export type Database = {
         Returns: string
       }
       hbs_profiles_count: { Args: Record<PropertyKey, never>; Returns: number }
+      hbs_eh_membro: { Args: Record<PropertyKey, never>; Returns: boolean }
+      hbs_eh_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      hbs_definir_papel: { Args: { usuario: string; papel: string }; Returns: undefined }
+      hbs_ver_convite: { Args: Record<PropertyKey, never>; Returns: string }
+      hbs_gerar_convite: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never

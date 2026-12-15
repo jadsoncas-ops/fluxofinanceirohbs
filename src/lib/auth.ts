@@ -1,4 +1,3 @@
-import { Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
 export async function signIn(email: string, password: string) {
@@ -26,7 +25,9 @@ export async function signUp(email: string, password: string, nome: string, invi
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { nome } },
+    // O convite vai junto: quem decide se a conta ganha acesso é o banco
+    // (gatilho hbs_criar_perfil_no_cadastro), não esta tela.
+    options: { data: { nome, convite: inviteCode } },
   });
   if (error) throw error;
 }
@@ -35,17 +36,31 @@ export async function signOut() {
   await supabase.auth.signOut();
 }
 
-/** Cria a linha em `profiles` no primeiro login, se ainda não existir. */
-export async function ensureProfile(session: Session) {
-  const { data: existing } = await supabase
-    .from('hbs_profiles')
-    .select('id')
-    .eq('id', session.user.id)
-    .maybeSingle();
-  if (existing) return;
+/** Membros da equipe (só membros conseguem ler). */
+export async function listarEquipe(): Promise<{ id: string; nome: string | null; role: string }[]> {
+  const { data, error } = await supabase.from('hbs_profiles').select('id, nome, role').order('created_at');
+  if (error) throw error;
+  return data ?? [];
+}
 
-  const nome = (session.user.user_metadata?.nome as string) || session.user.email || 'Usuário';
-  await supabase.from('hbs_profiles').insert({ id: session.user.id, nome, role: 'admin' });
+/** Só administradores: muda o papel de outra pessoa. */
+export async function definirPapel(usuario: string, papel: 'admin' | 'membro') {
+  const { error } = await supabase.rpc('hbs_definir_papel', { usuario, papel });
+  if (error) throw error;
+}
+
+/** Só administradores: código de convite atual. */
+export async function verConvite(): Promise<string> {
+  const { data, error } = await supabase.rpc('hbs_ver_convite');
+  if (error) throw error;
+  return data ?? '';
+}
+
+/** Só administradores: troca o código de convite (o anterior deixa de valer). */
+export async function gerarConvite(): Promise<string> {
+  const { data, error } = await supabase.rpc('hbs_gerar_convite');
+  if (error) throw error;
+  return data ?? '';
 }
 
 /** Quantidade de contas já cadastradas — usado só pra esconder o link de cadastro. */

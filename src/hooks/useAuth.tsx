@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { ensureProfile } from '@/lib/auth';
 
 interface Profile {
   id: string;
@@ -29,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        await ensureProfile(session);
+        // O perfil é criado pelo banco no cadastro; aqui só lemos. Sem perfil = sem acesso.
         const { data } = await supabase.from('hbs_profiles').select('id, nome, role').eq('id', session.user.id).maybeSingle();
         if (mounted) setState({ session, profile: data ?? null, loading: false });
       } catch {
