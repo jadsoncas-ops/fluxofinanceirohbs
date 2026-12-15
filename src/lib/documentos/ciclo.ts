@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { DocumentSituacao } from '@/lib/types';
+import { pastaDaEmpresa } from '@/lib/storage';
 
 /**
  * Ciclo do documento (fase C): aprovar congela a versão (texto, HTML exato e PDF) no banco,
@@ -137,7 +138,7 @@ export async function gerarPdf(folhas: HTMLElement[]): Promise<Blob> {
 
 /** Congela os arquivos da versão atual e aprova no banco. Devolve a versão aprovada. */
 export async function aprovarDocumento(params: { documentoId: string; versao: string; texto: string; folhas: HTMLElement[]; titulo: string }): Promise<number> {
-  const marca = `${params.documentoId}/v${params.versao}-${Date.now()}`;
+  const marca = `${await pastaDaEmpresa()}/${params.documentoId}/v${params.versao}-${Date.now()}`;
   const html = montarHtmlCongelado(params.folhas, params.titulo);
   const pdf = await gerarPdf(params.folhas);
 

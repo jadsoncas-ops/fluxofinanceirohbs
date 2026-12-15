@@ -1148,11 +1148,20 @@ export function deleteDocument(id: string): void {
 // Configuração da empresa e de precificação (app_settings)
 // ----------------------------------------------------------------------------
 
+/** Pasta da empresa no Storage (cada empresa só lê e grava na própria pasta). */
+let pastaEmpresaCache: string | null = null;
+export async function pastaDaEmpresa(): Promise<string> {
+  if (pastaEmpresaCache) return pastaEmpresaCache;
+  const { data } = await supabase.rpc('hbs_minha_empresa');
+  pastaEmpresaCache = data || 'empresa';
+  return pastaEmpresaCache;
+}
+
 /** Envia a logo para o Storage (bucket "marca") e devolve o endereço público. Cada envio é um
  *  arquivo novo, para documentos já impressos ou em cache não trocarem de logo sozinhos. */
 export async function enviarLogoEmpresa(arquivo: File): Promise<string> {
   const extensao = arquivo.type === 'image/svg+xml' ? 'svg' : arquivo.type === 'image/jpeg' ? 'jpg' : 'png';
-  const caminho = `logo-${Date.now()}.${extensao}`;
+  const caminho = `${await pastaDaEmpresa()}/logo-${Date.now()}.${extensao}`;
   const { error } = await supabase.storage.from('marca').upload(caminho, arquivo, { contentType: arquivo.type, cacheControl: '31536000' });
   if (error) throw error;
   return supabase.storage.from('marca').getPublicUrl(caminho).data.publicUrl;

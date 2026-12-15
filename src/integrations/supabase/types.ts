@@ -1139,6 +1139,7 @@ export type Database = {
       hbs_gerar_convite: { Args: Record<PropertyKey, never>; Returns: string }
       hbs_numerar_documento: { Args: { documento: string }; Returns: string }
       hbs_pode_aprovar: { Args: Record<PropertyKey, never>; Returns: boolean }
+      hbs_minha_empresa: { Args: Record<PropertyKey, never>; Returns: string }
       hbs_definir_aprovador: { Args: { usuario: string; pode: boolean }; Returns: undefined }
       hbs_aprovar_documento: { Args: { documento: string; texto: string; html_path: string; pdf_path: string }; Returns: number }
       hbs_registrar_envio: { Args: { documento: string; canal: string; destinatario: string; observacao: string }; Returns: undefined }

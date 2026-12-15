@@ -34,6 +34,9 @@ export async function signUp(email: string, password: string, nome: string, invi
 
 export async function signOut() {
   await supabase.auth.signOut();
+  // Recarrega a página: os dados ficam em memória e não podem passar para quem entrar depois
+  // (outra pessoa ou outra empresa) na mesma aba.
+  window.location.replace('/login');
 }
 
 /** Membros da equipe (só membros conseguem ler). */
