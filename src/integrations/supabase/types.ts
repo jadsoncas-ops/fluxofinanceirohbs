@@ -372,6 +372,81 @@ export type Database = {
           },
         ]
       }
+      hbs_documento_envios: {
+        Row: {
+          canal: string
+          destinatario: string | null
+          documento_id: string
+          enviado_em: string
+          enviado_por: string
+          enviado_por_nome: string
+          id: string
+          observacao: string | null
+          versao: number
+        }
+        Insert: {
+          canal: string
+          destinatario?: string | null
+          documento_id: string
+          enviado_em?: string
+          enviado_por: string
+          enviado_por_nome: string
+          id?: string
+          observacao?: string | null
+          versao: number
+        }
+        Update: {
+          canal?: string
+          destinatario?: string | null
+          documento_id?: string
+          enviado_em?: string
+          enviado_por?: string
+          enviado_por_nome?: string
+          id?: string
+          observacao?: string | null
+          versao?: number
+        }
+        Relationships: []
+      }
+      hbs_documento_versoes: {
+        Row: {
+          aprovado_em: string
+          aprovado_por: string
+          aprovado_por_nome: string
+          documento_id: string
+          html_path: string | null
+          id: string
+          numero: string | null
+          pdf_path: string | null
+          texto: string
+          versao: number
+        }
+        Insert: {
+          aprovado_em?: string
+          aprovado_por: string
+          aprovado_por_nome: string
+          documento_id: string
+          html_path?: string | null
+          id?: string
+          numero?: string | null
+          pdf_path?: string | null
+          texto: string
+          versao: number
+        }
+        Update: {
+          aprovado_em?: string
+          aprovado_por?: string
+          aprovado_por_nome?: string
+          documento_id?: string
+          html_path?: string | null
+          id?: string
+          numero?: string | null
+          pdf_path?: string | null
+          texto?: string
+          versao?: number
+        }
+        Relationships: []
+      }
       hbs_documents: {
         Row: {
           cliente_id: string | null
@@ -730,6 +805,7 @@ export type Database = {
           created_at: string
           id: string
           nome: string | null
+          pode_aprovar_documentos: boolean
           role: string
         }
         ComputedFields: never
@@ -1062,6 +1138,10 @@ export type Database = {
       hbs_ver_convite: { Args: Record<PropertyKey, never>; Returns: string }
       hbs_gerar_convite: { Args: Record<PropertyKey, never>; Returns: string }
       hbs_numerar_documento: { Args: { documento: string }; Returns: string }
+      hbs_pode_aprovar: { Args: Record<PropertyKey, never>; Returns: boolean }
+      hbs_definir_aprovador: { Args: { usuario: string; pode: boolean }; Returns: undefined }
+      hbs_aprovar_documento: { Args: { documento: string; texto: string; html_path: string; pdf_path: string }; Returns: number }
+      hbs_registrar_envio: { Args: { documento: string; canal: string; destinatario: string; observacao: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

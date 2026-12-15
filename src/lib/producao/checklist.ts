@@ -24,7 +24,7 @@ export interface ItemChecklist {
   padrao: boolean;
 }
 
-const SITUACOES_PRONTAS = new Set(['Concluído', 'Vigente', 'Entregue']);
+const SITUACOES_PRONTAS = new Set(['Concluído', 'Vigente', 'Entregue', 'Aprovado', 'Enviado', 'Arquivado']);
 
 function semAcento(t: string) {
   return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();

@@ -67,6 +67,9 @@ const DOCUMENTO: Record<DocumentSituacao | StatusDocumentoV2, StatusTone> = {
   'Desatualizado': 'yellow',
   'Vigente': 'green',
   'Concluído': 'green',
+  'Aprovado': 'green',
+  'Enviado': 'blue',
+  'Arquivado': 'gray',
   'Entregue': 'blue',
 };
 

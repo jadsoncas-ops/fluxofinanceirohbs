@@ -364,7 +364,7 @@ export interface Account {
   movimentacoes?: AccountMovimentacao[];
 }
 
-export type DocumentSituacao = 'Vigente' | 'Pendente' | 'Entregue' | 'Modelo' | 'Em produção' | 'Em revisão' | 'Rascunho' | 'Desatualizado' | 'Concluído';
+export type DocumentSituacao = 'Vigente' | 'Pendente' | 'Entregue' | 'Modelo' | 'Em produção' | 'Em revisão' | 'Rascunho' | 'Desatualizado' | 'Concluído' | 'Aprovado' | 'Enviado' | 'Arquivado';
 
 /** Os tipos de documento técnico que a Produção Técnica sabe gerar (motor portado do cota_saas + geradores nativos da HBS). */
 export type TipoDocumentoTecnico =

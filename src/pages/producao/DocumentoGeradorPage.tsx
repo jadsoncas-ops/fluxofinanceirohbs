@@ -34,6 +34,9 @@ import { cn } from '@/lib/utils';
 import { revisarDocumento } from '@/lib/producao/revisao';
 import { toast } from 'sonner';
 import { IdentificacaoDocumento } from '@/components/documento/FolhaPadrao';
+import { PainelCiclo } from '@/components/documento/PainelCiclo';
+import { SITUACOES_APROVADAS } from '@/lib/documentos/ciclo';
+import { useAuth } from '@/hooks/useAuth';
 
 // Texto do documento como sai impresso (sem os controles de tela) — serve pra saber se mudou algo
 // desde o último salvamento. Guardado por documento neste navegador; em outro aparelho, no pior caso,
@@ -56,7 +59,8 @@ export default function DocumentoGeradorPage() {
   const navigate = useNavigate();
   const [key, setKey] = useState(0);
   const [gerado, setGerado] = useState<string | null>(null);
-  const [passo, setPasso] = useState<'dados' | 'revisar'>('dados');
+  const [passo, setPasso] = useState<'dados' | 'revisar' | 'aprovar' | 'enviar'>('dados');
+  const { profile } = useAuth();
 
   const { trabalho, cliente, clientes, config, template } = useMemo(() => {
     void key;
@@ -98,7 +102,7 @@ export default function DocumentoGeradorPage() {
 
     if (existente) {
       const proximaVersao = (parseInt(existente.versao || '1', 10) || 1) + 1;
-      updateDocument({ ...existente, versao: String(proximaVersao), situacao: 'Concluído', updatedAt: Date.now() });
+      await updateDocument({ ...existente, versao: String(proximaVersao), situacao: 'Concluído', updatedAt: Date.now() });
       registrarEvento({ modulo: 'Produção Técnica', texto: `Documento atualizado (v${proximaVersao}) — ${template!.label}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
       setGerado(existente.id);
       gravarAssinatura(existente.id, texto);
@@ -133,8 +137,11 @@ export default function DocumentoGeradorPage() {
   const errosRevisao = revisao.filter(p => p.nivel === 'erro').length;
 
   const docSalvo = getDocuments().find(d => d.processId === trabalho.id && d.tipoTecnico === tipo);
-  const passos = [...(temFormulario ? [{ id: 'dados' as const, label: 'Dados' }] : []), { id: 'revisar' as const, label: 'Revisar' }, { id: 'salvar' as const, label: 'Salvar' }];
-  const etapa: 'dados' | 'revisar' = temFormulario ? passo : 'revisar';
+  const passos = [...(temFormulario ? [{ id: 'dados' as const, label: 'Dados' }] : []), { id: 'revisar' as const, label: 'Revisar' }, { id: 'aprovar' as const, label: 'Aprovar' }, { id: 'enviar' as const, label: 'Enviar' }];
+  const etapa = !temFormulario && passo === 'dados' ? 'revisar' : passo;
+  const aprovado = !!docSalvo && SITUACOES_APROVADAS.includes(docSalvo.situacao);
+  const enviado = !!docSalvo && (docSalvo.situacao === 'Enviado' || docSalvo.situacao === 'Arquivado');
+  const irPara = (p: typeof passo) => { setPasso(p); document.querySelector('.app-shell-main')?.scrollTo({ top: 0 }); };
   const idxAtual = passos.findIndex(p => p.id === etapa);
   const salvo = !!(gerado || jaExiste);
 
@@ -156,12 +163,12 @@ export default function DocumentoGeradorPage() {
         {template.disponivel && (
           <ol className="flex flex-wrap gap-0.5 p-1 rounded-[10px] bg-[#E9EEF5] w-fit" aria-label="Passos">
             {passos.map((p, i) => {
-              const feito = p.id === 'salvar' ? salvo : i < idxAtual;
+              const feito = p.id === 'aprovar' ? aprovado : p.id === 'enviar' ? enviado : i < idxAtual;
               const atual = i === idxAtual;
               return (
                 <li key={p.id}>
                   <button
-                    onClick={() => { if (p.id === 'salvar') salvarDocumento(); else setPasso(p.id); }}
+                    onClick={() => irPara(p.id)}
                     aria-current={atual ? 'step' : undefined}
                     className={cn('inline-flex items-center gap-2 min-h-9 px-3 rounded-[8px] text-[14px]', atual ? 'bg-card font-semibold shadow-sm' : 'font-medium text-foreground hover:bg-white/60')}
                   >
@@ -194,9 +201,23 @@ export default function DocumentoGeradorPage() {
             </div>
           )}
 
-          <div className={cn('flex flex-col gap-3 min-w-0 px-7 py-6 print:p-0', etapa !== 'revisar' && 'hidden print:flex')}>
+          {(etapa === 'aprovar' || etapa === 'enviar') && (
+            <PainelCiclo
+              etapa={etapa}
+              documento={docSalvo}
+              titulo={template.label}
+              cliente={cliente}
+              trabalhoId={trabalho.id}
+              podeAprovar={!!profile?.pode_aprovar_documentos}
+              errosRevisao={errosRevisao}
+              salvar={() => salvarDocumento({ silencioso: true })}
+              textoAtual={textoDoDocumento}
+              irPara={irPara}
+            />
+          )}
+          <div className={cn('flex flex-col gap-3 min-w-0 px-7 py-6 print:p-0', etapa === 'dados' && 'hidden print:flex')}>
           {/* Revisão automática: o que costuma voltar como exigência, conferido antes de imprimir. */}
-          <div className={cn('no-print rounded-[10px] px-4 py-3 text-[14px]',
+          <div className={cn('no-print rounded-[10px] px-4 py-3 text-[14px]', etapa !== 'revisar' && 'hidden',
             revisao.length === 0 ? 'bg-tone-green-bg text-tone-green-fg' : errosRevisao > 0 ? 'bg-tone-red-bg text-tone-red-fg' : 'bg-tone-yellow-bg text-tone-yellow-fg')}>
             {revisao.length === 0 ? (
               <div className="flex items-center gap-2 font-semibold"><ShieldCheck className="w-4 h-4" /> Revisão automática: nada a corrigir.</div>
@@ -271,6 +292,7 @@ export default function DocumentoGeradorPage() {
               ) : (
                 <>
                   {salvo && proximo && <Botao onClick={() => navigate(`/producao/${trabalho.id}/${proximo.template.slug}`)}>Próximo: {proximo.template.label} <ArrowRight className="w-4 h-4" /></Botao>}
+                  {etapa === 'revisar' && <Botao onClick={async () => { await salvarDocumento({ silencioso: true }); irPara('aprovar'); }}>Salvar e aprovar <ArrowRight className="w-4 h-4" /></Botao>}
                   <Botao onClick={() => salvarDocumento()}><Save className="w-4 h-4" /> Salvar</Botao>
                   <Botao variante="primario" onClick={async () => { await salvarDocumento({ silencioso: true }); setTimeout(() => window.print(), 50); }}><Printer className="w-4 h-4" /> Salvar e imprimir / PDF</Botao>
                 </>

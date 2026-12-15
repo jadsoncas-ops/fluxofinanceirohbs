@@ -1118,11 +1118,18 @@ export async function numerarDocumento(id: string): Promise<string | undefined> 
   return data;
 }
 
-export function updateDocument(updated: DocumentRecord): void {
+/** Atualiza só o cache depois que uma função do banco já mudou a situação (aprovar, enviar). */
+export function situacaoDocumentoNoCache(id: string, situacao: DocumentRecord['situacao']): void {
+  cache.documents = cache.documents.map(d => (d.id === id ? { ...d, situacao, updatedAt: Date.now() } : d));
+  notify();
+}
+
+/** Grava a alteração. A promessa termina quando o banco confirmou (ou falhou e ressincronizou). */
+export function updateDocument(updated: DocumentRecord): Promise<void> {
   const withTimestamp = { ...updated, updatedAt: Date.now() };
   cache.documents = cache.documents.map(d => d.id === updated.id ? withTimestamp : d);
   notify();
-  void (async () => {
+  return (async () => {
     const { error } = await supabase.from('hbs_documents').update(documentToRow(withTimestamp)).eq('id', updated.id);
     if (error) { reportError(error, 'Não foi possível salvar. Sincronizando novamente…'); await resyncTable('hbs_documents', rowToDocument, v => cache.documents = v); }
   })();

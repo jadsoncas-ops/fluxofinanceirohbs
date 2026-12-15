@@ -9,7 +9,7 @@ import { tipoDoTrabalho, type EtapaServico, type ItemChecklistEtapa, type TipoSe
  */
 
 export const CONCLUIDO = 'concluido';
-const SITUACOES_PRONTAS = new Set(['Concluído', 'Vigente', 'Entregue', 'aprovado', 'enviado']);
+const SITUACOES_PRONTAS = new Set(['Concluído', 'Vigente', 'Entregue', 'aprovado', 'enviado', 'Aprovado', 'Enviado', 'Arquivado']);
 /** Dias sem nenhum evento para o trabalho contar como parado (seção 5). */
 export const DIAS_PARADO = 10;
 

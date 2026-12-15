@@ -37,8 +37,8 @@ export async function signOut() {
 }
 
 /** Membros da equipe (só membros conseguem ler). */
-export async function listarEquipe(): Promise<{ id: string; nome: string | null; role: string }[]> {
-  const { data, error } = await supabase.from('hbs_profiles').select('id, nome, role').order('created_at');
+export async function listarEquipe(): Promise<{ id: string; nome: string | null; role: string; pode_aprovar_documentos: boolean }[]> {
+  const { data, error } = await supabase.from('hbs_profiles').select('id, nome, role, pode_aprovar_documentos').order('created_at');
   if (error) throw error;
   return data ?? [];
 }
@@ -46,6 +46,12 @@ export async function listarEquipe(): Promise<{ id: string; nome: string | null;
 /** Só administradores: muda o papel de outra pessoa. */
 export async function definirPapel(usuario: string, papel: 'admin' | 'membro') {
   const { error } = await supabase.rpc('hbs_definir_papel', { usuario, papel });
+  if (error) throw error;
+}
+
+/** Só administradores: liga ou desliga quem aprova documentos. */
+export async function definirAprovador(usuario: string, pode: boolean) {
+  const { error } = await supabase.rpc('hbs_definir_aprovador', { usuario, pode });
   if (error) throw error;
 }
 

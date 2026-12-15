@@ -4,7 +4,7 @@ import { Moon, Download, Upload, Trash2, Plus, CloudUpload, ImagePlus, Palette, 
 import { useShell } from '@/hooks/use-shell';
 import { useAuth } from '@/hooks/useAuth';
 import { nomeDoPapel } from '@/lib/permissoes';
-import { listarEquipe, definirPapel, verConvite, gerarConvite } from '@/lib/auth';
+import { listarEquipe, definirPapel, definirAprovador, verConvite, gerarConvite } from '@/lib/auth';
 import { enviarLogoEmpresa, getCompanyConfig, saveCompanyConfig, getPrecificacaoConfig, savePrecificacaoConfig, exportBackup, importBackup, clearAllTransactions } from '@/lib/storage';
 import { importarDadosLocaisParaSupabase } from '@/lib/localImport';
 import { calcularCustoOperacionalTotal, calcularHorasProdutivas, calcularCustoHora, formatBRL } from '@/lib/comercial/precificacao';
@@ -63,7 +63,7 @@ export default function ConfiguracoesPage() {
   const shell = useShell();
   const { profile } = useAuth();
   const [secao, setSecao] = useState<Secao>('empresa');
-  const [equipe, setEquipe] = useState<{ id: string; nome: string | null; role: string }[]>([]);
+  const [equipe, setEquipe] = useState<{ id: string; nome: string | null; role: string; pode_aprovar_documentos: boolean }[]>([]);
   const [convite, setConvite] = useState('');
   const souAdmin = profile?.role === 'admin';
 
@@ -80,6 +80,16 @@ export default function ConfiguracoesPage() {
       toast.success('Papel atualizado.');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Não foi possível mudar o papel.');
+    }
+  }
+
+  async function trocarAprovador(id: string, pode: boolean) {
+    try {
+      await definirAprovador(id, pode);
+      setEquipe(await listarEquipe());
+      toast.success(pode ? 'Agora aprova documentos.' : 'Não aprova mais documentos.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Não foi possível mudar.');
     }
   }
 
@@ -413,6 +423,12 @@ export default function ConfiguracoesPage() {
                       <span className="font-semibold text-[15px]">{m.nome || 'Sem nome'}{m.id === profile?.id && <span className="font-normal text-muted-foreground"> · você</span>}</span>
                       <span className="flex items-center gap-2">
                         <StatusChip tone={m.role === 'admin' ? 'blue' : 'gray'}>{nomeDoPapel(m.role)}</StatusChip>
+                        {m.pode_aprovar_documentos && <StatusChip tone="green">Aprova documentos</StatusChip>}
+                        {souAdmin && (
+                          <button onClick={() => trocarAprovador(m.id, !m.pode_aprovar_documentos)} className="min-h-8 px-3 rounded-lg border border-border text-[13px] font-medium">
+                            {m.pode_aprovar_documentos ? 'Tirar aprovação' : 'Pode aprovar'}
+                          </button>
+                        )}
                         {souAdmin && m.id !== profile?.id && (
                           <button onClick={() => trocarPapel(m.id, m.role === 'admin' ? 'membro' : 'admin')} className="min-h-8 px-3 rounded-lg border border-border text-[13px] font-medium">
                             {m.role === 'admin' ? 'Tornar membro' : 'Tornar administrador'}

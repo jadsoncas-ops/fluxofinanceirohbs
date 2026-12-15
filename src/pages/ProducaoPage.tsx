@@ -26,7 +26,7 @@ const SITUACAO_TONE: Record<DocumentSituacao, BadgeTone> = {
   'Em revisão': 'warning',
   Rascunho: 'neutral',
   Desatualizado: 'destructive',
-  Concluído: 'success',
+  Concluído: 'success', Aprovado: 'success', Enviado: 'accent', Arquivado: 'neutral',
 };
 
 function semAcento(t: string) {
