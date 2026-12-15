@@ -242,7 +242,7 @@ function rowToDocument(r: Row<'hbs_documents'>): DocumentRecord {
   return {
     id: r.id, nome: r.nome, clienteId: r.cliente_id, processId: r.process_id,
     tipoTecnico: r.tipo_tecnico as DocumentRecord['tipoTecnico'], versao: r.versao ?? undefined,
-    situacao: r.situacao as DocumentRecord['situacao'], link: r.link ?? undefined,
+    situacao: r.situacao as DocumentRecord['situacao'], link: r.link ?? undefined, numero: r.numero ?? undefined,
     createdAt: new Date(r.created_at).getTime(), updatedAt: new Date(r.updated_at).getTime(),
   };
 }
@@ -1099,13 +1099,23 @@ export function getDocuments(): DocumentRecord[] {
   return [...cache.documents].sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-export function addDocument(doc: DocumentRecord): void {
+/** Grava o documento. A promessa termina quando o banco confirmou (ou falhou e ressincronizou). */
+export function addDocument(doc: DocumentRecord): Promise<void> {
   cache.documents = [...cache.documents, doc];
   notify();
-  void (async () => {
+  return (async () => {
     const { error } = await supabase.from('hbs_documents').insert(documentToRow(doc));
     if (error) { reportError(error, 'Não foi possível salvar o documento. Sincronizando novamente…'); await resyncTable('hbs_documents', rowToDocument, v => cache.documents = v); }
   })();
+}
+
+/** Pede ao banco o número oficial do documento (gera na primeira vez) e guarda no cache. */
+export async function numerarDocumento(id: string): Promise<string | undefined> {
+  const { data, error } = await supabase.rpc('hbs_numerar_documento', { documento: id });
+  if (error || !data) { if (error) reportError(error, 'Não foi possível numerar o documento.'); return undefined; }
+  cache.documents = cache.documents.map(d => (d.id === id ? { ...d, numero: data } : d));
+  notify();
+  return data;
 }
 
 export function updateDocument(updated: DocumentRecord): void {
@@ -1130,6 +1140,16 @@ export function deleteDocument(id: string): void {
 // ----------------------------------------------------------------------------
 // Configuração da empresa e de precificação (app_settings)
 // ----------------------------------------------------------------------------
+
+/** Envia a logo para o Storage (bucket "marca") e devolve o endereço público. Cada envio é um
+ *  arquivo novo, para documentos já impressos ou em cache não trocarem de logo sozinhos. */
+export async function enviarLogoEmpresa(arquivo: File): Promise<string> {
+  const extensao = arquivo.type === 'image/svg+xml' ? 'svg' : arquivo.type === 'image/jpeg' ? 'jpg' : 'png';
+  const caminho = `logo-${Date.now()}.${extensao}`;
+  const { error } = await supabase.storage.from('marca').upload(caminho, arquivo, { contentType: arquivo.type, cacheControl: '31536000' });
+  if (error) throw error;
+  return supabase.storage.from('marca').getPublicUrl(caminho).data.publicUrl;
+}
 
 export function getCompanyConfig(): CompanyConfig {
   return cache.companyConfig;

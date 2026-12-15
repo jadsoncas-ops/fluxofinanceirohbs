@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import type { CompanyConfig } from '@/lib/types';
 import logoPadrao from '@/assets/logo-jadson-castro.png';
 
@@ -15,13 +15,23 @@ export function estiloDaMarca(config: CompanyConfig): CSSProperties | undefined 
   return { '--doc-accent': cor, '--doc-accent-soft': `${cor}1A` } as CSSProperties;
 }
 
+/** Número e versão do documento salvo, fornecidos pela tela que mostra o documento. */
+export const IdentificacaoDocumento = createContext<{ numero?: string; versao?: string } | undefined>(undefined);
+
+const ESPACO = ' ';
+
 export function CabecalhoDocumento({ config, direita, children }: { config: CompanyConfig; direita?: ReactNode; children: ReactNode }) {
   const nome = config.nomeFantasia || config.razaoSocial || 'Logo da empresa';
+  const ident = useContext(IdentificacaoDocumento);
+  const versao = ident?.versao && ident.versao !== '1' ? ` · v${ident.versao}` : '';
   return (
     <div className="documento-header">
       <img src={config.logoUrl || logoPadrao} alt={nome} className="documento-logo" />
       <div style={{ flex: 1, textAlign: 'center' }}>{children}</div>
-      <div className="kicker">{direita ?? ' '}</div>
+      <div className="kicker" style={{ textAlign: 'right' }}>
+        {ident?.numero && <div>{ident.numero}{versao}</div>}
+        {direita ?? (ident?.numero ? null : ESPACO)}
+      </div>
     </div>
   );
 }

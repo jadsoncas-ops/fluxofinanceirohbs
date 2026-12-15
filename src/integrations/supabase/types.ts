@@ -379,6 +379,7 @@ export type Database = {
           created_by: string | null
           id: string
           link: string | null
+          numero: string | null
           nome: string
           process_id: string | null
           situacao: string
@@ -393,6 +394,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           link?: string | null
+          numero?: string | null
           nome: string
           process_id?: string | null
           situacao: string
@@ -406,6 +408,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           link?: string | null
+          numero?: string | null
           nome?: string
           process_id?: string | null
           situacao?: string
@@ -1058,6 +1061,7 @@ export type Database = {
       hbs_definir_papel: { Args: { usuario: string; papel: string }; Returns: undefined }
       hbs_ver_convite: { Args: Record<PropertyKey, never>; Returns: string }
       hbs_gerar_convite: { Args: Record<PropertyKey, never>; Returns: string }
+      hbs_numerar_documento: { Args: { documento: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

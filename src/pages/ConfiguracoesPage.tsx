@@ -5,7 +5,7 @@ import { useShell } from '@/hooks/use-shell';
 import { useAuth } from '@/hooks/useAuth';
 import { nomeDoPapel } from '@/lib/permissoes';
 import { listarEquipe, definirPapel, verConvite, gerarConvite } from '@/lib/auth';
-import { getCompanyConfig, saveCompanyConfig, getPrecificacaoConfig, savePrecificacaoConfig, exportBackup, importBackup, clearAllTransactions } from '@/lib/storage';
+import { enviarLogoEmpresa, getCompanyConfig, saveCompanyConfig, getPrecificacaoConfig, savePrecificacaoConfig, exportBackup, importBackup, clearAllTransactions } from '@/lib/storage';
 import { importarDadosLocaisParaSupabase } from '@/lib/localImport';
 import { calcularCustoOperacionalTotal, calcularHorasProdutivas, calcularCustoHora, formatBRL } from '@/lib/comercial/precificacao';
 import { CustoItem } from '@/lib/comercial/precificacao';
@@ -103,13 +103,22 @@ export default function ConfiguracoesPage() {
   const [palavraLimpar, setPalavraLimpar] = useState('');
   const [palavraRestaurar, setPalavraRestaurar] = useState('');
 
-  function handleLogo(file?: File) {
+  const [enviandoLogo, setEnviandoLogo] = useState(false);
+
+  async function handleLogo(file?: File) {
     if (!file) return;
-    if (!file.type.startsWith('image/')) { toast.error('Escolha uma imagem PNG, JPG ou SVG.'); return; }
+    if (!['image/png', 'image/jpeg', 'image/svg+xml'].includes(file.type)) { toast.error('Escolha uma imagem PNG, JPG ou SVG.'); return; }
     if (file.size > 2 * 1024 * 1024) { toast.error('A logo deve ter no máximo 2 MB.'); return; }
-    const reader = new FileReader();
-    reader.onload = () => salvarConfig({ logoUrl: String(reader.result) });
-    reader.readAsDataURL(file);
+    setEnviandoLogo(true);
+    try {
+      salvarConfig({ logoUrl: await enviarLogoEmpresa(file) });
+      toast.success('Logo atualizada. Ela já vale para os documentos.');
+    } catch (err) {
+      console.error('[logo] falha ao enviar:', err);
+      toast.error('Não foi possível enviar a logo. Tente de novo.');
+    } finally {
+      setEnviandoLogo(false);
+    }
   }
 
   useEffect(() => {
@@ -306,8 +315,8 @@ export default function ConfiguracoesPage() {
                       {config.logoUrl ? <img src={config.logoUrl} alt="Logo da empresa" className="max-w-[160px] max-h-[76px] object-contain" /> : <div className="flex flex-col items-center gap-1 text-muted-foreground"><ImagePlus className="w-5 h-5" /><span className="text-[11px]">Sem logo</span></div>}
                     </div>
                     <div className="flex flex-col gap-2">
-                      <input id="company-logo" type="file" accept="image/png,image/jpeg,image/svg+xml" className="hidden" onChange={e => handleLogo(e.target.files?.[0])} />
-                      <label htmlFor="company-logo" className="h-9 px-3.5 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium inline-flex items-center gap-2 cursor-pointer w-fit"><ImagePlus className="w-4 h-4" /> Enviar logo</label>
+                      <input id="company-logo" type="file" accept="image/png,image/jpeg,image/svg+xml" className="hidden" disabled={enviandoLogo} onChange={e => { handleLogo(e.target.files?.[0]); e.target.value = ''; }} />
+                      <label htmlFor="company-logo" className="h-9 px-3.5 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium inline-flex items-center gap-2 cursor-pointer w-fit"><ImagePlus className="w-4 h-4" /> {enviandoLogo ? 'Enviando…' : 'Enviar logo'}</label>
                       {config.logoUrl && <button type="button" onClick={() => salvarConfig({ logoUrl: undefined })} className="text-left text-[12px] text-destructive hover:underline">Remover logo</button>}
                       <span className="text-[11px] text-muted-foreground">PNG, JPG ou SVG · até 2 MB</span>
                     </div>

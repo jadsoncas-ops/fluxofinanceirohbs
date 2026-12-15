@@ -502,6 +502,8 @@ export interface DocumentRecord {
   /** Presente quando este documento é gerado pela Produção Técnica (não um upload avulso). */
   tipoTecnico?: TipoDocumentoTecnico;
   versao?: string;
+  /** Número oficial (ex.: MEM-2026-0007), gerado pelo banco no primeiro salvamento. */
+  numero?: string;
   situacao: DocumentSituacao;
   /** Link externo (Drive, etc.) — sem upload de arquivo real nesta fase. */
   link?: string;

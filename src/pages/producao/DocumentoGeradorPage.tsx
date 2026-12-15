@@ -5,7 +5,7 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { Botao } from '@/components/hbs/Botao';
 import { EmptyState } from '@/components/hbs/EmptyState';
 import { toneDe } from '@/lib/statusTone';
-import { getProcesses, getClients, getCompanyConfig, getDocuments, addDocument, updateDocument, registrarEvento } from '@/lib/storage';
+import { getProcesses, getClients, getCompanyConfig, getDocuments, addDocument, updateDocument, registrarEvento, numerarDocumento } from '@/lib/storage';
 import { TipoDocumentoTecnico } from '@/lib/types';
 import { buscarTemplate } from '@/lib/producao/registry';
 import { montarMemorial } from '@/lib/producao/memorial';
@@ -33,6 +33,7 @@ import { montarChecklist, proximoDocumento } from '@/lib/producao/checklist';
 import { cn } from '@/lib/utils';
 import { revisarDocumento } from '@/lib/producao/revisao';
 import { toast } from 'sonner';
+import { IdentificacaoDocumento } from '@/components/documento/FolhaPadrao';
 
 // Texto do documento como sai impresso (sem os controles de tela) — serve pra saber se mudou algo
 // desde o último salvamento. Guardado por documento neste navegador; em outro aparelho, no pior caso,
@@ -84,11 +85,12 @@ export default function DocumentoGeradorPage() {
 
   // Salvar acontece sozinho ao imprimir. Só sobe a versão se o texto do documento mudou desde o
   // último salvamento — imprimir de novo o mesmo documento não cria versão nova.
-  function salvarDocumento(opcoes: { silencioso?: boolean } = {}) {
+  async function salvarDocumento(opcoes: { silencioso?: boolean } = {}) {
     const existente = getDocuments().find(d => d.processId === trabalho!.id && d.tipoTecnico === tipo);
     const texto = textoDoDocumento();
 
     if (existente && texto && lerAssinatura(existente.id) === texto) {
+      if (!existente.numero) await numerarDocumento(existente.id);
       setGerado(existente.id);
       if (!opcoes.silencioso) toast.success('Documento já está salvo e atualizado.');
       return;
@@ -100,6 +102,7 @@ export default function DocumentoGeradorPage() {
       registrarEvento({ modulo: 'Produção Técnica', texto: `Documento atualizado (v${proximaVersao}) — ${template!.label}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
       setGerado(existente.id);
       gravarAssinatura(existente.id, texto);
+      if (!existente.numero) await numerarDocumento(existente.id);
       toast.success(`Documento atualizado para a versão ${proximaVersao}.`);
     } else {
       const doc = {
@@ -113,11 +116,12 @@ export default function DocumentoGeradorPage() {
         createdAt: Date.now(),
         updatedAt: Date.now(),
       };
-      addDocument(doc);
+      await addDocument(doc);
+      const numero = await numerarDocumento(doc.id);
       registrarEvento({ modulo: 'Produção Técnica', texto: `Documento gerado — ${template!.label}`, clienteId: trabalho!.clienteId, trabalhoId: trabalho!.id });
       setGerado(doc.id);
       gravarAssinatura(doc.id, texto);
-      toast.success('Documento gerado e salvo no trabalho.');
+      toast.success(numero ? `Documento ${numero} gerado e salvo no trabalho.` : 'Documento gerado e salvo no trabalho.');
     }
   }
 
@@ -211,6 +215,7 @@ export default function DocumentoGeradorPage() {
             )}
           </div>
           <div className="overflow-x-auto print:overflow-visible">
+          <IdentificacaoDocumento.Provider value={docSalvo ? { numero: docSalvo.numero, versao: docSalvo.versao } : undefined}>
             {tipo === 'memorial' && (
               <DocumentoMemorial dados={montarMemorial(trabalho, cliente, config, clientes)} trabalho={trabalho} onSaved={() => setKey(k => k + 1)} />
             )}
@@ -251,6 +256,7 @@ export default function DocumentoGeradorPage() {
             {tipo === 'descarte_entulhos' && (
               <DocumentoDescarteEntulhos trabalho={trabalho} config={config} onSaved={() => setKey(k => k + 1)} />
             )}
+          </IdentificacaoDocumento.Provider>
           </div>
           </div>
 
@@ -266,7 +272,7 @@ export default function DocumentoGeradorPage() {
                 <>
                   {salvo && proximo && <Botao onClick={() => navigate(`/producao/${trabalho.id}/${proximo.template.slug}`)}>Próximo: {proximo.template.label} <ArrowRight className="w-4 h-4" /></Botao>}
                   <Botao onClick={() => salvarDocumento()}><Save className="w-4 h-4" /> Salvar</Botao>
-                  <Botao variante="primario" onClick={() => { salvarDocumento({ silencioso: true }); setTimeout(() => window.print(), 50); }}><Printer className="w-4 h-4" /> Salvar e imprimir / PDF</Botao>
+                  <Botao variante="primario" onClick={async () => { await salvarDocumento({ silencioso: true }); setTimeout(() => window.print(), 50); }}><Printer className="w-4 h-4" /> Salvar e imprimir / PDF</Botao>
                 </>
               )}
             </div>
