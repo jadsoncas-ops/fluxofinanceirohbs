@@ -58,11 +58,14 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
   
   // Repasses pendentes
   const [pendingRepasses, setPendingRepasses] = useState<Transaction[]>([]);
+  // Primeiro a pergunta simples: recebeu tudo? Só quem diz "não" vê valor e restante.
+  const [recebeuTudo, setRecebeuTudo] = useState(true);
   const [repasseInputs, setRepasseInputs] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (transaction) {
       setValorRecebido(String(transaction.valor));
+      setRecebeuTudo(true);
       setDataConclusao(new Date().toISOString().slice(0, 10));
       setRestanteDecision('manter');
       setDataRestante(transaction.data);
@@ -254,7 +257,7 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-sm rounded-[1.25rem] p-5">
         <DialogHeader className="mb-2">
-          <DialogTitle className="text-lg font-bold">Confirmar Valor</DialogTitle>
+          <DialogTitle className="text-lg font-bold">Registrar recebimento</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 pt-1">
           <div className="bg-primary/5 p-3 rounded-lg border border-primary/10">
@@ -263,8 +266,18 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
             <p className="text-[10px] text-muted-foreground font-medium mt-1 uppercase tracking-widest truncate">{transaction.descricao}</p>
           </div>
 
-          <div className="space-y-1.5 pt-1">
-             <Label className="text-xs uppercase tracking-wide font-bold ml-1 text-foreground/80">Quanto Entrou de Fato?</Label>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-bold ml-1 text-foreground/80">Recebeu o valor todo?</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" variant={recebeuTudo ? 'default' : 'outline'} size="sm" className="h-10 text-xs font-semibold"
+                onClick={() => { setRecebeuTudo(true); setValorRecebido(String(transaction.valor)); }}>Sim, tudo</Button>
+              <Button type="button" variant={!recebeuTudo ? 'default' : 'outline'} size="sm" className="h-10 text-xs font-semibold"
+                onClick={() => { setRecebeuTudo(false); setValorRecebido(''); }}>Não, só uma parte</Button>
+            </div>
+          </div>
+
+          <div className={recebeuTudo ? 'hidden' : 'space-y-1.5 pt-1'}>
+             <Label className="text-xs uppercase tracking-wide font-bold ml-1 text-foreground/80">Quanto entrou?</Label>
              <Input
                type="number"
                min="0"
@@ -278,7 +291,7 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
 
           {recebido > 0 && (
              <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">Quando isso entrou?</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">Em que dia o dinheiro entrou?</Label>
                 <Input
                   type="date"
                   className="h-9 text-sm font-semibold"
