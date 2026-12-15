@@ -31,6 +31,7 @@ import AvaliacaoDetailPage from "./pages/AvaliacaoDetailPage";
 import CartorioPage from "./pages/CartorioPage";
 import CaixaLayout from "./pages/financeiro/FinanceiroLayout";
 import CaixaVisaoGeralPage from "./pages/financeiro/VisaoGeralPage";
+import FinanceiroPage from "./pages/financeiro/FinanceiroPage";
 import CaixaMovimentacoesPage from "./pages/financeiro/MovimentacoesPage";
 import CaixaContasPage from "./pages/financeiro/ContasPage";
 import CaixaParceirosPage from "./pages/financeiro/ParceirosPage";
@@ -81,7 +82,7 @@ const App = () => (
             <Route path="/comando" element={null} />
 
             <Route path="/caixa" element={<CaixaLayout />}>
-              <Route index element={<Navigate to="/caixa/visao-geral" replace />} />
+              <Route index element={<FinanceiroPage />} />
               <Route path="visao-geral" element={<CaixaVisaoGeralPage />} />
               <Route path="cobranca" element={<CaixaCobrancaPage />} />
               <Route path="apagar" element={<CaixaAPagarPage />} />
