@@ -15,8 +15,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { toast } from 'sonner';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { ServicosEditor } from '@/components/configuracoes/ServicosEditor';
+import { ModelosEditor } from '@/components/configuracoes/ModelosEditor';
 
-type Secao = 'empresa' | 'responsavel' | 'servicos' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
+type Secao = 'empresa' | 'responsavel' | 'servicos' | 'modelos' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -298,6 +299,7 @@ export default function ConfiguracoesPage() {
     { id: 'empresa', titulo: 'Empresa', sub: 'Dados usados nos documentos' },
     { id: 'responsavel', titulo: 'Responsável técnico', sub: 'Quem assina e o contrato' },
     { id: 'servicos', titulo: 'Serviços', sub: 'Etapas, checklist e documentos' },
+    { id: 'modelos', titulo: 'Modelos de documento', sub: 'Textos dos documentos' },
     { id: 'precificacao', titulo: 'Precificação', sub: 'Custos, horas e taxas' },
     { id: 'equipe', titulo: 'Equipe e acesso', sub: 'Seu perfil de acesso' },
     { id: 'dados', titulo: 'Dados e backup', sub: 'Exportar, restaurar, limpar' },
@@ -347,6 +349,7 @@ export default function ConfiguracoesPage() {
                   <Field label="Telefone"><Input value={config.telefone || ''} onChange={e => salvarConfig({ telefone: e.target.value })} placeholder="(73) 9 9118-9164" /></Field>
                   <Field label="E-mail"><Input value={config.email || ''} onChange={e => salvarConfig({ email: e.target.value })} placeholder="contato@hbs.eng.br" /></Field>
                   <div className="col-span-full"><Field label="Endereço"><Input value={config.endereco || ''} onChange={e => salvarConfig({ endereco: e.target.value })} placeholder="Rua, número, bairro, cidade - UF" /></Field></div>
+                  <Field label="Cidade dos documentos"><Input value={config.cidade || ''} onChange={e => salvarConfig({ cidade: e.target.value })} placeholder="Cidade que aparece em procurações e declarações" /></Field>
                   <Field label="Site"><Input value={config.site || ''} onChange={e => salvarConfig({ site: e.target.value })} placeholder="www.suaempresa.com.br" /></Field>
                   <Field label="Instagram"><Input value={config.instagram || ''} onChange={e => salvarConfig({ instagram: e.target.value })} placeholder="@suaempresa" /></Field>
                   <Field label="Validade padrão de proposta (dias)"><Input type="number" value={config.validadePropostaDias ?? ''} onChange={e => salvarConfig({ validadePropostaDias: parseInt(e.target.value) || undefined })} placeholder="15" /></Field>
@@ -447,6 +450,13 @@ export default function ConfiguracoesPage() {
             <section className={cartao}>
               {cabecalho('Serviços', 'Cada serviço define as etapas, o checklist e os documentos sugeridos dos trabalhos. Mudanças valem na hora para todos os trabalhos daquele serviço; nada do que já foi marcado se perde.')}
               <ServicosEditor podeEditar={souAdmin} />
+            </section>
+          )}
+
+          {secao === 'modelos' && (
+            <section className={cartao}>
+              {cabecalho('Modelos de documento', 'Reescreva os textos dos documentos com o jeito da sua empresa. Vale para os próximos documentos; os já aprovados ficam como foram aprovados.')}
+              <ModelosEditor podeEditar={souAdmin} />
             </section>
           )}
 

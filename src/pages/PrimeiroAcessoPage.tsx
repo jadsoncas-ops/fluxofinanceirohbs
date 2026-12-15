@@ -177,6 +177,7 @@ export default function PrimeiroAcessoPage() {
                   <Campo rotulo="WhatsApp comercial"><Input value={cfg.telefone ?? ''} onChange={e => mudar({ telefone: e.target.value })} inputMode="tel" /></Campo>
                   <Campo rotulo="E-mail comercial"><Input type="email" value={cfg.email ?? ''} onChange={e => mudar({ email: e.target.value })} /></Campo>
                   <Campo rotulo="Endereço, cidade e UF"><Input value={cfg.endereco ?? ''} onChange={e => mudar({ endereco: e.target.value })} /></Campo>
+                  <Campo rotulo="Cidade dos documentos"><Input value={cfg.cidade ?? ''} onChange={e => mudar({ cidade: e.target.value })} placeholder="Ex.: Itabuna" /></Campo>
                 </div>
                 <div className="flex flex-col gap-2.5">
                   <span className="text-[13px] font-semibold text-[#33404F]">Cor da marca nos documentos</span>
