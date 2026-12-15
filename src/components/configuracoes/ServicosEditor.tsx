@@ -158,6 +158,21 @@ function EditorServico({ inicial, catalogo, salvando, podeEditar, onCancelar, on
         <input className={CAMPO} value={s.nome} disabled={so} onChange={e => setS({ ...s, nome: e.target.value })} placeholder="Ex.: Alvará de construção" autoFocus />
       </label>
 
+      {/* Prévia: como o trabalho deste serviço aparece para quem usa (barra de etapas do trabalho). */}
+      <div className="flex flex-col gap-2 rounded-[12px] bg-[#F4F6F9] p-3.5">
+        <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Como o trabalho vai aparecer</span>
+        <div className="flex gap-3 overflow-x-auto">
+          {s.etapas.map((e, i) => (
+            <div key={e.id} className="flex-[1_1_0] min-w-[96px] flex flex-col gap-1.5">
+              <div className={cn('h-1 rounded-full', i === 0 ? 'bg-blue' : 'bg-[#D5DCE6]')} />
+              <span className={cn('text-[12.5px] font-semibold', i === 0 && 'text-blue')}>{i + 1} · {e.nome || 'Etapa'}</span>
+              <span className="text-[11.5px] text-muted-foreground">{e.checklist.length === 1 ? '1 item' : `${e.checklist.length} itens`}{i === s.etapas.length - 1 ? ' · termina aqui' : ''}</span>
+            </div>
+          ))}
+        </div>
+        <span className="text-[12px] text-muted-foreground">Cada etapa abre o checklist dela no trabalho. Quando a última termina, o trabalho é concluído. Serviço que para antes (ex.: só o alvará)? Deixe só as etapas que você faz.</span>
+      </div>
+
       <div className="flex flex-col gap-3">
         <span className="text-[13px] font-semibold text-[#33404F]">Etapas, na ordem</span>
         {s.etapas.map((etapa, i) => (
