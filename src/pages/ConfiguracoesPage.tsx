@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useRef } from 'react';
-import { Moon, Download, Upload, Shield, Trash2, Building2, Smartphone, Calculator, Plus, CloudUpload } from 'lucide-react';
+import { Moon, Download, Upload, Trash2, Plus, CloudUpload } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import { useAuth } from '@/hooks/useAuth';
 import { nomeDoPapel } from '@/lib/permissoes';
@@ -12,11 +12,14 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
+import { StatusChip } from '@/components/ui/StatusChip';
+
+type Secao = 'empresa' | 'responsavel' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <div className="text-[10.5px] uppercase tracking-[.07em] text-mute-2 mb-1">{label}</div>
+    <div className="flex flex-col gap-1.5">
+      <div className="text-[13px] font-semibold text-[#33404F]">{label}</div>
       {children}
     </div>
   );
@@ -58,6 +61,7 @@ function CustoList({ titulo, campo, itens, onAdd, onUpdate, onRemove }: {
 export default function ConfiguracoesPage() {
   const shell = useShell();
   const { profile } = useAuth();
+  const [secao, setSecao] = useState<Secao>('empresa');
   const fileRef = useRef<HTMLInputElement>(null);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const [config, setConfig] = useState(() => getCompanyConfig());
@@ -199,155 +203,206 @@ export default function ConfiguracoesPage() {
     shell.refresh();
   }
 
+  const SECOES: { id: Secao; titulo: string; sub: string }[] = [
+    { id: 'empresa', titulo: 'Empresa', sub: 'Dados usados nos documentos' },
+    { id: 'responsavel', titulo: 'Responsável técnico', sub: 'Quem assina e o contrato' },
+    { id: 'precificacao', titulo: 'Precificação', sub: 'Custos, horas e taxas' },
+    { id: 'equipe', titulo: 'Equipe e acesso', sub: 'Seu perfil de acesso' },
+    { id: 'dados', titulo: 'Dados e backup', sub: 'Exportar, restaurar, limpar' },
+    { id: 'aparencia', titulo: 'Aparência', sub: 'Modo escuro' },
+  ];
+  const atual = SECOES.find(x => x.id === secao)!;
+  const cartao = 'bg-card border border-border rounded-[14px] overflow-hidden';
+  const cabecalho = (titulo: string, sub: string) => (
+    <div className="flex flex-col gap-[3px] px-[22px] pt-[18px] pb-4 border-b border-divider">
+      <h2 className="text-[17px] font-bold">{titulo}</h2>
+      <span className="text-[13px] text-muted-foreground">{sub}</span>
+    </div>
+  );
+
   return (
-    <div className="space-y-[18px] pb-10 animate-hbs-in max-w-[900px]">
-      <div>
-        <h1 className="text-[19px] font-semibold -tracking-[.02em]">Configurações</h1>
-        <p className="text-[12.5px] text-muted-foreground mt-0.5">Deixe o sistema preparado para trabalhar por você.</p>
+    <div className="max-w-[1160px] mx-auto flex flex-col gap-[22px] pt-2 pb-14 animate-hbs-in">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Configurações / {atual.titulo}</span>
+          <h1 className="text-[30px] leading-tight font-bold -tracking-[.015em] text-foreground">{atual.titulo}</h1>
+          <p className="text-[15px] text-muted-foreground">O que você muda aqui vale para os novos documentos, propostas e cobranças.</p>
+        </div>
+        <span className="text-[13px] text-muted-foreground">Salvo automaticamente</span>
+      </header>
+
+      <div className="flex flex-wrap gap-6 items-start">
+        <nav aria-label="Seções das configurações" className="flex-[0_1_250px] min-w-[200px] flex flex-col gap-0.5">
+          {SECOES.map(x => (
+            <button key={x.id} onClick={() => setSecao(x.id)} aria-current={secao === x.id ? 'page' : undefined}
+              className={'flex flex-col items-start gap-0.5 px-3.5 py-2.5 rounded-[10px] text-left transition-colors ' + (secao === x.id ? 'bg-card border border-border shadow-sm' : 'border border-transparent hover:bg-white/70')}>
+              <span className="font-semibold text-[15px]">{x.titulo}</span>
+              <span className="text-[12px] text-muted-foreground">{x.sub}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="flex-[1_1_560px] min-w-0 flex flex-col gap-5">
+          {secao === 'empresa' && (
+            <>
+              <section className={cartao}>
+                {cabecalho('Dados da empresa', 'Usados em contratos, propostas e no cabeçalho dos documentos.')}
+                <div className="grid gap-4 p-[22px]" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+                  <Field label="Razão social"><Input value={config.razaoSocial || ''} onChange={e => salvarConfig({ razaoSocial: e.target.value })} placeholder="HBS Engenharia" /></Field>
+                  <Field label="CNPJ"><Input value={config.cnpj || ''} onChange={e => salvarConfig({ cnpj: e.target.value })} placeholder="00.000.000/0001-00" /></Field>
+                  <Field label="Telefone"><Input value={config.telefone || ''} onChange={e => salvarConfig({ telefone: e.target.value })} placeholder="(73) 9 9118-9164" /></Field>
+                  <Field label="E-mail"><Input value={config.email || ''} onChange={e => salvarConfig({ email: e.target.value })} placeholder="contato@hbs.eng.br" /></Field>
+                  <div className="col-span-full"><Field label="Endereço"><Input value={config.endereco || ''} onChange={e => salvarConfig({ endereco: e.target.value })} placeholder="Rua, número, bairro, cidade - UF" /></Field></div>
+                  <Field label="Validade padrão de proposta (dias)"><Input type="number" value={config.validadePropostaDias ?? ''} onChange={e => salvarConfig({ validadePropostaDias: parseInt(e.target.value) || undefined })} placeholder="15" /></Field>
+                </div>
+              </section>
+              <section className={cartao}>
+                {cabecalho('Prévia do cabeçalho', 'Como a empresa aparece nos documentos.')}
+                <div className="p-[22px]">
+                  <div className="flex flex-col gap-1 px-5 py-4 rounded-[10px] border border-border bg-[#F8FAFC]">
+                    <span className="font-bold text-[16px]">{config.razaoSocial || 'Razão social não preenchida'}</span>
+                    <span className="text-[13px] text-muted-foreground">{[config.cnpj && `CNPJ ${config.cnpj}`, config.endereco, config.telefone, config.email].filter(Boolean).join(' · ') || 'Preencha os dados acima.'}</span>
+                  </div>
+                </div>
+              </section>
+            </>
+          )}
+
+          {secao === 'responsavel' && (
+            <section className={cartao}>
+              {cabecalho('Responsável técnico', 'Quem assina os documentos técnicos e como o contrato apresenta a empresa.')}
+              <div className="grid gap-4 p-[22px]" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+                <Field label="Nome completo"><Input value={config.responsavelNome || ''} onChange={e => salvarConfig({ responsavelNome: e.target.value })} placeholder="Nome completo" /></Field>
+                <Field label="Registro (CREA ou CAU)"><Input value={config.responsavelCrea || ''} onChange={e => salvarConfig({ responsavelCrea: e.target.value })} placeholder="CREA-BA 000000" /></Field>
+                <Field label="Título profissional"><Input value={config.responsavelTitulo || ''} onChange={e => salvarConfig({ responsavelTitulo: e.target.value })} placeholder="Engenheiro Civil" /></Field>
+                <div className="col-span-full">
+                  <Field label="Qualificação do contratado (abertura do contrato)">
+                    <Textarea
+                      value={config.contratadoQualificacao || ''}
+                      onChange={e => salvarConfig({ contratadoQualificacao: e.target.value })}
+                      placeholder="Nome completo, nacionalidade, estado civil, profissão, registro no CREA, CPF, RG, endereço, telefone e e-mail, como deve abrir o contrato."
+                      className="min-h-[96px]"
+                    />
+                    <p className="text-[13px] text-muted-foreground mt-1.5">Aparece só no contrato, depois de "e do outro lado". Fica guardado no banco, nunca no código do site.</p>
+                  </Field>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {secao === 'precificacao' && (
+            <section className={cartao}>
+              {cabecalho('Precificação', 'Custos operacionais, horas produtivas e taxas de protocolo usados no cálculo de toda proposta.')}
+              <div className="p-[22px]">
+                <div className="grid gap-3 mb-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
+                  <Field label="Horas disponíveis / mês"><Input type="number" value={preco.horasDisponiveis} onChange={e => salvarPreco({ horasDisponiveis: parseFloat(e.target.value) || 0 })} /></Field>
+                  <Field label="Horas não faturáveis / mês"><Input type="number" value={preco.horasNaoFaturaveis} onChange={e => salvarPreco({ horasNaoFaturaveis: parseFloat(e.target.value) || 0 })} /></Field>
+                  <Field label="ART / RRT (R$)"><Input type="number" value={preco.custosProtocolo.art} onChange={e => salvarPreco({ custosProtocolo: { ...preco.custosProtocolo, art: parseFloat(e.target.value) || 0 } })} /></Field>
+                  <Field label="Assinatura técnica (R$)"><Input type="number" value={preco.custosProtocolo.assinatura} onChange={e => salvarPreco({ custosProtocolo: { ...preco.custosProtocolo, assinatura: parseFloat(e.target.value) || 0 } })} /></Field>
+                </div>
+        
+                <div className="grid gap-3 mb-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
+                  <Field label="Lucro padrão (%)"><Input type="number" value={preco.lucroPercentPadrao} onChange={e => salvarPreco({ lucroPercentPadrao: parseFloat(e.target.value) || 0 })} /></Field>
+                  <Field label="Impostos padrão (%)"><Input type="number" value={preco.impostosPercentPadrao} onChange={e => salvarPreco({ impostosPercentPadrao: parseFloat(e.target.value) || 0 })} /></Field>
+                  <Field label="Comissão padrão (%)"><Input type="number" value={preco.comissaoPercentPadrao} onChange={e => salvarPreco({ comissaoPercentPadrao: parseFloat(e.target.value) || 0 })} /></Field>
+                </div>
+        
+                <CustoList titulo="Custos diretos (variáveis por trabalho)" campo="custosDiretos" itens={preco.custosDiretos} onAdd={addCusto} onUpdate={updateCusto} onRemove={removeCusto} />
+                <CustoList titulo="Custos indiretos (fixos mensais)" campo="custosIndiretos" itens={preco.custosIndiretos} onAdd={addCusto} onUpdate={updateCusto} onRemove={removeCusto} />
+        
+                <div className="bg-surface-2 rounded-lg px-3.5 py-3 mt-3.5 flex items-center justify-between">
+                  <span className="text-[11.5px] text-mute-2">Custo/hora resultante ({formatBRL(custoOperacional)} ÷ {horasProdutivas}h produtivas)</span>
+                  <span className="font-mono-hbs text-[15px] font-semibold">{formatBRL(custoHora)}</span>
+                </div>
+        
+              </div>
+            </section>
+          )}
+
+          {secao === 'equipe' && (
+            <section className={cartao}>
+              {cabecalho('Equipe e acesso', 'O perfil atual controla o que cada pessoa pode administrar no portal.')}
+              <div className="flex flex-wrap items-center gap-2 p-[22px]">
+                <StatusChip tone="blue">{nomeDoPapel(profile?.role)}</StatusChip>
+                <StatusChip tone="green">Operação liberada</StatusChip>
+                {profile?.role !== 'admin' && <StatusChip tone="gray">Configurações restritas</StatusChip>}
+              </div>
+            </section>
+          )}
+
+          {secao === 'dados' && (
+            <>
+            {showImportacaoUnica && (
+              <section className="bg-accent-soft border border-accent/30 rounded-xl p-[17px_18px] space-y-3">
+                <div className="flex items-center gap-2">
+                  <CloudUpload className="w-4 h-4 text-accent" />
+                  <div className="text-[13.5px] font-semibold">Importar dados deste navegador para o Supabase</div>
+                </div>
+                <p className="text-[11.5px] text-muted-foreground">
+                  Encontramos dados salvos localmente neste navegador que ainda não existem no Supabase. Importe uma vez aqui
+                  (no computador com os dados reais) para que fiquem disponíveis em todos os dispositivos, inclusive no tablet.
+                </p>
+                <button onClick={handleImportacaoUnica} disabled={importando} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium disabled:opacity-60">
+                  {importando ? 'Importando…' : 'Importar agora'}
+                </button>
+              </section>
+            )}
+      
+      
+              <section className={cartao}>
+                {cabecalho('Segurança dos dados', 'Os dados ficam no Supabase, sincronizados entre todos os aparelhos. Faça backups regulares.')}
+                <div className="p-[22px] flex flex-col gap-3.5">
+                  <div className="grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+                    <button onClick={handleExport} className="h-[52px] px-3.5 border-2 rounded-lg text-left hover:border-hover transition-colors flex items-center gap-2.5">
+                      <Download className="w-4 h-4 text-mute-2 flex-none" />
+                      <div>
+                        <div className="text-[12px] font-medium">Exportar backup JSON</div>
+                        <div className="text-[10.5px] text-mute-2">Descarregar todos os dados</div>
+                      </div>
+                    </button>
+                    <button onClick={() => fileRef.current?.click()} className="h-[52px] px-3.5 border-2 rounded-lg text-left hover:border-hover transition-colors flex items-center gap-2.5">
+                      <Upload className="w-4 h-4 text-mute-2 flex-none" />
+                      <div>
+                        <div className="text-[12px] font-medium">Importar backup JSON</div>
+                        <div className="text-[10.5px] text-mute-2">Restaurar dados a partir de arquivo</div>
+                      </div>
+                    </button>
+                    <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={handleImport} />
+                  </div>
+          
+                  <div className="bg-destructive-soft border border-destructive/30 rounded-lg p-[12px_14px] text-[11px] text-destructive">
+                    Atenção: a importação substitui os dados atuais deste aparelho pelos dados do arquivo de backup.
+                  </div>
+          
+                  <button onClick={handleClear} className="w-full h-[52px] px-3.5 border-2 border-destructive/30 rounded-lg text-left hover:bg-destructive-soft transition-colors flex items-center gap-2.5 text-destructive">
+                    <Trash2 className="w-4 h-4 flex-none" />
+                    <div>
+                      <div className="text-[12px] font-medium">Limpar lançamentos</div>
+                      <div className="text-[10.5px] opacity-70">Apagar transações, manter clientes</div>
+                    </div>
+                  </button>
+          
+                </div>
+              </section>
+              <section className={cartao}>
+                {cabecalho('Informações', 'Armazenamento: Supabase, sincronizado entre aparelhos · Versão 1.1.0')}
+              </section>
+            </>
+          )}
+
+          {secao === 'aparencia' && (
+            <section className={cartao}>
+              {cabecalho('Aparência', 'Como o sistema aparece neste aparelho.')}
+              <div className="flex items-center justify-between gap-3 p-[22px]">
+                <span className="flex items-center gap-2 text-[15px] font-medium"><Moon className="w-4 h-4 text-muted-foreground" /> Modo escuro</span>
+                <button role="switch" aria-checked={dark} aria-label="Modo escuro" onClick={() => toggleDark(!dark)} className={`w-11 h-6 rounded-full transition-colors relative ${dark ? 'bg-blue' : 'bg-[#CDD5E0]'}`}>
+                  <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${dark ? 'translate-x-[20px]' : 'translate-x-0.5'}`} />
+                </button>
+              </div>
+            </section>
+          )}
+        </div>
       </div>
-
-      <section className="bg-card border border-border rounded-2xl p-[17px_18px] shadow-soft">
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-success-soft text-success grid place-items-center flex-none"><Shield className="w-4 h-4" /></div>
-          <div className="min-w-0 flex-1"><div className="text-[13.5px] font-semibold">Acesso da equipe</div><p className="text-[11.5px] text-muted-foreground mt-1">O perfil atual controla o que cada pessoa pode administrar no portal.</p>
-            <div className="mt-3 flex flex-wrap gap-2"><span className="rounded-full bg-primary/10 text-primary px-2.5 py-1 text-[11px] font-semibold">{nomeDoPapel(profile?.role)}</span><span className="rounded-full bg-success-soft text-success px-2.5 py-1 text-[11px]">Operação liberada</span>{profile?.role !== 'admin' && <span className="rounded-full bg-neutral-soft text-mute-2 px-2.5 py-1 text-[11px]">Configurações restritas</span>}</div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-        <div className="flex items-center gap-2 mb-1">
-          <Building2 className="w-4 h-4 text-accent" />
-          <div className="text-[13.5px] font-semibold">Empresa e responsável técnico</div>
-        </div>
-        <p className="text-[11.5px] text-muted-foreground mb-3.5">Usado em propostas comerciais e em todos os documentos técnicos gerados na Produção Técnica.</p>
-        <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
-          <Field label="Razão social"><Input value={config.razaoSocial || ''} onChange={e => salvarConfig({ razaoSocial: e.target.value })} placeholder="HBS Engenharia" className="h-9 text-xs" /></Field>
-          <Field label="CNPJ"><Input value={config.cnpj || ''} onChange={e => salvarConfig({ cnpj: e.target.value })} placeholder="00.000.000/0001-00" className="h-9 text-xs" /></Field>
-          <Field label="Telefone"><Input value={config.telefone || ''} onChange={e => salvarConfig({ telefone: e.target.value })} placeholder="(73) 9 9118-9164" className="h-9 text-xs" /></Field>
-          <Field label="E-mail"><Input value={config.email || ''} onChange={e => salvarConfig({ email: e.target.value })} placeholder="contato@hbs.eng.br" className="h-9 text-xs" /></Field>
-          <div className="col-span-full"><Field label="Endereço"><Input value={config.endereco || ''} onChange={e => salvarConfig({ endereco: e.target.value })} placeholder="Rua, número, bairro, cidade - UF" className="h-9 text-xs" /></Field></div>
-          <Field label="Responsável técnico — nome"><Input value={config.responsavelNome || ''} onChange={e => salvarConfig({ responsavelNome: e.target.value })} placeholder="Nome completo" className="h-9 text-xs" /></Field>
-          <Field label="CREA/CAU"><Input value={config.responsavelCrea || ''} onChange={e => salvarConfig({ responsavelCrea: e.target.value })} placeholder="CREA-BA 000000" className="h-9 text-xs" /></Field>
-          <Field label="Título profissional"><Input value={config.responsavelTitulo || ''} onChange={e => salvarConfig({ responsavelTitulo: e.target.value })} placeholder="Engenheiro Civil" className="h-9 text-xs" /></Field>
-          <div className="col-span-full">
-            <Field label="Qualificação do contratado (abertura do contrato)">
-              <Textarea
-                value={config.contratadoQualificacao || ''}
-                onChange={e => salvarConfig({ contratadoQualificacao: e.target.value })}
-                placeholder="Nome completo, nacionalidade, estado civil, profissão, registro no CREA, CPF, RG, endereço, telefone e e-mail — como deve abrir o contrato."
-                className="min-h-[84px] text-xs"
-              />
-              <p className="text-[11px] text-mute-2 mt-1">Aparece só no contrato, depois de "e do outro lado". Fica guardado no banco, nunca no código do site.</p>
-            </Field>
-          </div>
-          <Field label="Validade padrão de proposta (dias)"><Input type="number" value={config.validadePropostaDias ?? ''} onChange={e => salvarConfig({ validadePropostaDias: parseInt(e.target.value) || undefined })} placeholder="15" className="h-9 text-xs" /></Field>
-        </div>
-      </section>
-
-      <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-        <div className="flex items-center gap-2 mb-1">
-          <Calculator className="w-4 h-4 text-accent" />
-          <div className="text-[13.5px] font-semibold">Precificação</div>
-        </div>
-        <p className="text-[11.5px] text-muted-foreground mb-3.5">Custos operacionais, horas produtivas e taxas de protocolo (ART, assinatura) usados no cálculo de toda proposta comercial.</p>
-
-        <div className="grid gap-3 mb-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
-          <Field label="Horas disponíveis / mês"><Input type="number" value={preco.horasDisponiveis} onChange={e => salvarPreco({ horasDisponiveis: parseFloat(e.target.value) || 0 })} className="h-9 text-xs" /></Field>
-          <Field label="Horas não faturáveis / mês"><Input type="number" value={preco.horasNaoFaturaveis} onChange={e => salvarPreco({ horasNaoFaturaveis: parseFloat(e.target.value) || 0 })} className="h-9 text-xs" /></Field>
-          <Field label="ART / RRT (R$)"><Input type="number" value={preco.custosProtocolo.art} onChange={e => salvarPreco({ custosProtocolo: { ...preco.custosProtocolo, art: parseFloat(e.target.value) || 0 } })} className="h-9 text-xs" /></Field>
-          <Field label="Assinatura técnica (R$)"><Input type="number" value={preco.custosProtocolo.assinatura} onChange={e => salvarPreco({ custosProtocolo: { ...preco.custosProtocolo, assinatura: parseFloat(e.target.value) || 0 } })} className="h-9 text-xs" /></Field>
-        </div>
-
-        <div className="grid gap-3 mb-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
-          <Field label="Lucro padrão (%)"><Input type="number" value={preco.lucroPercentPadrao} onChange={e => salvarPreco({ lucroPercentPadrao: parseFloat(e.target.value) || 0 })} className="h-9 text-xs" /></Field>
-          <Field label="Impostos padrão (%)"><Input type="number" value={preco.impostosPercentPadrao} onChange={e => salvarPreco({ impostosPercentPadrao: parseFloat(e.target.value) || 0 })} className="h-9 text-xs" /></Field>
-          <Field label="Comissão padrão (%)"><Input type="number" value={preco.comissaoPercentPadrao} onChange={e => salvarPreco({ comissaoPercentPadrao: parseFloat(e.target.value) || 0 })} className="h-9 text-xs" /></Field>
-        </div>
-
-        <CustoList titulo="Custos diretos (variáveis por trabalho)" campo="custosDiretos" itens={preco.custosDiretos} onAdd={addCusto} onUpdate={updateCusto} onRemove={removeCusto} />
-        <CustoList titulo="Custos indiretos (fixos mensais)" campo="custosIndiretos" itens={preco.custosIndiretos} onAdd={addCusto} onUpdate={updateCusto} onRemove={removeCusto} />
-
-        <div className="bg-surface-2 rounded-lg px-3.5 py-3 mt-3.5 flex items-center justify-between">
-          <span className="text-[11.5px] text-mute-2">Custo/hora resultante ({formatBRL(custoOperacional)} ÷ {horasProdutivas}h produtivas)</span>
-          <span className="font-mono-hbs text-[15px] font-semibold">{formatBRL(custoHora)}</span>
-        </div>
-      </section>
-
-      <section className="bg-card border border-border rounded-xl p-[17px_18px] flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Moon className="w-4 h-4 text-mute-2" />
-          <span className="text-[13px] font-medium">Modo escuro</span>
-        </div>
-        <button onClick={() => toggleDark(!dark)} className={`w-10 h-6 rounded-full transition-colors relative ${dark ? 'bg-primary' : 'bg-neutral-soft'}`}>
-          <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${dark ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
-        </button>
-      </section>
-
-      {showImportacaoUnica && (
-        <section className="bg-accent-soft border border-accent/30 rounded-xl p-[17px_18px] space-y-3">
-          <div className="flex items-center gap-2">
-            <CloudUpload className="w-4 h-4 text-accent" />
-            <div className="text-[13.5px] font-semibold">Importar dados deste navegador para o Supabase</div>
-          </div>
-          <p className="text-[11.5px] text-muted-foreground">
-            Encontramos dados salvos localmente neste navegador que ainda não existem no Supabase. Importe uma vez aqui
-            (no computador com os dados reais) para que fiquem disponíveis em todos os dispositivos, inclusive no tablet.
-          </p>
-          <button onClick={handleImportacaoUnica} disabled={importando} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium disabled:opacity-60">
-            {importando ? 'Importando…' : 'Importar agora'}
-          </button>
-        </section>
-      )}
-
-      <section className="bg-card border border-border rounded-xl p-[17px_18px] space-y-3.5">
-        <div className="flex items-center gap-2">
-          <Shield className="w-4 h-4 text-accent" />
-          <div className="text-[13.5px] font-semibold">Segurança dos dados</div>
-        </div>
-        <p className="text-[11.5px] text-muted-foreground">Os seus dados ficam no Supabase, sincronizados entre todos os dispositivos logados. Faça backups regulares para segurança.</p>
-
-        <div className="grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-          <button onClick={handleExport} className="h-[52px] px-3.5 border-2 rounded-lg text-left hover:border-hover transition-colors flex items-center gap-2.5">
-            <Download className="w-4 h-4 text-mute-2 flex-none" />
-            <div>
-              <div className="text-[12px] font-medium">Exportar backup JSON</div>
-              <div className="text-[10.5px] text-mute-2">Descarregar todos os dados</div>
-            </div>
-          </button>
-          <button onClick={() => fileRef.current?.click()} className="h-[52px] px-3.5 border-2 rounded-lg text-left hover:border-hover transition-colors flex items-center gap-2.5">
-            <Upload className="w-4 h-4 text-mute-2 flex-none" />
-            <div>
-              <div className="text-[12px] font-medium">Importar backup JSON</div>
-              <div className="text-[10.5px] text-mute-2">Restaurar dados a partir de arquivo</div>
-            </div>
-          </button>
-          <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={handleImport} />
-        </div>
-
-        <div className="bg-destructive-soft border border-destructive/30 rounded-lg p-[12px_14px] text-[11px] text-destructive">
-          Atenção: a importação substitui os dados atuais deste aparelho pelos dados do arquivo de backup.
-        </div>
-
-        <button onClick={handleClear} className="w-full h-[52px] px-3.5 border-2 border-destructive/30 rounded-lg text-left hover:bg-destructive-soft transition-colors flex items-center gap-2.5 text-destructive">
-          <Trash2 className="w-4 h-4 flex-none" />
-          <div>
-            <div className="text-[12px] font-medium">Limpar lançamentos</div>
-            <div className="text-[10.5px] opacity-70">Apagar transações, manter clientes</div>
-          </div>
-        </button>
-      </section>
-
-      <section className="bg-card border border-border rounded-xl p-[17px_18px]">
-        <div className="flex items-center gap-2 mb-2">
-          <Smartphone className="w-4 h-4 text-mute-2" />
-          <div className="text-[13.5px] font-semibold">Informações</div>
-        </div>
-        <div className="text-[11.5px] text-mute-2 space-y-0.5">
-          <p>Armazenamento: Supabase (sincronizado entre dispositivos)</p>
-          <p>Versão: 1.1.0</p>
-        </div>
-      </section>
 
       <AlertDialog open={confirmarImportacaoUnica} onOpenChange={setConfirmarImportacaoUnica}>
         <AlertDialogContent>
@@ -372,7 +427,7 @@ export default function ConfiguracoesPage() {
               <div className="space-y-2.5">
                 <p>Isso substitui TODOS os dados atuais deste aparelho (clientes, trabalhos, financeiro, tudo) pelos dados do arquivo de backup selecionado. Esta ação não pode ser desfeita.</p>
                 <p>Para confirmar, digite <strong className="text-foreground font-medium">RESTAURAR</strong> abaixo:</p>
-                <Input value={palavraRestaurar} onChange={e => setPalavraRestaurar(e.target.value)} placeholder="RESTAURAR" className="h-9 text-xs" autoFocus />
+                <Input value={palavraRestaurar} onChange={e => setPalavraRestaurar(e.target.value)} placeholder="RESTAURAR" autoFocus />
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -391,7 +446,7 @@ export default function ConfiguracoesPage() {
               <div className="space-y-2.5">
                 <p>Tem certeza que deseja apagar TODOS os lançamentos? Esta ação não pode ser desfeita. Seus clientes serão mantidos.</p>
                 <p>Para confirmar, digite <strong className="text-foreground font-medium">APAGAR</strong> abaixo:</p>
-                <Input value={palavraLimpar} onChange={e => setPalavraLimpar(e.target.value)} placeholder="APAGAR" className="h-9 text-xs" autoFocus />
+                <Input value={palavraLimpar} onChange={e => setPalavraLimpar(e.target.value)} placeholder="APAGAR" autoFocus />
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
