@@ -12,6 +12,7 @@ import {
   calcularCustoEtapa, calcularTotalProtocolos, calcularPrecoFinal, EtapaServico,
 } from '@/lib/comercial/precificacao';
 import { Proposta, PropostaParcela, Transaction, Process, Task, Compromisso, CATEGORIAS_SAIDA } from '@/lib/types';
+import { comecarNaPrimeiraEtapa } from '@/lib/trabalhos/fluxo';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 
 function hoje(): string {
@@ -121,7 +122,7 @@ export interface CriarTrabalhoOpts { clienteId: string; objeto: string; tipoTrab
 
 export function criarTrabalhoDireto(opts: CriarTrabalhoOpts): Process {
   const now = Date.now();
-  const trabalho: Process = {
+  const trabalho: Process = comecarNaPrimeiraEtapa({
     id: crypto.randomUUID(),
     clienteId: opts.clienteId,
     objeto: opts.objeto,
@@ -133,7 +134,7 @@ export function criarTrabalhoDireto(opts: CriarTrabalhoOpts): Process {
     notas: [],
     createdAt: now,
     updatedAt: now,
-  };
+  }, hoje());
   updateProcess(trabalho);
   registrarEvento({ modulo: 'Trabalhos', texto: `Trabalho "${trabalho.objeto}" criado pelo Cérebro HBS`, clienteId: opts.clienteId, trabalhoId: trabalho.id });
   if (opts.valor && opts.valor > 0) {

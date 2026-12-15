@@ -7,6 +7,7 @@ import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 
 import { documentosPadraoDoServico } from '@/lib/producao/checklist';
 import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
+import { comecarNaPrimeiraEtapa } from '@/lib/trabalhos/fluxo';
 import { tipoDoTrabalho } from '@/lib/trabalhos/tiposServico';
 import { nomesDeServicos } from '@/lib/trabalhos/tiposServico';
 import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
@@ -116,7 +117,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
       idCliente = c.id;
     }
 
-    const trabalho: Process = {
+    const trabalho: Process = comecarNaPrimeiraEtapa({
       id: crypto.randomUUID(),
       status: 'Levantamento',
       etapa: 'Elaboração',
@@ -129,7 +130,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
       endereco: endereco.trim() || undefined,
       valorContrato: valorNum > 0 ? valorNum : undefined,
       prazo: prazo || undefined,
-    } as Process;
+    } as Process, hojeIso());
     updateProcess(trabalho);
     registrarEvento({ modulo: 'Trabalhos', texto: `Trabalho "${trabalho.objeto}" criado`, clienteId: idCliente, trabalhoId: trabalho.id });
 

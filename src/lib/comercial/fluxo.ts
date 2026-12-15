@@ -1,4 +1,6 @@
 import { Client, Proposta, PropostaStatus, Contrato, ContratoParcela, Process, Transaction, TrabalhoEtapa } from '@/lib/types';
+import { comecarNaPrimeiraEtapa } from '@/lib/trabalhos/fluxo';
+import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 import {
   updateProposta, addContrato, getNextContratoCodigo, getContrato, updateContrato, deleteContrato,
   updateProcess, getProcesses, addTransaction, registrarEvento,
@@ -81,7 +83,7 @@ export function criarTrabalhoDoContrato(contratoId: string, proposta: Proposta, 
   if (!contrato) throw new Error('Contrato não encontrado.');
 
   const now = Date.now();
-  const trabalho: Process = {
+  const trabalho: Process = comecarNaPrimeiraEtapa({
     id: crypto.randomUUID(),
     clienteId: contrato.clienteId,
     objeto: proposta.titulo,
@@ -95,7 +97,7 @@ export function criarTrabalhoDoContrato(contratoId: string, proposta: Proposta, 
     contratoId: contrato.id,
     createdAt: now,
     updatedAt: now,
-  };
+  }, new Date(now).toISOString().slice(0, 10));
   updateProcess(trabalho); // updateProcess faz upsert por id — como o id é novo, isso insere
 
   const parcelasComTransacao: ContratoParcela[] = input.parcelas.map(p => {
@@ -103,7 +105,7 @@ export function criarTrabalhoDoContrato(contratoId: string, proposta: Proposta, 
       id: crypto.randomUUID(),
       data: p.vencimento,
       tipo: 'A Receber',
-      categoria: '📐 Elaboração de Projeto',
+      categoria: categoriaDoTrabalho(input.tipoTrabalho),
       descricao: `${p.descricao} — ${trabalho.objeto}`,
       valor: p.valor,
       status: 'Pendente',

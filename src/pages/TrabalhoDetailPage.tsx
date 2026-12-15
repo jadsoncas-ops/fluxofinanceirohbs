@@ -11,6 +11,7 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { toneDe, tonePrazo, type StatusTone } from '@/lib/statusTone';
 import { situacaoTrabalho, chipPrazo } from '@/lib/trabalhos/situacao';
 import { resumoTrabalho, avancarEtapa, marcarItem, definirEtapaDoFluxo, CONCLUIDO, type AcaoFluxo } from '@/lib/trabalhos/fluxo';
+import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 import { ArrowLeft, Plus, FileText, Trash2, CheckCircle2, Pencil, Clock3, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight, MoreHorizontal } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import {
@@ -408,7 +409,7 @@ export default function TrabalhoDetailPage() {
       id: crypto.randomUUID(),
       data: novaData,
       tipo: isIncome ? 'A Receber' : 'A Pagar',
-      categoria: isIncome ? '📐 Elaboração de Projeto' : '⚙️ Custos operacionais',
+      categoria: isIncome ? categoriaDoTrabalho(trabalho.tipoTrabalho) : '⚙️ Custos operacionais',
       descricao: novaDescricao.trim(),
       valor,
       status: novoJaAconteceu ? 'Concluído' : 'Pendente',

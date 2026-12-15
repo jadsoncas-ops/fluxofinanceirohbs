@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 import { nomeDaEmpresa } from '@/lib/empresa';
 import { useNavigate } from 'react-router-dom';
 import { useShell } from '@/hooks/use-shell';
@@ -210,7 +211,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
       id: crypto.randomUUID(),
       data: novaData,
       tipo: isIncome ? 'A Receber' : 'A Pagar',
-      categoria: isIncome ? '📐 Elaboração de Projeto' : '⚙️ Custos operacionais',
+      categoria: isIncome ? categoriaDoTrabalho(undefined) : '⚙️ Custos operacionais',
       descricao: novaDescricao.trim(),
       valor,
       status: novoJaAconteceu ? 'Concluído' : 'Pendente',

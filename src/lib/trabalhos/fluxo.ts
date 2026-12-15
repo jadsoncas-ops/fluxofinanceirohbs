@@ -261,6 +261,12 @@ export function definirEtapaDoFluxo(trabalho: Process, etapaId: string, hoje: st
   return comFluxo(trabalho, fluxo, quadro);
 }
 
+/** Trabalho novo começa na primeira etapa do serviço. Sem isto a etapa seria inferida do quadro e as
+ *  etapas anteriores apareceriam como feitas sem ninguém ter feito. */
+export function comecarNaPrimeiraEtapa(trabalho: Process, hoje: string): Process {
+  return definirEtapaDoFluxo(trabalho, tipoDoTrabalho(trabalho.tipoTrabalho).etapas[0]?.id ?? '', hoje);
+}
+
 /** Marca ou desmarca um item do checklist. Grava também a etapa em que o trabalho está, para que
  *  ela não mude mais por inferência. */
 export function marcarItem(trabalho: Process, chave: string, feito: boolean, hoje: string): Process {

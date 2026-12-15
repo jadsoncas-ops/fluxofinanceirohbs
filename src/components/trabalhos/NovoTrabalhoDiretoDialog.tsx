@@ -6,6 +6,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getClients, getPartners, updateProcess, registrarEvento, addTransactions } from '@/lib/storage';
 import { Client, Process, Transaction } from '@/lib/types';
+import { comecarNaPrimeiraEtapa } from '@/lib/trabalhos/fluxo';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 
 import { cn } from '@/lib/utils';
@@ -104,7 +105,7 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
     if (!clienteId) { toast.error('Selecione o cliente.'); return; }
     if (!objeto.trim()) { toast.error('Descreva o trabalho.'); return; }
     const now = Date.now();
-    const salvo: Process = {
+    const dados: Process = {
       ...(trabalho ?? { id: crypto.randomUUID(), status: 'Levantamento', etapa: 'Elaboração', notas: [], createdAt: now }),
       clienteId,
       objeto: objeto.trim(),
@@ -114,6 +115,7 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
       prazo: prazo || undefined,
       updatedAt: now,
     };
+    const salvo = editando ? dados : comecarNaPrimeiraEtapa(dados, new Date().toISOString().slice(0, 10));
     updateProcess(salvo);
     registrarEvento({
       modulo: 'Trabalhos',

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { DocumentRecord, Process, Task, Transaction } from '@/lib/types';
-import { resumoTrabalho, avancarEtapa, marcarItem, indiceEtapaAtual, codigoTrabalho, definirEtapaDoFluxo, diasSemMovimento, CONCLUIDO } from '@/lib/trabalhos/fluxo';
+import { resumoTrabalho, avancarEtapa, marcarItem, indiceEtapaAtual, codigoTrabalho, definirEtapaDoFluxo, comecarNaPrimeiraEtapa, diasSemMovimento, CONCLUIDO } from '@/lib/trabalhos/fluxo';
 import { tipoDoTrabalho } from '@/lib/trabalhos/tiposServico';
 
 const HOJE = '2026-12-14';
@@ -15,6 +15,13 @@ describe('fluxo do trabalho', () => {
   it('acha o tipo pelo nome, sem acento e maiúsculas, e cai no genérico', () => {
     expect(tipoDoTrabalho('regularizacao de imovel').id).toBe('regularizacao');
     expect(tipoDoTrabalho('Consultoria').id).toBe('generico');
+  });
+
+  it('trabalho novo começa na primeira etapa, sem nada marcado como feito', () => {
+    const r = resumoTrabalho(dados(comecarNaPrimeiraEtapa(base(), HOJE)));
+    expect(r.indiceAtual).toBe(0);
+    expect(r.feito).toEqual([]);
+    expect(resumoTrabalho(dados(comecarNaPrimeiraEtapa(base({ tipoTrabalho: 'Vistoria' }), HOJE))).indiceAtual).toBe(0);
   });
 
   it('trabalho antigo: etapa inferida do quadro', () => {
