@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { nomeDaEmpresa } from '@/lib/empresa';
 import { useNavigate } from 'react-router-dom';
 import { useShell } from '@/hooks/use-shell';
 import { Plus, ExternalLink, ArrowRight, Trash2, MessageCircle, Camera, X, Check, Phone, Pencil, MoreHorizontal } from 'lucide-react';
@@ -161,7 +162,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
     const msg = montarMensagemBoasVindas({
       clienteNome: client!.nome,
       trabalhoObjeto: trabalhoRef?.objeto || 'o trabalho contratado',
-      empresa: { nome: config.razaoSocial || 'HBS Engenharia', telefone: config.telefone, email: config.email, endereco: config.endereco },
+      empresa: { nome: config.nomeFantasia || config.razaoSocial || nomeDaEmpresa(), telefone: config.telefone, email: config.email, endereco: config.endereco },
     });
     setMensagemBoasVindas(msg);
     setBoasVindasOpen(true);

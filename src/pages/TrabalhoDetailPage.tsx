@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { nomeDaEmpresa } from '@/lib/empresa';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { PageHeader } from '@/components/hbs/PageHeader';
 import { SectionCard } from '@/components/hbs/SectionCard';
@@ -341,7 +342,7 @@ export default function TrabalhoDetailPage() {
     const msg = montarMensagemBoasVindas({
       clienteNome: cliente.nome,
       trabalhoObjeto: trabalho!.objeto || 'seu trabalho',
-      empresa: { nome: config.razaoSocial || 'HBS Engenharia', telefone: config.telefone, email: config.email, endereco: config.endereco },
+      empresa: { nome: config.nomeFantasia || config.razaoSocial || nomeDaEmpresa(), telefone: config.telefone, email: config.email, endereco: config.endereco },
     });
     setMensagemBoasVindas(msg);
     setBoasVindasOpen(true);

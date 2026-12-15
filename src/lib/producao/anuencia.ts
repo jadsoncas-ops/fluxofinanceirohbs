@@ -1,4 +1,5 @@
 import { AnuenciaData, Client, Process } from '@/lib/types';
+import { cidadePadrao } from '@/lib/empresa';
 
 const PLACEHOLDER = 'Informação necessária para geração.';
 
@@ -11,8 +12,8 @@ export function dadosIniciaisAnuencia(trabalho: Process, cliente: Client | undef
     proprietarioNome: cliente?.nome || undefined,
     imovelEndereco: trabalho.endereco || undefined,
     matricula: trabalho.tecnico?.matricula || undefined,
-    cidade: 'Itabuna',
-    comarca: 'Itabuna',
+    cidade: cidadePadrao(),
+    comarca: cidadePadrao(),
     dataDocumento: new Date().toISOString().slice(0, 10),
   };
 }
@@ -37,8 +38,8 @@ export function montarAnuencia(data: AnuenciaData): AnuenciaDoc {
     imovelEndereco: data.imovelEndereco?.trim() || PLACEHOLDER,
     matricula: data.matricula?.trim() || PLACEHOLDER,
     cartorio: data.cartorio?.trim() || 'Cartório de Registro de Imóveis',
-    comarca: data.comarca?.trim() || 'Itabuna',
-    cidade: data.cidade?.trim() || 'Itabuna',
+    comarca: data.comarca?.trim() || cidadePadrao(),
+    cidade: data.cidade?.trim() || cidadePadrao(),
     data: data.dataDocumento ? new Date(data.dataDocumento + 'T12:00:00').toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR'),
   };
 }

@@ -518,6 +518,8 @@ export interface CompanyConfig {
   cnpj?: string;
   inscricaoMunicipal?: string;
   endereco?: string;
+  /** Cidade padrão dos documentos (procuração, cartas, declarações). */
+  cidade?: string;
   telefone?: string;
   email?: string;
   site?: string;

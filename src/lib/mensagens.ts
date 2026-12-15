@@ -1,3 +1,4 @@
+import { nomeDaEmpresa } from '@/lib/empresa';
 export interface ItemVencimento {
   descricao: string;
   valor: number;
@@ -23,7 +24,10 @@ function situacaoItem(data: string, hojeStr: string): string {
 export function montarMensagemLembreteVencimento(params: {
   clienteNome: string;
   itens: ItemVencimento[];
+  /** Quem assina. Padrão: o nome da empresa em Configurações. */
+  empresaNome?: string;
 }): string {
+  const empresa = params.empresaNome || nomeDaEmpresa();
   const hojeStr = new Date().toISOString().slice(0, 10);
   const primeiroNome = params.clienteNome.trim().split(' ')[0];
   const total = params.itens.reduce((s, i) => s + i.valor, 0);
@@ -39,7 +43,7 @@ export function montarMensagemLembreteVencimento(params: {
 
   return `Olá, ${primeiroNome}! Tudo bem?
 
-Aqui é a equipe da HBS Engenharia.
+Aqui é a equipe da ${empresa}.
 
 ${abertura}
 
@@ -52,7 +56,7 @@ Qualquer dúvida ou necessidade de reorganizar a data, é só nos chamar por aqu
 Agradecemos a confiança e a parceria!
 
 Att.,
-HBS Engenharia`;
+${empresa}`;
 }
 
 /**

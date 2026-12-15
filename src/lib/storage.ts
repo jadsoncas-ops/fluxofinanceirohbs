@@ -1,4 +1,6 @@
 import { definirServicosDaEmpresa, servicosDaEmpresa, type ServicosDaEmpresa } from '@/lib/trabalhos/tiposServico';
+import { definirModelosDaEmpresa, modelosDaEmpresa, type ModelosDaEmpresa } from '@/lib/documentos/modelos';
+import { definirEmpresaAtual, definirConfigDaEmpresa } from '@/lib/empresa';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
@@ -488,6 +490,9 @@ export function bootstrapStorage(): Promise<void> {
     cache.companyConfig = (settingsMap.get('company_config') as CompanyConfig) ?? {};
     cache.precificacaoConfig = { ...defaultPrecificacaoConfig(), ...((settingsMap.get('precificacao_config') as Partial<PrecificacaoConfig>) ?? {}) };
     definirServicosDaEmpresa(settingsMap.get('tipos_servico') as unknown as ServicosDaEmpresa | undefined);
+    definirModelosDaEmpresa(settingsMap.get('modelos_documento') as unknown as ModelosDaEmpresa | undefined);
+    definirEmpresaAtual(settings.data?.[0]?.empresa_id);
+    definirConfigDaEmpresa(cache.companyConfig);
 
     ready = true;
     subscribeRealtime();
@@ -558,9 +563,10 @@ function subscribeRealtime() {
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'hbs_app_settings' }, payload => {
       const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as Row<'hbs_app_settings'>;
-      if (row.key === 'company_config') cache.companyConfig = (row.value as CompanyConfig) ?? {};
+      if (row.key === 'company_config') { cache.companyConfig = (row.value as CompanyConfig) ?? {}; definirConfigDaEmpresa(cache.companyConfig); }
       if (row.key === 'precificacao_config') cache.precificacaoConfig = { ...defaultPrecificacaoConfig(), ...((row.value as Partial<PrecificacaoConfig>) ?? {}) };
       if (row.key === 'tipos_servico') definirServicosDaEmpresa(row.value as unknown as ServicosDaEmpresa);
+      if (row.key === 'modelos_documento') definirModelosDaEmpresa(row.value as unknown as ModelosDaEmpresa);
       notify();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'hbs_compromissos' }, payload => {
@@ -1176,6 +1182,7 @@ export function getCompanyConfig(): CompanyConfig {
 
 export function saveCompanyConfig(config: CompanyConfig): void {
   cache.companyConfig = config;
+  definirConfigDaEmpresa(config);
   notify();
   void (async () => {
     const { error } = await supabase.from('hbs_app_settings').update({ value: config as Database['public']['Tables']['hbs_app_settings']['Row']['value'] }).eq('key', 'company_config');
@@ -1185,6 +1192,22 @@ export function saveCompanyConfig(config: CompanyConfig): void {
 
 export function getPrecificacaoConfig(): PrecificacaoConfig {
   return cache.precificacaoConfig ?? defaultPrecificacaoConfig();
+}
+
+/** Modelos de documento da empresa (Configurações › Modelos): grava por cima dos textos padrão. */
+export async function salvarModelosDaEmpresa(valor: ModelosDaEmpresa): Promise<void> {
+  const anterior = modelosDaEmpresa();
+  definirModelosDaEmpresa(valor);
+  notify();
+  const { error } = await supabase.from('hbs_app_settings').upsert(
+    { empresa_id: await pastaDaEmpresa(), key: 'modelos_documento', value: valor as unknown as Database['public']['Tables']['hbs_app_settings']['Row']['value'] },
+    { onConflict: 'empresa_id,key' },
+  );
+  if (error) {
+    definirModelosDaEmpresa(anterior);
+    notify();
+    throw error;
+  }
 }
 
 /** Serviços da empresa (Configurações › Serviços): grava por cima dos padrões do código. */
