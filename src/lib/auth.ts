@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { dadosDoAceite, LEGAL } from '@/lib/legal';
 
 export async function signIn(email: string, password: string) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -27,7 +28,7 @@ export async function signUp(email: string, password: string, nome: string, opco
     email,
     password,
     options: {
-      data: empresaNome ? { nome, empresa_nome: empresaNome } : { nome, convite: inviteCode },
+      data: { ...(empresaNome ? { nome, empresa_nome: empresaNome } : { nome, convite: inviteCode }), ...dadosDoAceite() },
       emailRedirectTo: `${window.location.origin}/`,
     },
   });
@@ -41,8 +42,8 @@ export async function pedirNovaSenha(email: string) {
 }
 
 /** Grava a senha nova de quem chegou pelo link do e-mail (recuperação ou convite). */
-export async function definirSenha(password: string) {
-  const { error } = await supabase.auth.updateUser({ password });
+export async function definirSenha(password: string, aceitouTermos = false) {
+  const { error } = await supabase.auth.updateUser(aceitouTermos ? { password, data: dadosDoAceite() } : { password });
   if (error) throw error;
 }
 
@@ -137,4 +138,9 @@ export async function countProfiles(): Promise<number> {
   const { data, error } = await supabase.rpc('hbs_profiles_count');
   if (error) throw error;
   return data ?? 0;
+}
+
+/** true se a pessoa ainda não aceitou a versão atual dos termos (convidado, ou termos mudaram). */
+export function precisaAceitarTermos(metadados: Record<string, unknown> | undefined): boolean {
+  return metadados?.termos_versao !== LEGAL.versao;
 }

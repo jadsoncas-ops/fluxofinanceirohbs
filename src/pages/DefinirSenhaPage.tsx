@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { TelaAcesso, CAMPO_ACESSO } from '@/components/hbs/TelaAcesso';
 import { Button } from '@/components/ui/button';
-import { definirSenha } from '@/lib/auth';
+import { definirSenha, precisaAceitarTermos } from '@/lib/auth';
+import { AceiteTermos } from '@/components/hbs/AceiteTermos';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 
@@ -14,14 +15,17 @@ export default function DefinirSenhaPage() {
   const [password, setPassword] = useState('');
   const [repetir, setRepetir] = useState('');
   const [loading, setLoading] = useState(false);
+  const [aceito, setAceito] = useState(false);
   const navigate = useNavigate();
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (password !== repetir) { toast.error('As duas senhas não são iguais.'); return; }
+    const pedeAceite = precisaAceitarTermos(session?.user.user_metadata);
+    if (pedeAceite && !aceito) { toast.error('Aceite os Termos de uso e a Política de privacidade para continuar.'); return; }
     setLoading(true);
     try {
-      await definirSenha(password);
+      await definirSenha(password, pedeAceite);
       toast.success('Senha criada.');
       navigate('/', { replace: true });
     } catch (err) {
@@ -63,6 +67,7 @@ export default function DefinirSenhaPage() {
           Repita a senha
           <Input type="password" value={repetir} onChange={e => setRepetir(e.target.value)} required minLength={8} autoComplete="new-password" />
         </label>
+        {precisaAceitarTermos(session.user.user_metadata) && <AceiteTermos aceito={aceito} onChange={setAceito} />}
         <Button type="submit" className="w-full min-h-11" disabled={loading}>{loading ? 'Salvando…' : 'Salvar e entrar'}</Button>
       </form>
     </TelaAcesso>

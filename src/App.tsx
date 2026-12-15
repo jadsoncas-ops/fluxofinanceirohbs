@@ -8,6 +8,8 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { AuthProvider } from "@/hooks/useAuth";
 import LoginPage from "./pages/LoginPage";
 import CadastroPage from "./pages/CadastroPage";
+import TermosPage from "./pages/legal/TermosPage";
+import PrivacidadePage from "./pages/legal/PrivacidadePage";
 import EsqueciSenhaPage from "./pages/EsqueciSenhaPage";
 import DefinirSenhaPage from "./pages/DefinirSenhaPage";
 import PrimeiroAcessoPage from "./pages/PrimeiroAcessoPage";
@@ -54,6 +56,8 @@ const App = () => (
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/cadastro" element={<CadastroPage />} />
+          <Route path="/termos" element={<TermosPage />} />
+          <Route path="/privacidade" element={<PrivacidadePage />} />
           <Route path="/esqueci-senha" element={<EsqueciSenhaPage />} />
           <Route path="/definir-senha" element={<DefinirSenhaPage />} />
           <Route element={<RequireAuth />}>

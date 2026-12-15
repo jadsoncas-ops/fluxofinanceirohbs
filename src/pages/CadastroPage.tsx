@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { signUp } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { AceiteTermos } from '@/components/hbs/AceiteTermos';
 import { cn } from '@/lib/utils';
 
 type Modo = 'empresa' | 'convite';
@@ -22,10 +23,12 @@ export default function CadastroPage() {
   const [inviteCode, setInviteCode] = useState(params.get('convite') ?? '');
   const [loading, setLoading] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
+  const [aceito, setAceito] = useState(false);
   const navigate = useNavigate();
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!aceito) { toast.error('Para criar a conta, aceite os Termos de uso e a Política de privacidade.'); return; }
     setLoading(true);
     try {
       await signUp(email.trim(), password, nome.trim(), modo === 'empresa' ? { empresaNome: empresa } : { inviteCode });
@@ -83,6 +86,7 @@ export default function CadastroPage() {
         {modo === 'convite' && (
           <label className={CAMPO_ACESSO}>Código de convite<Input value={inviteCode} onChange={e => setInviteCode(e.target.value.toUpperCase())} required placeholder="Peça ao administrador da empresa" /></label>
         )}
+        <AceiteTermos aceito={aceito} onChange={setAceito} />
         <Button type="submit" className="w-full min-h-11" disabled={loading}>{loading ? 'Criando…' : modo === 'empresa' ? 'Criar conta da empresa' : 'Entrar na equipe'}</Button>
         <div className="p-4 rounded-[12px] bg-[#F4F6F9] flex flex-wrap items-center justify-between gap-2.5 text-[14px]">
           <span>Já tem conta?</span>

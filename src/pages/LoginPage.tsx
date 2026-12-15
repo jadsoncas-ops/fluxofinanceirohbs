@@ -50,6 +50,7 @@ export default function LoginPage() {
           <span>Ainda não tem conta?</span>
           <Link to="/cadastro" className="font-bold text-blue hover:text-blue-hover">Criar conta →</Link>
         </div>
+        <p className="text-[13px] text-muted-foreground text-center"><Link to="/termos" className="hover:text-foreground">Termos de uso</Link> · <Link to="/privacidade" className="hover:text-foreground">Privacidade</Link></p>
       </form>
     </TelaAcesso>
   );
