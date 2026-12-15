@@ -245,7 +245,7 @@ export default function ConfiguracoesPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'backup_hbs_data.json';
+      a.download = `dados_${(config.nomeFantasia || config.razaoSocial || 'empresa').normalize('NFD').replace(/[^A-Za-z0-9]+/g, '_').toLowerCase()}_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       toast.success('Backup exportado com sucesso.');
@@ -550,13 +550,16 @@ export default function ConfiguracoesPage() {
       
               <section className={cartao}>
                 {cabecalho('Segurança dos dados', 'Os dados ficam no Supabase, sincronizados entre todos os aparelhos. Faça backups regulares.')}
+                {!souAdmin ? (
+                  <p className="p-[22px] text-[13px] text-muted-foreground">Exportar, restaurar e limpar os dados da empresa é feito por um administrador. O arquivo exportado traz CPF, endereço e documentos de clientes e fica restrito a quem administra a conta.</p>
+                ) : (
                 <div className="p-[22px] flex flex-col gap-3.5">
                   <div className="grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
                     <button onClick={handleExport} className="h-[52px] px-3.5 border-2 rounded-lg text-left hover:border-hover transition-colors flex items-center gap-2.5">
                       <Download className="w-4 h-4 text-mute-2 flex-none" />
                       <div>
-                        <div className="text-[12px] font-medium">Exportar backup JSON</div>
-                        <div className="text-[10.5px] text-mute-2">Descarregar todos os dados</div>
+                        <div className="text-[12px] font-medium">Exportar todos os dados</div>
+                        <div className="text-[10.5px] text-mute-2">Arquivo JSON com tudo da empresa (LGPD)</div>
                       </div>
                     </button>
                     <button onClick={() => fileRef.current?.click()} className="h-[52px] px-3.5 border-2 rounded-lg text-left hover:border-hover transition-colors flex items-center gap-2.5">
@@ -582,6 +585,7 @@ export default function ConfiguracoesPage() {
                   </button>
           
                 </div>
+                )}
               </section>
               <section className={cartao}>
                 {cabecalho('Informações', 'Armazenamento: Supabase, sincronizado entre aparelhos · Versão 1.1.0')}
