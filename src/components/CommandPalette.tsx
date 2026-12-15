@@ -1,4 +1,5 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@/components/ui/command';
 import {
   LayoutGrid, FolderKanban, Users, ListTodo, Settings as SettingsIcon, Plus, FileText,
@@ -53,6 +54,34 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
   const [snapshot, setSnapshot] = useState<{ clients: Client[]; processes: Process[]; tasks: Task[]; documents: DocumentRecord[] }>({ clients: [], processes: [], tasks: [], documents: [] });
   const [busca, setBusca] = useState('');
   const buscando = busca.trim().length > 0;
+  const { pathname } = useLocation();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Contexto da tela em que a pessoa estava: "este cliente" e "este trabalho" viram o nome certo.
+  const contexto = useMemo(() => {
+    const mc = pathname.match(/^\/clientes\/([^/]+)$/);
+    const mt = pathname.match(/^\/(?:trabalhos|producao)\/([^/]+)/);
+    if (mc && mc[1] !== 'painel') {
+      const c = snapshot.clients.find(x => x.id === mc[1]);
+      if (c) return { rotulo: `Cliente · ${c.nome}`, cliente: c.nome };
+    }
+    if (mt && mt[1] !== 'quadro') {
+      const p = snapshot.processes.find(x => x.id === mt[1]);
+      if (p) {
+        const c = snapshot.clients.find(x => x.id === p.clienteId);
+        return { rotulo: `Trabalho · ${p.tipoTrabalho || p.objeto}`, trabalho: `${p.objeto}${c ? ` de ${c.nome}` : ''}`, cliente: c?.nome };
+      }
+    }
+    const areas: [string, string][] = [['/clientes', 'Clientes'], ['/trabalhos', 'Trabalhos'], ['/caixa', 'Financeiro'], ['/producao', 'Documentos'], ['/comercial', 'Propostas e contratos']];
+    return { rotulo: pathname === '/' ? 'Início' : areas.find(([p]) => pathname.startsWith(p))?.[1] || 'Início' } as { rotulo: string; cliente?: string; trabalho?: string };
+  }, [pathname, snapshot]);
+
+  const exemplos = [
+    'O que está atrasado?',
+    ...(contexto.cliente ? ['Crie uma cobrança para este cliente.'] : ['Recebi 500 do cliente']),
+    ...(contexto.trabalho ? ['Gere o documento deste trabalho.'] : []),
+    'Quem precisa de retorno hoje?',
+  ];
 
   useEffect(() => {
     if (open) {
@@ -95,8 +124,10 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
 
   // Qualquer texto digitado pode virar um pedido pro Assistente HBS ("recebi 500 do José").
   function pedirAoAssistente() {
-    const texto = busca.trim();
+    let texto = busca.trim();
     if (!texto) return;
+    if (contexto.cliente) texto = texto.replace(/\best[ea] cliente\b/gi, `o cliente ${contexto.cliente}`);
+    if (contexto.trabalho) texto = texto.replace(/\beste trabalho\b/gi, `o trabalho ${contexto.trabalho}`);
     onOpenChange(false);
     window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: texto }));
   }
@@ -111,11 +142,29 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
       open={open}
       onOpenChange={onOpenChange}
       overlayClassName="bg-[hsl(216_10%_10%_/_0.32)] backdrop-blur-[2px]"
-      contentClassName="left-1/2 -translate-x-1/2 top-[12vh] w-full max-w-[580px] max-h-[68vh] rounded-[14px] border-0 shadow-palette"
-      commandClassName="rounded-[14px]"
+      contentClassName="left-1/2 -translate-x-1/2 top-[8vh] w-[calc(100%-24px)] max-w-[760px] max-h-[84vh] rounded-[14px] border border-border bg-card shadow-[0_12px_32px_rgba(15,27,45,.16)] flex flex-col"
+      commandClassName="rounded-[14px] flex flex-col min-h-0 [&_[cmdk-input-wrapper]]:mx-6 [&_[cmdk-input-wrapper]]:min-h-14 [&_[cmdk-input-wrapper]]:px-4 [&_[cmdk-input-wrapper]]:border-2 [&_[cmdk-input-wrapper]]:border-blue [&_[cmdk-input-wrapper]]:rounded-[12px] [&_[cmdk-input-wrapper]]:bg-card [&_[cmdk-input]]:h-[52px] [&_[cmdk-input]]:text-[17px] [&_[cmdk-input]]:font-medium [&_[cmdk-group-heading]]:text-[12px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[.06em]"
     >
-      <CommandInput value={busca} onValueChange={setBusca} placeholder="Buscar ou pedir algo — ex.: “José Alfredo” ou “recebi 500 do José”" className="text-[14.5px]" />
-      <CommandList className="p-2">
+      <div className="px-6 pt-5 pb-3.5 flex flex-col gap-1.5">
+        <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Comando HBS</span>
+        <span className="text-[24px] leading-tight font-bold -tracking-[.015em]">O que você precisa?</span>
+        <span className="text-[14px] text-muted-foreground">Busque um cliente, trabalho ou documento, ou peça em português. Nada é feito sem o seu OK.</span>
+        <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[13px]">
+          <span className="font-semibold text-muted-foreground">Contexto</span>
+          <span className="inline-flex items-center h-[26px] px-2.5 rounded-full bg-[#EEF1F5] font-semibold">{contexto.rotulo}</span>
+          <span className="text-muted-foreground">· vem da tela em que você estava</span>
+        </div>
+      </div>
+      <CommandInput ref={inputRef} value={busca} onValueChange={setBusca} placeholder="Ex.: “José Alfredo” ou “recebi 500 do José”" />
+      <div className="flex flex-wrap gap-2 px-6 pt-3 pb-3.5 border-b border-divider">
+        {exemplos.map(e => (
+          <button key={e} type="button" onClick={() => { setBusca(e); inputRef.current?.focus(); }}
+            className={'inline-flex items-center min-h-8 px-3 rounded-full border text-[13px] font-medium transition-colors ' + (busca === e ? 'bg-navy border-navy text-white' : 'bg-card border-[#CDD5E0] hover:border-[#9AA8BC]')}>
+            {e}
+          </button>
+        ))}
+      </div>
+      <CommandList className="p-2 max-h-none flex-1 min-h-0 overflow-y-auto">
         <CommandEmpty className="py-8 text-center">
           <div className="text-[13px] font-medium">Nenhum cadastro encontrado.</div>
           <div className="text-xs text-muted-foreground mt-1">Aperte Enter para pedir ao Assistente, ou tente o nome do cliente ou do projeto.</div>
@@ -127,7 +176,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
           <CommandItem onSelect={() => go('/trabalhos')} className="gap-3 py-2"><Tile icon={FolderKanban} /><span className="text-[13px]">Trabalhos</span></CommandItem>
           <CommandItem onSelect={() => go('/producao')} className="gap-3 py-2"><Tile icon={FileText} /><span className="text-[13px]">Documentos</span></CommandItem>
           <CommandItem onSelect={() => go('/comercial')} className="gap-3 py-2"><Tile icon={Receipt} /><span className="text-[13px]">Propostas e contratos</span></CommandItem>
-          <CommandItem onSelect={() => go('/caixa/visao-geral')} className="gap-3 py-2"><Tile icon={Receipt} /><span className="text-[13px]">Financeiro</span></CommandItem>
+          <CommandItem onSelect={() => go('/caixa')} className="gap-3 py-2"><Tile icon={Receipt} /><span className="text-[13px]">Financeiro</span></CommandItem>
           <CommandItem onSelect={() => go('/caixa/relatorios')} className="gap-3 py-2"><Tile icon={BarChart3} /><span className="text-[13px]">Relatórios</span></CommandItem>
           <CommandItem onSelect={() => go('/cartorio')} className="gap-3 py-2"><Tile icon={ScrollText} /><span className="text-[13px]">Cartório</span></CommandItem>
           <CommandItem onSelect={() => go('/tarefas')} className="gap-3 py-2"><Tile icon={ListTodo} /><span className="text-[13px]">Agenda e tarefas</span></CommandItem>
@@ -139,7 +188,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
         <CommandGroup heading="Ações rápidas">
           {onNewServico && (
             <CommandItem onSelect={() => { onOpenChange(false); onNewServico(); }} className="gap-3 py-2">
-              <Tile icon={Plus} /><span className="text-[13px] font-medium">Novo serviço</span><span className="text-[11px] text-mute-2 ml-auto">cliente, serviço e parcelas</span>
+              <Tile icon={Plus} /><span className="text-[13px] font-medium">Novo trabalho</span><span className="text-[11px] text-mute-2 ml-auto">cliente, trabalho e conferir</span>
             </CommandItem>
           )}
           <CommandItem onSelect={() => { onOpenChange(false); onNewTransaction('Entrada'); }} className="gap-3 py-2">
@@ -156,7 +205,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
           <CommandItem onSelect={() => { onOpenChange(false); onNewTask(); }} className="gap-3 py-2">
             <Tile icon={Plus} /><span className="text-[13px]">Nova tarefa</span>
           </CommandItem>
-          <CommandItem onSelect={() => go('/')} className="gap-3 py-2">
+          <CommandItem onSelect={() => go('/caixa')} className="gap-3 py-2">
             <Tile icon={MessageCircle} /><span className="text-[13px]">Cobrar vencidos em lote</span>
           </CommandItem>
           <CommandItem onSelect={() => go('/cartorio')} className="gap-3 py-2">
