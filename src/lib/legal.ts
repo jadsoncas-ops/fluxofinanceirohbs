@@ -7,10 +7,10 @@ export const LEGAL = {
   /** Muda sempre que o texto dos termos ou da política mudar; quem aceitou uma versão antiga aceita de novo. */
   versao: '2026-12-15',
   produto: 'Portal de Gestão HBS',
-  operador: '[Razão social de quem opera a plataforma]',
+  operador: 'HBS Construção Civil LTDA',
   cnpj: '[CNPJ]',
-  endereco: '[Endereço]',
-  email: '[e-mail de contato e do encarregado de dados]',
+  endereco: 'Rua Francisco Benício, 140, Sala 01, Térreo, Alto Maron, Itabuna/BA',
+  email: 'hbsengenhariacivil@gmail.com',
   foro: '[Cidade/UF do foro]',
 };
 
