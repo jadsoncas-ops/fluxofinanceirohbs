@@ -491,6 +491,7 @@ export function bootstrapStorage(): Promise<void> {
     cache.precificacaoConfig = { ...defaultPrecificacaoConfig(), ...((settingsMap.get('precificacao_config') as Partial<PrecificacaoConfig>) ?? {}) };
     definirServicosDaEmpresa(settingsMap.get('tipos_servico') as unknown as ServicosDaEmpresa | undefined);
     definirModelosDaEmpresa(settingsMap.get('modelos_documento') as unknown as ModelosDaEmpresa | undefined);
+    extratoConciliado = new Set(((settingsMap.get('extrato_conciliado') as { ids?: string[] } | undefined)?.ids) ?? []);
     definirEmpresaAtual(settings.data?.[0]?.empresa_id);
     definirConfigDaEmpresa(cache.companyConfig);
 
@@ -567,6 +568,7 @@ function subscribeRealtime() {
       if (row.key === 'precificacao_config') cache.precificacaoConfig = { ...defaultPrecificacaoConfig(), ...((row.value as Partial<PrecificacaoConfig>) ?? {}) };
       if (row.key === 'tipos_servico') definirServicosDaEmpresa(row.value as unknown as ServicosDaEmpresa);
       if (row.key === 'modelos_documento') definirModelosDaEmpresa(row.value as unknown as ModelosDaEmpresa);
+      if (row.key === 'extrato_conciliado') extratoConciliado = new Set(((row.value as { ids?: string[] } | null)?.ids) ?? []);
       notify();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'hbs_compromissos' }, payload => {
@@ -1205,6 +1207,33 @@ export async function salvarModelosDaEmpresa(valor: ModelosDaEmpresa): Promise<v
   );
   if (error) {
     definirModelosDaEmpresa(anterior);
+    notify();
+    throw error;
+  }
+}
+
+// ── Extrato conciliado ───────────────────────────────────────────────────────
+// Lançamentos do extrato bancário que já deram baixa (identificador do banco), para não dar
+// baixa duas vezes quando o mesmo extrato for importado de novo. Guardado por empresa.
+let extratoConciliado = new Set<string>();
+const MAX_EXTRATO_CONCILIADO = 5000;
+
+export function lancamentosConciliados(): Set<string> {
+  return new Set(extratoConciliado);
+}
+
+export async function marcarLancamentosConciliados(ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  const anterior = extratoConciliado;
+  extratoConciliado = new Set([...anterior, ...ids]);
+  const lista = [...extratoConciliado].slice(-MAX_EXTRATO_CONCILIADO);
+  notify();
+  const { error } = await supabase.from('hbs_app_settings').upsert(
+    { empresa_id: await pastaDaEmpresa(), key: 'extrato_conciliado', value: { ids: lista } as unknown as Database['public']['Tables']['hbs_app_settings']['Row']['value'] },
+    { onConflict: 'empresa_id,key' },
+  );
+  if (error) {
+    extratoConciliado = anterior;
     notify();
     throw error;
   }

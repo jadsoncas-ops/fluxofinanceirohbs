@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MessageCircle, CheckCircle2, ArrowRight, Phone, SlidersHorizontal } from 'lucide-react';
+import { MessageCircle, CheckCircle2, ArrowRight, Phone, SlidersHorizontal, FileUp } from 'lucide-react';
+import { ImportarExtratoDialog } from '@/components/financeiro/ImportarExtratoDialog';
 import { useShell } from '@/hooks/use-shell';
 import { getClients, getProcesses, updateClient } from '@/lib/storage';
 import { isReceivableFromClient, toggleLembreteCobranca } from '@/lib/attention';
@@ -56,6 +57,7 @@ export default function FinanceiroCobrancaPage() {
   const [detalhe, setDetalhe] = useState<Transaction | null>(null);
   const [lembrete, setLembrete] = useState<{ clienteId: string; clienteNome: string; telefone: { ddd: string; numero: string }; mensagem: string; pix: string | null; total: number } | null>(null);
   const [mensagemEditada, setMensagemEditada] = useState('');
+  const [importando, setImportando] = useState(false);
 
   const { grupos, totalPorBucket, totalGeral, clientesMap, processes, clientesComPendencia } = useMemo(() => {
     void key;
@@ -179,10 +181,16 @@ export default function FinanceiroCobrancaPage() {
 
   return (
     <div className="space-y-[18px] pb-10 animate-hbs-in">
-      <div>
-        <h1 className="text-[16px] font-semibold">A receber</h1>
-        <p className="text-[12px] text-mute-2 mt-0.5">Quem precisa te pagar e quanto.</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-[16px] font-semibold">A receber</h1>
+          <p className="text-[12px] text-mute-2 mt-0.5">Quem precisa te pagar e quanto.</p>
+        </div>
+        <button onClick={() => setImportando(true)} className="h-9 px-3 rounded-lg border-2 text-[12.5px] font-medium flex items-center gap-1.5 flex-none hover:border-hover">
+          <FileUp className="w-3.5 h-3.5" /> Importar extrato
+        </button>
       </div>
+      <ImportarExtratoDialog open={importando} onClose={() => setImportando(false)} onConcluir={refresh} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border rounded-xl overflow-hidden">
         <KpiCard label="Total a receber" value={fmt(totalGeral)} size="hero" />
