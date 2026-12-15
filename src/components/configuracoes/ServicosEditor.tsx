@@ -134,6 +134,9 @@ function EditorServico({ inicial, catalogo, salvando, podeEditar, onCancelar, on
     return { ...x, etapas };
   });
   const documentos = s.documentos ?? [];
+  /** Etapas com item de checklist que este documento marca sozinho, ex.: "3 · Projeto e documentos". */
+  const etapasDoDocumento = (slug: TipoDocumentoTecnico) => s.etapas.flatMap((e, i) =>
+    e.checklist.some(it => it.auto?.tipo === 'documento' && it.auto.slug === slug) ? [`${i + 1} · ${e.nome || 'Etapa'}`] : []);
 
   function salvar() {
     const nome = s.nome.trim();
@@ -205,21 +208,27 @@ function EditorServico({ inicial, catalogo, salvando, podeEditar, onCancelar, on
           </div>
         ))}
         {!so && <button type="button" onClick={() => setS(x => ({ ...x, etapas: [...x.etapas, { id: novoId('etapa'), nome: '', kanban: 'Elaboração', checklist: [] }] }))} className="self-start text-[14px] font-semibold text-blue">+ Etapa</button>}
-        <span className="text-[13px] text-muted-foreground">Itens obrigatórios travam o "Avançar etapa". "Marca sozinho" vem de documento salvo, protocolo ou pagamento e continua funcionando. Ao terminar a última etapa, o trabalho vai para Concluídos.</span>
+        <span className="text-[13px] text-muted-foreground">Itens obrigatórios travam o "Avançar etapa". "Marca sozinho" acontece quando o documento é aprovado ou concluído (rascunho não conta), ou quando o protocolo, a matrícula ou o pagamento é registrado. Ao terminar a última etapa, o trabalho vai para Concluídos.</span>
       </div>
 
       <div className="flex flex-col gap-2.5">
-        <span className="text-[13px] font-semibold text-[#33404F]">Documentos sugeridos</span>
-        <div className="flex flex-wrap gap-x-4 gap-y-2">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[13px] font-semibold text-[#33404F]">Documentos que você gera neste serviço</span>
+          <span className="text-[13px] text-muted-foreground">Marque os que o serviço quase sempre precisa. Eles entram na aba Documentos do trabalho e, até ficarem prontos, em "Documentos aguardando" no Início. Não travam etapa: quem trava é o checklist acima.</span>
+        </div>
+        <div className="grid gap-x-4 gap-y-2.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))' }}>
           {DOCUMENT_REGISTRY.filter(d => d.disponivel).map(d => (
-            <label key={d.slug} className="flex items-center gap-1.5 text-[14px]">
-              <input type="checkbox" disabled={so} checked={documentos.includes(d.slug)}
+            <label key={d.slug} className="flex items-start gap-2 text-[14px]">
+              <input type="checkbox" className="mt-1 flex-none" disabled={so} checked={documentos.includes(d.slug)}
                 onChange={e => setS(x => ({ ...x, documentos: e.target.checked ? [...documentos, d.slug] : documentos.filter(v => v !== d.slug) }))} />
-              {d.label}
+              <span className="flex flex-col min-w-0">
+                {d.label}
+                {etapasDoDocumento(d.slug).map(e => <span key={e} className="text-[12px] text-tone-green-fg">Marca sozinho na etapa {e}</span>)}
+              </span>
             </label>
           ))}
         </div>
-        <span className="text-[13px] text-muted-foreground">Aparecem na aba Documentos de cada trabalho novo deste serviço. Em cada trabalho dá para tirar ou acrescentar.</span>
+        <span className="text-[13px] text-muted-foreground">Vale para os trabalhos novos e para os que já existem. Em cada trabalho dá para tirar ou acrescentar. Papéis que vêm de fora (matrícula, IPTU, ART) ficam no checklist das etapas.</span>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-divider">
