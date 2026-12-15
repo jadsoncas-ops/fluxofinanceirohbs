@@ -7,6 +7,7 @@ interface Profile {
   nome: string | null;
   role: string;
   pode_aprovar_documentos?: boolean;
+  empresa_id?: string;
 }
 
 interface AuthState {
@@ -30,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       try {
         // O perfil é criado pelo banco no cadastro; aqui só lemos. Sem perfil = sem acesso.
-        const { data } = await supabase.from('hbs_profiles').select('id, nome, role, pode_aprovar_documentos').eq('id', session.user.id).maybeSingle();
+        const { data } = await supabase.from('hbs_profiles').select('id, nome, role, pode_aprovar_documentos, empresa_id').eq('id', session.user.id).maybeSingle();
         if (mounted) setState({ session, profile: data ?? null, loading: false });
       } catch {
         if (mounted) setState({ session, profile: null, loading: false });

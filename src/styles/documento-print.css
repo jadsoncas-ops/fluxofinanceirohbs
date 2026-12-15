@@ -41,6 +41,15 @@
   object-fit: contain;
   flex-shrink: 0;
 }
+.documento-header .documento-logo-texto {
+  max-width: 180px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--doc-accent);
+  flex-shrink: 0;
+}
 .documento-header .kicker {
   font-family: system-ui, sans-serif;
   font-size: 10.5px;

@@ -7,6 +7,8 @@ import { nomeDaProposta } from '@/lib/comercial/fluxo';
 import { usePrintTitle } from '@/hooks/use-print-title';
 import hbsLogo from '@/assets/hbs-logo.png';
 import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
+import { useAuth } from '@/hooks/useAuth';
+import { usaMarcaPadraoHbs } from '@/lib/empresa';
 
 function addDias(base: number, dias: number) {
   const d = new Date(base);
@@ -25,6 +27,7 @@ const CRONOGRAMA = [
 export default function PropostaImpressaoPage() {
   const { propostaId } = useParams<{ propostaId: string }>();
   const navigate = useNavigate();
+  const { profile } = useAuth();
 
   const { proposta, nomeCliente, config } = useMemo(() => {
     const proposta = getPropostas().find(p => p.id === propostaId) || null;
@@ -47,7 +50,9 @@ export default function PropostaImpressaoPage() {
 
   const validadeDias = config.validadePropostaDias || 15;
   const validadeData = proposta.enviadaEm ? addDias(proposta.enviadaEm, validadeDias) : addDias(proposta.createdAt, validadeDias);
-  const nomeEmpresa = config.razaoSocial || 'HBS Engenharia';
+  const nomeEmpresa = config.nomeFantasia || config.razaoSocial || 'Empresa';
+  const marcaHbs = usaMarcaPadraoHbs(profile?.empresa_id);
+  const logoCapa = config.logoUrl || (marcaHbs ? hbsLogo : null);
 
   const grupos = GRUPOS.map(g => ({
     nome: g,
@@ -71,7 +76,7 @@ export default function PropostaImpressaoPage() {
       {/* Capa */}
       <div className="proposta-capa">
         <div className="capa-topo">
-          <img src={hbsLogo} alt={nomeEmpresa} />
+          {logoCapa ? <img src={logoCapa} alt={nomeEmpresa} /> : <div className="subtitulo">{nomeEmpresa}</div>}
           <h1>PROPOSTA COMERCIAL</h1>
           <div className="subtitulo">Serviços Técnicos de Engenharia</div>
         </div>
@@ -83,7 +88,7 @@ export default function PropostaImpressaoPage() {
           <div className="capa-numero">Proposta nº {proposta.codigo} · {new Date(proposta.createdAt).toLocaleDateString('pt-BR')}</div>
 
           <div className="capa-assinatura">
-            <img src={logoJadsonCastro} alt={config.responsavelNome || 'Responsável técnico'} />
+            {marcaHbs ? <img src={logoJadsonCastro} alt={config.responsavelNome || 'Responsável técnico'} /> : config.responsavelNome && <div className="capa-endereco"><strong>{config.responsavelNome}</strong>{config.responsavelCrea && <div>{config.responsavelCrea}</div>}</div>}
             {(config.endereco || config.telefone) && (
               <div className="capa-endereco">
                 {config.endereco && <div>{config.endereco}</div>}

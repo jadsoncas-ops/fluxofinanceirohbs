@@ -1,6 +1,8 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import type { CompanyConfig } from '@/lib/types';
 import logoPadrao from '@/assets/logo-jadson-castro.png';
+import { useAuth } from '@/hooks/useAuth';
+import { usaMarcaPadraoHbs } from '@/lib/empresa';
 
 /**
  * Folha padrão dos documentos com a marca da empresa: o mesmo cabeçalho, rodapé e cor
@@ -23,10 +25,12 @@ const ESPACO = ' ';
 export function CabecalhoDocumento({ config, direita, children }: { config: CompanyConfig; direita?: ReactNode; children: ReactNode }) {
   const nome = config.nomeFantasia || config.razaoSocial || 'Logo da empresa';
   const ident = useContext(IdentificacaoDocumento);
+  const { profile } = useAuth();
+  const logo = config.logoUrl || (usaMarcaPadraoHbs(profile?.empresa_id) ? logoPadrao : null);
   const versao = ident?.versao && ident.versao !== '1' ? ` · v${ident.versao}` : '';
   return (
     <div className="documento-header">
-      <img src={config.logoUrl || logoPadrao} alt={nome} className="documento-logo" />
+      {logo ? <img src={logo} alt={nome} className="documento-logo" /> : <span className="documento-logo-texto">{nome}</span>}
       <div style={{ flex: 1, textAlign: 'center' }}>{children}</div>
       <div className="kicker" style={{ textAlign: 'right' }}>
         {ident?.numero && <div>{ident.numero}{versao}</div>}
