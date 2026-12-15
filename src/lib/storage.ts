@@ -1284,6 +1284,16 @@ export async function salvarCategoriasDaEmpresa(valor: CategoriasDaEmpresa): Pro
   }
 }
 
+/** Troca só a categoria dos lançamentos indicados, de uma vez. Falhou no banco: nada muda na tela. */
+export async function moverLancamentosDeCategoria(ids: string[], categoria: string): Promise<void> {
+  if (!ids.length) return;
+  const { error } = await supabase.from('hbs_transactions').update({ categoria }).in('id', ids);
+  if (error) throw error;
+  const alvo = new Set(ids);
+  cache.transactions = cache.transactions.map(t => (alvo.has(t.id) ? { ...t, categoria } : t));
+  notify();
+}
+
 export function savePrecificacaoConfig(config: PrecificacaoConfig): void {
   cache.precificacaoConfig = config;
   notify();

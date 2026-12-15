@@ -16,14 +16,24 @@ export interface CategoriasDaEmpresa {
   saidas?: string[];
   /** Escondidas da lista de escolha (comparação sem acento/emoji). */
   ocultas?: string[];
+  /** Apagadas pela empresa: somem da escolha e do editor. Adicionar o mesmo nome traz de volta. */
+  apagadasEntrada?: string[];
+  apagadasSaida?: string[];
+  /** Entradas renomeadas aqui: as cobranças do serviço `de` passam a usar o nome `para`. */
+  renomeadas?: { de: string; para: string }[];
 }
+
+/** O sistema usa estas quando não sabe o serviço ou o gasto; dá para esconder, não para editar nem apagar. */
+export const CATEGORIA_PADRAO_ENTRADA = 'Serviço técnico';
+export const CATEGORIA_PADRAO_SAIDA = CATEGORIAS_SAIDA[CATEGORIAS_SAIDA.length - 1];
 
 let daEmpresa: CategoriasDaEmpresa = {};
 
 /** Chamado pelo storage ao carregar ou quando outra pessoa salva. */
 export function definirCategoriasDaEmpresa(valor: CategoriasDaEmpresa | null | undefined) {
   const lista = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !!x.trim()) : undefined);
-  daEmpresa = { entradas: lista(valor?.entradas), saidas: lista(valor?.saidas), ocultas: lista(valor?.ocultas) };
+  daEmpresa = { entradas: lista(valor?.entradas), saidas: lista(valor?.saidas), ocultas: lista(valor?.ocultas), apagadasEntrada: lista(valor?.apagadasEntrada), apagadasSaida: lista(valor?.apagadasSaida),
+    renomeadas: Array.isArray(valor?.renomeadas) ? valor.renomeadas.filter(r => typeof r?.de === 'string' && typeof r?.para === 'string') : undefined };
 }
 
 export function categoriasDaEmpresa(): CategoriasDaEmpresa {
@@ -61,15 +71,58 @@ export function categoriasUsadas(transacoes: Transaction[], entrada: boolean): s
 }
 
 export function categoriasDeEntrada(transacoes: Transaction[] = [], valor: CategoriasDaEmpresa = daEmpresa): string[] {
-  const ocultas = new Set((valor.ocultas ?? []).map(chaveCategoria));
-  return unicas([...nomesDeServicos(), ...(valor.entradas ?? []), ...categoriasUsadas(transacoes, true)])
+  const ocultas = new Set([...(valor.ocultas ?? []), ...(valor.apagadasEntrada ?? [])].map(chaveCategoria));
+  // Se a empresa reescreveu o nome de um serviço (só emoji, acento ou maiúscula), vale o dela.
+  const servicos = nomesDeServicos().map(s => valor.entradas?.find(c => chaveCategoria(c) === chaveCategoria(s)) ?? s);
+  return unicas([...servicos, ...(valor.entradas ?? []), ...categoriasUsadas(transacoes, true)])
     .filter(c => !ocultas.has(chaveCategoria(c)));
 }
 
 export function categoriasDeSaida(transacoes: Transaction[] = [], valor: CategoriasDaEmpresa = daEmpresa): string[] {
-  const ocultas = new Set((valor.ocultas ?? []).map(chaveCategoria));
+  const ocultas = new Set([...(valor.ocultas ?? []), ...(valor.apagadasSaida ?? [])].map(chaveCategoria));
   return unicas([...(valor.saidas ?? CATEGORIAS_SAIDA), ...categoriasUsadas(transacoes, false)])
     .filter(c => !ocultas.has(chaveCategoria(c)));
+}
+
+const sem = (lista: string[] | undefined, nome: string) => lista?.filter(c => chaveCategoria(c) !== chaveCategoria(nome));
+
+/** As padrão do sistema não podem ser editadas nem apagadas. */
+export function podeMudarCategoria(nome: string, entrada: boolean): boolean {
+  return chaveCategoria(nome) !== chaveCategoria(entrada ? CATEGORIA_PADRAO_ENTRADA : CATEGORIA_PADRAO_SAIDA);
+}
+
+/** Tira a categoria da empresa. Não mexe em lançamentos: quem chama decide se move antes. */
+export function semCategoria(valor: CategoriasDaEmpresa, nome: string, entrada: boolean): CategoriasDaEmpresa {
+  return entrada
+    ? { ...valor, entradas: sem(valor.entradas, nome), apagadasEntrada: [...(sem(valor.apagadasEntrada, nome) ?? []), nome] }
+    : { ...valor, saidas: sem(valor.saidas, nome), apagadasSaida: [...(sem(valor.apagadasSaida, nome) ?? []), nome] };
+}
+
+/** Acrescenta a categoria; se estava escondida ou apagada, volta. */
+export function comCategoria(valor: CategoriasDaEmpresa, nome: string, entrada: boolean): CategoriasDaEmpresa {
+  const base = { ...valor, ocultas: sem(valor.ocultas, nome) };
+  return entrada
+    ? { ...base, entradas: [...(sem(valor.entradas, nome) ?? []), nome], apagadasEntrada: sem(valor.apagadasEntrada, nome), renomeadas: valor.renomeadas?.filter(r => chaveCategoria(r.de) !== chaveCategoria(nome)) }
+    : { ...base, saidas: [...(sem(valor.saidas ?? CATEGORIAS_SAIDA, nome) ?? []), nome], apagadasSaida: sem(valor.apagadasSaida, nome) };
+}
+
+/** Troca o nome da categoria, na mesma posição. Não mexe em lançamentos: quem chama decide. */
+export function renomearCategoria(valor: CategoriasDaEmpresa, de: string, para: string, entrada: boolean): CategoriasDaEmpresa {
+  const trocar = (lista: string[]) => {
+    const i = lista.findIndex(c => chaveCategoria(c) === chaveCategoria(de));
+    const limpa = lista.filter((c, j) => j === i || chaveCategoria(c) !== chaveCategoria(para));
+    return i < 0 ? [...limpa, para] : limpa.map(c => (chaveCategoria(c) === chaveCategoria(de) ? para : c));
+  };
+  const novo = comCategoria(semCategoria(valor, de, entrada), para, entrada);
+  return entrada
+    ? { ...novo, entradas: trocar(valor.entradas ?? []), renomeadas: [...(novo.renomeadas ?? []).filter(r => chaveCategoria(r.de) !== chaveCategoria(de)), { de, para }] }
+    : { ...novo, saidas: trocar(valor.saidas ?? CATEGORIAS_SAIDA) };
+}
+
+/** Lançamentos de um lado (entrada ou saída) que usam a categoria. */
+export function lancamentosDaCategoria(transacoes: Transaction[], nome: string, entrada: boolean): Transaction[] {
+  const k = chaveCategoria(nome);
+  return transacoes.filter(t => !!t.categoria && ehEntrada(t.tipo) === entrada && chaveCategoria(t.categoria) === k);
 }
 
 export function categoriasPara(tipo: TransactionType, transacoes: Transaction[] = []): string[] {
@@ -80,9 +133,17 @@ export function categoriasPara(tipo: TransactionType, transacoes: Transaction[] 
  * Categoria de uma cobrança ligada a um trabalho: o serviço dele. Sem trabalho (ou com nome que não
  * bate com nenhum serviço), o próprio texto do tipo; sem nada, `padrao`.
  */
-export function categoriaDoTrabalho(tipoTrabalho: string | undefined, padrao = 'Serviço técnico'): string {
+export function categoriaDoTrabalho(tipoTrabalho: string | undefined, padrao = CATEGORIA_PADRAO_ENTRADA): string {
   const t = tipoTrabalho?.trim();
   if (!t) return padrao;
   const servico = tipoDoTrabalho(t);
-  return servico.id === 'generico' ? t : servico.nome;
+  let nome = servico.id === 'generico' ? t : servico.nome;
+  // Segue as renomeações feitas em Configurações › Categorias (cada uma no máximo uma vez).
+  for (const _ of daEmpresa.renomeadas ?? []) {
+    const r = daEmpresa.renomeadas!.find(x => chaveCategoria(x.de) === chaveCategoria(nome));
+    if (!r || r.para === nome) break;
+    nome = r.para;
+  }
+  // Categoria apagada pela empresa não volta sozinha pelo serviço do trabalho.
+  return (daEmpresa.apagadasEntrada ?? []).some(c => chaveCategoria(c) === chaveCategoria(nome)) ? padrao : nome;
 }

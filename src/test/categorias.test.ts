@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { categoriaDoTrabalho, categoriasDeEntrada, categoriasDeSaida, chaveCategoria, definirCategoriasDaEmpresa } from '@/lib/financeiro/categorias';
+import { renomearCategoria, comCategoria, lancamentosDaCategoria, podeMudarCategoria, semCategoria, categoriaDoTrabalho, categoriasDeEntrada, categoriasDeSaida, chaveCategoria, definirCategoriasDaEmpresa } from '@/lib/financeiro/categorias';
 import type { Transaction } from '@/lib/types';
 
 const tx = (tipo: Transaction['tipo'], categoria: string): Transaction =>
@@ -30,6 +30,58 @@ describe('categorias do financeiro', () => {
     expect(categoriasDeSaida()).toContain('🏃 Despachante');
     definirCategoriasDaEmpresa({ saidas: ['Taxa da prefeitura'] });
     expect(categoriasDeSaida([tx('Saída', '📄 Pagamento de ART')])).toEqual(['Taxa da prefeitura', '📄 Pagamento de ART']);
+  });
+
+  it('apagada some da lista mesmo já usada, e volta ao adicionar de novo', () => {
+    const usados = [tx('Entrada', '📐 Elaboração de Projeto')];
+    const apagada = semCategoria({ entradas: ['Laudo'] }, '📐 Elaboração de Projeto', true);
+    expect(categoriasDeEntrada(usados, apagada)).not.toContain('📐 Elaboração de Projeto');
+    expect(categoriasDeEntrada(usados, apagada)).toContain('Laudo');
+    expect(categoriasDeEntrada(usados, comCategoria(apagada, 'Elaboração de Projeto', true))).toContain('Elaboração de Projeto');
+  });
+
+  it('apagar saída da lista padrão mantém as outras, e não mexe nas entradas', () => {
+    const v = semCategoria({}, 'Vistoria', false);
+    expect(categoriasDeEntrada([], v)).toContain('Vistoria');
+    const w = semCategoria({}, '🏃 Despachante', false);
+    expect(categoriasDeSaida([], w)).not.toContain('🏃 Despachante');
+    expect(categoriasDeSaida([], w)).toContain('🤝 Comissão');
+  });
+
+  it('acha só os lançamentos do mesmo lado', () => {
+    const lista = [tx('Entrada', '📋 Vistoria'), tx('A Receber', 'Vistoria'), tx('Saída', 'Vistoria'), tx('Entrada', 'Outra')];
+    expect(lancamentosDaCategoria(lista, 'Vistoria', true)).toHaveLength(2);
+  });
+
+  it('serviço com categoria apagada cai na padrão, que não pode ser apagada', () => {
+    definirCategoriasDaEmpresa(semCategoria({}, 'Vistoria', true));
+    expect(categoriaDoTrabalho('Vistoria')).toBe('Serviço técnico');
+    expect(podeMudarCategoria('Serviço técnico', true)).toBe(false);
+    expect(podeMudarCategoria('🔄 Outros', false)).toBe(false);
+    expect(podeMudarCategoria('Vistoria', true)).toBe(true);
+  });
+
+  it('editar o nome: troca na lista e as cobranças do serviço seguem, mesmo renomeando de novo', () => {
+    let v = renomearCategoria({}, 'Vistoria', 'Vistoria cautelar', true);
+    expect(categoriasDeEntrada([], v)).toContain('Vistoria cautelar');
+    expect(categoriasDeEntrada([], v)).not.toContain('Vistoria');
+    v = renomearCategoria(v, 'Vistoria cautelar', 'Laudo cautelar', true);
+    definirCategoriasDaEmpresa(v);
+    expect(categoriaDoTrabalho('Vistoria')).toBe('Laudo cautelar');
+    definirCategoriasDaEmpresa(renomearCategoria(v, 'Laudo cautelar', 'Vistoria', true));
+    expect(categoriaDoTrabalho('Vistoria')).toBe('Vistoria');
+    expect(categoriasDeEntrada()).toContain('Vistoria');
+  });
+
+  it('editar só a escrita (emoji) vale, e a saída mantém a posição', () => {
+    const v = renomearCategoria({}, 'Vistoria', '📋 Vistoria', true);
+    expect(categoriasDeEntrada([], v).filter(c => chaveCategoria(c) === 'vistoria')).toEqual(['📋 Vistoria']);
+    definirCategoriasDaEmpresa(v);
+    expect(categoriaDoTrabalho('Vistoria')).toBe('📋 Vistoria');
+    const antes = categoriasDeSaida([], {});
+    const depois = categoriasDeSaida([], renomearCategoria({}, '🏃 Despachante', 'Cartório', false));
+    expect(depois.indexOf('Cartório')).toBe(antes.indexOf('🏃 Despachante'));
+    expect(depois).toHaveLength(antes.length);
   });
 
   it('categoria do trabalho é o serviço dele', () => {
