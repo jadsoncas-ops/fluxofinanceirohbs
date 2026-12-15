@@ -1,4 +1,5 @@
 import { Component, ReactNode } from 'react';
+import { registrarErro } from '@/lib/monitoramento';
 
 interface Props {
   children: ReactNode;
@@ -21,6 +22,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: unknown, info: unknown) {
     console.error('Erro capturado pelo ErrorBoundary:', error, info);
+    registrarErro(error, 'tela');
   }
 
   async handleReload() {

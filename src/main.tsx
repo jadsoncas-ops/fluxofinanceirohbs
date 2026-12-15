@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
+import { iniciarMonitoramento, registrarErro } from "./lib/monitoramento";
 import "./index.css";
 import "./styles/documento-print.css";
 
@@ -12,6 +13,10 @@ if (localStorage.getItem('theme') === 'dark') {
 }
 
 registerSW({ immediate: true });
+
+// Monitoramento de erros: só liga com VITE_SENTRY_DSN configurada (ver src/lib/monitoramento.ts).
+void iniciarMonitoramento();
+window.addEventListener('unhandledrejection', e => registrarErro(e.reason, 'promessa'));
 
 // registerType "autoUpdate" troca o Service Worker por baixo dos panos sem avisar — se isso
 // acontecer com a página aberta (comum em tablet/celular, que fica com o app aberto por dias),

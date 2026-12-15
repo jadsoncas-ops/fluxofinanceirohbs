@@ -10,6 +10,7 @@ import {
   Pessoa, Participante, ContextoParticipante,
 } from './types';
 import { CUSTOS_FIXOS_PADRAO, CUSTOS_VARIAVEIS_PADRAO, INVESTIMENTOS_PADRAO, HORAS_PRODUTIVAS_PADRAO, CUSTOS_PROTOCOLO_PADRAO } from './comercial/precificacao';
+import { marcarEmpresaNoMonitoramento, registrarErro } from '@/lib/monitoramento';
 import { editarMovimentacao } from './contaMovimentacao';
 
 // ============================================================================
@@ -493,6 +494,7 @@ export function bootstrapStorage(): Promise<void> {
     definirModelosDaEmpresa(settingsMap.get('modelos_documento') as unknown as ModelosDaEmpresa | undefined);
     extratoConciliado = new Set(((settingsMap.get('extrato_conciliado') as { ids?: string[] } | undefined)?.ids) ?? []);
     definirEmpresaAtual(settings.data?.[0]?.empresa_id);
+    marcarEmpresaNoMonitoramento(settings.data?.[0]?.empresa_id);
     definirConfigDaEmpresa(cache.companyConfig);
 
     ready = true;
@@ -606,6 +608,7 @@ async function resyncTable<Name extends keyof Database['public']['Tables'], T ex
 
 function reportError(err: unknown, msg: string) {
   console.error(err);
+  registrarErro(err, 'dados');
   toast.error(msg);
 }
 
@@ -707,6 +710,13 @@ export function exportBackup(): string {
     historico: cache.historico,
     companyConfig: cache.companyConfig,
     precificacaoConfig: cache.precificacaoConfig,
+    // Fase H (LGPD, portabilidade): o resto dos dados da empresa também sai no arquivo.
+    // A importação ignora estas chaves; o arquivo antigo continua importando igual.
+    compromissos: cache.compromissos,
+    avaliacoes: cache.avaliacoes,
+    pessoas: cache.pessoas,
+    participantes: cache.participantes,
+    exportadoEm: new Date().toISOString(),
   };
   return JSON.stringify(data, null, 2);
 }
