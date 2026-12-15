@@ -4,7 +4,7 @@ import { AnuenciaData, Client, Process } from '@/lib/types';
 import { getCompanyConfig, updateProcess } from '@/lib/storage';
 import { dadosIniciaisAnuencia, montarAnuencia } from '@/lib/producao/anuencia';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
-import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
+import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
 
 export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Process; cliente: Client | undefined; onSaved?: () => void }) {
   const [data, setData] = useState<AnuenciaData>(() => dadosIniciaisAnuencia(trabalho, cliente));
@@ -22,7 +22,7 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
   }
 
   return (
-    <div className="documento-folha">
+    <div className="documento-folha" style={estiloDaMarca(config)}>
       <div className="no-print" style={{ marginBottom: 24, display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid var(--doc-line)', borderRadius: 10, padding: 16, background: '#fafafa' }}>
         <div className="text-[12.5px] font-semibold">Confrontante (quem declara anuência)</div>
         <div className="grid gap-2.5" style={{ gridTemplateColumns: '2fr 1fr' }}>
@@ -47,14 +47,10 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
         </button>
       </div>
 
-      <div className="documento-header">
-        <img src={config.logoUrl || logoJadsonCastro} alt={config.nomeFantasia || config.razaoSocial || 'Logo da empresa'} className="documento-logo" />
-        <div style={{ flex: 1, textAlign: 'center' }}>
+      <CabecalhoDocumento config={config} direita={dados.data}>
           <h1>Declaração de anuência</h1>
           <div className="sub">Demarcação de área — confrontante</div>
-        </div>
-        <div className="kicker">{dados.data}</div>
-      </div>
+      </CabecalhoDocumento>
 
       <p className="documento-p">
         Eu, {dados.declaranteNome}, inscrito(a) no CPF sob nº {dados.declaranteCpf}, na qualidade de confrontante, declaro que
@@ -76,6 +72,8 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
           </div>
         </div>
       </div>
+
+      <RodapeDocumento config={config} />
     </div>
   );
 }

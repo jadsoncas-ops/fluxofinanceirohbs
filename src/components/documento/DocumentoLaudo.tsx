@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Process, Client, CompanyConfig } from '@/lib/types';
 import { montarLaudo } from '@/lib/producao/laudo';
-import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
+import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
 
 export function DocumentoLaudo({ trabalho, cliente, config }: { trabalho: Process; cliente: Client | undefined; config: CompanyConfig }) {
   const [inadequacoes, setInadequacoes] = useState('');
@@ -11,7 +11,7 @@ export function DocumentoLaudo({ trabalho, cliente, config }: { trabalho: Proces
   const hoje = new Date().toLocaleDateString('pt-BR');
 
   return (
-    <div className="documento-folha">
+    <div className="documento-folha" style={estiloDaMarca(config)}>
       <div className="no-print" style={{ marginBottom: '24px', display: 'flex', flexDirection: 'column', gap: '4px', border: '1px solid var(--doc-line)', borderRadius: '10px', padding: '16px', background: '#fafafa' }}>
         <label style={{ fontSize: '11px', fontWeight: 500, color: 'var(--doc-muted)', fontFamily: 'system-ui, sans-serif' }}>
           Inadequações constatadas na vistoria (deixe em branco se não houver)
@@ -36,14 +36,10 @@ export function DocumentoLaudo({ trabalho, cliente, config }: { trabalho: Proces
         </label>
       </div>
 
-      <div className="documento-header">
-        <img src={config.logoUrl || logoJadsonCastro} alt={config.nomeFantasia || config.razaoSocial || 'Logo da empresa'} className="documento-logo" />
-        <div style={{ flex: 1, textAlign: 'center' }}>
+      <CabecalhoDocumento config={config} direita={hoje}>
           <h1>Relatório de vistoria e laudo de habitabilidade</h1>
           <div className="sub">Conforme vistoria técnica realizada no imóvel</div>
-        </div>
-        <div className="kicker">{hoje}</div>
-      </div>
+      </CabecalhoDocumento>
 
       <div className="documento-idbox">
         <div className="row">
@@ -87,11 +83,7 @@ export function DocumentoLaudo({ trabalho, cliente, config }: { trabalho: Proces
         </div>
       </div>
 
-      <div className="documento-footer">
-        <div>{dados.responsavel.endereco || dados.responsavel.nomeFantasia || dados.responsavel.razaoSocial || 'HBS Engenharia'}</div>
-        <div>{[dados.responsavel.telefone, dados.responsavel.email, dados.responsavel.site].filter(Boolean).join(' | ')}</div>
-        {dados.responsavel.numeracaoDocumentos && <div>{dados.responsavel.numeracaoDocumentos}</div>}
-      </div>
+      <RodapeDocumento config={dados.responsavel} />
     </div>
   );
 }

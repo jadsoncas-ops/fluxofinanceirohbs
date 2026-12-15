@@ -5,7 +5,7 @@ import { Process } from '@/lib/types';
 import { AssinaturaTitular } from './AssinaturaTitular';
 import { QuadroFracaoIdeal } from './QuadroFracaoIdeal';
 import { useDescricaoPavimentos, BarraCasasDescricao, BotoesNoTexto, camposDaUnidade } from './DescricaoPavimentosControles';
-import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
+import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
 
 export function DocumentoMemorial({ dados, trabalho, onSaved }: { dados: MemorialData; trabalho?: Process; onSaved?: () => void }) {
   const hoje = new Date().toLocaleDateString('pt-BR');
@@ -16,15 +16,11 @@ export function DocumentoMemorial({ dados, trabalho, onSaved }: { dados: Memoria
   const editavel = desc.editavel;
 
   return (
-    <div className="documento-folha">
-      <div className="documento-header">
-        <img src={dados.responsavel.logoUrl || logoJadsonCastro} alt={dados.responsavel.nomeFantasia || dados.responsavel.razaoSocial || 'Logo da empresa'} className="documento-logo" />
-        <div style={{ flex: 1, textAlign: 'center' }}>
+    <div className="documento-folha" style={estiloDaMarca(dados.responsavel)}>
+      <CabecalhoDocumento config={dados.responsavel} direita={hoje}>
           <h1>Memorial descritivo · fração ideal</h1>
           <div className="sub">Conforme levantamento cadastral e projeto arquitetônico apresentados à prefeitura municipal</div>
-        </div>
-        <div className="kicker">{hoje}</div>
-      </div>
+      </CabecalhoDocumento>
 
       <div className="documento-idbox">
         <div className="row">
@@ -145,11 +141,7 @@ export function DocumentoMemorial({ dados, trabalho, onSaved }: { dados: Memoria
         </div>
       </div>
 
-      <div className="documento-footer">
-        <div>{dados.responsavel.endereco || dados.responsavel.nomeFantasia || dados.responsavel.razaoSocial || 'HBS Engenharia'}</div>
-        <div>{[dados.responsavel.telefone, dados.responsavel.email, dados.responsavel.site].filter(Boolean).join(' | ')}</div>
-        {dados.responsavel.numeracaoDocumentos && <div>{dados.responsavel.numeracaoDocumentos}</div>}
-      </div>
+      <RodapeDocumento config={dados.responsavel} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { CartaReformaData, CompanyConfig, Process } from '@/lib/types';
 import { updateProcess } from '@/lib/storage';
 import { dadosIniciaisCartaReforma, montarCartaReforma, SERVICOS_PADRAO } from '@/lib/producao/cartaReforma';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
-import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
+import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
 
 export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho: Process; config: CompanyConfig; onSaved?: () => void }) {
   const [data, setData] = useState<CartaReformaData>(() => dadosIniciaisCartaReforma(trabalho));
@@ -39,7 +39,7 @@ export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho:
   }
 
   return (
-    <div className="documento-folha">
+    <div className="documento-folha" style={estiloDaMarca(config)}>
       <div className="no-print" style={{ marginBottom: 24, display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid var(--doc-line)', borderRadius: 10, padding: 16, background: '#fafafa' }}>
         <div className="flex items-center justify-between">
           <div className="text-[12.5px] font-semibold">Serviços a executar</div>
@@ -70,14 +70,10 @@ export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho:
         </button>
       </div>
 
-      <div className="documento-header">
-        <img src={config.logoUrl || logoJadsonCastro} alt={config.nomeFantasia || config.razaoSocial || 'Logo da empresa'} className="documento-logo" />
-        <div style={{ flex: 1, textAlign: 'center' }}>
+      <CabecalhoDocumento config={config} direita={dados.data}>
           <h1>Solicitação de licença para reforma simples</h1>
           <div className="sub">À Prefeitura Municipal de {dados.cidade}</div>
-        </div>
-        <div className="kicker">{dados.data}</div>
-      </div>
+      </CabecalhoDocumento>
 
       <p className="documento-p">{dados.cidade}, {dados.data}.</p>
       <p className="documento-p">Prezados,</p>
@@ -113,11 +109,7 @@ export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho:
         </div>
       </div>
 
-      <div className="documento-footer">
-        <div>{config.endereco || config.nomeFantasia || config.razaoSocial || 'HBS Engenharia'}</div>
-        <div>{[config.telefone, config.email, config.site].filter(Boolean).join(' | ')}</div>
-        {config.numeracaoDocumentos && <div>{config.numeracaoDocumentos}</div>}
-      </div>
+      <RodapeDocumento config={config} />
     </div>
   );
 }

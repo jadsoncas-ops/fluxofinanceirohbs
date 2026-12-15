@@ -6,7 +6,7 @@ import { calcularQuadroAbnt, dadosIniciaisAbnt, fmtMoeda } from '@/lib/producao/
 import { fmt } from '@/lib/producao/fracaoIdeal';
 import { ConjugeAssinatura } from '@/lib/producao/documentoShared';
 import { AssinaturaTitular } from './AssinaturaTitular';
-import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
+import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
 
 function Th({ principal, secundario }: { principal: string; secundario?: string }) {
   return (
@@ -70,7 +70,7 @@ export function DocumentoAbnt({
   const justificativaCompleta = !ehCub && justificativaComplemento.trim() ? `${justificativa}\n\n${justificativaComplemento.trim()}` : justificativa;
 
   return (
-    <div className="documento-folha">
+    <div className="documento-folha" style={estiloDaMarca(responsavel)}>
       <div className="no-print" style={{ marginBottom: '24px', display: 'flex', flexDirection: 'column', gap: '14px', border: '1px solid var(--doc-line)', borderRadius: '10px', padding: '16px', background: '#fafafa' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <label style={{ fontSize: '11px', fontWeight: 500, color: 'var(--doc-muted)', fontFamily: 'system-ui, sans-serif' }}>Tipo de referência</label>
@@ -103,14 +103,10 @@ export function DocumentoAbnt({
         </button>
       </div>
 
-      <div className="documento-header">
-        <img src={responsavel.logoUrl || logoJadsonCastro} alt={responsavel.nomeFantasia || responsavel.razaoSocial || 'Logo da empresa'} className="documento-logo" />
-        <div style={{ flex: 1, textAlign: 'center' }}>
+      <CabecalhoDocumento config={responsavel}>
           <div className="kicker">Conforme ABNT NBR 12721:2006</div>
           <h1>Quadros IV-A e IV-B</h1>
-        </div>
-        <div className="kicker">&nbsp;</div>
-      </div>
+      </CabecalhoDocumento>
 
       <div className="documento-idbox">
         <div className="row">
@@ -242,11 +238,7 @@ export function DocumentoAbnt({
         </div>
       </div>
 
-      <div className="documento-footer">
-        <div>{responsavel.endereco || responsavel.nomeFantasia || responsavel.razaoSocial || 'HBS Engenharia'}</div>
-        <div>{[responsavel.telefone, responsavel.email, responsavel.site].filter(Boolean).join(' | ')}</div>
-        {responsavel.numeracaoDocumentos && <div>{responsavel.numeracaoDocumentos}</div>}
-      </div>
+      <RodapeDocumento config={responsavel} />
     </div>
   );
 }
