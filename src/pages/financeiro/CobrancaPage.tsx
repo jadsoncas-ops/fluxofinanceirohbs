@@ -57,7 +57,8 @@ export default function FinanceiroCobrancaPage() {
   const [detalhe, setDetalhe] = useState<Transaction | null>(null);
   const [lembrete, setLembrete] = useState<{ clienteId: string; clienteNome: string; telefone: { ddd: string; numero: string }; mensagem: string; pix: string | null; total: number } | null>(null);
   const [mensagemEditada, setMensagemEditada] = useState('');
-  const [importando, setImportando] = useState(false);
+  // ?importar=1 (atalho do Início) já abre a importação do extrato.
+  const [importando, setImportando] = useState(() => new URLSearchParams(window.location.search).get('importar') === '1');
 
   const { grupos, totalPorBucket, totalGeral, clientesMap, processes, clientesComPendencia } = useMemo(() => {
     void key;
@@ -265,7 +266,7 @@ export default function FinanceiroCobrancaPage() {
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>Cobrar {lembrete?.clienteNome}</DialogTitle></DialogHeader>
           <Textarea value={mensagemEditada} onChange={e => setMensagemEditada(e.target.value)} rows={10} className="text-[13px]" />
-          {lembrete?.pix ? <PixQrCode codigo={lembrete.pix} valor={fmt(lembrete.total)} /> : <p className="text-[12.5px] text-muted-foreground">Cadastre a chave Pix em Configurações › Empresa para o código Pix ir junto na cobrança.</p>}
+          {lembrete?.pix ? <PixQrCode codigo={lembrete.pix} valor={fmt(lembrete.total)} /> : <p className="text-[12.5px] text-muted-foreground">Sem chave Pix cadastrada, a cobrança vai sem o código Pix. <button type="button" onClick={() => navigate('/configuracoes?secao=empresa')} className="font-semibold text-blue">Cadastrar agora</button></p>}
           <DialogFooter>
             <Button variant="outline" onClick={() => setLembrete(null)}>Cancelar</Button>
             <Button onClick={enviarWhatsApp} className="flex items-center gap-1.5"><MessageCircle className="w-4 h-4" /> Abrir no WhatsApp</Button>

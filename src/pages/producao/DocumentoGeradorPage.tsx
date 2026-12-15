@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { MODELOS } from '@/lib/documentos/modelos';
 import { ArrowRight, Check, Printer, Save, ShieldCheck, AlertTriangle, XCircle } from 'lucide-react';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { Botao } from '@/components/hbs/Botao';
@@ -235,6 +236,11 @@ export default function DocumentoGeradorPage() {
               </>
             )}
           </div>
+          {profile?.role === 'admin' && MODELOS.some(m => m.slug === tipo) && (
+            <div className="no-print text-[13px] text-muted-foreground">
+              Quer outro texto neste documento? <Link to={`/configuracoes?secao=modelos&modelo=${tipo}`} className="font-semibold text-blue">Editar o texto para os próximos</Link>
+            </div>
+          )}
           <div className="overflow-x-auto print:overflow-visible">
           <IdentificacaoDocumento.Provider value={docSalvo ? { numero: docSalvo.numero, versao: docSalvo.versao } : undefined}>
             {tipo === 'memorial' && (

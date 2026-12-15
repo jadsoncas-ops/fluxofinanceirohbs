@@ -34,7 +34,11 @@ function valoresDeExemplo(): Record<string, string> {
 export function ModelosEditor({ podeEditar }: { podeEditar: boolean }) {
   const [, setVersao] = useState(0);
   useEffect(() => onStorageChange(() => setVersao(v => v + 1)), []);
-  const [aberto, setAberto] = useState<ModeloDocumento | null>(null);
+  // ?modelo=procuracao (vindo do documento) abre direto o editor desse modelo.
+  const [aberto, setAberto] = useState<ModeloDocumento | null>(() => {
+    const slug = new URLSearchParams(window.location.search).get('modelo');
+    return MODELOS.find(m => m.slug === slug) ?? null;
+  });
   const proprios = modelosDaEmpresa();
 
   if (aberto) return <EditorModelo modelo={aberto} podeEditar={podeEditar} onFechar={() => setAberto(null)} />;

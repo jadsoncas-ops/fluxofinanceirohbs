@@ -197,6 +197,16 @@ export default function InicioPage() {
           </div>
           <Botao variante="primario" onClick={() => executar(inicio.comece!.acao)}>Resolver agora</Botao>
         </section>
+      ) : dados.clients.length === 0 ? (
+        // Empresa nova: o primeiro passo é o primeiro cliente; depois o trabalho dele.
+        <section className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-5 rounded-[14px] bg-navy text-white">
+          <div className="flex-[1_1_420px] flex flex-col gap-1.5">
+            <span className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8FB4E8]">Comece por aqui</span>
+            <span className="text-[18px] font-semibold leading-snug">Cadastre seu primeiro cliente.</span>
+            <span className="text-[14px] text-menu-text">Depois crie o trabalho dele: o sistema monta as etapas, o checklist e os documentos do serviço. As cobranças saem do trabalho.</span>
+          </div>
+          <Botao variante="primario" onClick={() => shell.openNovoCliente()}>+ Cliente</Botao>
+        </section>
       ) : (
         <section className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-5 rounded-[14px] bg-navy text-white">
           <div className="flex-[1_1_420px] flex flex-col gap-1.5">
@@ -235,6 +245,12 @@ export default function InicioPage() {
         >
           <Linhas linhas={inicio.cobrancas} primario={0}
             vazio={<EmptyState texto="Nenhuma cobrança vencida ou para esta semana." acao={<Botao pequeno onClick={() => shell.openNovoRecebimento()}>+ Cobrança</Botao>} />} />
+          {inicio.cobrancasVencidas > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-t border-divider text-[13px] text-muted-foreground">
+              <span>Algum cliente já pagou? Importe o extrato do banco e dê baixa de uma vez.</span>
+              <Botao pequeno onClick={() => navigate('/caixa/cobranca?importar=1')}>Importar extrato</Botao>
+            </div>
+          )}
         </Cartao>
       </div>
 
