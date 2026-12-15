@@ -17,6 +17,13 @@ describe('fluxo do trabalho', () => {
     expect(tipoDoTrabalho('Consultoria').id).toBe('generico');
   });
 
+  it('marcar item ou avançar sem dados técnicos mantém a lista de unidades (os documentos dependem dela)', () => {
+    expect(marcarItem(base(), 'levantamento.visita', true, HOJE).tecnico?.units).toEqual([]);
+    expect(avancarEtapa(base(), HOJE, 0).trabalho.tecnico?.units).toEqual([]);
+    const comUnidade = base({ tecnico: { units: [{ id: 'u1' }] } as unknown as Process['tecnico'] });
+    expect(marcarItem(comUnidade, 'levantamento.visita', true, HOJE).tecnico?.units).toHaveLength(1);
+  });
+
   it('trabalho novo começa na primeira etapa, sem nada marcado como feito', () => {
     const r = resumoTrabalho(dados(comecarNaPrimeiraEtapa(base(), HOJE)));
     expect(r.indiceAtual).toBe(0);

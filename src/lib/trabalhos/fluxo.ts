@@ -228,7 +228,8 @@ export function resumoTrabalho(d: DadosFluxo): ResumoTrabalho {
 }
 
 function comFluxo(trabalho: Process, fluxo: FluxoTrabalho, etapaQuadro = trabalho.etapa): Process {
-  return { ...trabalho, etapa: etapaQuadro, tecnico: { ...(trabalho.tecnico || {}), fluxo } } as Process;
+  // `units` sempre existe: os geradores de documento contam com a lista, mesmo vazia.
+  return { ...trabalho, etapa: etapaQuadro, tecnico: { units: [], ...(trabalho.tecnico || {}), fluxo } } as Process;
 }
 
 /** Conclui a etapa atual e entra na próxima (ou conclui o trabalho). `indiceAtual` é o que a tela

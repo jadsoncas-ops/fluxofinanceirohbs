@@ -82,6 +82,6 @@ export function ajustarChecklist(trabalho: Process, slug: TipoDocumentoTecnico, 
   else { adicionados.delete(slug); removidos.add(slug); }
   return {
     ...trabalho,
-    tecnico: { ...(trabalho.tecnico || {}), checklistDocumentos: { adicionados: [...adicionados], removidos: [...removidos] } },
+    tecnico: { units: [], ...(trabalho.tecnico || {}), checklistDocumentos: { adicionados: [...adicionados], removidos: [...removidos] } },
   } as Process;
 }

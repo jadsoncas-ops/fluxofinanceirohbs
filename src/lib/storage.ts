@@ -170,7 +170,8 @@ function rowToProcess(r: Row<'hbs_processes'>): Process {
     endereco: r.endereco ?? undefined, prazo: r.prazo ?? undefined, protocolo: r.protocolo ?? undefined,
     dataProtocolo: r.data_protocolo ?? undefined, valorContrato: r.valor_contrato != null ? Number(r.valor_contrato) : undefined,
     driveLink: r.drive_link ?? undefined, isArchived: r.is_archived, notas: (r.notas as unknown as Process['notas']) ?? [],
-    tecnico: r.tecnico as unknown as Process['tecnico'], contratoId: r.contrato_id ?? undefined,
+    // Trabalhos que marcaram o checklist antes dos dados técnicos foram gravados sem `units`.
+    tecnico: (r.tecnico ? { units: [], ...(r.tecnico as object) } : r.tecnico) as unknown as Process['tecnico'], contratoId: r.contrato_id ?? undefined,
     averbacao: r.averbacao as Process['averbacao'],
     procuracao: r.procuracao as Process['procuracao'],
     cartaReforma: r.carta_reforma as Process['cartaReforma'],
