@@ -11,6 +11,8 @@ type CampoArea = 'areaPrivativa' | 'areaGaragem' | 'areaComum';
 const CAMPO_LABEL: Record<CampoArea, string> = { areaPrivativa: 'Privativa', areaGaragem: 'Garagem', areaComum: 'Comum' };
 const ESTADOS_CIVIS: EstadoCivil[] = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)', 'Viúvo(a)', 'União Estável'];
 
+const soDigitos = (v?: string) => (v || '').replace(/\D/g, '');
+
 function novaUnidade(): Unidade {
   return { id: crypto.randomUUID(), pavimento: '', nome: '', tipo: 'Apartamento', banheiros: 1, areaPrivativa: 0, areaGaragem: 0, areaComum: 0, autonoma: true };
 }
@@ -287,6 +289,23 @@ export function DadosTecnicosForm({ trabalho, onChange }: { trabalho: Process; o
                       <MiniField label="Garagem m²"><Input type="number" value={u.areaGaragem} onChange={e => updateUnidade(u.id, { areaGaragem: parseFloat(e.target.value) || 0 })} className="h-8 text-xs" /></MiniField>
                       <MiniField label="Comum m²"><Input type="number" value={u.areaComum} onChange={e => updateUnidade(u.id, { areaComum: parseFloat(e.target.value) || 0 })} className="h-8 text-xs" /></MiniField>
                     </div>
+                    {(proprietariosGerais.length > 0 || !!u.proprietarioCpf) && (
+                      <MiniField label="Proprietário desta unidade (define a assinatura)">
+                        <select
+                          value={soDigitos(u.proprietarioCpf)}
+                          onChange={e => updateUnidade(u.id, { proprietarioCpf: proprietariosGerais.find(p => soDigitos(p.cpf) === e.target.value)?.cpf ?? '' })}
+                          className="h-8 px-2 rounded-lg border-2 bg-card text-xs w-full max-w-[420px]"
+                        >
+                          <option value="">{proprietariosGerais.length > 1 ? 'Não definido' : 'Único proprietário'}</option>
+                          {proprietariosGerais.map((p, i) => (
+                            <option key={i} value={soDigitos(p.cpf) || `sem-cpf-${i}`} disabled={!soDigitos(p.cpf)}>{p.nome || `${i + 1}º proprietário`}{soDigitos(p.cpf) ? '' : ' (preencha o CPF acima)'}</option>
+                          ))}
+                          {soDigitos(u.proprietarioCpf) && !proprietariosGerais.some(p => soDigitos(p.cpf) === soDigitos(u.proprietarioCpf)) && (
+                            <option value={soDigitos(u.proprietarioCpf)}>CPF {u.proprietarioCpf} (fora da lista de proprietários)</option>
+                          )}
+                        </select>
+                      </MiniField>
+                    )}
                     <div className="flex items-center gap-3">
                       <Input value={u.comodos || ''} onChange={e => updateUnidade(u.id, { comodos: e.target.value })} placeholder="Cômodos (ex: sala, 2 quartos, cozinha, banheiro)" className="h-8 text-xs flex-1" />
                       <label className="flex items-center gap-1.5 text-[11px] text-mute-2 whitespace-nowrap">
@@ -304,7 +323,6 @@ export function DadosTecnicosForm({ trabalho, onChange }: { trabalho: Process; o
                         <MiniField label="Inscrição municipal"><Input value={u.inscricao || ''} onChange={e => updateUnidade(u.id, { inscricao: e.target.value })} className="h-8 text-xs" /></MiniField>
                         <MiniField label="Matrícula individual"><Input value={u.matriculaIndividual || ''} onChange={e => updateUnidade(u.id, { matriculaIndividual: e.target.value })} className="h-8 text-xs" /></MiniField>
                         <MiniField label="Origem de aquisição"><Input value={u.origemAquisicao || ''} onChange={e => updateUnidade(u.id, { origemAquisicao: e.target.value })} placeholder="Ex: por compra e venda" className="h-8 text-xs" /></MiniField>
-                        <MiniField label="CPF do proprietário desta unidade"><Input value={u.proprietarioCpf || ''} onChange={e => updateUnidade(u.id, { proprietarioCpf: e.target.value })} placeholder="Quando há mais de 1 dono" className="h-8 text-xs" /></MiniField>
                       </div>
                     )}
                   </div>
