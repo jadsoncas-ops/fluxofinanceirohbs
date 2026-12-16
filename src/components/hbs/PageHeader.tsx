@@ -4,6 +4,17 @@ import { cn } from '@/lib/utils';
 
 export interface Trilha { label: string; to?: string }
 
+/** Faixa do cabeçalho de página (identidade visual): fundo --bg-header com grade de planta clara e
+ *  borda inferior, encostada nas bordas da área de conteúdo do AppShell. */
+export const FAIXA_CABECALHO = '-mx-4 lg:-mx-8 2xl:-mx-10 -mt-3 lg:-mt-4 px-4 lg:px-8 2xl:px-10 pt-6 pb-6 lg:pt-8 lg:pb-7 bg-bg-header grade-clara border-b border-border';
+
+/** Data do cabeçalho em mono: "TER · 15 DEZ 2026". */
+export function dataCabecalho(d = new Date()): string {
+  const sem = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '').slice(0, 3);
+  const mes = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').slice(0, 3);
+  return `${sem} · ${String(d.getDate()).padStart(2, '0')} ${mes} ${d.getFullYear()}`.toUpperCase();
+}
+
 /** Cabeçalho de página do HBS v2: trilha pequena, título, frase de contexto e ações à direita. */
 export function PageHeader({ trilha, titulo, contexto, chips, meta, acoes, className }: {
   trilha?: Trilha[];
