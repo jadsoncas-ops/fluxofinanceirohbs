@@ -29,6 +29,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
 
 function initials(nome: string) {
   const parts = nome.trim().split(/\s+/);
@@ -311,7 +312,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
           {client.foto ? (
             <img src={client.foto} alt={client.nome} className="w-14 h-14 rounded-full object-cover" />
           ) : (
-            <span className="w-14 h-14 flex rounded-full bg-[#E8F0FB] text-blue items-center justify-center text-[18px] font-bold">{initials(client.nome)}</span>
+            <span className="w-14 h-14 flex rounded-full bg-accent-soft text-action items-center justify-center text-[18px] font-bold">{initials(client.nome)}</span>
           )}
           <label title="Trocar foto" className={cn('absolute inset-0 rounded-full bg-black/55 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity grid place-items-center cursor-pointer', fotoEnviando && 'opacity-100')}>
             <input type="file" accept="image/*" className="sr-only" onChange={trocarFoto} disabled={fotoEnviando} aria-label="Trocar foto do cliente" />
@@ -324,10 +325,10 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
           )}
         </div>
         <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-1.5">
-          <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">
+          <span className={ROTULO_CABECALHO}>
             {showBackLink || !onLeave ? <button onClick={() => irPara('/clientes')} className="uppercase hover:text-foreground">Clientes</button> : 'Clientes'} / ficha
           </span>
-          <h1 className="text-[28px] leading-tight font-bold -tracking-[.01em] text-foreground">{client.nome}</h1>
+          <h1 className={TITULO_CABECALHO}>{client.nome}</h1>
           <span className="text-[14px] text-muted-foreground">
             {[client.tipo || 'Pessoa física', cidadeUf, client.createdAt ? `cliente desde ${desde}` : null, trabalhosAtivos > 0 ? `${trabalhosAtivos} ${trabalhosAtivos === 1 ? 'trabalho ativo' : 'trabalhos ativos'}` : 'nenhum trabalho ativo'].filter(Boolean).join(' · ')}
           </span>
@@ -335,7 +336,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
         <div className="flex flex-wrap gap-2">
           {hasWhatsApp && <Botao onClick={() => window.open(linkWa!, "_blank", "noreferrer")}><MessageCircle className="w-4 h-4" /> WhatsApp</Botao>}
           {hasWhatsApp && <Botao onClick={() => { window.location.href = `tel:+55${client.telefone!.ddd}${client.telefone!.numero}`; }}><Phone className="w-4 h-4" /> Ligar</Botao>}
-          <Botao variante="primario" onClick={() => { onLeave?.(); shell.openNovoTrabalho({ clienteId: client.id }); }}><Plus className="w-4 h-4" /> Novo trabalho</Botao>
+          <Botao onClick={() => { onLeave?.(); shell.openNovoTrabalho({ clienteId: client.id }); }}><Plus className="w-4 h-4" /> Novo trabalho</Botao>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Botao aria-label="Mais ações" title="Mais ações" className="w-10 px-0"><MoreHorizontal className="w-4 h-4" /></Botao>
@@ -353,15 +354,15 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
       </header>
 
       {fraseProximo && (
-        <section className="rounded-[14px] bg-navy text-white px-5 py-[18px] flex flex-wrap items-center gap-4">
+        <section className="rounded-[14px] grade-escura text-white px-5 py-[18px] flex flex-wrap items-center gap-4">
           <div className="flex-[1_1_360px] flex flex-col gap-1.5">
-            <span className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8FB4E8]">Próximo passo com este cliente</span>
-            <span className="text-[16px] font-semibold leading-snug">{fraseProximo}</span>
+            <span className="font-mono-hbs text-[11px] uppercase tracking-[.12em] text-brand">Próximo passo com este cliente</span>
+            <span className="font-display text-[18px] font-bold leading-snug">{fraseProximo}</span>
           </div>
           {urgente
-            ? <Botao variante="primario" onClick={() => irPara(`/trabalhos/${urgente.trabalho.id}`)}>Abrir trabalho</Botao>
-            : propostaEmAberto ? <Botao variante="primario" onClick={() => setPropostaAberta(propostaEmAberto.id)}>Ver proposta</Botao>
-            : proximaCobranca ? <Botao variante="primario" onClick={() => shell.openCompleteTransaction(proximaCobranca)}>Registrar pagamento</Botao> : null}
+            ? <Botao variante="claro" onClick={() => irPara(`/trabalhos/${urgente.trabalho.id}`)}>Abrir trabalho</Botao>
+            : propostaEmAberto ? <Botao variante="claro" onClick={() => setPropostaAberta(propostaEmAberto.id)}>Ver proposta</Botao>
+            : proximaCobranca ? <Botao variante="claro" onClick={() => shell.openCompleteTransaction(proximaCobranca)}>Registrar pagamento</Botao> : null}
         </section>
       )}
 
@@ -388,7 +389,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                         <span className="text-[13px] text-muted-foreground truncate">{[l.trabalho.tipoTrabalho ? l.trabalho.objeto : null, feito ? 'concluído' : `etapa ${l.etapaTexto}`].filter(Boolean).join(' · ')}</span>
                       </div>
                       <StatusChip tone={l.situacao.tone}>{l.situacao.texto}</StatusChip>
-                      <Botao pequeno variante={feito ? 'secundario' : 'primario'} onClick={() => irPara(`/trabalhos/${l.trabalho.id}`)}>{feito ? 'Ver' : 'Abrir'}</Botao>
+                      <Botao pequeno onClick={() => irPara(`/trabalhos/${l.trabalho.id}`)}>{feito ? 'Ver' : 'Abrir'}</Botao>
                     </div>
                   );
                 })}
@@ -430,7 +431,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
               <div className="px-5 py-3 border-t border-divider"><button onClick={() => setDocsCompletos(v => !v)} className="text-[14px] font-semibold text-blue hover:text-blue-hover">{docsCompletos ? 'Mostrar menos' : `Ver todos (${documents.length})`}</button></div>
             )}
             {processes.filter(p => p.driveLink).map(p => (
-              <a key={p.id} href={p.driveLink} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-5 py-3 border-t border-divider text-[14px] hover:bg-[#F8FAFC]">
+              <a key={p.id} href={p.driveLink} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-5 py-3 border-t border-divider text-[14px] hover:bg-bg-header">
                 <ExternalLink className="w-4 h-4 text-blue flex-none" />
                 <span className="min-w-0 truncate">Pasta do trabalho · {p.objeto || 'link externo'}</span>
               </a>
@@ -465,8 +466,8 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                 <div key={t.id} className="group flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
                   <button type="button" onClick={() => toggleTarefa(t.id, !feita)} aria-label={feita ? `Reabrir ${t.titulo}` : `Concluir ${t.titulo}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue">
                     {feita
-                      ? <span className="w-[22px] h-[22px] rounded-full bg-[#12B76A] text-white grid place-items-center"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
-                      : <span className={cn('block w-[22px] h-[22px] rounded-full border-2 bg-white', atrasada ? 'border-[#D92D20]' : 'border-[#E5A000]')} />}
+                      ? <span className="w-[22px] h-[22px] rounded-full bg-ok text-white grid place-items-center"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
+                      : <span className={cn('block w-[22px] h-[22px] rounded-full border-2 bg-white', atrasada ? 'border-late' : 'border-warn-bar')} />}
                   </button>
                   <span className={cn('flex-[1_1_240px] min-w-0 text-[15px]', feita ? 'line-through text-muted-foreground' : 'font-semibold')}>{t.titulo}</span>
                   {t.prazo && <StatusChip tone={feita ? 'green' : atrasada ? 'red' : t.prazo === hoje ? 'yellow' : 'gray'}>{t.prazo === hoje ? 'Hoje' : dataCurta(t.prazo)}</StatusChip>}
@@ -474,7 +475,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                 </div>
               );
             })}
-            <div className="flex flex-wrap gap-2 px-5 py-3 border-t border-divider bg-[#F8FAFC]">
+            <div className="flex flex-wrap gap-2 px-5 py-3 border-t border-divider bg-bg-header">
               <Input value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa" className="flex-[1_1_220px]" aria-label="Nova tarefa" />
               <Input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className="w-[160px]" aria-label="Prazo da nova tarefa" />
               <Botao pequeno onClick={adicionarTarefa} disabled={!novaTarefa.trim()}>Adicionar</Botao>
@@ -518,7 +519,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                   <span className="text-muted-foreground">Recebido</span>
                   <span className="font-bold font-mono-hbs">{fmt(financials.recebido)} de {fmt(financials.totalContratado)}</span>
                 </div>
-                <div className="h-2 rounded-full bg-[#E9EEF5]"><div className="h-2 rounded-full bg-[#12B76A]" style={{ width: `${pctFin}%` }} /></div>
+                <div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-ok" style={{ width: `${pctFin}%` }} /></div>
               </>
             ) : <p className="text-[14px] text-muted-foreground">Nenhum valor contratado ainda.</p>}
             {abertas.length > 0 && (
@@ -539,7 +540,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
               </div>
             )}
             <div className="flex flex-wrap gap-2">
-              {proximaCobranca && <Botao pequeno variante="primario" onClick={() => shell.openCompleteTransaction(emAtraso[0] || proximaCobranca)}>Registrar pagamento</Botao>}
+              {proximaCobranca && <Botao pequeno onClick={() => shell.openCompleteTransaction(emAtraso[0] || proximaCobranca)}>Registrar pagamento</Botao>}
               {abertas.length > 0 && hasWhatsApp && <Botao pequeno onClick={enviarLembreteCobranca}>Enviar lembrete</Botao>}
               <Botao pequeno onClick={() => setMaisValores(v => !v)} aria-expanded={maisValores}>{maisValores ? 'Menos detalhes' : 'Mais detalhes'}</Botao>
             </div>
@@ -558,8 +559,8 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                 {!novoLancamentoAberto ? (
                   <div><Botao pequeno onClick={() => setNovoLancamentoAberto(true)}><Plus className="w-4 h-4" /> Lançamento avulso</Botao></div>
                 ) : (
-                  <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-[#F8FAFC] p-3">
-                    <div className="flex gap-1 p-1 rounded-[10px] bg-[#E9EEF5] w-fit">
+                  <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-bg-header p-3">
+                    <div className="flex gap-1 p-1 rounded-[10px] bg-muted w-fit">
                       {(['Receita', 'Despesa'] as const).map(op => (
                         <button key={op} onClick={() => setNovoTipo(op)} className={cn('min-h-8 px-3 rounded-[8px] text-[13px]', novoTipo === op ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground font-medium')}>{op}</button>
                       ))}
@@ -570,7 +571,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                       <Input type="date" value={novaData} onChange={e => setNovaData(e.target.value)} aria-label="Data" />
                     </div>
                     <label className="flex items-center gap-2 text-[13px] text-muted-foreground cursor-pointer">
-                      <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-4 h-4 accent-[#1A56A6]" />
+                      <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-4 h-4 accent-action" />
                       {novoTipo === 'Receita' ? 'Já recebi' : 'Já paguei'}
                     </label>
                     <div className="flex justify-end gap-2">
