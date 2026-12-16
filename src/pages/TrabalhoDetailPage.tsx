@@ -40,6 +40,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
+import { FAIXA_CABECALHO, ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
 
 const ETAPAS: TrabalhoEtapa[] = ['Aguardando cliente', 'Elaboração', 'Tramitando prefeitura', 'Tramitando cartório', 'Pendência/Exigência', 'Concluído'];
 // Mesmo padrão de tom por etapa já usado em ClienteDetailPage.tsx e TrabalhosPage.tsx — reaproveitado
@@ -694,20 +695,20 @@ export default function TrabalhoDetailPage() {
     { id: 'linha-do-tempo', label: 'Linha do tempo' },
   ];
 
-  const Ok = () => <span className="w-[22px] h-[22px] flex-none rounded-full bg-[#12B76A] text-white grid place-items-center"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>;
-  const Pd = () => <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-[#E5A000] bg-white" />;
-  const Wt = () => <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-dashed border-[#9AA8BC] bg-white" />;
+  const Ok = () => <span className="w-[22px] h-[22px] flex-none rounded-full bg-ok text-white grid place-items-center"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>;
+  const Pd = () => <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-warn-bar bg-white" />;
+  const Wt = () => <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-dashed border-muted-foreground-2 bg-white" />;
   const cartao = 'bg-card border border-border rounded-[12px]';
 
   return (
-    <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pt-2 pb-14 animate-hbs-in">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pb-14 animate-hbs-in">
+      <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
         <div className="flex flex-col gap-2 min-w-0">
-          <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">
+          <span className={ROTULO_CABECALHO}>
             <Link to="/trabalhos" className="hover:text-foreground">Trabalhos</Link> / {trabalho.objeto}
           </span>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[28px] leading-tight font-bold -tracking-[.01em] text-foreground">{trabalho.tipoTrabalho || trabalho.objeto}</h1>
+            <h1 className={TITULO_CABECALHO}>{trabalho.tipoTrabalho || trabalho.objeto}</h1>
             <StatusChip tone={situacao.tone}>{situacao.texto}</StatusChip>
             {chipDoPrazo && <StatusChip tone={chipDoPrazo.tone}>{chipDoPrazo.texto}</StatusChip>}
           </div>
@@ -785,7 +786,7 @@ export default function TrabalhoDetailPage() {
             <>
               {resumo.pendentes.slice(0, 4).map(p => (
                 <div key={p.id} className="flex gap-2.5 items-start text-[14px] leading-snug">
-                  {p.tom === 'red' ? <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-[#D92D20] bg-white" /> : <Pd />}
+                  {p.tom === 'red' ? <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-late bg-white" /> : <Pd />}
                   <div className="flex flex-col gap-1.5 items-start min-w-0">
                     <span>{p.texto}{p.detalhe && <span className={cn(p.tom === 'red' ? 'text-tone-red-fg' : 'text-muted-foreground')}> · {p.detalhe}</span>}</span>
                     <Botao pequeno onClick={() => executar(p.acao, p.texto)}>{rotuloAcao(p.acao)}</Botao>
@@ -816,7 +817,7 @@ export default function TrabalhoDetailPage() {
       <section id="etapas" className={cn(cartao, 'px-5 py-[18px] flex gap-3 overflow-x-auto scroll-mt-20')} aria-label="Etapas">
         {resumo.etapas.map((e, i) => (
           <div key={e.etapa.id} className="flex-[1_1_0] min-w-[104px] flex flex-col gap-2">
-            <div className={cn('h-1.5 rounded-[2px]', e.estado === 'feita' ? 'bg-action' : e.estado === 'atual' ? 'bg-brand' : 'bg-border')} />
+            <div className={cn('h-1.5 rounded-[2px]', e.estado === 'feita' ? 'bg-action' : e.estado === 'atual' ? (situacao.chave === 'atrasado' ? 'bg-late' : situacao.chave === 'parado' ? 'bg-warn-bar' : 'bg-brand') : 'bg-border')} />
             <span className={cn('text-[13px]', e.estado === 'atual' ? 'font-bold text-foreground' : e.estado === 'feita' ? 'font-semibold text-foreground' : 'font-semibold text-muted-foreground')}>{i + 1} · {e.etapa.nome}</span>
             {e.estado === 'feita' && <span className="text-[12px] text-muted-foreground">{e.data ? `Feito ${dataCurta(e.data)}` : 'Feito'}</span>}
             {e.estado === 'atual' && <span className="text-[12px] font-semibold text-action"><span className="tabular-nums">Agora · {resumo.obrigatoriosFeitos} de {resumo.obrigatoriosTotal} itens</span></span>}
@@ -866,9 +867,9 @@ export default function TrabalhoDetailPage() {
                     </div>
                   );
                 })}
-                <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-divider bg-[#F8FAFC]">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-divider bg-bg-header">
                   <span className="text-[13px] text-muted-foreground">{resumo.podeAvancar ? 'Tudo pronto nesta etapa.' : 'Conclua os itens obrigatórios para avançar.'}</span>
-                  <Botao pequeno variante="primario" disabled={!resumo.podeAvancar} onClick={avancar}>{resumo.etapas[resumo.indiceAtual + 1] ? `Avançar para ${resumo.etapas[resumo.indiceAtual + 1].etapa.nome}` : 'Concluir trabalho'}</Botao>
+                  <Botao pequeno disabled={!resumo.podeAvancar} onClick={avancar}>{resumo.etapas[resumo.indiceAtual + 1] ? `Avançar para ${resumo.etapas[resumo.indiceAtual + 1].etapa.nome}` : 'Concluir trabalho'}</Botao>
                 </div>
               </>
             )}
@@ -883,7 +884,7 @@ export default function TrabalhoDetailPage() {
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Botao pequeno variante="primario"><Plus className="w-4 h-4" /> Novo documento</Botao>
+                  <Botao pequeno><Plus className="w-4 h-4" /> Novo documento</Botao>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-64 max-h-[60vh] overflow-y-auto">
                   {DOCUMENT_REGISTRY.map(d => (
@@ -917,11 +918,11 @@ export default function TrabalhoDetailPage() {
                   </div>
                   <StatusChip tone={tom}>{doc ? doc.situacao : 'A gerar'}</StatusChip>
                   {!doc && (
-                    <button onClick={() => alterarChecklist(item.template.slug, 'remover')} title="Este trabalho não precisa deste documento" aria-label={`Tirar ${item.template.label} da lista`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[#E9EEF5]">
+                    <button onClick={() => alterarChecklist(item.template.slug, 'remover')} title="Este trabalho não precisa deste documento" aria-label={`Tirar ${item.template.label} da lista`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-muted">
                       <X className="w-4 h-4" />
                     </button>
                   )}
-                  <Botao pequeno variante={!doc && item.template.slug === proximoSlug ? 'primario' : 'secundario'} onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)}>
+                  <Botao pequeno onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)}>
                     {item.situacao === 'pronto' ? 'Abrir' : item.situacao === 'em_andamento' || doc ? 'Continuar' : 'Gerar'}
                   </Botao>
                 </div>
@@ -935,7 +936,7 @@ export default function TrabalhoDetailPage() {
                 </DropdownMenu>
               </div>
             )}
-            <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-divider bg-[#F8FAFC]">
+            <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-divider bg-bg-header">
               <span className="text-[14px] font-semibold">Arquivos</span>
               <Botao pequeno onClick={() => setAnexarOpen(true)}><Link2 className="w-4 h-4" /> Anexar link</Botao>
             </div>
@@ -966,7 +967,7 @@ export default function TrabalhoDetailPage() {
             {tasks.map(t => {
               const chip = chipTarefa(t);
               return editandoTarefaId === t.id ? (
-                <div key={t.id} className="flex flex-wrap items-center gap-2 px-5 py-3 border-t border-divider bg-[#F8FAFC]">
+                <div key={t.id} className="flex flex-wrap items-center gap-2 px-5 py-3 border-t border-divider bg-bg-header">
                   <Input value={tituloTarefaEdit} onChange={e => setTituloTarefaEdit(e.target.value)} onKeyDown={e => e.key === 'Enter' && salvarTarefa(t.id)} className="flex-[1_1_220px]" autoFocus aria-label="Título da tarefa" />
                   <Input type="date" value={prazoTarefaEdit} onChange={e => setPrazoTarefaEdit(e.target.value)} className="w-[160px]" aria-label="Prazo da tarefa" />
                   <Botao pequeno variante="primario" onClick={() => salvarTarefa(t.id)}>Salvar</Botao>
@@ -980,13 +981,13 @@ export default function TrabalhoDetailPage() {
                   <span className={cn('flex-[1_1_260px] text-[15px] min-w-0', t.status === 'Concluída' ? 'text-muted-foreground line-through' : 'font-semibold')}>{t.titulo}</span>
                   <StatusChip tone={chip.tone}>{chip.texto}</StatusChip>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
-                    <button onClick={() => iniciarEdicaoTarefa(t)} aria-label="Editar tarefa" className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground hover:bg-[#E9EEF5]"><Pencil className="w-4 h-4" /></button>
+                    <button onClick={() => iniciarEdicaoTarefa(t)} aria-label="Editar tarefa" className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground hover:bg-muted"><Pencil className="w-4 h-4" /></button>
                     <button onClick={() => removerTarefa(t.id)} aria-label="Excluir tarefa" className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground hover:bg-tone-red-bg hover:text-tone-red-fg"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </div>
               );
             })}
-            <div className="flex flex-wrap gap-2 px-5 py-3 border-t border-divider bg-[#F8FAFC]">
+            <div className="flex flex-wrap gap-2 px-5 py-3 border-t border-divider bg-bg-header">
               <Input id="nova-tarefa-input" value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa" className="flex-[1_1_220px]" aria-label="Nova tarefa" />
               <Input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className="w-[160px]" aria-label="Prazo da nova tarefa" />
               <Botao pequeno onClick={adicionarTarefa} disabled={!novaTarefa.trim()}>Adicionar</Botao>
@@ -1001,7 +1002,7 @@ export default function TrabalhoDetailPage() {
                   <h2 className="text-[17px] font-bold">Cartório</h2>
                   <span className="text-[13px] text-muted-foreground">Prenotação, prazos e exigências</span>
                 </div>
-                {temRegistro ? <Stepper stages={cartorioStages} /> : <Botao pequeno variante="primario" onClick={() => setProtocoloOpen(true)}>Registrar protocolo</Botao>}
+                {temRegistro ? <Stepper stages={cartorioStages} /> : <Botao pequeno onClick={() => setProtocoloOpen(true)}>Registrar protocolo</Botao>}
               </div>
               {temRegistro && (
                 <div className="px-5 py-4 border-t border-divider flex flex-col gap-4">
@@ -1027,7 +1028,7 @@ export default function TrabalhoDetailPage() {
                   )}
                 </div>
               )}
-              <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-divider bg-[#F8FAFC]">
+              <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-divider bg-bg-header">
                 <span className="text-[14px] font-semibold">Exigências</span>
                 <Botao pequeno onClick={() => setExigenciaOpen(true)}><Plus className="w-4 h-4" /> Registrar exigência</Botao>
               </div>
@@ -1037,7 +1038,7 @@ export default function TrabalhoDetailPage() {
                 const vencida = !!e.prazo && e.prazo < hoje;
                 return (
                   <div key={e.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
-                    {vencida ? <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-[#D92D20] bg-white" /> : <Pd />}
+                    {vencida ? <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-late bg-white" /> : <Pd />}
                     <div className="flex-[1_1_240px] min-w-0 flex flex-col gap-[3px]">
                       <span className="text-[15px] font-semibold">{e.descricao}</span>
                       {e.prazo && (
@@ -1046,14 +1047,14 @@ export default function TrabalhoDetailPage() {
                         </span>
                       )}
                     </div>
-                    <Botao pequeno variante="primario" onClick={() => resolverExigencia(e.id, 'Cumprida')}>Cumprida</Botao>
+                    <Botao pequeno onClick={() => resolverExigencia(e.id, 'Cumprida')}>Cumprida</Botao>
                     <Botao pequeno onClick={() => resolverExigencia(e.id, 'Dispensada')}>Dispensar</Botao>
                   </div>
                 );
               })}
               {!registro?.matricula && (cartorioIdx === 3 || !!registro?.dataPrenotacao) && (
                 <div className="flex flex-wrap gap-2 px-5 py-3.5 border-t border-divider">
-                  {cartorioIdx === 3 && <Botao pequeno variante="primario" onClick={() => setMatriculaOpen(true)}>Registrar matrícula</Botao>}
+                  {cartorioIdx === 3 && <Botao pequeno onClick={() => setMatriculaOpen(true)}>Registrar matrícula</Botao>}
                   {registro?.dataPrenotacao && <Botao pequeno onClick={() => abrirProrrogacao({ tipo: 'prenotacao' })}>Prorrogar prenotação</Botao>}
                 </div>
               )}
@@ -1071,7 +1072,7 @@ export default function TrabalhoDetailPage() {
                   <span className="text-muted-foreground">Recebido</span>
                   <span className="font-bold font-mono-hbs">{fmt(fin.recebido)} de {fmt(fin.contratado)}</span>
                 </div>
-                <div className="h-2 rounded-full bg-[#E9EEF5]"><div className="h-2 rounded-full bg-[#12B76A]" style={{ width: `${pctRecebido}%` }} /></div>
+                <div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-ok" style={{ width: `${pctRecebido}%` }} /></div>
               </>
             ) : (
               <p className="text-[14px] text-muted-foreground">Valor do trabalho não informado.</p>
@@ -1105,8 +1106,8 @@ export default function TrabalhoDetailPage() {
             )}
             <div className="flex flex-wrap gap-2">
               {proximaParcela
-                ? <Botao pequeno variante="primario" onClick={() => shell.openCompleteTransaction(proximaParcela)}>Registrar pagamento</Botao>
-                : <Botao pequeno variante="primario" onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoOpen(true); }}>Criar cobrança</Botao>}
+                ? <Botao pequeno onClick={() => shell.openCompleteTransaction(proximaParcela)}>Registrar pagamento</Botao>
+                : <Botao pequeno onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoOpen(true); }}>Criar cobrança</Botao>}
               <Botao pequeno onClick={() => setMaisValores(v => !v)} aria-expanded={maisValores}>{maisValores ? 'Menos detalhes' : 'Mais detalhes'}</Botao>
             </div>
             {maisValores && (
@@ -1138,8 +1139,8 @@ export default function TrabalhoDetailPage() {
                     <Botao pequeno onClick={() => setRepasseOpen(true)}>Repasse a parceiro</Botao>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-[#F8FAFC] p-3">
-                    <div className="flex gap-1 p-1 rounded-[10px] bg-[#E9EEF5] w-fit">
+                  <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-bg-header p-3">
+                    <div className="flex gap-1 p-1 rounded-[10px] bg-muted w-fit">
                       {(['Receita', 'Despesa'] as const).map(op => (
                         <button key={op} onClick={() => setNovoTipo(op)} className={cn('min-h-8 px-3 rounded-[8px] text-[13px]', novoTipo === op ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground font-medium')}>{op}</button>
                       ))}
@@ -1153,7 +1154,7 @@ export default function TrabalhoDetailPage() {
                       <span className="text-[13px] text-tone-yellow-fg">Parece um repasse a parceiro. Use "Repasse a parceiro" para ele ser descontado do lucro.</span>
                     )}
                     <label className="flex items-center gap-2 text-[13px] text-muted-foreground cursor-pointer">
-                      <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-4 h-4 accent-[#1A56A6]" />
+                      <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-4 h-4 accent-action" />
                       {novoTipo === 'Receita' ? 'Já recebi' : 'Já paguei'}
                     </label>
                     <div className="flex justify-end gap-2">
