@@ -23,13 +23,15 @@ interface Props {
   items: ParticipanteDraft[];
   onAdd: (draft: ParticipanteDraft) => void;
   onRemove: (key: string) => void;
+  /** Papéis cuidados em outro lugar (os donos têm o próprio "+ Proprietário"). */
+  ocultar?: PapelParticipante[];
 }
 
 /** Editor de participantes (pessoas + papéis) reaproveitado pelo cadastro em etapas (ClientForm,
  *  etapa opcional "Participantes e relacionamentos") e pela ficha do cliente — mesma busca por
  *  correspondência antes de criar pessoa nova (nunca duplica silenciosamente), mesmos 7 papéis
  *  reais (`PAPEIS_PARTICIPANTE`), uma pessoa pode acumular vários ao mesmo tempo. */
-export function ParticipantesEditor({ items, onAdd, onRemove }: Props) {
+export function ParticipantesEditor({ items, onAdd, onRemove, ocultar = [] }: Props) {
   const [adicionando, setAdicionando] = useState(false);
   const [nome, setNome] = useState('');
   const [documento, setDocumento] = useState('');
@@ -130,7 +132,7 @@ export function ParticipantesEditor({ items, onAdd, onRemove }: Props) {
           <div className="space-y-1">
             <Label className="text-[11px]">Papel (pode marcar mais de um)</Label>
             <div className="flex flex-wrap gap-1.5">
-              {PAPEIS_PARTICIPANTE.map(p => (
+              {PAPEIS_PARTICIPANTE.filter(p => !ocultar.includes(p)).map(p => (
                 <button
                   key={p}
                   type="button"

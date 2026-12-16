@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp, Divide } from 'lucide-react';
 import { Process, Unidade, ProprietarioGeral, EstadoCivil } from '@/lib/types';
-import { updateProcess } from '@/lib/storage';
+import { getClients, updateProcess } from '@/lib/storage';
+import { outrosDonos } from '@/lib/clientes/proprietarios';
+import { clienteComoDono, completarDonos, mesmoDono } from '@/lib/producao/proprietarios';
 import { ATOS_REGISTRAIS_OPCOES } from '@/lib/producao/requerimento';
-import { compoemMedidas } from '@/lib/producao/documentoShared';
+import { compoemMedidas, temQualificacaoInline } from '@/lib/producao/documentoShared';
 import { distribuirIgualmente } from '@/lib/producao/fracaoIdeal';
 import { Input } from '@/components/ui/input';
 
@@ -62,8 +64,16 @@ export function DadosTecnicosForm({ trabalho, onChange }: { trabalho: Process; o
     setDivTotal('');
   }
 
+  const cliente = getClients().find(c => c.id === trabalho.clienteId);
+  const doCadastro = cliente ? [clienteComoDono(cliente), ...outrosDonos(cliente)] : [];
+  // Com a lista vazia o cliente já vale como dono: ao incluir outra pessoa ele entra junto, para não sumir dos documentos.
+  const base = proprietariosGerais.length ? proprietariosGerais : doCadastro.slice(0, 1);
+  const faltam = doCadastro.filter(d => !base.some(p => mesmoDono(p, d)));
+  const completos = completarDonos(proprietariosGerais, doCadastro);
+  const daParaCompletar = JSON.stringify(completos) !== JSON.stringify(proprietariosGerais);
+
   function addProprietario() {
-    salvar({ proprietariosGerais: [...proprietariosGerais, { nome: '', cpf: '' }] });
+    salvar({ proprietariosGerais: [...base, { nome: '', cpf: '' }] });
   }
 
   function updateProprietario(idx: number, patch: Partial<ProprietarioGeral>) {
@@ -167,6 +177,16 @@ export function DadosTecnicosForm({ trabalho, onChange }: { trabalho: Process; o
                 <Plus className="w-3 h-3" /> Proprietário
               </button>
             </div>
+            {(faltam.length > 0 || daParaCompletar) && (
+              <div className="flex flex-wrap items-center gap-2 mb-2 rounded-lg bg-surface-2 px-3 py-2 text-[12px]">
+                <span>Do cadastro do cliente:</span>
+                {faltam.length > 1 && <button onClick={() => salvar({ proprietariosGerais: [...base, ...faltam] })} className="h-8 px-2.5 rounded-lg border-2 bg-card font-semibold hover:border-hover">Trazer todos</button>}
+                {faltam.map(d => (
+                  <button key={d.cpf || d.nome} onClick={() => salvar({ proprietariosGerais: [...base, d] })} className="h-8 px-2.5 rounded-lg border-2 bg-card font-medium hover:border-hover flex items-center gap-1"><Plus className="w-3 h-3" /> {d.nome}</button>
+                ))}
+                {daParaCompletar && <button onClick={() => salvar({ proprietariosGerais: completos })} className="h-8 px-2.5 rounded-lg border-2 bg-card font-medium hover:border-hover">Completar o que está em branco</button>}
+              </div>
+            )}
             {proprietariosGerais.length === 0 ? (
               <div className="text-xs text-muted-foreground py-1.5">Nenhum adicionado — os documentos usam o cliente do trabalho como único proprietário.</div>
             ) : (
@@ -201,6 +221,9 @@ export function DadosTecnicosForm({ trabalho, onChange }: { trabalho: Process; o
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
+                      {cliente && !!p.cpf && mesmoDono(p, clienteComoDono(cliente)) && !temQualificacaoInline(p) && (
+                        <div className="text-[11.5px] text-mute-2">É o cliente: em branco aqui, os documentos usam a qualificação da ficha dele.</div>
+                      )}
                       <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))' }}>
                         <MiniField label="Nacionalidade">
                           <Input value={p.nacionalidade || ''} onChange={e => updateProprietario(i, { nacionalidade: e.target.value })} placeholder="Brasileiro(a)" className="h-8 text-xs" />

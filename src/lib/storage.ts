@@ -1,4 +1,5 @@
 import { definirServicosDaEmpresa, servicosDaEmpresa, type ServicosDaEmpresa } from '@/lib/trabalhos/tiposServico';
+import { definirFormasDaEmpresa, formasGravadas, type FormasDaEmpresa } from '@/lib/comercial/formasPagamento';
 import { definirCategoriasDaEmpresa, categoriasDaEmpresa, type CategoriasDaEmpresa } from '@/lib/financeiro/categorias';
 import { definirModelosDaEmpresa, modelosDaEmpresa, type ModelosDaEmpresa } from '@/lib/documentos/modelos';
 import { definirEmpresaAtual, definirConfigDaEmpresa } from '@/lib/empresa';
@@ -494,6 +495,7 @@ export function bootstrapStorage(): Promise<void> {
     cache.precificacaoConfig = { ...defaultPrecificacaoConfig(), ...((settingsMap.get('precificacao_config') as Partial<PrecificacaoConfig>) ?? {}) };
     definirServicosDaEmpresa(settingsMap.get('tipos_servico') as unknown as ServicosDaEmpresa | undefined);
     definirCategoriasDaEmpresa(settingsMap.get('categorias_financeiro') as unknown as CategoriasDaEmpresa | undefined);
+    definirFormasDaEmpresa(settingsMap.get('formas_pagamento') as unknown as FormasDaEmpresa | undefined);
     definirModelosDaEmpresa(settingsMap.get('modelos_documento') as unknown as ModelosDaEmpresa | undefined);
     extratoConciliado = new Set(((settingsMap.get('extrato_conciliado') as { ids?: string[] } | undefined)?.ids) ?? []);
     definirEmpresaAtual(settings.data?.[0]?.empresa_id);
@@ -573,6 +575,7 @@ function subscribeRealtime() {
       if (row.key === 'precificacao_config') cache.precificacaoConfig = { ...defaultPrecificacaoConfig(), ...((row.value as Partial<PrecificacaoConfig>) ?? {}) };
       if (row.key === 'tipos_servico') definirServicosDaEmpresa(row.value as unknown as ServicosDaEmpresa);
       if (row.key === 'categorias_financeiro') definirCategoriasDaEmpresa(row.value as unknown as CategoriasDaEmpresa);
+      if (row.key === 'formas_pagamento') definirFormasDaEmpresa(row.value as unknown as FormasDaEmpresa);
       if (row.key === 'modelos_documento') definirModelosDaEmpresa(row.value as unknown as ModelosDaEmpresa);
       if (row.key === 'extrato_conciliado') extratoConciliado = new Set(((row.value as { ids?: string[] } | null)?.ids) ?? []);
       notify();
@@ -1280,6 +1283,22 @@ export async function salvarCategoriasDaEmpresa(valor: CategoriasDaEmpresa): Pro
   );
   if (error) {
     definirCategoriasDaEmpresa(anterior);
+    notify();
+    throw error;
+  }
+}
+
+/** Formas de pagamento da empresa (Configurações › Formas de pagamento). */
+export async function salvarFormasDaEmpresa(valor: FormasDaEmpresa): Promise<void> {
+  const anterior = formasGravadas();
+  definirFormasDaEmpresa(valor);
+  notify();
+  const { error } = await supabase.from('hbs_app_settings').upsert(
+    { empresa_id: await pastaDaEmpresa(), key: 'formas_pagamento', value: valor as unknown as Database['public']['Tables']['hbs_app_settings']['Row']['value'] },
+    { onConflict: 'empresa_id,key' },
+  );
+  if (error) {
+    definirFormasDaEmpresa(anterior);
     notify();
     throw error;
   }

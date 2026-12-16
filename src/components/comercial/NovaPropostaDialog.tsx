@@ -16,6 +16,8 @@ import {
   EtapaServico,
 } from '@/lib/comercial/precificacao';
 import { Proposta, PropostaParcela, PropostaProspect } from '@/lib/types';
+import { aplicarForma, formasDePagamento } from '@/lib/comercial/formasPagamento';
+import { hojeIso } from '@/lib/novoServico';
 import { cn } from '@/lib/utils';
 
 /** Rascunho vindo do Cérebro (AssistenteHbs) — mesmo mecanismo de "tipo de processo" que o usuário
@@ -355,6 +357,19 @@ export function NovaPropostaDialog({ open, onClose, onSaved, clienteIdInicial, e
                 <button onClick={addParcela} className="text-[11px] text-accent font-medium flex items-center gap-1"><Plus className="w-3 h-3" /> Parcela</button>
               </div>
             </div>
+            <select
+              aria-label="Forma de pagamento"
+              value=""
+              onChange={e => {
+                const forma = formasDePagamento().find(f => f.id === e.target.value);
+                // Aqui a proposta não mostra datas: elas entram quando o contrato vira trabalho.
+                if (forma) setParcelas(aplicarForma(forma, resultado.precoVenda, hojeIso()).map(p => (p.marco ? p : { ...p, vencimento: undefined })));
+              }}
+              className="mb-2 w-full h-9 rounded-md border border-input bg-background px-2 text-xs"
+            >
+              <option value="">Usar uma forma de pagamento…</option>
+              {formasDePagamento().map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}
+            </select>
             {parcelas.length === 0 ? (
               <p className="text-xs text-muted-foreground">Nenhuma parcela definida — ao salvar, vira "Pagamento único" pelo valor total.</p>
             ) : (

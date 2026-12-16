@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
 import { addProposta, getNextPropostaCodigo, getProcesses, getTransactions, registrarEvento, updateProposta } from '@/lib/storage';
 import { ETAPAS_PADRAO, GRUPOS, formatBRL } from '@/lib/comercial/precificacao';
 import { cobrancasBatem, cobrancasDoTrabalho, escopoSugerido, lerItens, montarItens, parcelasIniciais } from '@/lib/comercial/propostaDoTrabalho';
-import { dividirParcelas, hojeIso, lerValor } from '@/lib/novoServico';
+import { formasDePagamento } from '@/lib/comercial/formasPagamento';
+import { hojeIso, lerValor } from '@/lib/novoServico';
 import type { Process, Proposta } from '@/lib/types';
-
-interface LinhaParcela { descricao: string; valor: string; vencimento: string }
+import { faltaNasParcelas, linhaDaParcela, parcelaDaLinha, ParcelasEditor, redividir, type LinhaParcela } from './ParcelasEditor';
 
 const paraTexto = (v: number) => (v > 0 ? v.toFixed(2).replace('.', ',') : '');
 
@@ -40,38 +40,25 @@ export function PropostaDoTrabalhoPainel({ open, onClose, onSaved, trabalho, pro
     const servico = t?.tipoTrabalho || t?.objeto || '';
     const escopo = proposta ? lerItens(proposta.itens) : escopoSugerido(servico);
     const preco = proposta?.resultado.precoVenda ?? t?.valorContrato ?? 0;
-    const condicoes = proposta?.parcelasPagamento?.length ? proposta.parcelasPagamento : parcelasIniciais(cobrancas, preco, hojeIso());
+    const condicoes = proposta?.parcelasPagamento?.length ? proposta.parcelasPagamento : parcelasIniciais(cobrancas, preco, hojeIso(), formasDePagamento()[0]);
     setTitulo(proposta?.titulo || servico);
     setEtapas(escopo.etapas);
     setOutros(escopo.outros.join('\n'));
     setValor(paraTexto(preco));
     setPrazoDias(String(proposta?.prazoDias ?? 15));
     setIncluiArt(!!proposta?.custosProtocolo?.art);
-    setParcelas(condicoes.map(p => ({ descricao: p.descricao, valor: paraTexto(p.valor), vencimento: p.vencimento || hojeIso() })));
+    setParcelas(condicoes.map(p => ({ ...linhaDaParcela(p), vencimento: p.vencimento || hojeIso() })));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, proposta?.id, trabalhoId]);
 
   const preco = lerValor(valor);
-  const condicoes = parcelas.map(p => ({ descricao: p.descricao.trim(), valor: lerValor(p.valor), vencimento: p.vencimento }));
-  const soma = condicoes.reduce((s, p) => s + p.valor, 0);
-  const diferenca = Math.round((preco - soma) * 100) / 100;
+  const condicoes = parcelas.map(parcelaDaLinha);
+  const diferenca = faltaNasParcelas(parcelas, preco);
   const cobrancaDiferente = cobrancas.length > 0 && diferenca === 0 && !cobrancasBatem(condicoes, cobrancas);
 
   function mudarValor(texto: string) {
     setValor(texto);
-    // Com uma parcela só, ela é sempre o valor todo.
-    setParcelas(ps => (ps.length === 1 ? [{ ...ps[0], valor: paraTexto(lerValor(texto)) }] : ps));
-  }
-
-  function mudarParcela(i: number, parte: Partial<LinhaParcela>) {
-    setParcelas(ps => ps.map((p, idx) => (idx === i ? { ...p, ...parte } : p)));
-  }
-
-  function dividir(n: number) {
-    const base = parcelas[0]?.vencimento || hojeIso();
-    setParcelas(dividirParcelas(preco, n, base).map((p, i) => ({
-      descricao: n === 1 ? 'Pagamento único' : `Parcela ${i + 1} de ${n}`, valor: paraTexto(p.valor), vencimento: p.data,
-    })));
+    setParcelas(ps => redividir(ps, preco, lerValor(texto)));
   }
 
   function salvar() {
@@ -79,8 +66,8 @@ export function PropostaDoTrabalhoPainel({ open, onClose, onSaved, trabalho, pro
     if (!titulo.trim()) { toast.error('Informe o serviço da proposta.'); return; }
     if (itens.length === 0) { toast.error('Marque ou escreva ao menos um serviço incluído.'); return; }
     if (!(preco > 0)) { toast.error('Informe o valor combinado.'); return; }
-    if (condicoes.some(p => !p.descricao || !(p.valor > 0) || !p.vencimento)) { toast.error('Preencha descrição, valor e vencimento de cada parcela.'); return; }
-    if (diferenca !== 0) { toast.error(`As parcelas somam ${formatBRL(soma)}, mas a proposta é de ${formatBRL(preco)}.`); return; }
+    if (condicoes.some(p => !p.descricao || !(p.valor > 0) || !p.vencimento)) { toast.error('Preencha descrição, valor e data de cada parcela.'); return; }
+    if (diferenca !== 0) { toast.error(`As parcelas somam ${formatBRL(preco - diferenca)}, mas a proposta é de ${formatBRL(preco)}.`); return; }
 
     const campos = {
       titulo: titulo.trim(), itens,
@@ -129,21 +116,7 @@ export function PropostaDoTrabalhoPainel({ open, onClose, onSaved, trabalho, pro
         </BlocoPainel>
 
         <BlocoPainel titulo="Pagamento" descricao="As parcelas precisam somar o valor combinado.">
-          {parcelas.map((p, i) => (
-            <div key={i} className="grid grid-cols-2 sm:grid-cols-[1fr_120px_160px_36px] gap-2 items-center">
-              <input aria-label={`Descrição da parcela ${i + 1}`} className={CAMPO} value={p.descricao} onChange={e => mudarParcela(i, { descricao: e.target.value })} placeholder="Ex.: Entrada" />
-              <input aria-label={`Valor da parcela ${i + 1}`} className={CAMPO} inputMode="decimal" value={p.valor} onChange={e => mudarParcela(i, { valor: e.target.value })} placeholder="0,00" />
-              <input aria-label={`Vencimento da parcela ${i + 1}`} className={CAMPO} type="date" value={p.vencimento} onChange={e => mudarParcela(i, { vencimento: e.target.value })} />
-              <button type="button" disabled={parcelas.length === 1} onClick={() => setParcelas(ps => ps.filter((_, idx) => idx !== i))} aria-label={`Remover parcela ${i + 1}`} className="w-9 h-9 grid place-items-center rounded-[8px] text-muted-foreground hover:bg-tone-red-bg hover:text-tone-red-fg disabled:opacity-30 disabled:pointer-events-none">
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
-          <div className="flex flex-wrap items-center gap-2">
-            <Botao pequeno onClick={() => setParcelas(ps => [...ps, { descricao: `Parcela ${ps.length + 1}`, valor: paraTexto(Math.max(0, diferenca)), vencimento: ps[ps.length - 1]?.vencimento || hojeIso() }])}><Plus className="w-4 h-4" /> Parcela</Botao>
-            {preco > 0 && [1, 2, 3].map(n => <Botao key={n} pequeno onClick={() => dividir(n)}>{n === 1 ? 'À vista' : `${n}x iguais`}</Botao>)}
-          </div>
-          {diferenca !== 0 && <p role="alert" className="text-[13px] text-tone-red-fg">As parcelas somam {formatBRL(soma)}: {diferenca > 0 ? `faltam ${formatBRL(diferenca)}` : `sobram ${formatBRL(-diferenca)}`}.</p>}
+          <ParcelasEditor linhas={parcelas} onChange={setParcelas} total={preco} />
           {cobrancaDiferente && (
             <p className="rounded-[10px] bg-tone-yellow-bg text-tone-yellow-fg px-3.5 py-3 text-[13.5px]">
               Este trabalho já tem {cobrancas.length === 1 ? 'uma cobrança lançada' : `${cobrancas.length} cobranças lançadas`}, com valores ou datas diferentes. Elas não mudam por aqui: ajuste depois em Valores e pagamentos.

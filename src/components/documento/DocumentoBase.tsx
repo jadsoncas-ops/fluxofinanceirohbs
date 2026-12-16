@@ -31,6 +31,8 @@ export type DocumentoBaseProps = {
   kicker?: string;        // "Conforme ABNT NBR 12721:2006"
   titulo: string;         // "Memorial descritivo"
   subtitulo?: string;
+  /** Letra menor no título, para nomes longos caberem em duas linhas. */
+  tituloLongo?: boolean;
   numero?: string;        // "MEM-2026-0014"; sem número ou versão (rascunho, avaliação), a linha não aparece
   versao?: string | number;
   emissao: string;        // "16/12/2026"
@@ -167,7 +169,7 @@ export function DocumentoBase(p: DocumentoBaseProps) {
           {p.empresa.logoUrl ? <img className="sd-logo" src={p.empresa.logoUrl} alt={p.empresa.nome} /> : <div className="sd-logo-texto">{p.empresa.nome}</div>}
           <div className="sd-titulo">
             {p.kicker && <div className="sd-kicker">{p.kicker}</div>}
-            <h1>{p.titulo}</h1>
+            <h1 className={p.tituloLongo ? 'sd-longo' : undefined}>{p.titulo}</h1>
             {p.subtitulo && <div className="sd-sub">{p.subtitulo}</div>}
           </div>
           {/* doc-identificacao: número, versão e data são carimbados ao salvar e não contam como mudança de texto. */}

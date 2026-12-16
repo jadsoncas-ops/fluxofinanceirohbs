@@ -22,6 +22,8 @@ export interface ParcelaContrato {
   percentual?: string;
   /** dd/mm/aaaa, quando a parcela já tem vencimento definido. */
   vencimento?: string;
+  /** Vence na etapa descrita: o contrato mostra a etapa, não a data prevista. */
+  marco?: boolean;
 }
 
 export interface ContextoContrato {
@@ -37,15 +39,24 @@ export interface ContextoContrato {
   valor: string;
   valorExtenso: string;
   parcelas: ParcelaContrato[];
+  /** Quem paga a taxa da ART, conforme a proposta; sem proposta, o contrato não afirma nada. */
+  taxaArt?: 'cliente' | 'incluida';
+  /** "Itabuna/BA". */
+  foro: string;
 }
 
 export interface BlocoTexto {
   texto: string;
   /** Itens de lista (alíneas, fases, parcelas) saem recuados. */
   recuo?: boolean;
+  /** Identifica a linha para as edições do contrato (contratoAjustes.ts): não mude as que já existem. */
+  chave?: string;
+  /** Montada com dados do contrato: muda no campo próprio, não na cláusula. */
+  auto?: 'servico' | 'pagamento';
 }
 
-export interface Clausula {
+export interface ClausulaPadrao {
+  id: string;
   titulo: string;
   blocos: BlocoTexto[];
 }
@@ -96,70 +107,90 @@ export function modeloInstituicaoCondominio(o: { plural: boolean; prazoDias: num
 
 // ----------------------------------------------------------------------------------------------------------------
 
-export function montarClausulas(c: ContextoContrato): Clausula[] {
+export function montarClausulas(c: ContextoContrato): ClausulaPadrao[] {
   const P = c.plural;
   const s = (singular: string, plural: string) => (P ? plural : singular);
 
-  const parcelas: BlocoTexto[] = c.parcelas.map(p => {
+  const parcelas: BlocoTexto[] = c.parcelas.map((p, i) => {
     const jaTemPercentual = /^\d+([.,]\d+)?\s*%/.test(p.descricao.trim());
     const pct = p.percentual && !jaTemPercentual ? ` (${p.percentual}%)` : '';
-    const venc = p.vencimento ? `, vencimento em ${p.vencimento}` : '';
-    return { texto: `- ${p.descricao.trim()} – ${p.valor}${pct}${venc}`, recuo: true };
+    const venc = p.vencimento && !p.marco ? `, vencimento em ${p.vencimento}` : '';
+    const ultima = i === c.parcelas.length - 1;
+    return { texto: `- ${p.descricao.trim()} – ${p.valor}${pct}${venc}`, recuo: true, auto: 'pagamento', ...(ultima ? { chave: 'iv.parcelas' } : {}) };
   });
-
-  const terceira: BlocoTexto[] = [
-    { texto: `Os prazos para conclusão dos trabalhos serão aqueles especificados abaixo e estarão condicionados ao cumprimento ${s('pelo CONTRATANTE', 'pelos CONTRATANTES')} de seus próprios prazos de aprovação:` },
-    { texto: 'a) Imediatamente após a assinatura do contrato e o recebimento da documentação necessária, o CONTRATADO dará início à elaboração dos projetos, memoriais descritivos, quadros técnicos e demais documentos de engenharia previstos neste instrumento.', recuo: true },
-    { texto: `b) ${s('O CONTRATANTE deverá', 'Os CONTRATANTES deverão')} fornecer, às suas expensas, todos os documentos e informações necessários à execução dos serviços, devidamente atualizados, no prazo de até 05 (cinco) dias úteis, contados da respectiva solicitação pelo CONTRATADO.`, recuo: true },
-    { texto: `c) ${c.prazoEntrega.trim()}`, recuo: true },
-    ...(c.paragrafoUnico?.trim() ? [{ texto: `Parágrafo único: ${c.paragrafoUnico.trim()}` }] : []),
-  ];
+  const fases = c.fases.filter(f => f.trim());
+  const taxaArt = { incluida: ', exceto a da ART, já incluída no valor deste contrato', cliente: ', inclusive a da ART' };
 
   return [
-    { titulo: 'I – OBJETO DO CONTRATO', blocos: [{ texto: c.objeto.trim() }] },
+    { id: 'i', titulo: 'I – OBJETO DO CONTRATO', blocos: [{ chave: 'i.objeto', auto: 'servico', texto: c.objeto.trim() }] },
     {
+      id: 'ii',
       titulo: 'II – FASES',
-      blocos: c.fases.filter(f => f.trim()).map((f, i, todas) => ({ texto: `${i + 1}. ${comPontuacao(f, i === todas.length - 1)}`, recuo: true })),
+      blocos: fases.map((f, i) => {
+        const ultima = i === fases.length - 1;
+        return { texto: `${i + 1}. ${comPontuacao(f, ultima)}`, recuo: true, auto: 'servico', ...(ultima ? { chave: 'ii.fases' } : {}) };
+      }),
     },
-    { titulo: 'III – DOS PRAZOS', blocos: terceira },
     {
+      id: 'iii',
+      titulo: 'III – DOS PRAZOS',
+      blocos: [
+        { chave: 'iii.intro', texto: `Os prazos para conclusão dos trabalhos serão aqueles especificados abaixo e estarão condicionados ao cumprimento ${s('pelo CONTRATANTE', 'pelos CONTRATANTES')} de seus próprios prazos de aprovação:` },
+        { chave: 'iii.a', texto: 'a) Imediatamente após a assinatura do contrato e o recebimento da documentação necessária, o CONTRATADO dará início à elaboração dos projetos, memoriais descritivos, quadros técnicos e demais documentos de engenharia previstos neste instrumento.', recuo: true },
+        { chave: 'iii.b', texto: `b) ${s('O CONTRATANTE deverá', 'Os CONTRATANTES deverão')} fornecer, às suas expensas, todos os documentos e informações necessários à execução dos serviços, devidamente atualizados, no prazo de até 05 (cinco) dias úteis, contados da respectiva solicitação pelo CONTRATADO.`, recuo: true },
+        { chave: 'iii.c', auto: 'servico', texto: `c) ${c.prazoEntrega.trim()}`, recuo: true },
+        // Sem chave: é opcional, e o que fosse acrescentado abaixo sumiria junto com ele.
+        ...(c.paragrafoUnico?.trim() ? [{ auto: 'servico' as const, texto: `Parágrafo único: ${c.paragrafoUnico.trim()}` }] : []),
+      ],
+    },
+    {
+      id: 'iv',
       titulo: 'IV – DOS VALORES DOS SERVIÇOS TÉCNICOS PRESTADOS',
       blocos: [
-        { texto: `Os valores referentes aos serviços técnicos objeto deste contrato serão aqueles previamente acordados entre as partes, conforme proposta comercial específica apresentada ${s('ao CONTRATANTE', 'aos CONTRATANTES')}.` },
-        { texto: `O valor total para execução dos serviços descritos neste contrato é de ${c.valor} (${c.valorExtenso}).` },
+        { chave: 'iv.intro', texto: `Os valores referentes aos serviços técnicos objeto deste contrato serão aqueles previamente acordados entre as partes, conforme proposta comercial específica apresentada ${s('ao CONTRATANTE', 'aos CONTRATANTES')}.` },
+        { chave: 'iv.valor', auto: 'pagamento', texto: `O valor total para execução dos serviços descritos neste contrato é de ${c.valor} (${c.valorExtenso}).` },
         ...(parcelas.length
-          ? [{ texto: 'Os pagamentos deverão ocorrer da seguinte forma:' }, ...parcelas]
-          : [{ texto: 'Os pagamentos deverão ocorrer na forma ajustada entre as partes.' }]),
-        { texto: 'Os pagamentos deverão ser realizados via transferência bancária eletrônica (PIX), conforme dados fornecidos pelo CONTRATADO.' },
+          ? [{ auto: 'pagamento' as const, texto: 'Os pagamentos deverão ocorrer da seguinte forma:' }, ...parcelas]
+          : [{ chave: 'iv.parcelas', auto: 'pagamento' as const, texto: 'Os pagamentos deverão ocorrer na forma ajustada entre as partes.' }]),
+        ...(c.parcelas.some(p => p.marco) ? [{ auto: 'pagamento' as const, texto: 'A parcela vinculada a uma etapa do serviço vence na data em que essa etapa ocorrer.' }] : []),
+        { chave: 'iv.pix', texto: 'Os pagamentos deverão ser realizados via transferência bancária eletrônica (PIX), conforme dados fornecidos pelo CONTRATADO.' },
       ],
     },
     {
+      id: 'v',
       titulo: s('V – OBRIGAÇÕES DO CONTRATANTE', 'V – OBRIGAÇÕES DOS CONTRATANTES'),
       blocos: [
-        { texto: `a) Viabilizar a conclusão dos eventos dentro dos prazos estipulados, no que ${s('lhe couber', 'lhes couber')}, inclusive com a entrega de todos os elementos necessários ao desenvolvimento dos trabalhos, sempre dentro dos prazos indicados pelo CONTRATADO.`, recuo: true },
-        { texto: `b) Prestar todas as informações necessárias ao cabal desempenho deste contrato, entregando ao CONTRATADO os documentos que ${s('dispuser', 'dispuserem')} acerca do objeto do mesmo.`, recuo: true },
-        { texto: 'c) Proceder ao pagamento de todas as taxas necessárias para os serviços contratados;', recuo: true },
-        { texto: 'd) Proceder ao pagamento total dos honorários contratados.', recuo: true },
-        { texto: `Parágrafo único: ${s('O CONTRATANTE é totalmente responsável', 'Os CONTRATANTES são totalmente responsáveis')} pela veracidade e autenticidade dos relatos e documentos apresentados.` },
+        { chave: 'v.a', texto: `a) Viabilizar a conclusão dos eventos dentro dos prazos estipulados, no que ${s('lhe couber', 'lhes couber')}, inclusive com a entrega de todos os elementos necessários ao desenvolvimento dos trabalhos, sempre dentro dos prazos indicados pelo CONTRATADO.`, recuo: true },
+        { chave: 'v.b', texto: `b) Prestar todas as informações necessárias ao cabal desempenho deste contrato, entregando ao CONTRATADO os documentos que ${s('dispuser', 'dispuserem')} acerca do objeto do mesmo.`, recuo: true },
+        { chave: 'v.c', texto: `c) Proceder ao pagamento de todas as taxas necessárias para os serviços contratados${c.taxaArt ? taxaArt[c.taxaArt] : ''}.`, recuo: true },
+        { chave: 'v.d', texto: 'd) Proceder ao pagamento total dos honorários contratados.', recuo: true },
+        { chave: 'v.e', texto: 'e) Provisionar ao CONTRATADO, com a antecedência necessária, as verbas destinadas ao pagamento das taxas, impostos e emolumentos para a realização do ato, quando houver.', recuo: true },
+        { chave: 'v.f', texto: `f) Entrar em contato imediato com o CONTRATADO quando ${s('receber', 'receberem')} qualquer intimação, notificação, citação, aviso, carta ou telegrama, enfim, tudo que se originar da execução dos serviços em questão.`, recuo: true },
+        { chave: 'v.unico', texto: `Parágrafo único: ${s('O CONTRATANTE é totalmente responsável', 'Os CONTRATANTES são totalmente responsáveis')} pela veracidade e autenticidade dos relatos e documentos apresentados.` },
       ],
     },
     {
+      id: 'vi',
       titulo: 'VI – OBRIGAÇÕES DO CONTRATADO',
       blocos: [
-        { texto: `a) Atender e/ou retornar aos chamados ${s('do CONTRATANTE', 'dos CONTRATANTES')} e vice-versa, com prazo máximo de 24 horas.`, recuo: true },
-        { texto: 'b) Provisionar com a antecedência necessária ao CONTRATADO, as verbas necessárias ao pagamento das Taxas, Impostos e Emolumentos, para a realização do ato, quando houver;', recuo: true },
-        { texto: 'c) Entrar em contato imediato com o CONTRATADO, quando receber qualquer intimação, notificação, citação, aviso, carta, telegramas, etc., enfim, tudo que originar da execução dos serviços em questão;', recuo: true },
-        { texto: 'd) Cumprir os prazos e etapas estipuladas para o bom e fiel cumprimento do presente instrumento, sendo sua responsabilidade a execução dos serviços contratados conforme descrição da cláusula II.', recuo: true },
-        { texto: `e) Fornecer ${s('ao CONTRATANTE', 'aos CONTRATANTES')}, em meio digital, a documentação para regularização da edificação, ART (Registro de Responsabilidade Técnica) do serviço, protocolo do processo de regularização, bem como qualquer taxa gerada para pagamento decorrente deste processo.`, recuo: true },
-        { texto: `Parágrafo único: O CONTRATADO é responsável pelo envio da taxa e do comprovante de pagamento ${s('ao CONTRATANTE, quando este lhe auferir', 'aos CONTRATANTES, quando estes lhe auferirem')} esta responsabilidade, realizando crédito prévio na conta do CONTRATADO para este fim, desde que este procedimento seja previamente acordado entre as partes.` },
+        { chave: 'vi.a', texto: `a) Atender e/ou retornar aos chamados ${s('do CONTRATANTE', 'dos CONTRATANTES')} e vice-versa, com prazo máximo de 24 horas.`, recuo: true },
+        { chave: 'vi.b', texto: 'b) Cumprir os prazos e etapas estipuladas para o bom e fiel cumprimento do presente instrumento, sendo sua responsabilidade a execução dos serviços contratados conforme descrição da cláusula II.', recuo: true },
+        { chave: 'vi.c', texto: `c) Fornecer ${s('ao CONTRATANTE', 'aos CONTRATANTES')}, em meio digital, a documentação para regularização da edificação, a ART (Anotação de Responsabilidade Técnica) do serviço, o protocolo do processo de regularização, bem como qualquer taxa gerada para pagamento decorrente deste processo.`, recuo: true },
+        { chave: 'vi.unico', texto: `Parágrafo único: O CONTRATADO é responsável pelo envio da taxa e do comprovante de pagamento ${s('ao CONTRATANTE, quando este lhe conferir', 'aos CONTRATANTES, quando estes lhe conferirem')} esta responsabilidade, realizando crédito prévio na conta do CONTRATADO para este fim, desde que este procedimento seja previamente acordado entre as partes.` },
       ],
     },
     {
+      id: 'vii',
       titulo: 'VII – CLÁUSULA PENAL',
       blocos: [
-        { texto: `a) Se ${s('o CONTRATANTE rescindir', 'os CONTRATANTES rescindirem')}, injustificadamente, o presente contrato antes da conclusão integral de todas as fases do trabalho, além de ${s('não possuir', 'não possuírem')} qualquer direito sobre os valores já quitados pelas fases já concluídas, ${s('pagará', 'pagarão')} ao CONTRATADO o saldo remanescente para a conclusão do processo, além de multa de 20% sobre o saldo pendente no momento da rescisão.`, recuo: true },
-        { texto: `b) Se o CONTRATADO rescindir, injustificadamente, o presente contrato sem concluir integralmente todas as fases do presente trabalho, perderá todos os direitos autorais sobre as fases já concluídas, sub-rogando tais direitos a qualquer outro profissional que vier a ser contratado ${s('pelo CONTRATANTE', 'pelos CONTRATANTES')}, além de ter que pagar em favor ${s('desse último', 'desses últimos')}, multa de 20% sobre o saldo que remanescer para a conclusão dos trabalhos.`, recuo: true },
+        { chave: 'vii.a', texto: `a) Se ${s('o CONTRATANTE rescindir', 'os CONTRATANTES rescindirem')}, injustificadamente, o presente contrato antes da conclusão integral de todas as fases do trabalho, além de ${s('não possuir', 'não possuírem')} qualquer direito sobre os valores já quitados pelas fases já concluídas, ${s('pagará', 'pagarão')} ao CONTRATADO o saldo remanescente para a conclusão do processo, além de multa de 20% sobre o saldo pendente no momento da rescisão.`, recuo: true },
+        { chave: 'vii.b', texto: `b) Se o CONTRATADO rescindir, injustificadamente, o presente contrato sem concluir integralmente todas as fases do presente trabalho, perderá todos os direitos autorais sobre as fases já concluídas, sub-rogando tais direitos a qualquer outro profissional que vier a ser contratado ${s('pelo CONTRATANTE', 'pelos CONTRATANTES')}, além de ter que pagar em favor ${s('desse último', 'desses últimos')}, multa de 20% sobre o saldo que remanescer para a conclusão dos trabalhos.`, recuo: true },
       ],
+    },
+    {
+      id: 'viii',
+      titulo: 'VIII – DO FORO',
+      blocos: [{ chave: 'viii.foro', texto: `Fica eleito o foro da Comarca de ${c.foro} para resolver qualquer questão decorrente deste contrato.` }],
     },
   ];
 }

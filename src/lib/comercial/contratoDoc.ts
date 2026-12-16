@@ -2,7 +2,8 @@ import { Client, CompanyConfig, Contrato, Process, Proposta, RequerenteAdicional
 import { estadoCivilProsa } from '@/lib/producao/documentoShared';
 import { reaisPorExtenso } from '@/lib/extenso';
 import { formatBRL } from './precificacao';
-import { Clausula, ParcelaContrato, montarClausulas, objetoPadrao, prazoEntregaPadrao } from './contratoClausulas';
+import { ParcelaContrato, montarClausulas, objetoPadrao, prazoEntregaPadrao } from './contratoClausulas';
+import { aplicarAjustes, type GrupoContrato } from './contratoAjustes';
 
 const PLACEHOLDER = '(a preencher)';
 /** Cidade onde o contrato é assinado — a HBS atua em Itabuna/BA (mesmo padrão dos demais documentos). */
@@ -27,7 +28,8 @@ export interface ContratoDoc {
   contratado: { nome: string; titulo: string; crea: string };
   contratantes: ContratanteDoc[];
   plural: boolean;
-  clausulas: Clausula[];
+  /** Cláusulas na ordem da folha, já com o que foi editado neste contrato. */
+  clausulas: GrupoContrato[];
   cidade: string;
   data: string;
   testemunhas: boolean;
@@ -134,12 +136,12 @@ function percentual(valor: number, total: number): string | undefined {
 export function parcelasDoContrato(contrato: Contrato, proposta: Proposta | undefined): ParcelaContrato[] {
   const dataBR = (iso?: string) => (iso ? iso.split('-').reverse().join('/') : undefined);
   if (contrato.parcelas.length > 0) {
-    return contrato.parcelas.map(p => ({ descricao: p.descricao, valor: formatBRL(p.valor), percentual: percentual(p.valor, contrato.valor), vencimento: dataBR(p.vencimento) }));
+    return contrato.parcelas.map(p => ({ descricao: p.descricao, valor: formatBRL(p.valor), percentual: percentual(p.valor, contrato.valor), vencimento: dataBR(p.vencimento), marco: p.marco }));
   }
   const daProposta = proposta?.parcelasPagamento || [];
   const soma = daProposta.reduce((s, p) => s + p.valor, 0);
   if (daProposta.length > 0 && Math.abs(soma - contrato.valor) < 0.01) {
-    return daProposta.map(p => ({ descricao: p.descricao, valor: formatBRL(p.valor), percentual: percentual(p.valor, contrato.valor) }));
+    return daProposta.map(p => ({ descricao: p.descricao, valor: formatBRL(p.valor), percentual: percentual(p.valor, contrato.valor), marco: p.marco }));
   }
   return [];
 }
@@ -169,7 +171,7 @@ export function montarContrato(contrato: Contrato, proposta: Proposta | undefine
     paragrafoUnico: '',
   };
 
-  const clausulas = montarClausulas({
+  const clausulas = aplicarAjustes(montarClausulas({
     plural,
     objeto: texto.objeto?.trim() || padroes.objeto,
     fases: texto.fases?.some(f => f.trim()) ? texto.fases : padroes.fases,
@@ -178,7 +180,9 @@ export function montarContrato(contrato: Contrato, proposta: Proposta | undefine
     valor: formatBRL(contrato.valor),
     valorExtenso: reaisPorExtenso(contrato.valor),
     parcelas: parcelasDoContrato(contrato, proposta),
-  });
+    taxaArt: proposta ? (proposta.custosProtocolo?.art ? 'incluida' : 'cliente') : undefined,
+    foro: CIDADE,
+  }), texto.clausulas);
 
   const qualContratado = qualificacaoContratado(config);
   const abertura = `Através do presente instrumento particular de contrato, de um lado, ${listaQualificacoes(contratantes.map(c => c.qualificacao))}, doravante denominad${plural ? 'os CONTRATANTES' : 'o CONTRATANTE'}, e do outro lado ${qualContratado}, doravante denominado CONTRATADO, têm justo e contratado entre si o que segue:`;

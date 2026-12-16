@@ -10,6 +10,9 @@ import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
 import { comecarNaPrimeiraEtapa } from '@/lib/trabalhos/fluxo';
 import { tipoDoTrabalho } from '@/lib/trabalhos/tiposServico';
 import { nomesDeServicos } from '@/lib/trabalhos/tiposServico';
+import { DonosDoImovel } from '@/components/crm/DonosDoImovel';
+import { donosEmEdicao, salvarDono, type DonoDraft } from '@/lib/clientes/proprietarios';
+import { clienteComoDono, donosParaOTrabalho } from '@/lib/producao/proprietarios';
 import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
 import { cn } from '@/lib/utils';
@@ -56,6 +59,11 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
   const [nParcelas, setNParcelas] = useState(1);
   const [primeira, setPrimeira] = useState(hojeIso());
 
+  // Donos deste imóvel: os do cadastro do cliente, menos quem você desmarcar.
+  const [donos, setDonos] = useState<DonoDraft[]>([]);
+  const [fora, setFora] = useState<string[]>([]);
+  const [donoPendente, setDonoPendente] = useState(false);
+
   const clientes = useMemo(() => (open ? getClients() : []), [open]);
 
   useEffect(() => {
@@ -65,6 +73,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
     setPasso(c ? 1 : 0); setBusca(''); setClienteId(c?.id || ''); setNovoCliente(null);
     setTipo(t); setObjeto(inicial?.objeto || ''); setEndereco(enderecoDoCliente(c)); setPrazo(inicial?.prazo || '');
     setValor(''); setNParcelas(1); setPrimeira(hojeIso());
+    setDonos(c ? donosEmEdicao(c.id) : []); setFora([]);
   }, [open, inicial]);
 
   const encontrados = useMemo(() => {
@@ -75,6 +84,8 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
     return lista.slice(0, 8);
   }, [busca, clientes]);
   const cliente = clientes.find(c => c.id === clienteId);
+  const principal = { nome: novoCliente?.nome.trim() || cliente?.nome || '', documento: novoCliente ? null : cliente?.documento };
+  const escolhidos = [...(fora.includes('cliente') ? [] : [clienteComoDono(principal)]), ...donos.filter(d => !fora.includes(d.key)).map(d => d.dados)];
   const nomeCliente = novoCliente?.nome.trim() || cliente?.nome || '';
 
   const valorNum = lerValor(valor);
@@ -82,17 +93,19 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
   const documentos = documentosPadraoDoServico(tipo).map(slug => DOCUMENT_REGISTRY.find(t => t.slug === slug)?.label).filter(Boolean) as string[];
   const etapas = tipoDoTrabalho(tipo).etapas.map(e => e.nome);
 
-  const podeSeguir = passo === 0 ? !!(clienteId || novoCliente?.nome.trim()) : passo === 1 ? !!objeto.trim() : true;
+  const podeSeguir = passo === 0 ? !!(clienteId || novoCliente?.nome.trim()) : passo === 1 ? !!objeto.trim() && escolhidos.length > 0 && !donoPendente : true;
 
   function escolherCliente(c: Client) {
     setClienteId(c.id);
     setNovoCliente(null);
+    if (c.id !== clienteId) { setDonos(donosEmEdicao(c.id)); setFora([]); }
     setEndereco(e => e || enderecoDoCliente(c));
     setPasso(1);
   }
 
   function cadastrarNovo() {
     setClienteId('');
+    setDonos([]); setFora([]);
     setNovoCliente({ nome: busca.trim(), ddd: '', telefone: '' });
   }
 
@@ -117,6 +130,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
       idCliente = c.id;
     }
 
+    const doImovel = donosParaOTrabalho(escolhidos, principal);
     const trabalho: Process = comecarNaPrimeiraEtapa({
       id: crypto.randomUUID(),
       status: 'Levantamento',
@@ -130,8 +144,11 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
       endereco: endereco.trim() || undefined,
       valorContrato: valorNum > 0 ? valorNum : undefined,
       prazo: prazo || undefined,
+      ...(doImovel ? { tecnico: { units: [], proprietariosGerais: doImovel } } : {}),
     } as Process, hojeIso());
     updateProcess(trabalho);
+    // Quem foi digitado aqui também fica no cadastro do cliente, para os próximos trabalhos.
+    if (idCliente) void (async () => { for (const d of donos.filter(x => x.pessoaId || !fora.includes(x.key))) await salvarDono(idCliente, d, cliente?.endereco); })();
     registrarEvento({ modulo: 'Trabalhos', texto: `Trabalho "${trabalho.objeto}" criado`, clienteId: idCliente, trabalhoId: trabalho.id });
 
     if (parcelas.length > 0) {
@@ -229,6 +246,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
               </div>
               <p className="text-[13px] text-muted-foreground">Etapas: {etapas.join(' → ')}</p>
             </BlocoPainel>
+            <DonosDoImovel principal={principal} enderecoPrincipal={novoCliente ? undefined : cliente?.endereco} donos={donos} onDonos={setDonos} fora={fora} onFora={setFora} onPendente={setDonoPendente} />
             <BlocoPainel titulo="Dados do trabalho">
               <Campo rotulo="Nome do trabalho" obrigatorio dica="Como você chama este trabalho. Ex.: Edifício Sousa."><input className={CAMPO} value={objeto} onChange={e => setObjeto(e.target.value)} /></Campo>
               <Campo rotulo="Endereço do imóvel"><input className={CAMPO} value={endereco} onChange={e => setEndereco(e.target.value)} placeholder="Rua, número, bairro, cidade" /></Campo>
@@ -257,6 +275,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
                 <Linha rotulo="Cliente" valor={`${nomeCliente}${novoCliente ? ' (novo)' : ''}`} />
                 <Linha rotulo="Trabalho" valor={objeto.trim() === tipo ? tipo : `${tipo} · ${objeto.trim()}`} />
                 {endereco.trim() && <Linha rotulo="Imóvel" valor={endereco.trim()} />}
+                {escolhidos.length > 0 && donosParaOTrabalho(escolhidos, principal) && <Linha rotulo={escolhidos.length > 1 ? 'Donos do imóvel' : 'Dono do imóvel'} valor={escolhidos.map(d => d.nome).join(', ')} />}
                 {prazo && <Linha rotulo="Prazo final" valor={dataBR(prazo)} />}
                 <Linha rotulo="A receber" valor={parcelas.length === 0 ? 'Sem valor (você lança depois)' : parcelas.length === 1 ? `${fmt(valorNum)} em ${dataBR(primeira)}` : `${parcelas.length}x · total ${fmt(valorNum)}`} />
                 {parcelas.length > 1 && parcelas.map((p, i) => <Linha key={i} rotulo={`${i + 1} de ${parcelas.length}`} valor={`${dataBR(p.data)} · ${fmt(p.valor)}`} sutil />)}

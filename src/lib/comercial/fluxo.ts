@@ -1,11 +1,11 @@
-import { Client, Proposta, PropostaStatus, Contrato, ContratoParcela, Process, Transaction, TrabalhoEtapa } from '@/lib/types';
+import { Client, Proposta, PropostaStatus, Contrato, ContratoParcela, Process, ProprietarioGeral, Transaction, TrabalhoEtapa } from '@/lib/types';
 import { comecarNaPrimeiraEtapa } from '@/lib/trabalhos/fluxo';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 import { hojeIso } from '@/lib/novoServico';
 import { cobrancasDoTrabalho, parcelasParaContrato } from './propostaDoTrabalho';
 import {
   updateProposta, addContrato, getNextContratoCodigo, getContrato, updateContrato, deleteContrato,
-  updateProcess, getProcesses, addTransaction, registrarEvento, getContratos, getTransactions, addTransactions,
+  updateProcess, getProcesses, addTransaction, registrarEvento, getContratos, getTransactions, addTransactions, updateTransaction, deleteTransaction,
 } from '@/lib/storage';
 
 /** Nome de quem recebe a proposta: o cliente cadastrado ou, se ainda não existe cadastro, o interessado. */
@@ -82,9 +82,59 @@ function parcelasDoTrabalhoExistente(proposta: Proposta, trabalho: Process): Con
   if (existentes.length > 0) return parcelasParaContrato(parcelas, existentes, novoId);
 
   const comData = parcelas.map(p => ({ ...p, vencimento: p.vencimento || hojeIso() }));
-  const novas: Transaction[] = comData.map(p => ({
-    id: novoId(),
-    data: p.vencimento,
+  const novas = comData.map(p => cobrancaDaParcela(p, trabalho));
+  addTransactions(novas);
+  return comData.map((p, i) => ({ ...p, id: novoId(), transactionId: novas[i].id }));
+}
+
+/** O contrato mudou: por que estas parcelas não podem ser gravadas? `null` = podem. */
+export function impedimentoDasParcelas(contrato: Contrato, parcelas: ContratoParcela[]): string | null {
+  const ficam = new Set(parcelas.map(p => p.transactionId).filter(Boolean));
+  const transacoes = getTransactions();
+  for (const p of contrato.parcelas) {
+    const tx = p.transactionId && !ficam.has(p.transactionId) ? transacoes.find(t => t.id === p.transactionId) : undefined;
+    if (!tx) continue;
+    if (tx.status !== 'Pendente') return `A parcela "${p.descricao}" já foi recebida e não pode sair do contrato.`;
+    if (transacoes.some(t => t.parentId === tx.id)) return `A parcela "${p.descricao}" tem repasse a parceiro. Retire o repasse antes de removê-la.`;
+  }
+  return null;
+}
+
+/** Há cobranças lançadas no trabalho que não são as deste contrato? Então elas seguem como estão. */
+export function cobrancasAParte(contrato: Contrato): boolean {
+  return !!contrato.trabalhoId && !contrato.parcelas.some(p => p.transactionId) && cobrancasDoTrabalho(getTransactions(), contrato.trabalhoId).length > 0;
+}
+
+/** Leva as parcelas novas do contrato para o Financeiro: atualiza as cobranças ligadas, cria as que
+ *  faltam e retira as das parcelas removidas. Devolve as parcelas com a ligação para gravar no contrato. */
+export function sincronizarParcelas(contrato: Contrato, parcelas: ContratoParcela[]): ContratoParcela[] {
+  const transacoes = getTransactions();
+  const trabalho = contrato.trabalhoId ? getProcesses().find(p => p.id === contrato.trabalhoId) : undefined;
+  const criar = !!trabalho && !cobrancasAParte(contrato);
+  const ficam = new Set(parcelas.map(p => p.transactionId).filter(Boolean));
+  contrato.parcelas.forEach(p => { if (p.transactionId && !ficam.has(p.transactionId)) deleteTransaction(p.transactionId); });
+
+  return parcelas.map(p => {
+    const tx = p.transactionId ? transacoes.find(t => t.id === p.transactionId) : undefined;
+    if (tx) {
+      const antes = contrato.parcelas.find(x => x.transactionId === tx.id);
+      const descricao = antes?.descricao === p.descricao ? tx.descricao : trabalho ? `${p.descricao} — ${trabalho.objeto}` : p.descricao;
+      const data = p.vencimento || tx.data;
+      if (tx.valor !== p.valor || tx.data !== data || tx.descricao !== descricao) updateTransaction({ ...tx, valor: p.valor, data, descricao, updatedAt: Date.now() });
+      return p;
+    }
+    // A cobrança foi apagada no Financeiro: continua sem ela, como já estava.
+    if (p.transactionId || !criar) return p;
+    const nova = cobrancaDaParcela(p, trabalho);
+    addTransaction(nova);
+    return { ...p, vencimento: nova.data, transactionId: nova.id };
+  });
+}
+
+function cobrancaDaParcela(p: { descricao: string; valor: number; vencimento?: string }, trabalho: Process): Transaction {
+  return {
+    id: crypto.randomUUID(),
+    data: p.vencimento || hojeIso(),
     tipo: 'A Receber',
     categoria: categoriaDoTrabalho(trabalho.tipoTrabalho),
     descricao: `${p.descricao} — ${trabalho.objeto}`,
@@ -93,15 +143,14 @@ function parcelasDoTrabalhoExistente(proposta: Proposta, trabalho: Process): Con
     isRepasse: false,
     clienteId: trabalho.clienteId,
     processId: trabalho.id,
-  }));
-  addTransactions(novas);
-  return parcelasParaContrato(comData, novas, novoId);
+  };
 }
 
 export interface ParcelaInput {
   descricao: string;
   valor: number;
   vencimento: string; // YYYY-MM-DD
+  marco?: boolean;
 }
 
 export interface NovoTrabalhoInput {
@@ -109,6 +158,8 @@ export interface NovoTrabalhoInput {
   endereco?: string;
   prazo?: string; // YYYY-MM-DD
   parcelas: ParcelaInput[];
+  /** Donos deste imóvel, quando não é só o cliente. */
+  proprietarios?: ProprietarioGeral[];
 }
 
 /**
@@ -134,26 +185,16 @@ export function criarTrabalhoDoContrato(contratoId: string, proposta: Proposta, 
     valorContrato: contrato.valor,
     notas: [],
     contratoId: contrato.id,
+    ...(input.proprietarios?.length ? { tecnico: { units: [], proprietariosGerais: input.proprietarios } } : {}),
     createdAt: now,
     updatedAt: now,
   }, new Date(now).toISOString().slice(0, 10));
   updateProcess(trabalho); // updateProcess faz upsert por id — como o id é novo, isso insere
 
   const parcelasComTransacao: ContratoParcela[] = input.parcelas.map(p => {
-    const tx: Transaction = {
-      id: crypto.randomUUID(),
-      data: p.vencimento,
-      tipo: 'A Receber',
-      categoria: categoriaDoTrabalho(input.tipoTrabalho),
-      descricao: `${p.descricao} — ${trabalho.objeto}`,
-      valor: p.valor,
-      status: 'Pendente',
-      isRepasse: false,
-      clienteId: trabalho.clienteId,
-      processId: trabalho.id,
-    };
+    const tx = cobrancaDaParcela(p, trabalho);
     addTransaction(tx);
-    return { id: crypto.randomUUID(), descricao: p.descricao, valor: p.valor, vencimento: p.vencimento, transactionId: tx.id };
+    return { id: crypto.randomUUID(), descricao: p.descricao, valor: p.valor, vencimento: p.vencimento, ...(p.marco ? { marco: true } : {}), transactionId: tx.id };
   });
 
   const contratoAtualizado: Contrato = { ...contrato, trabalhoId: trabalho.id, parcelas: parcelasComTransacao, updatedAt: now };

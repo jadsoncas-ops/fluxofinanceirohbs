@@ -22,6 +22,9 @@ import { montarMensagemBoasVindas, montarMensagemLembreteVencimento, linkWhatsAp
 import { comprimirFoto } from '@/lib/clientes/foto';
 import { ClientForm } from '@/components/ClientForm';
 import { ParticipantesEditor } from '@/components/crm/ParticipantesEditor';
+import { ProprietariosEditor } from '@/components/crm/ProprietariosEditor';
+import { donosEmEdicao, removerDono, salvarDono } from '@/lib/clientes/proprietarios';
+import { ehPapelDeDono, enderecoEmTexto } from '@/lib/producao/proprietarios';
 import { PropostaDetailDialog } from '@/components/comercial/PropostaDetailDialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -607,9 +610,20 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
               </div>
             )}
             <div className="pt-3 mt-1 border-t border-divider flex flex-col gap-2">
+              <span className="text-[14px] font-semibold">Outros proprietários</span>
+              <ProprietariosEditor
+                lista={donosEmEdicao(client.id)}
+                principal={{ nome: client.nome, cpf: client.documento }}
+                enderecoPrincipal={enderecoEmTexto(client.endereco)}
+                onSalvar={d => { void salvarDono(client.id, d, client.endereco).then(() => setLocalKey(k => k + 1)); }}
+                onRemover={key => { const p = participantes.find(x => x.participante.id === key); if (p) removerDono(p.participante); setLocalKey(k => k + 1); }}
+              />
+            </div>
+            <div className="pt-3 mt-3 border-t border-divider flex flex-col gap-2">
               <span className="text-[14px] font-semibold">Participantes</span>
               <ParticipantesEditor
-                items={participantes.map(({ participante, nome }) => ({ key: participante.id, pessoaId: participante.pessoaId, nome, papeis: participante.papeis }))}
+                ocultar={['Proprietário', 'Coproprietário']}
+                items={participantes.filter(x => !x.participante.papeis.some(ehPapelDeDono)).map(({ participante, nome }) => ({ key: participante.id, pessoaId: participante.pessoaId, nome, papeis: participante.papeis }))}
                 onAdd={d => { addParticipante({ id: crypto.randomUUID(), pessoaId: d.pessoaId, contextoTipo: 'cliente', contextoId: client.id, papeis: d.papeis, createdAt: Date.now() }); setLocalKey(k => k + 1); }}
                 onRemove={key => { removeParticipante(key); setLocalKey(k => k + 1); }}
               />

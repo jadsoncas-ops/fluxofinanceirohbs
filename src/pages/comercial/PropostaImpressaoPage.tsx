@@ -170,7 +170,7 @@ export default function PropostaImpressaoPage() {
         {proposta.parcelasPagamento && proposta.parcelasPagamento.length > 0 ? (
           proposta.parcelasPagamento.map((p, i) => (
             <div key={i} className="proposta-pagamento-item">
-              <span>{p.descricao}{p.vencimento && ` · ${p.vencimento.split('-').reverse().join('/')}`}</span>
+              <span>{p.descricao}{p.vencimento && !p.marco && ` · ${p.vencimento.split('-').reverse().join('/')}`}</span>
               <span className="val">{formatBRL(p.valor)}</span>
             </div>
           ))

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { AnuenciaData, Client, Process } from '@/lib/types';
-import { getCompanyConfig, getParticipantes, getPessoas, updateProcess } from '@/lib/storage';
+import { getClients, getCompanyConfig, getParticipantes, getPessoas, updateProcess } from '@/lib/storage';
 import { coproprietarios, juntarNomes } from '@/lib/producao/proprietarios';
 import { OutrosProprietarios } from './OutrosProprietarios';
 import { dadosIniciaisAnuencia, montarAnuencia } from '@/lib/producao/anuencia';
@@ -20,7 +20,7 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
   };
   const config = getCompanyConfig();
   // Imóvel com mais de um dono: oferece "João Silva e Maria Silva" com um toque, sem trocar sozinho.
-  const todosDonos = juntarNomes([cliente?.nome ?? '', ...coproprietarios(trabalho, cliente, getParticipantes(), getPessoas()).map(p => p.nome)]);
+  const todosDonos = juntarNomes([cliente?.nome ?? '', ...coproprietarios(trabalho, cliente, getParticipantes(), getPessoas(), getClients()).map(p => p.nome)]);
 
   function set<K extends keyof AnuenciaData>(key: K, value: AnuenciaData[K]) {
     setData(d => ({ ...d, [key]: value }));

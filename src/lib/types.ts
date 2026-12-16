@@ -596,8 +596,10 @@ export interface PropostaResultado {
 export interface PropostaParcela {
   descricao: string;
   valor: number;
-  /** YYYY-MM-DD — só nas propostas feitas a partir do trabalho. */
+  /** YYYY-MM-DD — só nas propostas feitas a partir do trabalho. Com `marco`, é a previsão para o Financeiro. */
   vencimento?: string;
+  /** Vence quando a etapa da descrição acontece ("Na assinatura do contrato"), e não numa data. */
+  marco?: boolean;
 }
 
 /** Interessado que ainda não é cliente cadastrado — o orçamento sai em nome dele; vira cliente só se a proposta for aprovada. */
@@ -650,8 +652,20 @@ export interface ContratoParcela {
   descricao: string;
   valor: number;
   vencimento?: string; // YYYY-MM-DD
+  /** Vence na etapa da descrição; `vencimento` passa a ser só a previsão e não aparece no contrato. */
+  marco?: boolean;
   /** Vínculo com o lançamento financeiro (Transaction) gerado a partir desta parcela. */
   transactionId?: string;
+}
+
+/** Cláusulas mudadas em um contrato: só a diferença para o texto padrão (ver contratoAjustes.ts). */
+export interface AjustesClausulas {
+  /** Linha padrão reescrita; `null` = removida. */
+  textos?: Record<string, string | null>;
+  /** Parágrafos acrescentados logo abaixo de uma linha padrão. */
+  depois?: Record<string, string[]>;
+  /** Cláusulas padrão removidas por inteiro. */
+  removidas?: string[];
 }
 
 /** Partes do contrato que o profissional costuma ajustar por serviço (objeto, fases, prazo e limite de responsabilidade). */
@@ -666,6 +680,7 @@ export interface TextoContrato {
   paragrafoUnico?: string;
   /** Acrescenta duas linhas de testemunha ao final (dão força de título executivo ao contrato). */
   testemunhas?: boolean;
+  clausulas?: AjustesClausulas;
 }
 
 /** Um contrato — nasce sempre de uma Proposta aprovada. */

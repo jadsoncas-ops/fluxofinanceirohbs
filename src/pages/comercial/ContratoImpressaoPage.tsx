@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Printer, AlertTriangle, ChevronDown, Save } from 'lucide-react';
+import { ArrowLeft, Printer, AlertTriangle, ChevronDown, Pencil, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { getContratos, getPropostas, getClients, getCompanyConfig, getProcesses, updateContrato } from '@/lib/storage';
 import { montarContrato, pendenciasDoContrato } from '@/lib/comercial/contratoDoc';
 import { modeloInstituicaoCondominio } from '@/lib/comercial/contratoClausulas';
 import { DocumentoContrato } from '@/components/documento/DocumentoContrato';
+import { EditarContratoDialog } from '@/components/comercial/EditarContratoDialog';
+import { donosForaDoContrato } from '@/lib/clientes/proprietarios';
+import { juntarNomes } from '@/lib/producao/proprietarios';
 import { Textarea } from '@/components/ui/textarea';
 import { usePrintTitle } from '@/hooks/use-print-title';
-import { TextoContrato } from '@/lib/types';
+import { AjustesClausulas, TextoContrato } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 const rotulo = 'text-[11px] text-mute-2 uppercase tracking-[.06em]';
@@ -18,13 +21,17 @@ export default function ContratoImpressaoPage() {
   const navigate = useNavigate();
   const voltarTrabalho = (useLocation().state as { trabalhoId?: string } | null)?.trabalhoId;
 
+  const [versao, setVersao] = useState(0);
+  const [editarContrato, setEditarContrato] = useState(false);
+
   const { contrato, proposta, cliente, config, trabalho } = useMemo(() => {
     const contrato = getContratos().find(c => c.id === contratoId) || null;
     const cliente = contrato ? getClients().find(c => c.id === contrato.clienteId) : undefined;
     const proposta = contrato ? getPropostas().find(p => p.id === contrato.propostaId) : undefined;
     const trabalho = contrato?.trabalhoId ? getProcesses().find(p => p.id === contrato.trabalhoId) : undefined;
     return { contrato, proposta, cliente, config: getCompanyConfig(), trabalho };
-  }, [contratoId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contratoId, versao]);
 
   // O que está na tela (e na prévia) é o rascunho; "Salvar texto" grava no contrato.
   const [texto, setTexto] = useState<TextoContrato>(() => getContratos().find(c => c.id === contratoId)?.textoPersonalizado || {});
@@ -48,18 +55,39 @@ export default function ContratoImpressaoPage() {
     );
   }
 
+  const donosFora = donosForaDoContrato(contrato);
   const alterado = JSON.stringify(texto) !== salvoJson;
 
+  function gravar(novo: TextoContrato) {
+    const atual = getContratos().find(c => c.id === contratoId);
+    if (!atual) return;
+    updateContrato({ ...atual, textoPersonalizado: novo, updatedAt: Date.now() });
+    setSalvoJson(JSON.stringify(novo));
+    setVersao(v => v + 1);
+  }
+
   function salvarTexto() {
-    updateContrato({ ...contrato!, textoPersonalizado: texto, updatedAt: Date.now() });
-    setSalvoJson(JSON.stringify(texto));
+    gravar(texto);
     toast.success('Texto do contrato salvo.');
+  }
+
+  // As cláusulas são gravadas na hora (com Desfazer), sem levar junto o que está em digitação no painel.
+  function gravarClausulas(clausulas: AjustesClausulas | undefined) {
+    gravar({ ...getContratos().find(c => c.id === contratoId)?.textoPersonalizado, clausulas });
+    setTexto(t => ({ ...t, clausulas }));
+  }
+
+  function mudarClausulas(novas: AjustesClausulas | undefined, aviso: string) {
+    const antes = texto.clausulas;
+    gravarClausulas(novas);
+    toast.success(aviso, { duration: 10000, action: { label: 'Desfazer', onClick: () => gravarClausulas(antes) } });
   }
 
   function usarModeloCondominio() {
     setTexto(t => ({
       ...modeloInstituicaoCondominio({ plural: dados!.plural, prazoDias: proposta?.prazoDias || 15, endereco: trabalho?.endereco, matricula: trabalho?.tecnico?.matricula }),
       testemunhas: t.testemunhas,
+      clausulas: t.clausulas,
     }));
   }
 
@@ -70,9 +98,14 @@ export default function ContratoImpressaoPage() {
           <button onClick={() => navigate(voltarTrabalho ? `/trabalhos/${voltarTrabalho}` : '/comercial')} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
             <ArrowLeft className="w-3 h-3" /> {voltarTrabalho ? 'Trabalho' : 'Comercial'}
           </button>
+          <div className="flex flex-wrap gap-2">
+          <button onClick={() => setEditarContrato(true)} className="h-9 px-3.5 border-2 bg-card rounded-lg text-[12.5px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
+            <Pencil className="w-3.5 h-3.5" /> Valor e pagamento
+          </button>
           <button onClick={() => window.print()} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
             <Printer className="w-3.5 h-3.5" /> Imprimir / Baixar PDF
           </button>
+          </div>
         </div>
 
         {pendencias.length > 0 && (
@@ -82,11 +115,18 @@ export default function ContratoImpressaoPage() {
           </div>
         )}
 
+        {donosFora.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2.5 bg-surface-2 rounded-lg px-3 py-2.5 text-[12.5px]">
+            <span>{juntarNomes(donosFora.map(d => d.nome))} também {donosFora.length > 1 ? 'são donos' : 'consta como dono(a)'} do imóvel e não {donosFora.length > 1 ? 'assinam' : 'assina'} este contrato.</span>
+            <button onClick={() => setEditarContrato(true)} className="h-9 px-3 border-2 bg-card rounded-lg font-medium hover:border-hover">Incluir como contratante</button>
+          </div>
+        )}
+
         <section className="bg-card border border-border rounded-xl">
           <button onClick={() => setPainelAberto(a => !a)} className="w-full flex items-center justify-between gap-3 px-[18px] py-3.5 text-left">
             <div>
               <div className="text-[13.5px] font-semibold">Ajustar texto do contrato</div>
-              <div className="text-[11.5px] text-mute-2 mt-0.5">Serviço (objeto, fases e prazo). Contratantes e valor vêm do contrato: use "Editar" no card do contrato para mudá-los.</div>
+              <div className="text-[11.5px] text-mute-2 mt-0.5">Objeto, fases e prazo. As outras cláusulas mudam em "Editar cláusulas", na folha; valor, parcelas e contratantes, em "Valor e pagamento".</div>
             </div>
             <ChevronDown className={cn('w-4 h-4 text-mute-2 flex-none transition-transform', painelAberto && 'rotate-180')} />
           </button>
@@ -119,7 +159,7 @@ export default function ContratoImpressaoPage() {
                   <Save className="w-3.5 h-3.5" /> Salvar texto
                 </button>
                 <button onClick={usarModeloCondominio} className="h-9 px-3.5 border-2 rounded-lg text-[12.5px] font-medium hover:border-hover transition-colors">Usar modelo de Instituição de Condomínio</button>
-                <button onClick={() => setTexto({})} className="h-9 px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Voltar ao padrão</button>
+                <button onClick={() => setTexto(t => ({ clausulas: t.clausulas }))} className="h-9 px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Voltar ao padrão</button>
                 {alterado && <span className="text-[11.5px] text-warning">alterações não salvas</span>}
               </div>
             </div>
@@ -128,8 +168,10 @@ export default function ContratoImpressaoPage() {
       </div>
 
       <div className="overflow-x-auto print:overflow-visible">
-        <DocumentoContrato dados={dados} />
+        <DocumentoContrato dados={dados} ajustes={texto.clausulas} onMudarClausulas={mudarClausulas} />
       </div>
+
+      <EditarContratoDialog open={editarContrato} onClose={() => setEditarContrato(false)} onSaved={() => setVersao(v => v + 1)} contrato={contrato} />
     </div>
   );
 }

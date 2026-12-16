@@ -5,6 +5,9 @@ import { Botao } from '@/components/hbs/Botao';
 import { Client, ClientTipo, EstadoCivil, RegimeBens, Participante } from '@/lib/types';
 import { addClient, updateClient, getParticipantes, addParticipante, removeParticipante, getPessoa } from '@/lib/storage';
 import { ParticipantesEditor, type ParticipanteDraft } from '@/components/crm/ParticipantesEditor';
+import { ProprietariosEditor } from '@/components/crm/ProprietariosEditor';
+import { donosEmEdicao, sincronizarDonos, type DonoDraft } from '@/lib/clientes/proprietarios';
+import { ehPapelDeDono, enderecoEmTexto } from '@/lib/producao/proprietarios';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -90,13 +93,20 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
   const [participantesDraft, setParticipantesDraft] = useState<ParticipanteDraft[]>([]);
   const [participantesOriginais, setParticipantesOriginais] = useState<Participante[]>([]);
 
+  // Outros donos: gravados no cadastro junto com o cliente (ver sincronizarDonos).
+  const [donos, setDonos] = useState<DonoDraft[]>([]);
+  const [donoPendente, setDonoPendente] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+
   const precisaConjuge = estadoCivil === 'Casado(a)' || estadoCivil === 'União Estável';
 
   useEffect(() => {
     if (!open) return;
     setStep(0);
+    setSalvando(false);
+    setDonos(editItem ? donosEmEdicao(editItem.id) : []);
     if (editItem) {
-      const originais = getParticipantes('cliente', editItem.id);
+      const originais = getParticipantes('cliente', editItem.id).filter(p => !p.papeis.some(ehPapelDeDono));
       setParticipantesOriginais(originais);
       setParticipantesDraft(originais.map(p => ({
         key: p.id, pessoaId: p.pessoaId, nome: getPessoa(p.pessoaId)?.nome || 'Pessoa', papeis: p.papeis,
@@ -160,7 +170,13 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
     }
   }
 
-  function handleSave() {
+  function donoPorAdicionar() {
+    if (donoPendente) toast.error('Falta adicionar o proprietário que você digitou.', { description: 'Toque em "Adicionar proprietário" ou cancele.' });
+    return donoPendente;
+  }
+
+  async function handleSave() {
+    if (salvando || donoPorAdicionar()) return;
     if (!nome) {
       toast.error('Preencha pelo menos o nome do cliente.');
       return;
@@ -216,6 +232,12 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
         addParticipante({ id: crypto.randomUUID(), pessoaId: draft.pessoaId, contextoTipo: 'cliente', contextoId: clientData.id, papeis: draft.papeis, createdAt: Date.now() });
       }
     });
+    setSalvando(true);
+    try {
+      await sincronizarDonos(clientData.id, donos, clientData.endereco);
+    } finally {
+      setSalvando(false);
+    }
     onSave(clientData);
     onClose();
   }
@@ -225,6 +247,7 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
       toast.error('Preencha pelo menos o nome do cliente.');
       return;
     }
+    if (donoPorAdicionar()) return;
     setStep(s => Math.min(PASSOS.length - 1, s + 1));
   }
 
@@ -239,14 +262,14 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
       descricao="Pessoa, empresa ou condomínio. Só o nome é obrigatório; o resto pode ser preenchido aos poucos."
       passos={PASSOS}
       passoAtual={step}
-      onPasso={setStep}
+      onPasso={s => { if (!donoPorAdicionar()) setStep(s); }}
       rodape={<>
         <div className="flex gap-2">
           {step > 0 ? <Botao onClick={() => setStep(s => s - 1)}>Voltar</Botao> : <Botao onClick={onClose}>Cancelar</Botao>}
-          {!ultimoPasso && nome.trim() && <Botao onClick={handleSave}>Salvar agora</Botao>}
+          {!ultimoPasso && nome.trim() && <Botao disabled={salvando} onClick={handleSave}>Salvar agora</Botao>}
         </div>
         {ultimoPasso
-          ? <Botao variante="primario" onClick={handleSave}>{editItem ? 'Salvar alterações' : 'Cadastrar cliente'}</Botao>
+          ? <Botao variante="primario" disabled={salvando} onClick={handleSave}>{editItem ? 'Salvar alterações' : 'Cadastrar cliente'}</Botao>
           : <Botao variante="primario" onClick={proximoPasso}>Continuar</Botao>}
       </>}
     >
@@ -273,6 +296,16 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
                 <Campo rotulo="DDD"><input className={CAMPO} inputMode="numeric" value={ddd} onChange={e => setDdd(e.target.value)} placeholder="73" maxLength={2} /></Campo>
                 <Campo rotulo="Celular / WhatsApp"><input className={CAMPO} inputMode="tel" value={numero} onChange={e => setNumero(e.target.value)} placeholder="999999999" maxLength={10} /></Campo>
               </div>
+            </BlocoPainel>
+            <BlocoPainel titulo="Outros proprietários" descricao="O imóvel tem mais de um dono? O cliente já conta como o 1º. Se o cônjuge também é dono, adicione aqui.">
+              <ProprietariosEditor
+                lista={donos}
+                principal={{ nome, cpf: documento }}
+                enderecoPrincipal={enderecoEmTexto({ rua, numero: numEnd, bairro, cidade, estado: rua || cidade ? estado : '' })}
+                onSalvar={d => setDonos(l => l.some(x => x.key === d.key) ? l.map(x => (x.key === d.key ? d : x)) : [...l, d])}
+                onRemover={key => setDonos(l => l.filter(x => x.key !== key))}
+                onPendente={setDonoPendente}
+              />
             </BlocoPainel>
           </>
         )}
@@ -340,8 +373,9 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
 
         {step === 2 && (
           <>
-            <BlocoPainel titulo="Proprietários e participantes" descricao="Cônjuge, sócio, coproprietário, representante, assinante ou responsável financeiro. Uma pessoa pode ter mais de um papel.">
+            <BlocoPainel titulo="Participantes" descricao="Representante, assinante, sócio ou responsável financeiro. Os donos do imóvel ficam no 1º passo.">
               <ParticipantesEditor
+                ocultar={['Proprietário', 'Coproprietário']}
                 items={participantesDraft}
                 onAdd={d => setParticipantesDraft(cur => [...cur, d])}
                 onRemove={key => setParticipantesDraft(cur => cur.filter(d => d.key !== key))}

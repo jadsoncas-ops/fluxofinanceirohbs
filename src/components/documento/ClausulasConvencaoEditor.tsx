@@ -4,12 +4,11 @@ import { toast } from 'sonner';
 import { Botao } from '@/components/hbs/Botao';
 import { getProcesses, updateProcess } from '@/lib/storage';
 import { ClausulasConvencao, Process } from '@/lib/types';
-import { alterarClausulas, clausulasDoTrabalho, paragrafosDigitados, posicaoAbaixo, proximoArtigo, type ParteClausulas } from '@/lib/producao/convencaoClausulas';
+import { alterarClausulas, clausulasDoTrabalho, posicaoAbaixo, proximoArtigo, type ParteClausulas } from '@/lib/producao/convencaoClausulas';
+import { botaoLinha, CampoClausula } from './CampoClausula';
 import { TituloSecao } from './DocumentoBase';
 
 interface Edicao { linha: number; parte: ParteClausulas; indice: number; remover: 0 | 1; texto: string }
-
-const botaoLinha = 'inline-flex items-center gap-1 min-h-7 px-2 rounded border border-border bg-card text-[12px] text-foreground hover:bg-bg-header max-md:min-h-11';
 
 /** Capítulos II em diante da Convenção, com edição que vale só para este trabalho. Os controles e o
  *  campo de digitação são `no-print`; a cláusula salva continua na folha enquanto se digita. */
@@ -35,10 +34,8 @@ export function ClausulasConvencaoEditor({ trabalho, onSaved }: { trabalho?: Pro
     toast.success(aviso, { duration: 10000, action: { label: 'Desfazer', onClick: () => { setEdicao(null); gravar(antes); } } });
   }
 
-  function salvarEdicao() {
-    if (!edicao) return;
-    const novos = paragrafosDigitados(edicao.texto);
-    if (novos.length === 0) return;
+  function salvarEdicao(novos: string[]) {
+    if (!edicao || novos.length === 0) return;
     gravarComDesfazer(alterarClausulas(tecnico, edicao.parte, edicao.indice, edicao.remover, novos), edicao.remover ? 'Cláusula alterada.' : 'Cláusula acrescentada.');
   }
 
@@ -48,23 +45,15 @@ export function ClausulasConvencaoEditor({ trabalho, onSaved }: { trabalho?: Pro
   }
 
   const campo = edicao && (
-    <div className="no-print my-3 flex flex-col gap-2 rounded-lg border border-border bg-bg-header p-3 font-sans">
-      <label className="text-[13px] font-semibold text-foreground" htmlFor="clausula-texto">{edicao.remover ? 'Alterar cláusula' : 'Nova cláusula'}</label>
-      <textarea
-        id="clausula-texto"
-        autoFocus
-        value={edicao.texto}
-        placeholder={edicao.parte === 'final' ? `ART. ${proximoArtigo(clausulas)}º – Escreva ou cole a cláusula` : 'Escreva ou cole a cláusula'}
-        onChange={e => setEdicao({ ...edicao, texto: e.target.value })}
-        rows={Math.min(14, Math.max(5, Math.ceil(edicao.texto.length / 80)))}
-        className="w-full rounded-lg border border-input-border bg-card p-2.5 text-[14px] leading-relaxed text-foreground"
-      />
-      <span className="text-[12px] text-muted-foreground">Cada linha vira um parágrafo. Linha que começa com “CAPÍTULO” vira título.</span>
-      <div className="flex gap-2">
-        <Botao pequeno variante="primario" disabled={!edicao.texto.trim()} onClick={salvarEdicao}>Salvar cláusula</Botao>
-        <Botao pequeno onClick={() => setEdicao(null)}>Cancelar</Botao>
-      </div>
-    </div>
+    <CampoClausula
+      key={`${edicao.linha}-${edicao.remover}`}
+      titulo={edicao.remover ? 'Alterar cláusula' : 'Nova cláusula'}
+      inicial={edicao.texto}
+      placeholder={edicao.parte === 'final' ? `ART. ${proximoArtigo(clausulas)}º – Escreva ou cole a cláusula` : 'Escreva ou cole a cláusula'}
+      dica="Cada linha vira um parágrafo. Linha que começa com “CAPÍTULO” vira título."
+      onSalvar={salvarEdicao}
+      onCancelar={() => setEdicao(null)}
+    />
   );
 
   return (

@@ -6,8 +6,14 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Client, Contrato, ContratoParcela, EstadoCivil, RequerenteAdicional } from '@/lib/types';
-import { getClients, getProcesses, getTransactions, updateContrato, updateProcess, updateTransaction, registrarEvento } from '@/lib/storage';
+import { Client, Contrato, EstadoCivil, RequerenteAdicional } from '@/lib/types';
+import { getClients, getProcesses, getPropostas, getTransactions, updateContrato, updateProcess, registrarEvento } from '@/lib/storage';
+import { cobrancasAParte, impedimentoDasParcelas, sincronizarParcelas } from '@/lib/comercial/fluxo';
+import { lerValor } from '@/lib/novoServico';
+import { CAMPO } from '@/components/hbs/SideDrawer';
+import { faltaNasParcelas, linhaDaParcela, parcelaDaLinha, ParcelasEditor, redividir, type LinhaParcela } from './ParcelasEditor';
+import { donosForaDoContrato } from '@/lib/clientes/proprietarios';
+import { donoComoContratante, juntarNomes, mesmoDono } from '@/lib/producao/proprietarios';
 import { precisaQualificarConjuge } from '@/lib/producao/documentoShared';
 import { formatBRL } from '@/lib/comercial/precificacao';
 
@@ -35,36 +41,42 @@ interface Props {
   contrato: Contrato | null;
 }
 
-/** Edita o valor/parcelas de um contrato já gerado. Diferente da Proposta (que só tem preço
- *  sugerido antes de aprovar), o Contrato é o número "oficial" — se tem parcelas com lançamento
- *  já criado (contrato.parcelas[].transactionId), edita o lançamento junto, senão o Fluxo de Caixa
- *  ficaria mostrando um valor diferente do contrato. Se o trabalho já nasceu daqui, atualiza
- *  também o valorContrato do Trabalho, que é o número usado nos cálculos de lucro. */
+/** Edita valor, forma de pagamento e contratantes de um contrato já gerado. O Contrato é o número
+ *  "oficial": as cobranças ligadas às parcelas mudam junto no Financeiro (ver sincronizarParcelas) e,
+ *  se há trabalho, o valorContrato dele também, que é o usado nos cálculos de lucro. */
 export function EditarContratoDialog({ open, onClose, onSaved, contrato }: Props) {
-  const [valorSemParcelas, setValorSemParcelas] = useState(0);
-  const [parcelas, setParcelas] = useState<ContratoParcela[]>([]);
+  const [valor, setValor] = useState('');
+  const [linhas, setLinhas] = useState<LinhaParcela[]>([]);
   const [adicionais, setAdicionais] = useState<RequerenteAdicional[]>([]);
   const [clienteParaAdicionar, setClienteParaAdicionar] = useState('');
 
   useEffect(() => {
     if (!open || !contrato) return;
-    setValorSemParcelas(contrato.valor);
-    setParcelas(contrato.parcelas.map(p => ({ ...p })));
+    // Sem trabalho ainda, as condições são as da proposta, se fecham com o valor do contrato.
+    const daProposta = getPropostas().find(p => p.id === contrato.propostaId)?.parcelasPagamento || [];
+    const fecha = Math.abs(daProposta.reduce((s, p) => s + p.valor, 0) - contrato.valor) < 0.01;
+    setValor(contrato.valor.toFixed(2).replace('.', ','));
+    setLinhas(contrato.parcelas.length ? contrato.parcelas.map(linhaDaParcela) : (fecha ? daProposta : [{ descricao: 'Pagamento único', valor: contrato.valor }]).map(linhaDaParcela));
     setAdicionais((contrato.contratantesAdicionais || []).map(a => ({ ...a })));
     setClienteParaAdicionar('');
-  }, [open, contrato]);
+    // Só ao abrir: dado que chega do banco não apaga o que está sendo digitado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, contrato?.id]);
 
   if (!contrato) return null;
 
-  const temParcelas = contrato.parcelas.length > 0;
-  const totalParcelas = parcelas.reduce((s, p) => s + p.valor, 0);
+  const total = lerValor(valor);
+  const ligadas = new Set(contrato.parcelas.map(p => p.transactionId).filter(Boolean));
+  const temRecebida = getTransactions().some(t => ligadas.has(t.id) && t.status !== 'Pendente');
 
-  function updateParcela(i: number, patch: Partial<ContratoParcela>) {
-    setParcelas(prev => prev.map((p, idx) => (idx === i ? { ...p, ...patch } : p)));
+  function mudarValor(texto: string) {
+    setValor(texto);
+    if (!temRecebida) setLinhas(ls => redividir(ls, total, lerValor(texto)));
   }
 
   const clientes = getClients();
   const principal = clientes.find(c => c.id === contrato.clienteId);
+  const donosSugeridos = donosForaDoContrato(contrato).filter(d => !adicionais.some(a => mesmoDono({ nome: a.nome, cpf: a.documento }, d)));
   const jaNoContrato = new Set([contrato.clienteId, ...adicionais.map(a => clientes.find(c => c.nome === a.nome && (c.documento || undefined) === a.documento)?.id).filter(Boolean) as string[]]);
   const clientesDisponiveis = clientes.filter(c => !jaNoContrato.has(c.id));
 
@@ -88,18 +100,15 @@ export function EditarContratoDialog({ open, onClose, onSaved, contrato }: Props
     // Sem contratantes adicionais (e sem ter tido antes) fica undefined: o contrato grava como sempre gravou.
     const contratantesAdicionais = finais.length > 0 ? finais : (contrato.contratantesAdicionais?.length ? [] : undefined);
 
-    const novoValor = temParcelas ? totalParcelas : valorSemParcelas;
-    if (novoValor <= 0) { toast.error('O valor do contrato precisa ser maior que zero.'); return; }
-
-    if (temParcelas) {
-      const transacoes = getTransactions();
-      parcelas.forEach(p => {
-        if (!p.transactionId) return;
-        const tx = transacoes.find(t => t.id === p.transactionId);
-        if (!tx) return;
-        updateTransaction({ ...tx, valor: p.valor, data: p.vencimento || tx.data, descricao: p.descricao, updatedAt: Date.now() });
-      });
-    }
+    const novoValor = total;
+    if (!(novoValor > 0)) { toast.error('O valor do contrato precisa ser maior que zero.'); return; }
+    const novas = linhas.map(l => ({ ...parcelaDaLinha(l), id: l.id || crypto.randomUUID(), ...(l.transactionId ? { transactionId: l.transactionId } : {}) }));
+    if (novas.some(p => !p.descricao || !(p.valor > 0))) { toast.error('Preencha a descrição e o valor de cada parcela.'); return; }
+    if (contrato.trabalhoId && novas.some(p => !p.vencimento)) { toast.error('Informe a data de cada parcela. Nas que vencem por etapa, ela é só uma previsão.'); return; }
+    if (faltaNasParcelas(linhas, novoValor) !== 0) { toast.error('As parcelas precisam somar o valor do contrato.'); return; }
+    const impedimento = impedimentoDasParcelas(contrato, novas);
+    if (impedimento) { toast.error(impedimento); return; }
+    const parcelas = sincronizarParcelas(contrato, novas);
 
     updateContrato({ ...contrato, valor: novoValor, parcelas, contratantesAdicionais, updatedAt: Date.now() });
 
@@ -123,30 +132,23 @@ export function EditarContratoDialog({ open, onClose, onSaved, contrato }: Props
 
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Editar contrato {contrato.codigo}</DialogTitle></DialogHeader>
 
-        {!temParcelas ? (
-          <div className="space-y-1.5">
-            <Label>Valor do contrato</Label>
-            <Input type="number" value={valorSemParcelas || ''} onChange={e => setValorSemParcelas(Number(e.target.value) || 0)} />
-            <p className="text-[11px] text-muted-foreground">Este contrato ainda não tem trabalho/parcelas — é só esse número que muda.</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            <div className="text-[11px] text-muted-foreground -mt-1">
-              Cada parcela já tem um lançamento no Fluxo de Caixa — editar aqui atualiza o lançamento junto, pra não ficar número diferente entre as telas.
-            </div>
-            {parcelas.map((p, i) => (
-              <div key={p.id} className="flex gap-2 items-center">
-                <Input value={p.descricao} onChange={e => updateParcela(i, { descricao: e.target.value })} placeholder="Descrição" className="flex-1 h-8 text-xs" />
-                <Input type="number" value={p.valor || ''} onChange={e => updateParcela(i, { valor: Number(e.target.value) || 0 })} placeholder="Valor" className="w-24 h-8 text-xs" />
-                <Input type="date" value={p.vencimento || ''} onChange={e => updateParcela(i, { vencimento: e.target.value })} className="w-36 h-8 text-xs" />
-              </div>
-            ))}
-            <div className="text-xs font-mono-hbs text-muted-foreground pt-1">Total: {formatBRL(totalParcelas)}</div>
-          </div>
-        )}
+        <div className="space-y-4">
+          <label className="flex flex-col gap-1.5 sm:max-w-[220px]">
+            <span className="text-[14px] font-semibold">Valor do contrato</span>
+            <input className={CAMPO} inputMode="decimal" value={valor} onChange={e => mudarValor(e.target.value)} />
+          </label>
+          <ParcelasEditor linhas={linhas} onChange={setLinhas} total={total} trocarForma={!temRecebida} />
+          {contrato.trabalhoId && (
+            <p className="text-[13px] text-muted-foreground">
+              {cobrancasAParte(contrato)
+                ? 'Este trabalho tem cobranças lançadas à parte. Elas não mudam por aqui: ajuste em Valores e pagamentos.'
+                : 'As cobranças no Financeiro acompanham: mudam de valor e data, e são criadas ou retiradas junto com as parcelas.'}
+            </p>
+          )}
+        </div>
 
         <div className="space-y-2.5 pt-3 border-t border-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -158,6 +160,19 @@ export function EditarContratoDialog({ open, onClose, onSaved, contrato }: Props
               <Plus className="w-3.5 h-3.5" /> Pessoa
             </button>
           </div>
+
+          {donosSugeridos.length > 0 && (
+            <div className="rounded-lg bg-surface-2 p-3 space-y-2 text-[13px]">
+              <p>{juntarNomes(donosSugeridos.map(d => d.nome))} também {donosSugeridos.length > 1 ? 'são donos' : 'consta como dono(a)'} do imóvel. Inclua só quem contrata e responde pelo pagamento.</p>
+              <div className="flex flex-wrap gap-2">
+                {donosSugeridos.map(d => (
+                  <Button key={d.cpf || d.nome} type="button" variant="outline" size="sm" onClick={() => setAdicionais(prev => [...prev, donoComoContratante(d)])}>
+                    <Plus className="w-3.5 h-3.5 mr-1" /> Incluir {d.nome}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {clientesDisponiveis.length > 0 && (
             <Select value={clienteParaAdicionar} onValueChange={adicionarClienteCadastrado}>

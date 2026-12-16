@@ -9,6 +9,8 @@ import { toast } from 'sonner';
 import { Contrato, Proposta } from '@/lib/types';
 import { criarTrabalhoDoContrato, ParcelaInput } from '@/lib/comercial/fluxo';
 import { getClients } from '@/lib/storage';
+import { outrosDonos } from '@/lib/clientes/proprietarios';
+import { clienteComoDono, donosParaOTrabalho } from '@/lib/producao/proprietarios';
 import { nomesDeServicos } from '@/lib/trabalhos/tiposServico';
 
 
@@ -41,6 +43,12 @@ export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, propost
   const [parcelas, setParcelas] = useState<ParcelaInput[]>([]);
   const [usarEnderecoCliente, setUsarEnderecoCliente] = useState(false);
 
+  const [fora, setFora] = useState<number[]>([]);
+  const cliente = getClients().find(c => c.id === contrato?.clienteId);
+  const outros = outrosDonos(cliente);
+  const donos = cliente ? [clienteComoDono(cliente), ...outros] : [];
+  const escolhidos = donos.filter((_, i) => !fora.includes(i));
+
   const enderecoCliente = enderecoDoCliente(proposta?.clienteId);
 
   useEffect(() => {
@@ -52,14 +60,16 @@ export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, propost
   // que redigitar tudo aqui do zero; agora só ajusta as datas se precisar.
   useEffect(() => {
     if (!open) return;
-    if (proposta?.parcelasPagamento && proposta.parcelasPagamento.length > 0) {
-      setParcelas(proposta.parcelasPagamento.map((p, i) => ({ descricao: p.descricao, valor: p.valor, vencimento: todayPlus(30 * (i + 1)) })));
+    const condicoes = contrato?.parcelas.length ? contrato.parcelas : proposta?.parcelasPagamento ?? [];
+    if (condicoes.length > 0) {
+      setParcelas(condicoes.map((p, i) => ({ descricao: p.descricao, valor: p.valor, vencimento: p.vencimento || todayPlus(30 * (i + 1)), ...(p.marco ? { marco: true } : {}) })));
     } else {
       setParcelas([]);
     }
+    setFora([]);
     setEndereco('');
     setUsarEnderecoCliente(false);
-  }, [open, proposta]);
+  }, [open, proposta, contrato]);
 
   if (!contrato || !proposta) return null;
 
@@ -86,6 +96,7 @@ export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, propost
   }
 
   function handleCreate() {
+    if (donos.length > 0 && escolhidos.length === 0) { toast.error('Marque pelo menos um dono do imóvel.'); return; }
     if (parcelas.length === 0) {
       toast.error('Defina ao menos uma parcela (pode ser o valor cheio à vista).');
       return;
@@ -94,7 +105,7 @@ export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, propost
       toast.error(`As parcelas somam R$ ${totalParcelas.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, mas o contrato é de R$ ${contrato.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`);
       return;
     }
-    const trabalho = criarTrabalhoDoContrato(contrato.id, proposta, { tipoTrabalho, endereco: endereco || undefined, prazo, parcelas });
+    const trabalho = criarTrabalhoDoContrato(contrato.id, proposta, { tipoTrabalho, endereco: endereco || undefined, prazo, parcelas, proprietarios: cliente ? donosParaOTrabalho(escolhidos, cliente) : undefined });
     toast.success(`Trabalho "${trabalho.objeto}" criado.`);
     onCreated(trabalho.id);
     onClose();
@@ -136,6 +147,18 @@ export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, propost
             )}
           </div>
 
+          {outros.length > 0 && (
+            <fieldset className="space-y-1.5">
+              <legend className="text-sm font-medium">Quem são os donos deste imóvel?</legend>
+              {donos.map((d, i) => (
+                <label key={i} className="flex items-center gap-2.5 min-h-9 text-[14px] cursor-pointer">
+                  <input type="checkbox" checked={!fora.includes(i)} onChange={e => setFora(f => e.target.checked ? f.filter(x => x !== i) : [...f, i])} className="w-5 h-5 accent-action" />
+                  {d.nome}
+                </label>
+              ))}
+            </fieldset>
+          )}
+
           <div>
             <div className="flex items-center justify-between mb-2">
               <Label>Condições de pagamento</Label>
@@ -153,6 +176,7 @@ export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, propost
                   <button onClick={() => removeParcela(i)} className="text-destructive p-1"><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>
               ))}
+              {parcelas.some(p => p.marco) && <p className="text-xs text-muted-foreground">Nas parcelas que vencem por etapa (assinatura, protocolo…), a data é só uma previsão.</p>}
               {parcelas.length === 0 && <p className="text-xs text-muted-foreground">Nenhuma parcela definida ainda.</p>}
             </div>
             <div className={`text-xs mt-2 font-mono-hbs ${Math.abs(diferenca) > 0.01 ? 'text-destructive' : 'text-success'}`}>

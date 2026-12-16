@@ -81,6 +81,7 @@
   letter-spacing: .02em;
   text-transform: uppercase;
 }
+.sd-titulo h1.sd-longo { font-size: 12.5pt; }
 .sd-titulo .sd-sub { margin-top: 1mm; font-family: var(--doc-sans); font-size: 9pt; color: var(--doc-muted); }
 
 .sd-controle { border-collapse: collapse; width: 100%; font-family: var(--doc-sans); font-size: 7.5pt; }
@@ -235,6 +236,8 @@
 
 /* ---------- Utilidades de quebra de página ---------- */
 .sd-nova-pagina { break-before: page; page-break-before: always; }
+/* a última cláusula acompanha as assinaturas: a folha assinada nunca fica sem texto do contrato */
+.sd-com-assinatura { break-inside: avoid; page-break-inside: avoid; break-after: avoid; page-break-after: avoid; }
 .sd-manter-junto { break-inside: avoid; page-break-inside: avoid; }
 
 /* ---------- Margens da página: cabeçalho corrido, rodapé e paginação ----------

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Process, ProcuracaoData, EstadoCivil, Client } from '@/lib/types';
-import { getCompanyConfig, getParticipantes, getPessoas, updateProcess } from '@/lib/storage';
+import { getClients, getCompanyConfig, getParticipantes, getPessoas, updateProcess } from '@/lib/storage';
 import { coproprietarios } from '@/lib/producao/proprietarios';
 import { OutrosProprietarios } from './OutrosProprietarios';
 import { dadosIniciaisProcuracao, montarProcuracao } from '@/lib/producao/procuracao';
@@ -15,7 +15,7 @@ const ESTADOS_CIVIS: EstadoCivil[] = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)
 
 export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: Process; cliente: Client | undefined; onSaved?: () => void }) {
   const [data, setData] = useState<ProcuracaoData>(() => dadosIniciaisProcuracao(trabalho, cliente));
-  const sugeridos = coproprietarios(trabalho, cliente, getParticipantes(), getPessoas());
+  const sugeridos = coproprietarios(trabalho, cliente, getParticipantes(), getPessoas(), getClients());
   const config = getCompanyConfig();
   const dados = montarProcuracao(data, config);
   const valoresEmpresa = {

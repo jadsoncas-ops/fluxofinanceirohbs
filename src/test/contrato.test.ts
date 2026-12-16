@@ -48,9 +48,9 @@ const trabalho = { id: 't1', endereco: 'Rua Catucicaba, nº 419, bairro Conceiç
 type Doc = ReturnType<typeof montarContrato>;
 // O formatBRL usa espaço não separável após o "R$" (bom pro documento); o teste compara com espaço comum.
 const semNbsp = (t: string) => t.split(String.fromCharCode(160)).join(' ');
-const textoDe = (d: Doc) => semNbsp([d.abertura, ...d.clausulas.flatMap(c => [c.titulo, ...c.blocos.map(b => b.texto)])].join('\n'));
-const clausula = (d: Doc, inicio: string) => d.clausulas.find(c => c.titulo.startsWith(inicio))!;
-const blocos = (d: Doc, inicio: string) => clausula(d, inicio).blocos.map(b => semNbsp(b.texto));
+const textoDe = (d: Doc) => semNbsp([d.abertura, ...d.clausulas.flatMap(c => [c.titulo?.texto ?? '', ...c.linhas.map(b => b.texto)])].join('\n'));
+const clausula = (d: Doc, inicio: string) => d.clausulas.find(c => c.titulo?.texto.startsWith(inicio))!;
+const blocos = (d: Doc, inicio: string) => clausula(d, inicio).linhas.map(b => semNbsp(b.texto));
 
 describe('abertura — formato do modelo do profissional', () => {
   const doc = montarContrato(contrato({ contratantesAdicionais: [matheus] }), proposta(), isailton, config, { hoje: HOJE });
@@ -234,12 +234,12 @@ describe('texto fixo do modelo, ajustado ao número de contratantes', () => {
   it('cláusulas iguais ao PDF (partes que não mudam)', () => {
     const t = textoDe(singular);
     for (const frase of [
-      'I – OBJETO DO CONTRATO', 'II – FASES', 'III – DOS PRAZOS', 'IV – DOS VALORES DOS SERVIÇOS TÉCNICOS PRESTADOS', 'V – OBRIGAÇÕES DO CONTRATANTE', 'VI – OBRIGAÇÕES DO CONTRATADO', 'VII – CLÁUSULA PENAL',
+      'I – OBJETO DO CONTRATO', 'II – FASES', 'III – DOS PRAZOS', 'IV – DOS VALORES DOS SERVIÇOS TÉCNICOS PRESTADOS', 'V – OBRIGAÇÕES DO CONTRATANTE', 'VI – OBRIGAÇÕES DO CONTRATADO', 'VII – CLÁUSULA PENAL', 'VIII – DO FORO',
       'a) Imediatamente após a assinatura do contrato e o recebimento da documentação necessária, o CONTRATADO dará início à elaboração dos projetos, memoriais descritivos, quadros técnicos e demais documentos de engenharia previstos neste instrumento.',
       'no prazo de até 05 (cinco) dias úteis, contados da respectiva solicitação pelo CONTRATADO.',
       'd) Proceder ao pagamento total dos honorários contratados.',
-      'd) Cumprir os prazos e etapas estipuladas para o bom e fiel cumprimento do presente instrumento',
-      'ART (Registro de Responsabilidade Técnica) do serviço',
+      'b) Cumprir os prazos e etapas estipuladas para o bom e fiel cumprimento do presente instrumento',
+      'ART (Anotação de Responsabilidade Técnica) do serviço', 'foro da Comarca de Itabuna/BA',
       'além de multa de 20% sobre o saldo pendente no momento da rescisão.',
       'multa de 20% sobre o saldo que remanescer para a conclusão dos trabalhos.',
     ]) expect(t).toContain(frase);
@@ -259,7 +259,7 @@ describe('texto fixo do modelo, ajustado ao número de contratantes', () => {
 
   it('plural', () => {
     const t = textoDe(plural);
-    expect(clausula(plural, 'V').titulo).toBe('V – OBRIGAÇÕES DOS CONTRATANTES');
+    expect(clausula(plural, 'V').titulo?.texto).toBe('V – OBRIGAÇÕES DOS CONTRATANTES');
     expect(t).toContain('condicionados ao cumprimento pelos CONTRATANTES de seus próprios prazos de aprovação:');
     expect(t).toContain('b) Os CONTRATANTES deverão fornecer, às suas expensas');
     expect(t).toContain('no que lhes couber');
@@ -270,6 +270,34 @@ describe('texto fixo do modelo, ajustado ao número de contratantes', () => {
     expect(t).toContain('pagarão ao CONTRATADO o saldo remanescente');
     expect(t).toContain('pelos CONTRATANTES, além de ter que pagar em favor desses últimos');
     expect(t).not.toContain('pagaráão');
+  });
+});
+
+describe('correções do modelo', () => {
+  const d = montarContrato(contrato(), proposta(), isailton, config, { hoje: HOJE });
+
+  it('provisionar verbas e avisar de intimações são obrigações de quem contrata', () => {
+    expect(blocos(d, 'V –').join('\n')).toMatch(/e\) Provisionar ao CONTRATADO[\s\S]*f\) Entrar em contato imediato com o CONTRATADO quando receber /);
+    expect(blocos(d, 'VI –').join('\n')).not.toMatch(/Provisionar|contato imediato/);
+    expect(textoDe(d)).toContain('quando este lhe conferir esta responsabilidade');
+  });
+
+  it('diz quem paga a ART conforme a proposta', () => {
+    expect(blocos(d, 'V –')).toContain('c) Proceder ao pagamento de todas as taxas necessárias para os serviços contratados, inclusive a da ART.');
+    const incluida = montarContrato(contrato(), proposta({ custosProtocolo: { art: true, assinatura: false } }), isailton, config, { hoje: HOJE });
+    expect(blocos(incluida, 'V –').join()).toContain('exceto a da ART, já incluída no valor deste contrato.');
+    expect(blocos(montarContrato(contrato(), undefined, isailton, config, { hoje: HOJE }), 'V –').join()).not.toContain('ART');
+  });
+
+  it('parcela por etapa mostra a etapa, nunca a data prevista', () => {
+    const iv = blocos(montarContrato(contrato({ parcelas: [
+      { id: 'a', descricao: 'Na assinatura do contrato', valor: 2500, vencimento: '2026-12-16', marco: true },
+      { id: 'b', descricao: 'No protocolo do processo na prefeitura', valor: 2500, vencimento: '2027-01-16', marco: true },
+    ] }), proposta(), isailton, config, { hoje: HOJE }), 'IV');
+    expect(iv).toContain('- Na assinatura do contrato – R$ 2.500,00 (50%)');
+    expect(iv).toContain('- No protocolo do processo na prefeitura – R$ 2.500,00 (50%)');
+    expect(iv).toContain('A parcela vinculada a uma etapa do serviço vence na data em que essa etapa ocorrer.');
+    expect(iv.join()).not.toContain('16/');
   });
 });
 
