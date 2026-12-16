@@ -1,7 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
-import { TelaAcesso, CAMPO_ACESSO } from '@/components/hbs/TelaAcesso';
+import { TelaAcesso, CAMPO_ACESSO, BOTAO_ACESSO, TITULO_ACESSO } from '@/components/hbs/TelaAcesso';
 import { Button } from '@/components/ui/button';
 import { signUp } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
@@ -52,9 +52,9 @@ export default function CadastroPage() {
     return (
       <TelaAcesso>
         <div className="flex flex-col gap-3">
-          <h2 className="text-[28px] font-bold -tracking-[.01em] text-foreground">Confirme seu e-mail</h2>
+          <h2 className={TITULO_ACESSO}>Confirme seu e-mail</h2>
           <p className="text-[15px] text-muted-foreground">Enviamos um link para <strong className="text-foreground">{email.trim()}</strong>. Abra o e-mail e toque no link para ativar a conta. Depois é só entrar.</p>
-          <Link to="/login" className="font-bold text-blue hover:text-blue-hover text-[14px]">Ir para Entrar →</Link>
+          <Link to="/login" className="font-bold text-action hover:text-action-hover text-[14px]">Ir para Entrar →</Link>
         </div>
       </TelaAcesso>
     );
@@ -64,15 +64,15 @@ export default function CadastroPage() {
     <TelaAcesso>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <h2 className="text-[28px] font-bold -tracking-[.01em] text-foreground">Criar conta</h2>
+          <h2 className={TITULO_ACESSO}>Criar conta</h2>
           <p className="text-[15px] text-muted-foreground">
             {modo === 'empresa' ? 'Abra a conta da sua empresa. Você será o administrador e configura o resto em seguida.' : 'Entre na equipe de uma empresa que já usa o portal.'}
           </p>
         </div>
-        <div role="tablist" className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-[#F4F6F9]">
+        <div role="tablist" className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-muted">
           {([['empresa', 'Empresa nova'], ['convite', 'Tenho um convite']] as const).map(([id, rotulo]) => (
             <button key={id} type="button" role="tab" aria-selected={modo === id} onClick={() => setModo(id)}
-              className={cn('min-h-10 rounded-lg text-[14px] font-semibold', modo === id ? 'bg-white shadow-sm text-foreground' : 'text-muted-foreground')}>
+              className={cn('min-h-11 rounded-lg text-[14px] font-semibold', modo === id ? 'bg-white shadow-sm text-foreground' : 'text-muted-foreground')}>
               {rotulo}
             </button>
           ))}
@@ -87,11 +87,8 @@ export default function CadastroPage() {
           <label className={CAMPO_ACESSO}>Código de convite<Input value={inviteCode} onChange={e => setInviteCode(e.target.value.toUpperCase())} required placeholder="Peça ao administrador da empresa" /></label>
         )}
         <AceiteTermos aceito={aceito} onChange={setAceito} />
-        <Button type="submit" className="w-full min-h-11" disabled={loading}>{loading ? 'Criando…' : modo === 'empresa' ? 'Criar conta da empresa' : 'Entrar na equipe'}</Button>
-        <div className="p-4 rounded-[12px] bg-[#F4F6F9] flex flex-wrap items-center justify-between gap-2.5 text-[14px]">
-          <span>Já tem conta?</span>
-          <Link to="/login" className="font-bold text-blue hover:text-blue-hover">Entrar →</Link>
-        </div>
+        <Button type="submit" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Criando…' : modo === 'empresa' ? 'Criar conta da empresa' : 'Entrar na equipe'}</Button>
+        <p className="text-[14px] text-muted-foreground text-center">Já tem conta? <Link to="/login" className="font-bold text-action hover:text-action-hover">Entrar</Link></p>
       </form>
     </TelaAcesso>
   );

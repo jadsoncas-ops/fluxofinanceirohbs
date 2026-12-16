@@ -1,7 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
-import { TelaAcesso, CAMPO_ACESSO } from '@/components/hbs/TelaAcesso';
+import { TelaAcesso, CAMPO_ACESSO, BOTAO_ACESSO, TITULO_ACESSO } from '@/components/hbs/TelaAcesso';
 import { Button } from '@/components/ui/button';
 import { definirSenha, precisaAceitarTermos } from '@/lib/auth';
 import { AceiteTermos } from '@/components/hbs/AceiteTermos';
@@ -44,9 +44,9 @@ export default function DefinirSenhaPage() {
     return (
       <TelaAcesso>
         <div className="flex flex-col gap-3">
-          <h2 className="text-[28px] font-bold -tracking-[.01em] text-foreground">Link vencido</h2>
+          <h2 className={TITULO_ACESSO}>Link vencido</h2>
           <p className="text-[15px] text-muted-foreground">Este link já foi usado ou passou da validade. Peça outro e use o mais recente.</p>
-          <Link to="/esqueci-senha" className="font-bold text-blue hover:text-blue-hover text-[14px]">Pedir outro link →</Link>
+          <Link to="/esqueci-senha" className="font-bold text-action hover:text-action-hover text-[14px]">Pedir outro link →</Link>
         </div>
       </TelaAcesso>
     );
@@ -56,7 +56,7 @@ export default function DefinirSenhaPage() {
     <TelaAcesso>
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h2 className="text-[28px] font-bold -tracking-[.01em] text-foreground">Criar senha</h2>
+          <h2 className={TITULO_ACESSO}>Criar senha</h2>
           <p className="text-[15px] text-muted-foreground">Para a conta <strong className="text-foreground">{session.user.email}</strong>.</p>
         </div>
         <label className={CAMPO_ACESSO}>
@@ -68,7 +68,7 @@ export default function DefinirSenhaPage() {
           <Input type="password" value={repetir} onChange={e => setRepetir(e.target.value)} required minLength={8} autoComplete="new-password" />
         </label>
         {precisaAceitarTermos(session.user.user_metadata) && <AceiteTermos aceito={aceito} onChange={setAceito} />}
-        <Button type="submit" className="w-full min-h-11" disabled={loading}>{loading ? 'Salvando…' : 'Salvar e entrar'}</Button>
+        <Button type="submit" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Salvando…' : 'Salvar e entrar'}</Button>
       </form>
     </TelaAcesso>
   );

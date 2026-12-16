@@ -1,7 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
-import { TelaAcesso, CAMPO_ACESSO } from '@/components/hbs/TelaAcesso';
+import { TelaAcesso, CAMPO_ACESSO, BOTAO_ACESSO, TITULO_ACESSO } from '@/components/hbs/TelaAcesso';
 import { Button } from '@/components/ui/button';
 import { signIn } from '@/lib/auth';
 import { toast } from 'sonner';
@@ -34,22 +34,19 @@ export default function LoginPage() {
     <TelaAcesso>
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h2 className="text-[28px] font-bold -tracking-[.01em] text-foreground">Entrar</h2>
-          <p className="text-[15px] text-muted-foreground">Use o e-mail da sua conta na empresa.</p>
+          <h2 className={TITULO_ACESSO}>Entrar</h2>
+          <p className="text-[15px] text-muted-foreground">Use o e-mail do seu escritório.</p>
         </div>
         <label className={CAMPO_ACESSO}>
           E-mail
-          <Input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoFocus autoComplete="email" placeholder="voce@suaempresa.com.br" />
+          <Input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoFocus autoComplete="email" placeholder="voce@seuescritorio.com.br" />
         </label>
         <label className={CAMPO_ACESSO}>
-          <span className="flex items-center justify-between">Senha<Link to="/esqueci-senha" className="font-semibold text-blue hover:text-blue-hover">Esqueci a senha</Link></span>
+          <span className="flex items-center justify-between">Senha<Link to="/esqueci-senha" className="font-semibold text-action hover:text-action-hover">Esqueci a senha</Link></span>
           <Input type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" placeholder="Sua senha" />
         </label>
-        <Button type="submit" className="w-full min-h-11" disabled={loading}>{loading ? 'Entrando…' : 'Entrar'}</Button>
-        <div className="p-4 rounded-[12px] bg-[#F4F6F9] flex flex-wrap items-center justify-between gap-2.5 text-[14px]">
-          <span>Ainda não tem conta?</span>
-          <Link to="/cadastro" className="font-bold text-blue hover:text-blue-hover">Criar conta →</Link>
-        </div>
+        <Button type="submit" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Entrando…' : 'Entrar'}</Button>
+        <p className="text-[14px] text-muted-foreground text-center">Ainda não usa? <Link to="/cadastro" className="font-bold text-action hover:text-action-hover">Criar conta do escritório</Link></p>
         <p className="text-[13px] text-muted-foreground text-center"><Link to="/termos" className="hover:text-foreground">Termos de uso</Link> · <Link to="/privacidade" className="hover:text-foreground">Privacidade</Link></p>
       </form>
     </TelaAcesso>

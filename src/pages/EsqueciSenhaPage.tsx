@@ -1,7 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
-import { TelaAcesso, CAMPO_ACESSO } from '@/components/hbs/TelaAcesso';
+import { TelaAcesso, CAMPO_ACESSO, BOTAO_ACESSO, TITULO_ACESSO } from '@/components/hbs/TelaAcesso';
 import { Button } from '@/components/ui/button';
 import { pedirNovaSenha } from '@/lib/auth';
 import { toast } from 'sonner';
@@ -31,22 +31,22 @@ export default function EsqueciSenhaPage() {
     <TelaAcesso>
       {enviado ? (
         <div className="flex flex-col gap-3">
-          <h2 className="text-[28px] font-bold -tracking-[.01em] text-foreground">Veja seu e-mail</h2>
+          <h2 className={TITULO_ACESSO}>Veja seu e-mail</h2>
           <p className="text-[15px] text-muted-foreground">Se <strong className="text-foreground">{email.trim()}</strong> tiver conta, chega em instantes um link para criar uma senha nova. Confira também a caixa de spam.</p>
-          <Link to="/login" className="font-bold text-blue hover:text-blue-hover text-[14px]">Voltar para Entrar →</Link>
+          <Link to="/login" className="font-bold text-action hover:text-action-hover text-[14px]">Voltar para Entrar →</Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h2 className="text-[28px] font-bold -tracking-[.01em] text-foreground">Esqueci a senha</h2>
+            <h2 className={TITULO_ACESSO}>Esqueci a senha</h2>
             <p className="text-[15px] text-muted-foreground">Informe o e-mail da sua conta. Mandamos um link para você criar uma senha nova.</p>
           </div>
           <label className={CAMPO_ACESSO}>
             E-mail
             <Input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoFocus autoComplete="email" placeholder="voce@suaempresa.com.br" />
           </label>
-          <Button type="submit" className="w-full min-h-11" disabled={loading}>{loading ? 'Enviando…' : 'Enviar link'}</Button>
-          <Link to="/login" className="font-bold text-blue hover:text-blue-hover text-[14px]">← Voltar para Entrar</Link>
+          <Button type="submit" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Enviando…' : 'Enviar link'}</Button>
+          <Link to="/login" className="font-bold text-action hover:text-action-hover text-[14px]">← Voltar para Entrar</Link>
         </form>
       )}
     </TelaAcesso>
