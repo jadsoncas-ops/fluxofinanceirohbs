@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -25,18 +25,18 @@
 @layer base {
   :root {
     /* HBS v2 (docs/HBS-v2-especificacao.md, seção 3): bg #F4F6F9, texto principal navy #0F1B2D. */
-    --background: 216 33% 97%;  /* bg #F4F6F9 */
-    --foreground: 215 50% 12%;  /* navy #0F1B2D */
+    --background: 216 33% 97%;  /* #F5F7FA */
+    --foreground: 218 55% 10%;  /* #0B1526 */
 
     --card: 0 0% 100%;          /* surface #ffffff */
-    --card-foreground: 210 33% 9%;
+    --card-foreground: 218 55% 10%;  /* #0B1526 */
 
     --surface-1: 0 0% 100%;      /* surface */
-    --surface-2: 210 25% 98%;    /* #fafbfc — cabeçalho de tabela */
-    --surface-3: 210 18% 96%;    /* fill-soft #f2f4f6 — hover de linha/menu */
-    --kanban-bg: 210 12% 94%;    /* #edeff1 */
-    --neutral-soft: 210 18% 96%; /* fill-soft #f2f4f6 */
-    --bar-track: 210 13% 94%;    /* track #eef0f2 */
+    --surface-2: 210 40% 98%;  /* #F8FAFC */
+    --surface-3: 213 36% 95%;  /* #EEF2F7 */
+    --kanban-bg: 210 29% 95%;  /* #EDF1F5 */
+    --neutral-soft: 213 36% 95%;  /* #EEF2F7 */
+    --bar-track: 215 26% 91%;  /* #E2E7EE */
 
     --shadow-soft: 0 1px 2px hsl(210 33% 9% / 0.05), 0 4px 14px -4px hsl(210 33% 9% / 0.06);
     --shadow-card-hover: 0 7px 20px hsl(209 59% 12% / 0.08);
@@ -44,64 +44,94 @@
     --shadow-palette: 0 30px 70px hsl(209 59% 12% / 0.3);
 
     --popover: 0 0% 100%;
-    --popover-foreground: 210 33% 9%;
+    --popover-foreground: 218 55% 10%;  /* #0B1526 */
 
-    --primary: 214 73% 38%;            /* blue #1A56A6 — SOMENTE ações primárias e links */
+    --primary: 177 83% 26%;  /* #0B7A75 */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 213 73% 31%;      /* blue-hover #154887 */
+    --primary-hover: 177 83% 20%;  /* #095F5B */
 
     /* Dourado — reservado pra destaques pontuais (ex.: o KPI de maior hierarquia), nunca a cor
        dominante da interface; o azul institucional (--primary) é quem carrega isso. */
-    --gold: 42 68% 48%;
-    --gold-foreground: 210 33% 9%;
-    --gold-hover: 42 70% 40%;
+    --gold: 172 66% 50%;  /* #2DD4BF */
+    --gold-foreground: 216 60% 10%;  /* #0A1628 */
+    --gold-hover: 171 77% 64%;  /* #5EEAD4 */
 
-    --secondary: 210 18% 96%;
-    --secondary-foreground: 209 10% 40%;
+    --secondary: 213 36% 95%;  /* #EEF2F7 */
+    --secondary-foreground: 216 24% 31%;  /* #3B4A61 */
 
-    --muted: 210 18% 96%;
-    --muted-foreground: 216 16% 40%;    /* muted #566377 — contraste ≥ 4,5:1 no bg */
+    --muted: 213 36% 95%;  /* #EEF2F7 */
+    --muted-foreground: 216 20% 40%;  /* #52627A */
     --muted-foreground-2: 207 8% 58%;   /* mute-2 #8b959d */
     --muted-foreground-3: 207 10% 64%;  /* mute-3 #9aa4ac */
 
-    --accent: 206 68% 27%;              /* link #164c74 */
+    --accent: 177 83% 26%;  /* #0B7A75 */
     --accent-foreground: 0 0% 100%;
-    --accent-hover: 208 69% 19%;        /* link-hover #0f3352 */
-    --accent-soft: 210 31% 95%;         /* badge-info-bg #eef2f6 */
-    --accent-faded: 207 38% 75%;        /* bar-in-soft #a9c3d8 — previsto */
+    --accent-hover: 177 83% 20%;  /* #095F5B */
+    --accent-soft: 175 33% 93%;  /* #E7F3F2 */
+    --accent-faded: 175 37% 73%;  /* #9FD3CF */
 
-    --destructive: 4 52% 41%;           /* red #a03a33 */
+    --destructive: 4 76% 40%;  /* #B42318 */
     --destructive-foreground: 0 0% 100%;
-    --destructive-soft: 11 67% 95%;     /* badge-err-bg #fbeeeb */
+    --destructive-soft: 6 83% 95%;  /* #FDECEA */
 
-    --border: 215 26% 91%;              /* border #E3E8EF */
-    --border-2: 210 15% 89%;            /* border-input #e0e4e8 */
-    --border-3: 216 25% 94%;            /* divider #EDF0F4 */
+    --border: 215 26% 91%;  /* #E2E7EE */
+    --border-2: 215 27% 84%;  /* #CBD4E1 */
+    --border-3: 210 29% 95%;  /* #EDF1F5 */
     --border-hover: 210 12% 80%;        /* #c6ccd2 */
     --border-dash: 207 13% 83%;         /* #ced4d9 */
-    --input: 210 15% 89%;
-    --ring: 206 68% 27%;
+    --input: 215 27% 84%;  /* #CBD4E1 */
+    --ring: 177 83% 26%;  /* #0B7A75 */
 
     --radius: 0.75rem;
 
-    --success: 150 48% 32%;             /* green #2b7a52 */
+    --success: 153 91% 25%;  /* #067A46 */
     --success-foreground: 0 0% 100%;
-    --success-soft: 147 27% 94%;        /* badge-ok-bg #eaf3ee */
+    --success-soft: 150 47% 93%;  /* #E6F6EE */
 
-    --warning: 39 79% 34%;              /* amber #9a6b12 */
+    --warning: 36 100% 27%;  /* #8A5300 */
     --warning-foreground: 0 0% 100%;
-    --warning-soft: 41 86% 94%;         /* badge-warn-bg #fdf5e4 */
-    --warning-border: 41 60% 84%;
+    --warning-soft: 42 100% 93%;  /* #FFF4DB */
+    --warning-border: 42 76% 79%;  /* #F2D9A0 */
 
-    --info: 206 68% 27%;
+    --info: 177 83% 26%;  /* #0B7A75 */
     --info-foreground: 0 0% 100%;
-    --info-soft: 210 31% 95%;
+    --info-soft: 175 33% 93%;  /* #E7F3F2 */
 
-    --avatar: 206 49% 27%;              /* #244a68 — avatar de usuário/cliente */
+    --avatar: 217 56% 16%;  /* #12233F */
 
     /* Sidebar — azul institucional escuro (HBS Portal 2.0); o bloco .dark abaixo usa o navy da marca. */
-    --sidebar-bg: 215 50% 12%;          /* navy #0F1B2D — menu lateral */
-    --sidebar-badge: 42 68% 48%;        /* dourado — mesmo tom de --gold */
+    --sidebar-bg: 216 60% 10%;  /* #0A1628 */
+    --sidebar-badge: 172 66% 50%;  /* #2DD4BF */
+
+    /* Identidade visual (docs/design/identidade/identidade-visual.md, seção 2). Use estes nas telas novas. */
+    --navy-950: 216 60% 10%;  /* #0A1628 */
+    --navy-900: 217 56% 16%;  /* #12233F */
+    --navy-800: 216 57% 18%;  /* #142A4A */
+    --navy-line: 217 49% 22%;  /* #1C3152 */
+    --brand: 172 66% 50%;  /* #2DD4BF */
+    --brand-ink: 216 60% 10%;  /* #0A1628 */
+    --action: 177 83% 26%;  /* #0B7A75 */
+    --action-hover: 177 83% 20%;  /* #095F5B */
+    --on-action: 0 0% 100%;  /* #FFFFFF */
+    --bg-header: 210 40% 98%;  /* #F8FAFC */
+    --divider: 210 29% 95%;  /* #EDF1F5 */
+    --input-border: 215 27% 84%;  /* #CBD4E1 */
+    --grid-light: 213 33% 94%;  /* #E9EEF4 */
+    --text-2: 216 20% 40%;  /* #52627A */
+    --text-on-dark: 0 0% 100%;  /* #FFFFFF */
+    --text-on-dark-2: 214 26% 81%;  /* #C3CEDC */
+    --text-on-dark-3: 215 20% 65%;  /* #94A3B8 */
+    --menu-text: 215 25% 77%;  /* #B7C3D4 */
+    --ok-bg: 150 47% 93%;  /* #E6F6EE */
+    --ok: 153 91% 25%;  /* #067A46 */
+    --warn-bg: 42 100% 93%;  /* #FFF4DB */
+    --warn: 36 100% 27%;  /* #8A5300 */
+    --late-bg: 6 83% 95%;  /* #FDECEA */
+    --late: 4 76% 40%;  /* #B42318 */
+    --neutral-bg: 213 36% 95%;  /* #EEF2F7 */
+    --neutral: 216 24% 31%;  /* #3B4A61 */
+    --warn-bar: 43 100% 44%;  /* #E0A100 */
+    --late-on-dark: 0 94% 82%;  /* #FCA5A5 */
   }
 
   /* Dark mode — "centro de comando" navy + dourado (HBS Portal 2.0). Troca só os valores destas
@@ -129,15 +159,15 @@
     --popover: 222 40% 11%;
     --popover-foreground: 44 22% 95%;
 
-    --primary: 43 74% 52%;             /* dourado #d2a537 — marca/destaque no dark mode */
-    --primary-foreground: 222 45% 10%;
-    --primary-hover: 43 70% 45%;
+    --primary: 172 66% 50%;  /* #2DD4BF */
+    --primary-foreground: 216 60% 10%;  /* #0A1628 */
+    --primary-hover: 171 77% 64%;  /* #5EEAD4 */
 
     /* No dark mode o dourado já É o --primary; replicado aqui só pra quem usa --gold diretamente
        (ex.: KpiCard highlight) continuar funcionando igual nos dois temas. */
-    --gold: 43 74% 52%;
-    --gold-foreground: 222 45% 10%;
-    --gold-hover: 43 70% 45%;
+    --gold: 172 66% 50%;  /* #2DD4BF */
+    --gold-foreground: 216 60% 10%;  /* #0A1628 */
+    --gold-hover: 171 77% 64%;  /* #5EEAD4 */
 
     --secondary: 222 22% 17%;
     --secondary-foreground: 44 22% 95%;
@@ -147,9 +177,9 @@
     --muted-foreground-2: 220 10% 56%;
     --muted-foreground-3: 220 9% 46%;
 
-    --accent: 212 85% 62%;             /* azul-informação vivo */
-    --accent-foreground: 222 45% 10%;
-    --accent-hover: 212 85% 70%;
+    --accent: 172 66% 50%;  /* #2DD4BF */
+    --accent-foreground: 216 60% 10%;  /* #0A1628 */
+    --accent-hover: 171 77% 64%;  /* #5EEAD4 */
     --accent-soft: 212 45% 19%;
     --accent-faded: 212 35% 34%;
 
@@ -162,7 +192,7 @@
     --border-3: 222 26% 16%;
     --border-hover: 222 20% 33%;
     --input: 222 26% 22%;
-    --ring: 212 85% 62%;
+    --ring: 172 66% 50%;  /* #2DD4BF */
 
     --success: 152 55% 44%;            /* verde-resultado vivo */
     --success-foreground: 0 0% 100%;
@@ -173,14 +203,32 @@
     --warning-soft: 38 45% 18%;
     --warning-border: 38 40% 30%;
 
-    --info: 212 85% 62%;
-    --info-foreground: 222 45% 10%;
+    --info: 172 66% 50%;  /* #2DD4BF */
+    --info-foreground: 216 60% 10%;  /* #0A1628 */
     --info-soft: 212 45% 19%;
 
     /* Sidebar — mesmo azul-marinho do canvas (levemente mais escura), não o marrom terracota do
        tema claro: na referência a sidebar e o fundo compõem um bloco único. */
     --sidebar-bg: 222 50% 6%;          /* #070b14 */
-    --sidebar-badge: 356 70% 50%;      /* urgência — vermelho, não a cor de marca */
+    --sidebar-badge: 172 66% 50%;  /* #2DD4BF */
+
+    /* Identidade visual no modo escuro: verde-água no lugar do dourado. */
+    --action: 172 66% 50%;  /* #2DD4BF */
+    --action-hover: 171 77% 64%;  /* #5EEAD4 */
+    --on-action: 216 60% 10%;  /* #0A1628 */
+    --bg-header: 219 51% 12%;  /* #0F1A2E */
+    --divider: 218 40% 18%;  /* #1C2A42 */
+    --input-border: 218 34% 25%;  /* #2A3A55 */
+    --grid-light: 218 45% 16%;  /* #16233A */
+    --text-2: 216 21% 72%;  /* #A8B4C6 */
+    --ok-bg: 161 51% 12%;  /* #0F2E24 */
+    --ok: 153 69% 58%;  /* #4ADE9B */
+    --warn-bg: 42 62% 12%;  /* #33270C */
+    --warn: 42 89% 64%;  /* #F5C451 */
+    --late-bg: 355 47% 15%;  /* #3A1518 */
+    --late: 0 94% 82%;  /* #FCA5A5 */
+    --neutral-bg: 217 35% 16%;  /* #1B2638 */
+    --neutral: 214 26% 81%;  /* #C3CEDC */
   }
 }
 
@@ -198,8 +246,9 @@
     overflow: hidden;
   }
 
+  /* Identidade visual (docs/design/identidade): títulos em Plus Jakarta Sans. */
   h1, h2, h3 {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
   }
 }
 
@@ -215,11 +264,23 @@
 @keyframes hbsShimmer { 0% { background-position: -200px 0; } 100% { background-position: 240px 0; } }
 
 @layer utilities {
-  /* Space Grotesk para todo valor numérico do app (valores monetários, contadores, datas
-     compactas) — antes era IBM Plex Mono. Trocar aqui, no único lugar que define a classe, já
-     aplica a tipografia nova em todo o app sem editar cada tela. */
-  /* HBS v2: números em Inter com algarismos tabulares (alinham em colunas). */
-  .font-mono-hbs { font-family: 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  /* Identidade visual: todo número (valores, datas, prazos, contagens, códigos) em JetBrains Mono
+     com algarismos de largura fixa. Trocar aqui aplica em todas as telas. */
+  .font-mono-hbs { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .font-display { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+  .grade-clara {
+    background-image: linear-gradient(hsl(var(--grid-light)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--grid-light)) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .grade-escura {
+    background-color: hsl(var(--navy-950));
+    background-image:
+      linear-gradient(hsl(var(--brand) / .10) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--brand) / .10) 1px, transparent 1px),
+      linear-gradient(hsl(var(--brand) / .045) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--brand) / .045) 1px, transparent 1px);
+    background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  }
   .text-mute-2 { color: hsl(var(--muted-foreground-2)); }
   .text-mute-3 { color: hsl(var(--muted-foreground-3)); }
   .bg-destructive-soft { background-color: hsl(var(--destructive-soft)); }

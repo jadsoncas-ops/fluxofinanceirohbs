@@ -87,18 +87,29 @@ export default {
           badge: "hsl(var(--sidebar-badge))",
         },
         avatar: "hsl(var(--avatar))",
-        /* HBS v2 — tokens da especificação (seção 3), em hex exato. */
-        navy: { DEFAULT: "#0F1B2D", 2: "#21385C" },
-        blue: { DEFAULT: "#1A56A6", hover: "#154887" },
-        menu: { text: "#C7D0DD", muted: "#9AA8BC" },
-        divider: "#EDF0F4",
+        /* HBS v2 (nomes antigos), agora apontando para a identidade visual nova. */
+        navy: { DEFAULT: "hsl(var(--navy-950) / <alpha-value>)", 2: "hsl(var(--navy-800) / <alpha-value>)" },
+        blue: { DEFAULT: "hsl(var(--action) / <alpha-value>)", hover: "hsl(var(--action-hover) / <alpha-value>)" },
+        menu: { text: "hsl(var(--menu-text) / <alpha-value>)", muted: "hsl(var(--text-on-dark-3) / <alpha-value>)" },
+        divider: "hsl(var(--divider) / <alpha-value>)",
         tone: {
-          "blue-bg": "#EAF1FB", "blue-fg": "#1A56A6",
-          "green-bg": "#E7F6EE", "green-fg": "#08703F",
-          "yellow-bg": "#FEF3C7", "yellow-fg": "#8A4B00",
-          "red-bg": "#FDECEC", "red-fg": "#B42318",
-          "gray-bg": "#EEF1F5", "gray-fg": "#4B5768",
+          /* "blue" (em andamento, a vencer) passa a usar o tom neutro, como o guia define. */
+          "blue-bg": "hsl(var(--neutral-bg) / <alpha-value>)", "blue-fg": "hsl(var(--neutral) / <alpha-value>)",
+          "green-bg": "hsl(var(--ok-bg) / <alpha-value>)", "green-fg": "hsl(var(--ok) / <alpha-value>)",
+          "yellow-bg": "hsl(var(--warn-bg) / <alpha-value>)", "yellow-fg": "hsl(var(--warn) / <alpha-value>)",
+          "red-bg": "hsl(var(--late-bg) / <alpha-value>)", "red-fg": "hsl(var(--late) / <alpha-value>)",
+          "gray-bg": "hsl(var(--neutral-bg) / <alpha-value>)", "gray-fg": "hsl(var(--neutral) / <alpha-value>)",
         },
+        /* Identidade visual (docs/design/identidade). */
+        brand: { DEFAULT: "hsl(var(--brand) / <alpha-value>)", ink: "hsl(var(--brand-ink) / <alpha-value>)" },
+        action: { DEFAULT: "hsl(var(--action) / <alpha-value>)", hover: "hsl(var(--action-hover) / <alpha-value>)", foreground: "hsl(var(--on-action) / <alpha-value>)" },
+        "navy-950": "hsl(var(--navy-950) / <alpha-value>)", "navy-900": "hsl(var(--navy-900) / <alpha-value>)", "navy-800": "hsl(var(--navy-800) / <alpha-value>)", "navy-line": "hsl(var(--navy-line) / <alpha-value>)",
+        "bg-header": "hsl(var(--bg-header) / <alpha-value>)", "input-border": "hsl(var(--input-border) / <alpha-value>)", "grid-light": "hsl(var(--grid-light) / <alpha-value>)",
+        "text-2": "hsl(var(--text-2) / <alpha-value>)", "on-dark": { DEFAULT: "hsl(var(--text-on-dark) / <alpha-value>)", 2: "hsl(var(--text-on-dark-2) / <alpha-value>)", 3: "hsl(var(--text-on-dark-3) / <alpha-value>)" },
+        ok: { DEFAULT: "hsl(var(--ok) / <alpha-value>)", bg: "hsl(var(--ok-bg) / <alpha-value>)" },
+        warn: { DEFAULT: "hsl(var(--warn) / <alpha-value>)", bg: "hsl(var(--warn-bg) / <alpha-value>)", bar: "hsl(var(--warn-bar) / <alpha-value>)" },
+        late: { DEFAULT: "hsl(var(--late) / <alpha-value>)", bg: "hsl(var(--late-bg) / <alpha-value>)", "on-dark": "hsl(var(--late-on-dark) / <alpha-value>)" },
+        neutral: { DEFAULT: "hsl(var(--neutral) / <alpha-value>)", bg: "hsl(var(--neutral-bg) / <alpha-value>)" },
       },
       borderColor: {
         2: "hsl(var(--border-2))",
@@ -108,8 +119,9 @@ export default {
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
-        heading: ["Inter", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["'IBM Plex Mono'", "ui-monospace", "monospace"],
+        display: ["'Plus Jakarta Sans'", "Inter", "system-ui", "sans-serif"],
+        heading: ["'Plus Jakarta Sans'", "Inter", "system-ui", "sans-serif"],
+        mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
       },
       borderRadius: {
         lg: "var(--radius)",
