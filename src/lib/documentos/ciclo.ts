@@ -147,8 +147,15 @@ function medirFolha(folha: HTMLElement): { faixas: Faixa[]; forcadas: number[]; 
   while (textos.nextNode()) {
     if (!textos.currentNode.textContent?.trim()) continue;
     trecho.selectNodeContents(textos.currentNode);
-    Array.from(trecho.getClientRects()).forEach(r => faixas.push(faixa(r)));
+    // A perna das letras (ç, p, g) é desenhada um pouco abaixo da caixa medida.
+    Array.from(trecho.getClientRects()).forEach(r => { const f = faixa(r); faixas.push({ topo: f.topo, fim: f.fim + 3 }); });
   }
+
+  // Cabeçalho de tabela não fica sozinho no pé da página.
+  folha.querySelectorAll('table').forEach(t => {
+    const linha = t.tBodies[0]?.rows[0];
+    if (t.tHead && linha) faixas.push({ topo: faixa(t.tHead.getBoundingClientRect()).topo, fim: faixa(linha.getBoundingClientRect()).fim });
+  });
 
   // Título acompanha o começo do que vem depois; o das assinaturas, a primeira assinatura.
   folha.querySelectorAll('.sd-secao-titulo, .sd-subtitulo').forEach(t => {

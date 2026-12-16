@@ -44,7 +44,7 @@ export function ClausulasConvencaoEditor({ trabalho, onSaved }: { trabalho?: Pro
 
   function acrescentarNoFim() {
     const indice = clausulas.filter(c => c.parte === 'final').length;
-    setEdicao({ linha: clausulas.length, parte: 'final', indice, remover: 0, texto: `ART. ${proximoArtigo(clausulas)}º – ` });
+    setEdicao({ linha: clausulas.length, parte: 'final', indice, remover: 0, texto: '' });
   }
 
   const campo = edicao && (
@@ -54,6 +54,7 @@ export function ClausulasConvencaoEditor({ trabalho, onSaved }: { trabalho?: Pro
         id="clausula-texto"
         autoFocus
         value={edicao.texto}
+        placeholder={edicao.parte === 'final' ? `ART. ${proximoArtigo(clausulas)}º – Escreva ou cole a cláusula` : 'Escreva ou cole a cláusula'}
         onChange={e => setEdicao({ ...edicao, texto: e.target.value })}
         rows={Math.min(14, Math.max(5, Math.ceil(edicao.texto.length / 80)))}
         className="w-full rounded-lg border border-input-border bg-card p-2.5 text-[14px] leading-relaxed text-foreground"

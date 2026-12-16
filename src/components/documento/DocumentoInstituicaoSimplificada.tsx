@@ -69,7 +69,7 @@ export function DocumentoInstituicaoSimplificada({ dados, trabalho, onSaved }: {
 
       <Secao n="6" titulo="Das áreas e coisas de uso comum">
       <p>
-        {dados.areasComunsBoilerplate}{dados.areasComunsTexto ? ` Especialmente: ${dados.areasComunsTexto}.` : ''}
+        {dados.areasComunsBoilerplate}{dados.areasComunsTexto ? ` Especialmente: ${dados.areasComunsTexto.trim().replace(/\.+$/, '')}.` : ''}
       </p>
       </Secao>
 

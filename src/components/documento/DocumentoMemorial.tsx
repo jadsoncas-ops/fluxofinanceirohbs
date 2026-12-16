@@ -78,7 +78,7 @@ export function DocumentoMemorial({ dados, trabalho, onSaved }: { dados: Memoria
         <Secao n="3" titulo="Áreas comuns">
           <p>
             As áreas comuns descritas na tabela referem-se aos espaços de uso coletivo dos condôminos, que garantem a funcionalidade, segurança e conforto do edifício.
-            Elas são compostas pelos seguintes elementos: <strong>{dados.areasComunsTexto || '(descreva os elementos que compõem a área comum)'}</strong>.
+            Elas são compostas pelos seguintes elementos: <strong>{dados.areasComunsTexto.trim().replace(/\.+$/, '') || '(descreva os elementos que compõem a área comum)'}</strong>.
             Esses espaços são indispensáveis para o pleno funcionamento do condomínio e são proporcionalmente compartilhados entre todos os proprietários, conforme a fração
             ideal de cada unidade. São de propriedade comum, indivisíveis e inalienáveis.
           </p>

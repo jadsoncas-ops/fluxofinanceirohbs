@@ -135,7 +135,8 @@
   color: var(--doc-accent);
   font-size: 8.5pt;
 }
-.sd-doc p { margin: 0 0 3mm; text-align: justify; hyphens: auto; }
+/* Sem separação de sílabas: o PDF da aprovação (html2canvas) não desenha o hífen e parte a palavra. */
+.sd-doc p { margin: 0 0 3mm; text-align: justify; hyphens: manual; }
 .sd-doc ol, .sd-doc ul { margin: 0 0 3mm; padding-left: 7mm; }
 .sd-doc ul { list-style: disc; }            /* o reset do Tailwind tira os marcadores */
 .sd-doc ol { list-style: decimal; }
