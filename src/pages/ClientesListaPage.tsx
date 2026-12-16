@@ -11,10 +11,11 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { Botao } from '@/components/hbs/Botao';
 import { EmptyState } from '@/components/hbs/EmptyState';
 import { cn } from '@/lib/utils';
+import { FAIXA_CABECALHO, ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
 
 const FILTROS: { id: FiltroClientes; label: string; ponto?: string }[] = [
   { id: 'todos', label: 'Todos' },
-  { id: 'acao', label: 'Precisam de ação', ponto: 'bg-[#D92D20]' },
+  { id: 'acao', label: 'Precisam de ação', ponto: 'bg-late' },
   { id: 'ativos', label: 'Com trabalho ativo' },
   { id: 'inativos', label: 'Inativos' },
 ];
@@ -87,11 +88,11 @@ export default function ClientesListaPage() {
   }
 
   return (
-    <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pt-2 pb-14 animate-hbs-in">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pb-14 animate-hbs-in">
+      <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Clientes</span>
-          <h1 className="text-[30px] leading-tight font-bold -tracking-[.015em] text-foreground">Clientes</h1>
+          <span className={ROTULO_CABECALHO}>Clientes</span>
+          <h1 className={TITULO_CABECALHO}>Clientes</h1>
           <p className="text-[15px] text-muted-foreground">
             {linhas.length === 0 ? 'Nenhum cliente cadastrado.' : `${linhas.length} ${linhas.length === 1 ? 'cliente' : 'clientes'}. Cada linha mostra o trabalho atual e o que fazer em seguida.`}
           </p>
@@ -100,7 +101,7 @@ export default function ClientesListaPage() {
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="flex-[1_1_300px] max-w-[440px] flex items-center gap-2.5 min-h-11 px-3.5 border border-[#CDD5E0] rounded-[10px] bg-card text-muted-foreground focus-within:ring-2 focus-within:ring-blue">
+        <label className="flex-[1_1_300px] max-w-[440px] flex items-center gap-2.5 min-h-11 px-3.5 border border-input-border rounded-[10px] bg-card text-muted-foreground focus-within:ring-2 focus-within:ring-blue">
           <Search className="w-[18px] h-[18px] flex-none" />
           <span className="sr-only">Buscar cliente</span>
           <input type="search" value={busca} onChange={e => { setBusca(e.target.value); setLimite(POR_PAGINA); }} placeholder="Nome, CPF/CNPJ, telefone ou cidade" className="flex-1 min-w-0 border-0 outline-none bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground" />
@@ -112,7 +113,7 @@ export default function ClientesListaPage() {
             return (
               <button key={f.id} role="tab" aria-selected={on} onClick={() => { setFiltro(f.id); setLimite(POR_PAGINA); }}
                 className={cn('inline-flex items-center gap-2 min-h-9 px-3.5 rounded-full text-[14px] border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue',
-                  on ? 'bg-navy border-navy text-white font-semibold' : 'bg-card border-[#CDD5E0] text-foreground font-medium hover:border-[#9AA8BC]')}>
+                  on ? 'bg-navy border-navy text-white font-semibold' : 'bg-card border-input-border text-foreground font-medium hover:border-muted-foreground-2')}>
                 {f.ponto && n > 0 && <span className={cn('w-2 h-2 rounded-full', f.ponto)} />}
                 {f.label} · {n}
               </button>
@@ -132,7 +133,7 @@ export default function ClientesListaPage() {
             <thead>
               <tr>
                 {[['Cliente', '19%'], ['Tipo', '10%'], ['Cidade', '9%'], ['Trabalho atual', '17%'], ['Status', '13%'], ['Próxima ação', '17%'], ['Financeiro', '15%']].map(([t, w]) => (
-                  <th key={t} scope="col" style={{ width: w }} className="text-left text-[12px] font-semibold tracking-[.04em] uppercase text-muted-foreground px-4 py-3 bg-[#F8FAFC] border-b border-border">{t}</th>
+                  <th key={t} scope="col" style={{ width: w }} className="text-left text-[12px] font-semibold tracking-[.04em] uppercase text-muted-foreground px-4 py-3 bg-bg-header border-b border-border">{t}</th>
                 ))}
               </tr>
             </thead>
@@ -141,7 +142,7 @@ export default function ClientesListaPage() {
                 const c = l.cliente;
                 const t = l.trabalho?.trabalho;
                 return (
-                  <tr key={c.id} className="[&>td]:px-4 [&>td]:py-3.5 [&>td]:border-b [&>td]:border-divider [&:last-child>td]:border-b-0 hover:[&>td]:bg-[#F8FAFC] align-middle">
+                  <tr key={c.id} className="[&>td]:px-4 [&>td]:py-3.5 [&>td]:border-b [&>td]:border-divider [&:last-child>td]:border-b-0 hover:[&>td]:bg-bg-header align-middle">
                     <td><Link to={`/clientes/${c.id}`} className="text-[15px] font-semibold text-foreground hover:text-blue">{c.nome}</Link></td>
                     <td className="text-[14px] text-muted-foreground">{c.tipo || 'Pessoa física'}</td>
                     <td className="text-[14px]">{c.endereco?.cidade || <span className="text-muted-foreground">—</span>}</td>
