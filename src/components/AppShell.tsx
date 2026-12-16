@@ -21,7 +21,6 @@ import { cn } from '@/lib/utils';
 import { useValoresOcultos, toggleValoresOcultos } from '@/lib/privacidade';
 import { Sidebar } from '@/components/shell/Sidebar';
 import { MobileTabBar } from '@/components/shell/MobileTabBar';
-import hbsLogo from '@/assets/hbs-logo.png';
 import { AssistenteHbs } from '@/components/AssistenteHbs';
 
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -79,7 +78,7 @@ function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: nu
   if (pathname.startsWith('/tarefas')) return { title: 'Tarefas', meta: 'Agenda' };
   if (pathname.startsWith('/cartorio')) return { title: 'Cartório', meta: 'Trabalhos' };
   if (pathname.startsWith('/configuracoes')) return { title: 'Configurações', meta: nomeDaEmpresa() };
-  return { title: 'Portal de Gestão', meta: null };
+  return { title: BRAND_NAME, meta: null };
 }
 
 export function AppShell() {
@@ -314,7 +313,7 @@ export function AppShell() {
 
       <header className="md:hidden border-b border-border bg-background/90 backdrop-blur-md sticky top-0 z-30">
         <div className="px-4 py-3 flex items-center gap-3">
-          <img src={hbsLogo} alt="HBS Engenharia" className="h-7 w-auto dark:invert dark:brightness-200" />
+          <img src="/brand/croquio-favicon.svg" alt={BRAND_NAME} className="h-7 w-7" />
           <span className="text-[13px] font-semibold flex-1 truncate">{title}</span>
           <button onClick={() => setCommandOpen(true)} className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2"><Search className="w-3.5 h-3.5" /></button>
           <button onClick={() => signOut().then(() => navigate('/login', { replace: true }))} className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2"><LogOut className="w-3.5 h-3.5" /></button>
@@ -470,6 +469,7 @@ import { Layers, UserPlus, Handshake, ArrowUpCircle, ArrowDownCircle, ChevronDow
 import { nomeDaEmpresa } from '@/lib/empresa';
 import { AvisoPlano } from '@/components/plano/AvisoPlano';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { BRAND_NAME } from '@/lib/marca';
 
 interface NovoDropdownProps {
   onNewServico: () => void;

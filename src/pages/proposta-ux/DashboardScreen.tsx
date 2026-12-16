@@ -42,7 +42,7 @@ export function DashboardScreen({ onNavigate, onCommand }: { onNavigate: (screen
           <Panel className="overflow-hidden border-accent/25 bg-accent-soft/40">
             <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
               <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-primary text-primary-foreground"><BrainCircuit className="h-6 w-6" /></span>
-              <div className="flex-1"><h2 className="text-base font-semibold text-foreground">Não sabe por onde começar?</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">Peça ao Comando HBS para organizar suas prioridades. Ele encontra o contexto e propõe a próxima ação.</p></div>
+              <div className="flex-1"><h2 className="text-base font-semibold text-foreground">Não sabe por onde começar?</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">Peça ao Comando Croquio para organizar suas prioridades. Ele encontra o contexto e propõe a próxima ação.</p></div>
               <Button icon={BrainCircuit} onClick={onCommand}>Priorizar meu dia</Button>
             </div>
           </Panel>

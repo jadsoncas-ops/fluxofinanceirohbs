@@ -8,6 +8,7 @@ import { signOut } from '@/lib/auth';
 import { nomeDoPapel, PERMISSOES } from '@/lib/permissoes';
 import { cn } from '@/lib/utils';
 import hbsLogo from '@/assets/hbs-logo.png';
+import { BRAND_NAME, LOGO_FUNDO_ESCURO } from '@/lib/marca';
 import { getCompanyConfig } from '@/lib/storage';
 import { usaMarcaPadraoHbs } from '@/lib/empresa';
 
@@ -59,17 +60,17 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
 
   return (
     <aside className="hidden md:flex w-[240px] flex-none flex-col bg-navy text-menu-text h-full">
-      <div className="px-5 pt-5 pb-4 flex items-center gap-3">
+      <div className="px-5 pt-5"><img src={LOGO_FUNDO_ESCURO} alt={BRAND_NAME} className="h-7 w-auto" /></div>
+      <div className="mx-3 mt-4 mb-3 px-2 py-2 rounded-[10px] border border-white/10 flex items-center gap-3">
         {ehHbs ? (
-          <img src={hbsLogo} alt="" className="h-8 w-auto invert brightness-200" />
+          <img src={hbsLogo} alt="" className="h-6 w-auto invert brightness-200" />
         ) : config.logoUrl ? (
-          <span className="w-9 h-9 flex-none rounded-lg bg-white p-1 grid place-items-center"><img src={config.logoUrl} alt="" className="max-w-full max-h-full object-contain" /></span>
+          <span className="w-8 h-8 flex-none rounded-lg bg-white p-1 grid place-items-center"><img src={config.logoUrl} alt="" className="max-w-full max-h-full object-contain" /></span>
         ) : (
-          <span className="w-9 h-9 flex-none rounded-lg bg-white/10 grid place-items-center text-white font-bold">{nomeEmpresa.slice(0, 1).toUpperCase()}</span>
+          <span className="w-8 h-8 flex-none rounded-lg bg-white/10 grid place-items-center text-white font-bold">{nomeEmpresa.slice(0, 1).toUpperCase()}</span>
         )}
         <div className="leading-tight min-w-0">
-          <div className="text-[14px] font-bold text-white truncate">{nomeEmpresa}</div>
-          <div className="text-[12px] text-menu-muted truncate">Portal de Gestão</div>
+          <div className="text-[13px] font-semibold text-white truncate">{nomeEmpresa}</div>
         </div>
       </div>
 
@@ -81,11 +82,11 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
         ))}
         <button
           onClick={onComando}
+          title="Atalho: Ctrl K"
           className="flex items-center gap-3 h-11 px-3 rounded-[10px] text-[14px] font-medium text-menu-text hover:bg-white/[.06] hover:text-white transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           <Sparkles className="w-[18px] h-[18px] flex-none" strokeWidth={1.8} />
-          <span className="flex-1">Comando HBS</span>
-          <span className="text-[11px] text-menu-muted border border-white/15 rounded px-1.5 py-px">Ctrl K</span>
+          <span className="flex-1 whitespace-nowrap">Comando {BRAND_NAME}</span>
         </button>
       </nav>
 

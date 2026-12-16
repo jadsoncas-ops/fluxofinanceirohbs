@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import { NAV_GROUPS, findNavItem, type NavItem } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
+import { BRAND_NAME } from '@/lib/marca';
 
 function Aba({ item, ativo }: { item: NavItem; ativo: boolean }) {
   return (
@@ -34,7 +35,7 @@ export function MobileTabBar({ onComando }: { onComando: () => void }) {
       <div className="flex-1 flex justify-center">
         <button
           onClick={onComando}
-          aria-label="Abrir o Comando HBS"
+          aria-label={`Abrir o Comando ${BRAND_NAME}`}
           className="-mt-5 mb-1.5 w-14 h-14 rounded-full bg-navy text-white grid place-items-center shadow-[0_6px_16px_rgba(15,27,45,.35)] ring-4 ring-background"
         >
           <Sparkles className="w-6 h-6" strokeWidth={1.8} />

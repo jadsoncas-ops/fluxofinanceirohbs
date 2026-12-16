@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
-import hbsLogo from '@/assets/hbs-logo.png';
+import { BRAND_NAME, LOGO_FUNDO_ESCURO } from '@/lib/marca';
 
 const PONTOS = [
   { titulo: 'O trabalho no centro', texto: 'Etapas, checklist e próximo passo de cada serviço' },
@@ -15,10 +15,7 @@ export function TelaAcesso({ children }: { children: ReactNode }) {
     <div className="fixed inset-0 overflow-y-auto bg-white">
       <div className="min-h-full flex flex-wrap">
         <section className="flex-[1_1_520px] bg-navy text-white px-8 py-10 md:px-16 md:py-14 flex flex-col justify-between gap-12">
-          <div className="flex items-center gap-3">
-            <span className="w-11 h-11 rounded-[11px] bg-white grid place-items-center p-1.5"><img src={hbsLogo} alt="" className="w-full h-auto" /></span>
-            <div className="flex flex-col"><span className="font-bold text-[18px]">HBS Engineering</span><span className="text-[13px] text-[#9AA8BC]">Portal de Gestão</span></div>
-          </div>
+          <img src={LOGO_FUNDO_ESCURO} alt={BRAND_NAME} className="h-10 w-auto self-start" />
           <div className="flex flex-col gap-7 max-w-[520px]">
             <h1 className="text-[34px] md:text-[44px] leading-[1.1] font-extrabold -tracking-[.02em]">A operação da sua empresa de engenharia, em um só lugar.</h1>
             <p className="text-[17px] leading-relaxed text-[#C7D0DD]">Trabalhos, documentos e cobranças ligados entre si. Você abre o sistema e já sabe o que fazer.</p>

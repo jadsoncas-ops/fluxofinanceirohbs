@@ -35,13 +35,13 @@ export function CommandHbs({ open, onClose, onNavigate }: { open: boolean; onClo
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-background/70 p-0 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Comando HBS">
-      <button className="absolute inset-0 cursor-default" onClick={close} aria-label="Fechar Comando HBS" />
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-background/70 p-0 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Comando Croquio">
+      <button className="absolute inset-0 cursor-default" onClick={close} aria-label="Fechar Comando Croquio" />
       <div className="relative flex max-h-[92dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-t-3xl border border-border bg-popover shadow-palette sm:rounded-3xl">
         <div className="flex items-center gap-3 border-b border-border px-5 py-4 sm:px-6">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground"><BrainCircuit className="h-5 w-5" /></span>
           <div className="flex-1">
-            <h2 className="text-base font-semibold text-popover-foreground">Comando HBS</h2>
+            <h2 className="text-base font-semibold text-popover-foreground">Comando Croquio</h2>
             <p className="text-xs text-muted-foreground">Um único comando para toda a operação</p>
           </div>
           <StatusPill tone="info">Prévia</StatusPill>
@@ -76,7 +76,7 @@ export function CommandHbs({ open, onClose, onNavigate }: { open: boolean; onClo
                   <span className="grid h-9 w-9 flex-none place-items-center rounded-xl bg-accent-soft text-accent"><FileText className="h-4 w-4" /></span>
                   <div>
                     <p className="text-sm font-semibold text-card-foreground">Encontrei 2 pendências que precisam de ação</p>
-                    <p className="mt-1 text-xs leading-5 text-muted-foreground">O Comando HBS consultaria Clientes, Serviços e Financeiro sem pedir que você escolha um módulo.</p>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">O Comando Croquio consultaria Clientes, Serviços e Financeiro sem pedir que você escolha um módulo.</p>
                   </div>
                 </div>
                 <div className="mt-5 space-y-3">

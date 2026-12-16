@@ -10,6 +10,7 @@ import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
 import { TransactionType, Client, Process, Task, DocumentRecord } from '@/lib/types';
 import { ETAPA_DESCRICAO } from '@/lib/etapas';
 import { toast } from 'sonner';
+import { BRAND_NAME } from '@/lib/marca';
 
 // Sem acento e minúsculo — o cmdk não ignora acentos, então "jose" não acharia "José".
 function semAcento(t: string) {
@@ -146,7 +147,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
       commandClassName="rounded-[14px] flex flex-col min-h-0 [&_[cmdk-input-wrapper]]:mx-6 [&_[cmdk-input-wrapper]]:min-h-14 [&_[cmdk-input-wrapper]]:px-4 [&_[cmdk-input-wrapper]]:border-2 [&_[cmdk-input-wrapper]]:border-blue [&_[cmdk-input-wrapper]]:rounded-[12px] [&_[cmdk-input-wrapper]]:bg-card [&_[cmdk-input]]:h-[52px] [&_[cmdk-input]]:text-[17px] [&_[cmdk-input]]:font-medium [&_[cmdk-group-heading]]:text-[12px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[.06em]"
     >
       <div className="px-6 pt-5 pb-3.5 flex flex-col gap-1.5">
-        <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Comando HBS</span>
+        <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Comando {BRAND_NAME}</span>
         <span className="text-[24px] leading-tight font-bold -tracking-[.015em]">O que você precisa?</span>
         <span className="text-[14px] text-muted-foreground">Busque um cliente, trabalho ou documento, ou peça em português. Nada é feito sem o seu OK.</span>
         <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[13px]">

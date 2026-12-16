@@ -6,7 +6,7 @@
 export const LEGAL = {
   /** Muda sempre que o texto dos termos ou da política mudar; quem aceitou uma versão antiga aceita de novo. */
   versao: '2026-12-15',
-  produto: 'Portal de Gestão HBS',
+  produto: 'Croquio',
   operador: 'HBS Construção Civil LTDA',
   cnpj: '47.032.384/0001-98',
   endereco: 'Rua Francisco Benício, 140, Sala 01, Térreo, Alto Maron, Itabuna/BA',
