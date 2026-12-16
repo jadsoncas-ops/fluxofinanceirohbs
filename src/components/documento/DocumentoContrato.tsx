@@ -20,6 +20,7 @@ export function DocumentoContrato({ dados, ajustes, onMudarClausulas }: {
       tituloLongo
       subtitulo="Serviços técnicos de engenharia"
       numero={dados.codigo}
+      emissao={dados.emissao}
       identificacao={[
         { rotulo: dados.plural ? 'Contratantes' : 'Contratante', conteudo: dados.contratantes.map((c, i) => <Pessoa key={i} nome={c.nome} detalhe={documentoDe(c)} />) },
         { rotulo: 'Contratado', conteudo: <Pessoa nome={dados.contratado.nome} detalhe={profissional} /> },

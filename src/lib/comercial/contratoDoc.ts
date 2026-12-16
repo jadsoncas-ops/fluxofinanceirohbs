@@ -32,6 +32,8 @@ export interface ContratoDoc {
   clausulas: GrupoContrato[];
   cidade: string;
   data: string;
+  /** A mesma data em dd/mm/aaaa, para o quadro do topo. */
+  emissao: string;
   testemunhas: boolean;
   /** Linhas do rodapé de cada página (telefone/e-mail). */
   rodape: string;
@@ -205,6 +207,7 @@ export function montarContrato(contrato: Contrato, proposta: Proposta | undefine
     clausulas,
     cidade: CIDADE,
     data: `${data.getDate()} de ${meses[data.getMonth()]} de ${data.getFullYear()}`,
+    emissao: data.toLocaleDateString('pt-BR'),
     testemunhas: !!texto.testemunhas,
     rodape,
     padroes,
