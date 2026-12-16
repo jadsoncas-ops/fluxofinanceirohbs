@@ -14,27 +14,31 @@ function iniciais(nome: string) {
   return ((p[0]?.[0] || '') + (p[1]?.[0] || '')).toUpperCase() || 'U';
 }
 
-function ItemMenu({ item, ativo, badge }: { item: NavItem; ativo: boolean; badge?: number }) {
+/** Item do menu. Ativo: fundo --navy-800, texto branco e barrinha de 3 px em verde-água à esquerda.
+ *  `discreto` = itens do rodapé (Relatórios, Configurações), num tom mais apagado. */
+function ItemMenu({ item, ativo, badge, discreto }: { item: NavItem; ativo: boolean; badge?: number; discreto?: boolean }) {
   return (
     <Link
       to={item.to}
       aria-current={ativo ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-3 h-11 px-3 rounded-[10px] text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
-        ativo ? 'bg-navy-2 text-white' : 'text-menu-text hover:bg-white/[.06] hover:text-white',
+        'relative flex items-center gap-3 h-11 px-3 rounded-[10px] text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70',
+        ativo
+          ? 'bg-navy-800 text-white before:absolute before:left-0 before:top-2.5 before:bottom-2.5 before:w-[3px] before:rounded-r-[2px] before:bg-brand'
+          : cn(discreto ? 'text-on-dark-3' : 'text-menu-text', 'hover:bg-navy-900 hover:text-white'),
       )}
     >
       <item.icon className="w-[18px] h-[18px] flex-none" strokeWidth={1.8} />
       <span className="flex-1">{item.label}</span>
       {typeof badge === 'number' && badge > 0 && (
-        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-tone-red-fg text-white text-[11px] font-semibold grid place-items-center font-mono-hbs">{badge}</span>
+        <span className="min-w-[20px] h-5 px-1.5 rounded-[6px] bg-late text-white text-[11px] font-semibold grid place-items-center font-mono-hbs">{badge}</span>
       )}
     </Link>
   );
 }
 
-/** Menu lateral do HBS v2 (docs/HBS-v2-especificacao.md, seções 2 e 4): azul-marinho, 240 px,
- *  5 itens fixos (o 5º, Comando HBS, abre o painel da IA) e, no rodapé, Relatórios,
+/** Menu lateral (identidade visual, docs/design/identidade): azul-marinho, 232 px,
+ *  5 itens fixos (o 5º, o Comando, abre o painel da IA) e, no rodapé, Relatórios,
  *  Configurações e o usuário logado. */
 export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarValores }: {
   badges: Partial<Record<string, number>>;
@@ -52,7 +56,7 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
   const rodape = NAV_BOTTOM.filter(i => i.to !== '/configuracoes' || PERMISSOES.configuracoes(profile?.role));
 
   return (
-    <aside className="hidden md:flex w-[240px] flex-none flex-col bg-navy text-menu-text h-full">
+    <aside className="hidden md:flex w-[232px] flex-none flex-col bg-navy text-menu-text h-full">
       <div className="px-5 pt-5 pb-5"><img src={LOGO_FUNDO_ESCURO} alt={BRAND_NAME} className="h-7 w-auto" /></div>
       <div className="px-3 pb-3">{novo}</div>
 
@@ -63,7 +67,7 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
         <button
           onClick={onComando}
           title="Atalho: Ctrl K"
-          className="flex items-center gap-3 h-11 px-3 rounded-[10px] text-[14px] font-medium text-menu-text hover:bg-white/[.06] hover:text-white transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="flex items-center gap-3 h-11 px-3 rounded-[10px] text-[14px] font-medium text-menu-text hover:bg-navy-900 hover:text-white transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70"
         >
           <Sparkles className="w-[18px] h-[18px] flex-none" strokeWidth={1.8} />
           <span className="flex-1 whitespace-nowrap">Comando {BRAND_NAME}</span>
@@ -71,17 +75,17 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
       </nav>
 
       <div className="mt-auto px-3 pb-3 flex flex-col gap-1">
-        {rodape.map(item => <ItemMenu key={item.to} item={item} ativo={item === ativo} />)}
+        {rodape.map(item => <ItemMenu key={item.to} item={item} ativo={item === ativo} discreto />)}
 
-        <div className="h-px bg-white/10 my-2" />
+        <div className="h-px bg-navy-line my-2" />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-3 px-2 py-2 rounded-[10px] hover:bg-white/[.06] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
-              <span className="w-9 h-9 rounded-full bg-navy-2 text-white grid place-items-center text-[12px] font-semibold flex-none">{iniciais(nome)}</span>
+            <button className="flex items-center gap-3 px-2 py-2 rounded-[10px] hover:bg-navy-900 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70">
+              <span className="w-9 h-9 rounded-[10px] bg-navy-900 border border-navy-line text-brand grid place-items-center text-[12px] font-semibold font-mono-hbs flex-none">{iniciais(nome)}</span>
               <span className="min-w-0 leading-tight">
                 <span className="block text-[13.5px] font-medium text-white truncate">{nome}</span>
-                <span className="block text-[12px] text-menu-muted truncate">{nomeDoPapel(profile?.role)}</span>
+                <span className="block text-[12px] text-on-dark-3 truncate">{nomeDoPapel(profile?.role)}</span>
               </span>
             </button>
           </DropdownMenuTrigger>
