@@ -16,16 +16,16 @@ export function Stepper({ stages }: { stages: StepperStage[] }) {
           <div className="flex items-center gap-1.5">
             <span
               className={cn(
-                'w-2 h-2 rounded-full transition-colors flex-none',
-                s.state === 'done' && 'bg-success',
-                s.state === 'current' && 'bg-primary',
+                'w-2 h-2 rounded-[2px] transition-colors flex-none',
+                s.state === 'done' && 'bg-action',
+                s.state === 'current' && 'bg-brand',
                 s.state === 'blocked' && 'bg-destructive',
                 s.state === 'upcoming' && 'bg-border'
               )}
             />
             <span className={cn('text-[11.5px] font-medium', s.state === 'upcoming' ? 'text-mute-3' : 'text-foreground')}>{s.label}</span>
           </div>
-          {i < stages.length - 1 && <span className={cn('w-6 h-px flex-none', s.state === 'done' ? 'bg-success' : 'bg-border')} />}
+          {i < stages.length - 1 && <span className={cn('w-6 h-px flex-none', s.state === 'done' ? 'bg-action' : 'bg-border')} />}
         </div>
       ))}
     </div>

@@ -697,7 +697,7 @@ export default function TrabalhoDetailPage() {
   const Ok = () => <span className="w-[22px] h-[22px] flex-none rounded-full bg-[#12B76A] text-white grid place-items-center"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>;
   const Pd = () => <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-[#E5A000] bg-white" />;
   const Wt = () => <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-dashed border-[#9AA8BC] bg-white" />;
-  const cartao = 'bg-card border border-border rounded-[14px]';
+  const cartao = 'bg-card border border-border rounded-[12px]';
 
   return (
     <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pt-2 pb-14 animate-hbs-in">
@@ -796,8 +796,8 @@ export default function TrabalhoDetailPage() {
             </>
           )}
         </div>
-        <div className="flex-[1.2_1_300px] flex flex-col gap-2.5 px-5 py-[18px] bg-navy text-white">
-          <span className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8FB4E8]">Próximo passo</span>
+        <div className="flex-[1.2_1_300px] flex flex-col gap-2.5 px-5 py-[18px] grade-escura text-white">
+          <span className="font-mono-hbs text-[12px] font-semibold uppercase tracking-[.1em] text-brand">Próximo passo</span>
           <span className="text-[17px] font-semibold leading-snug">{resumo.proximo?.texto || (concluido ? 'Trabalho concluído' : 'Sem próximo passo definido')}</span>
           <span className="text-[14px] text-menu-text">
             {resumo.proximo
@@ -806,7 +806,7 @@ export default function TrabalhoDetailPage() {
           </span>
           {resumo.proximo && (
             <div className="flex flex-wrap gap-2 mt-1">
-              <Botao pequeno variante="primario" onClick={() => executar(resumo.proximo!.acao, resumo.proximo!.texto)}>{rotuloAcao(resumo.proximo.acao)}</Botao>
+              <Botao pequeno variante="claro" onClick={() => executar(resumo.proximo!.acao, resumo.proximo!.texto)}>{rotuloAcao(resumo.proximo.acao)}</Botao>
             </div>
           )}
         </div>
@@ -816,10 +816,10 @@ export default function TrabalhoDetailPage() {
       <section id="etapas" className={cn(cartao, 'px-5 py-[18px] flex gap-3 overflow-x-auto scroll-mt-20')} aria-label="Etapas">
         {resumo.etapas.map((e, i) => (
           <div key={e.etapa.id} className="flex-[1_1_0] min-w-[104px] flex flex-col gap-2">
-            <div className={cn('h-1 rounded-full', e.estado === 'feita' ? 'bg-[#12B76A]' : e.estado === 'atual' ? 'bg-blue' : 'bg-[#E3E8EF]')} />
-            <span className={cn('text-[13px]', e.estado === 'atual' ? 'font-bold text-blue' : e.estado === 'feita' ? 'font-semibold text-foreground' : 'font-semibold text-[#4B5768]')}>{i + 1} · {e.etapa.nome}</span>
+            <div className={cn('h-1.5 rounded-[2px]', e.estado === 'feita' ? 'bg-action' : e.estado === 'atual' ? 'bg-brand' : 'bg-border')} />
+            <span className={cn('text-[13px]', e.estado === 'atual' ? 'font-bold text-foreground' : e.estado === 'feita' ? 'font-semibold text-foreground' : 'font-semibold text-muted-foreground')}>{i + 1} · {e.etapa.nome}</span>
             {e.estado === 'feita' && <span className="text-[12px] text-muted-foreground">{e.data ? `Feito ${dataCurta(e.data)}` : 'Feito'}</span>}
-            {e.estado === 'atual' && <span className="text-[12px] font-semibold text-blue">Agora · {resumo.obrigatoriosFeitos} de {resumo.obrigatoriosTotal} itens</span>}
+            {e.estado === 'atual' && <span className="text-[12px] font-semibold text-action"><span className="tabular-nums">Agora · {resumo.obrigatoriosFeitos} de {resumo.obrigatoriosTotal} itens</span></span>}
           </div>
         ))}
       </section>
