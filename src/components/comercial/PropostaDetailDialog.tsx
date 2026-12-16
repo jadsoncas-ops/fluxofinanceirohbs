@@ -12,6 +12,7 @@ import { aprovarPropostaEGerarContrato, moverStatusProposta, nomeDaProposta } fr
 import { formatBRL } from '@/lib/comercial/precificacao';
 import { NovoTrabalhoDialog } from './NovoTrabalhoDialog';
 import { NovaPropostaDialog } from './NovaPropostaDialog';
+import { PropostaDoTrabalhoPainel } from './PropostaDoTrabalhoPainel';
 import { EditarContratoDialog } from './EditarContratoDialog';
 import { ExcluirContratoDialog } from './ExcluirContratoDialog';
 import { ClientForm } from '@/components/ClientForm';
@@ -119,9 +120,9 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
   }
 
   function handleAprovar() {
-    aprovarPropostaEGerarContrato(proposta!);
+    const novo = aprovarPropostaEGerarContrato(proposta!);
     toast.success('Proposta aprovada e contrato gerado.', {
-      description: 'Agora crie o Trabalho a partir do contrato para gerar as parcelas no financeiro.',
+      description: novo.trabalhoId ? 'O contrato já está ligado ao trabalho.' : 'Agora crie o Trabalho a partir do contrato para gerar as parcelas no financeiro.',
     });
     setConfirmarAprovar(false);
     setKey(k => k + 1);
@@ -208,8 +209,8 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
             </div>
 
             <div className="rounded-xl border border-border p-4 bg-surface-2 space-y-1.5">
-              <div className="flex justify-between text-xs text-muted-foreground"><span>Custo total</span><span className="font-mono-hbs">{formatBRL(proposta.resultado.custoTotal)}</span></div>
-              <div className="flex justify-between text-xs text-muted-foreground"><span>Margem ({proposta.lucroPercent}%)</span><span className="font-mono-hbs">{formatBRL(proposta.resultado.lucro)}</span></div>
+              {!proposta.resultado.valorFechado && <><div className="flex justify-between text-xs text-muted-foreground"><span>Custo total</span><span className="font-mono-hbs">{formatBRL(proposta.resultado.custoTotal)}</span></div>
+              <div className="flex justify-between text-xs text-muted-foreground"><span>Margem ({proposta.lucroPercent}%)</span><span className="font-mono-hbs">{formatBRL(proposta.resultado.lucro)}</span></div></>}
               <div className="flex justify-between text-sm font-semibold pt-1.5 border-t border-3"><span>Valor da proposta</span><span className="font-mono-hbs text-success">{formatBRL(proposta.resultado.precoVenda)}</span></div>
             </div>
 
@@ -265,10 +266,18 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
       </Dialog>
 
       <NovaPropostaDialog
-        open={editOpen}
+        open={editOpen && !proposta.resultado.valorFechado}
         onClose={() => setEditOpen(false)}
         onSaved={() => { setKey(k => k + 1); onChanged(); }}
         editItem={proposta}
+      />
+
+      {/* Valor fechado com o cliente: editar pelo cálculo de horas trocaria o preço combinado. */}
+      <PropostaDoTrabalhoPainel
+        open={editOpen && !!proposta.resultado.valorFechado}
+        onClose={() => setEditOpen(false)}
+        onSaved={() => { setKey(k => k + 1); onChanged(); }}
+        proposta={proposta}
       />
 
       <EditarContratoDialog
@@ -323,7 +332,7 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
             <AlertDialogDescription asChild>
               <div className="space-y-2">
                 <p>Cliente: <strong className="text-foreground font-medium">{nome}</strong> · Valor: <strong className="text-foreground font-medium">{formatBRL(proposta.resultado.precoVenda)}</strong></p>
-                <p>Isso vai marcar a proposta {proposta.codigo} como Aprovada e criar um contrato no valor acima. Depois disso a proposta não pode mais ser excluída diretamente — e o próximo passo será criar o Trabalho a partir do contrato para gerar as parcelas no financeiro.</p>
+                <p>Isso vai marcar a proposta {proposta.codigo} como Aprovada e criar um contrato no valor acima. Depois disso a proposta não pode mais ser excluída diretamente{proposta.trabalhoId ? ', e o contrato fica ligado ao trabalho que já existe.' : ' — e o próximo passo será criar o Trabalho a partir do contrato para gerar as parcelas no financeiro.'}</p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>

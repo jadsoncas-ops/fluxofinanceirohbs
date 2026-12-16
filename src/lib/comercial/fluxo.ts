@@ -1,9 +1,11 @@
 import { Client, Proposta, PropostaStatus, Contrato, ContratoParcela, Process, Transaction, TrabalhoEtapa } from '@/lib/types';
 import { comecarNaPrimeiraEtapa } from '@/lib/trabalhos/fluxo';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
+import { hojeIso } from '@/lib/novoServico';
+import { cobrancasDoTrabalho, parcelasParaContrato } from './propostaDoTrabalho';
 import {
   updateProposta, addContrato, getNextContratoCodigo, getContrato, updateContrato, deleteContrato,
-  updateProcess, getProcesses, addTransaction, registrarEvento,
+  updateProcess, getProcesses, addTransaction, registrarEvento, getContratos, getTransactions, addTransactions,
 } from '@/lib/storage';
 
 /** Nome de quem recebe a proposta: o cliente cadastrado ou, se ainda não existe cadastro, o interessado. */
@@ -14,14 +16,21 @@ export function nomeDaProposta(proposta: Pick<Proposta, 'clienteId' | 'prospect'
 
 /**
  * Aprova uma proposta e gera o contrato correspondente — nunca duplica cliente/dados,
- * só referencia o que já existe. O contrato nasce sem trabalho vinculado ainda;
- * isso acontece em criarTrabalhoDoContrato, quando as parcelas são definidas.
+ * só referencia o que já existe. Se a proposta partiu de um trabalho, o contrato já nasce ligado a ele;
+ * senão nasce sem trabalho, e isso acontece em criarTrabalhoDoContrato, quando as parcelas são definidas.
  */
 export function aprovarPropostaEGerarContrato(proposta: Proposta): Contrato {
   // Contrato, trabalho e financeiro são sempre de um cliente cadastrado — proposta só com o nome do interessado
   // precisa ganhar o cadastro antes (a tela de proposta abre o cadastro já preenchido).
   const clienteId = proposta.clienteId;
   if (!clienteId) throw new Error('Cadastre o cliente antes de aprovar a proposta.');
+
+  if (proposta.trabalhoId) {
+    // Clique repetido ou outra aba aberta: a proposta que já virou contrato não gera um segundo.
+    const existente = getContratos().find(c => c.propostaId === proposta.id);
+    if (existente) return existente;
+  }
+  const trabalho = proposta.trabalhoId ? getProcesses().find(p => p.id === proposta.trabalhoId && !p.contratoId) : undefined;
 
   const propostaAtualizada: Proposta = { ...proposta, status: 'Aprovada', updatedAt: Date.now() };
   updateProposta(propostaAtualizada);
@@ -31,9 +40,9 @@ export function aprovarPropostaEGerarContrato(proposta: Proposta): Contrato {
     codigo: getNextContratoCodigo(),
     propostaId: proposta.id,
     clienteId,
-    trabalhoId: null,
+    trabalhoId: trabalho?.id ?? null,
     valor: proposta.resultado.precoVenda,
-    parcelas: [],
+    parcelas: trabalho ? parcelasDoTrabalhoExistente(proposta, trabalho) : [],
     status: 'Ativo',
     assinadoEm: Date.now(),
     origem: proposta.origem,
@@ -41,12 +50,14 @@ export function aprovarPropostaEGerarContrato(proposta: Proposta): Contrato {
     updatedAt: Date.now(),
   };
   addContrato(contrato);
+  if (trabalho) updateProcess({ ...trabalho, contratoId: contrato.id, valorContrato: contrato.valor });
 
   registrarEvento({
     modulo: 'Comercial',
     texto: `Proposta ${proposta.codigo} aprovada`,
     clienteId,
     propostaId: proposta.id,
+    ...(trabalho ? { trabalhoId: trabalho.id } : {}),
   });
   registrarEvento({
     modulo: 'Comercial',
@@ -54,9 +65,37 @@ export function aprovarPropostaEGerarContrato(proposta: Proposta): Contrato {
     clienteId,
     propostaId: proposta.id,
     contratoId: contrato.id,
+    ...(trabalho ? { trabalhoId: trabalho.id } : {}),
   });
 
   return contrato;
+}
+
+/** Parcelas do contrato de um trabalho que já existe. As cobranças já lançadas nunca são alteradas nem repetidas:
+ *  só quando o trabalho ainda não tem nenhuma é que as parcelas aprovadas viram lançamentos a receber. */
+function parcelasDoTrabalhoExistente(proposta: Proposta, trabalho: Process): ContratoParcela[] {
+  const parcelas = proposta.parcelasPagamento?.length
+    ? proposta.parcelasPagamento
+    : [{ descricao: 'Pagamento único', valor: proposta.resultado.precoVenda }];
+  const novoId = () => crypto.randomUUID();
+  const existentes = cobrancasDoTrabalho(getTransactions(), trabalho.id);
+  if (existentes.length > 0) return parcelasParaContrato(parcelas, existentes, novoId);
+
+  const comData = parcelas.map(p => ({ ...p, vencimento: p.vencimento || hojeIso() }));
+  const novas: Transaction[] = comData.map(p => ({
+    id: novoId(),
+    data: p.vencimento,
+    tipo: 'A Receber',
+    categoria: categoriaDoTrabalho(trabalho.tipoTrabalho),
+    descricao: `${p.descricao} — ${trabalho.objeto}`,
+    valor: p.valor,
+    status: 'Pendente',
+    isRepasse: false,
+    clienteId: trabalho.clienteId,
+    processId: trabalho.id,
+  }));
+  addTransactions(novas);
+  return parcelasParaContrato(comData, novas, novoId);
 }
 
 export interface ParcelaInput {

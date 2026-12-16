@@ -588,12 +588,16 @@ export interface PropostaResultado {
   comissao: number;
   precoVenda: number;
   margem: number;
+  /** Preço combinado direto com o cliente (proposta feita a partir do trabalho): custo e margem não foram calculados. */
+  valorFechado?: boolean;
 }
 
 /** Uma condição de pagamento da proposta (ex.: "Entrada", "No protocolo") — soma deve fechar com resultado.precoVenda. */
 export interface PropostaParcela {
   descricao: string;
   valor: number;
+  /** YYYY-MM-DD — só nas propostas feitas a partir do trabalho. */
+  vencimento?: string;
 }
 
 /** Interessado que ainda não é cliente cadastrado — o orçamento sai em nome dele; vira cliente só se a proposta for aprovada. */

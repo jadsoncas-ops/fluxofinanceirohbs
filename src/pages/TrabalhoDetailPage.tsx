@@ -32,6 +32,7 @@ import { montarMensagemBoasVindas, linkWhatsApp } from '@/lib/mensagens';
 import { NovoRepasseDialog } from '@/components/trabalhos/NovoRepasseDialog';
 import { NovoTrabalhoDiretoDialog } from '@/components/trabalhos/NovoTrabalhoDiretoDialog';
 import { NovoRecebimentoDialog } from '@/components/NovoRecebimentoDialog';
+import { PropostaContratoSecao } from '@/components/trabalhos/PropostaContratoSecao';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -691,6 +692,7 @@ export default function TrabalhoDetailPage() {
     { id: 'documentos', label: 'Documentos técnicos' },
     { id: 'tarefas', label: 'Tarefas' },
     ...(mostrarCartorio ? [{ id: 'cartorio', label: 'Cartório' }] : []),
+    { id: 'contrato', label: 'Proposta e contrato' },
     { id: 'valores', label: 'Valores e pagamentos' },
     { id: 'linha-do-tempo', label: 'Linha do tempo' },
   ];
@@ -1063,6 +1065,8 @@ export default function TrabalhoDetailPage() {
         </div>
 
         <aside className="flex-[1_1_320px] min-w-0 flex flex-col gap-5">
+          <PropostaContratoSecao trabalho={trabalho} cliente={cliente} contrato={contrato} className={cn(cartao, 'scroll-mt-20')} onMudou={() => { setKey(k => k + 1); shell.refresh(); }} />
+
           {/* Valores e pagamentos */}
           <section id="valores" className={cn(cartao, 'px-5 py-[18px] flex flex-col gap-3 scroll-mt-20')}>
             <h2 className="text-[17px] font-bold">Valores e pagamentos</h2>
@@ -1126,7 +1130,7 @@ export default function TrabalhoDetailPage() {
                 <div className="flex justify-between gap-3"><span className="text-muted-foreground">A receber</span><span className="font-mono-hbs">{fmt(fin.aReceber)}</span></div>
                 <div className="flex justify-between gap-3"><span className="text-muted-foreground">Lucro líquido até agora</span><span className="font-mono-hbs">{fmt(fin.resultadoRealizado)}</span></div>
                 <div className="flex justify-between gap-3"><span className="text-muted-foreground">Lucro líquido previsto</span><span className="font-mono-hbs font-semibold">{fmt(fin.resultadoPrevisto)}</span></div>
-                {contrato && <span className="text-[13px] text-muted-foreground">Origem: contrato {contrato.codigo}{contrato.assinadoEm ? ` · assinado em ${new Date(contrato.assinadoEm).toLocaleDateString('pt-BR')}` : ''}</span>}
+                {contrato && <span className="text-[13px] text-muted-foreground">Contrato {contrato.codigo} · gerado em {new Date(contrato.createdAt).toLocaleDateString('pt-BR')}</span>}
                 {outrosLancamentos.length > 0 && (
                   <div className="flex flex-col">
                     <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground mb-1">Despesas do trabalho</span>

@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { getPropostas, getClients, getCompanyConfig } from '@/lib/storage';
-import { ETAPAS_PADRAO, GRUPOS, CUSTOS_PROTOCOLO_PADRAO, formatBRL } from '@/lib/comercial/precificacao';
+import { ETAPAS_PADRAO, CUSTOS_PROTOCOLO_PADRAO, formatBRL } from '@/lib/comercial/precificacao';
 import { nomeDaProposta } from '@/lib/comercial/fluxo';
+import { gruposDaProposta } from '@/lib/comercial/propostaDoTrabalho';
 import { usePrintTitle } from '@/hooks/use-print-title';
 import hbsLogo from '@/assets/hbs-logo.png';
 import logoJadsonCastro from '@/assets/logo-jadson-castro.png';
@@ -27,6 +28,7 @@ const CRONOGRAMA = [
 export default function PropostaImpressaoPage() {
   const { propostaId } = useParams<{ propostaId: string }>();
   const navigate = useNavigate();
+  const voltarTrabalho = (useLocation().state as { trabalhoId?: string } | null)?.trabalhoId;
   const { profile } = useAuth();
 
   const { proposta, nomeCliente, config } = useMemo(() => {
@@ -54,7 +56,7 @@ export default function PropostaImpressaoPage() {
   const marcaHbs = usaMarcaPadraoHbs(profile?.empresa_id);
   const logoCapa = config.logoUrl || (marcaHbs ? hbsLogo : null);
 
-  const grupos = GRUPOS.map(g => ({
+  const grupos = gruposDaProposta(proposta.itens).map(g => ({
     nome: g,
     itens: proposta.itens.filter(i => i.grupo === g).map(i => ({
       ...i,
@@ -67,8 +69,8 @@ export default function PropostaImpressaoPage() {
       {/* Página própria: a proposta não usa as margens de cartório dos documentos técnicos. */}
       <style>{'@page { size: A4; margin: 14mm 12mm; } @page :first { margin-top: 14mm; }'}</style>
       <div className="no-print flex items-center justify-between flex-wrap gap-3">
-        <button onClick={() => navigate('/comercial')} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-          <ArrowLeft className="w-3 h-3" /> Comercial
+        <button onClick={() => navigate(voltarTrabalho ? `/trabalhos/${voltarTrabalho}` : '/comercial')} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
+          <ArrowLeft className="w-3 h-3" /> {voltarTrabalho ? 'Trabalho' : 'Comercial'}
         </button>
         <button onClick={() => window.print()} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
           <Printer className="w-3.5 h-3.5" /> Imprimir / Baixar PDF
@@ -168,7 +170,7 @@ export default function PropostaImpressaoPage() {
         {proposta.parcelasPagamento && proposta.parcelasPagamento.length > 0 ? (
           proposta.parcelasPagamento.map((p, i) => (
             <div key={i} className="proposta-pagamento-item">
-              <span>{p.descricao}</span>
+              <span>{p.descricao}{p.vencimento && ` · ${p.vencimento.split('-').reverse().join('/')}`}</span>
               <span className="val">{formatBRL(p.valor)}</span>
             </div>
           ))

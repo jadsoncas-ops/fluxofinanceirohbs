@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Printer, AlertTriangle, ChevronDown, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { getContratos, getPropostas, getClients, getCompanyConfig, getProcesses, updateContrato } from '@/lib/storage';
@@ -16,6 +16,7 @@ const rotulo = 'text-[11px] text-mute-2 uppercase tracking-[.06em]';
 export default function ContratoImpressaoPage() {
   const { contratoId } = useParams<{ contratoId: string }>();
   const navigate = useNavigate();
+  const voltarTrabalho = (useLocation().state as { trabalhoId?: string } | null)?.trabalhoId;
 
   const { contrato, proposta, cliente, config, trabalho } = useMemo(() => {
     const contrato = getContratos().find(c => c.id === contratoId) || null;
@@ -66,8 +67,8 @@ export default function ContratoImpressaoPage() {
     <div className="flex flex-col gap-[18px] pb-10 print:pb-0 animate-hbs-in">
       <div className="no-print flex flex-col gap-3.5">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <button onClick={() => navigate('/comercial')} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-            <ArrowLeft className="w-3 h-3" /> Comercial
+          <button onClick={() => navigate(voltarTrabalho ? `/trabalhos/${voltarTrabalho}` : '/comercial')} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
+            <ArrowLeft className="w-3 h-3" /> {voltarTrabalho ? 'Trabalho' : 'Comercial'}
           </button>
           <button onClick={() => window.print()} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
             <Printer className="w-3.5 h-3.5" /> Imprimir / Baixar PDF
