@@ -7,6 +7,8 @@ import {
   registrarEvento, updateClient,
 } from '@/lib/storage';
 import { montarInicio, type AcaoInicio, type LinhaInicio } from '@/lib/inicio';
+import { montarCobrancas } from '@/lib/financeiro/cobrancas';
+import { FAIXA_CABECALHO, dataCabecalho } from '@/components/hbs/PageHeader';
 import { montarMensagemLembreteVencimento, linkWhatsApp } from '@/lib/mensagens';
 import { StatusChip } from '@/components/ui/StatusChip';
 import type { StatusTone } from '@/lib/statusTone';
@@ -28,22 +30,56 @@ const CONTADOR: Record<StatusTone, string> = {
   gray: 'bg-tone-gray-bg text-tone-gray-fg',
 };
 
-function Cartao({ titulo, contador, tom = 'blue', link, children, className }: {
-  titulo: string; contador?: string | number; tom?: StatusTone; link: { to: string; label: string }; children: ReactNode; className?: string;
+/** Cartão de seção do Início: número da seção em mono (02, 03…), título em Plus Jakarta e contador. */
+function Cartao({ numero, titulo, contador, tom = 'blue', link, children, className }: {
+  numero: string; titulo: string; contador?: string | number; tom?: StatusTone; link: { to: string; label: string }; children: ReactNode; className?: string;
 }) {
   return (
-    <section className={cn('bg-card border border-border rounded-[14px] overflow-hidden min-w-0', className)}>
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <h2 className="text-[17px] font-bold text-foreground">{titulo}</h2>
+    <section className={cn('bg-card border border-border rounded-[12px] overflow-hidden min-w-0', className)}>
+      <div className="flex items-center justify-between gap-3 px-5 py-[18px]">
+        <div className="flex items-baseline gap-2.5 min-w-0">
+          <span className="font-mono-hbs text-[12px] font-semibold text-action">{numero}</span>
+          <h2 className="font-display text-[18px] font-bold text-foreground">{titulo}</h2>
           {contador !== undefined && contador !== 0 && (
-            <span className={cn('inline-flex items-center justify-center min-w-6 h-6 px-[7px] rounded-full text-[12px] font-bold font-mono-hbs', CONTADOR[tom])}>{contador}</span>
+            <span className={cn('self-center inline-flex items-center justify-center min-w-6 h-6 px-[7px] rounded-[6px] text-[12px] font-bold font-mono-hbs', CONTADOR[tom])}>{contador}</span>
           )}
         </div>
-        <Link to={link.to} className="text-[14px] font-semibold text-blue hover:text-blue-hover">{link.label}</Link>
+        <Link to={link.to} className="text-[14px] font-semibold text-action hover:text-action-hover whitespace-nowrap">{link.label}</Link>
       </div>
       {children}
     </section>
+  );
+}
+
+const reais = (v: number) => `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const plural = (n: number, s: string, p: string) => `${n} ${n === 1 ? s : p}`;
+/** Contagens com dois dígitos, como no painel da referência ("02"). */
+const dois = (n: number) => String(n).padStart(2, '0');
+
+/** Faixa "01 · Comece por aqui": azul-marinho com grade de planta; a ação principal do Início. */
+function FaixaComece({ frase, detalhe, children }: { frase: ReactNode; detalhe?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="grade-escura text-white rounded-[14px] px-6 py-6 flex flex-wrap items-center gap-x-7 gap-y-[18px]">
+      <div className="flex-[1_1_440px] flex flex-col gap-2 min-w-0">
+        <span className="font-mono-hbs text-[11px] tracking-[.12em] text-brand">01 · COMECE POR AQUI</span>
+        <span className="font-display text-[21px] font-bold leading-[1.3] -tracking-[.01em]">{frase}</span>
+        {detalhe && <span className="text-[14px] text-on-dark-2">{detalhe}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Célula do painel de números: rótulo, valor em mono e sempre uma linha de contexto. A cor só
+ *  aparece quando o número representa atraso (late) ou atenção (warn). */
+function CelulaPainel({ to, rotulo, valor, contexto, tom }: { to: string; rotulo: string; valor: string; contexto: string; tom?: 'late' | 'warn' }) {
+  const cor = tom === 'late' ? 'text-late' : tom === 'warn' ? 'text-warn' : undefined;
+  return (
+    <Link to={to} className="flex flex-col gap-1.5 px-5 py-[18px] min-w-0 border-border [&:not(:last-child)]:lg:border-r max-lg:[&:nth-child(odd)]:border-r max-lg:[&:nth-child(-n+2)]:border-b hover:bg-bg-header transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action">
+      <span className={cn('text-[11px] font-semibold uppercase tracking-[.1em]', cor || 'text-muted-foreground')}>{rotulo}</span>
+      <span className={cn('font-mono-hbs text-[20px] md:text-[26px] font-semibold -tracking-[.02em] truncate', cor || 'text-foreground')}>{valor}</span>
+      <span className="text-[13px] text-muted-foreground truncate">{contexto}</span>
+    </Link>
   );
 }
 
@@ -70,7 +106,8 @@ export default function InicioPage() {
   }, [key, shell.refreshKey, shell.allTransactions]);
   const inicio = useMemo(() => montarInicio({ hoje, ...dados }), [hoje, dados]);
 
-  const dataExtensa = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  // Painel de números: mesmas contas do Financeiro (montarCobrancas) e das listas do Início.
+  const cobrancas = useMemo(() => montarCobrancas({ hoje, transacoes: dados.transacoes, clientes: dados.clients, trabalhos: dados.processes }), [hoje, dados]);
 
   function whatsappDoCliente(clienteId: string | null | undefined, mensagem: (primeiroNome: string, nome: string) => string): boolean {
     const c = dados.clients.find(x => x.id === clienteId);
@@ -139,10 +176,10 @@ export default function InicioPage() {
           const abrir = l.abrir || (l.acao.tipo === 'registrar_contato' ? undefined : l.acao);
           return (
             <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 border-t border-divider">
-              {comMarca && <span className={cn('flex-[0_0_64px] text-[14px] font-bold font-mono-hbs', l.marcaAlerta && 'text-tone-red-fg')}>{l.marca}</span>}
+              {comMarca && <span className={cn('flex-[0_0_64px] text-[14px] font-bold font-mono-hbs', l.marcaAlerta && 'text-late')}>{l.marca}</span>}
               <div className="flex-[1_1_240px] min-w-0 flex flex-col gap-1">
                 {abrir
-                  ? <button onClick={() => executar(abrir)} className="text-left text-[15px] font-semibold text-foreground hover:text-blue truncate focus-visible:outline-none focus-visible:underline">{l.titulo}</button>
+                  ? <button onClick={() => executar(abrir)} className="text-left text-[15px] font-semibold text-foreground hover:text-action truncate focus-visible:outline-none focus-visible:underline">{l.titulo}</button>
                   : <span className="text-[15px] font-semibold text-foreground truncate">{l.titulo}</span>}
                 {(l.chip || l.meta) && (
                   <div className="flex flex-wrap items-center gap-2">
@@ -151,7 +188,8 @@ export default function InicioPage() {
                   </div>
                 )}
               </div>
-              <Botao pequeno variante={i === primario ? 'primario' : 'secundario'} onClick={() => executar(l.acao, l)}>{l.rotulo}</Botao>
+              {/* Um único botão principal por tela (o da faixa Comece por aqui); nas listas, todos secundários. */}
+              <Botao pequeno onClick={() => executar(l.acao, l)}>{l.rotulo}</Botao>
             </li>
           );
         })}
@@ -173,11 +211,11 @@ export default function InicioPage() {
     });
 
   return (
-    <div className="w-full flex flex-col gap-6 pt-2 pb-14 animate-hbs-in">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Início · {dataExtensa}</span>
-          <h1 className="text-[30px] leading-tight font-bold -tracking-[.015em] text-foreground">O que precisa de você hoje</h1>
+    <div className="w-full flex flex-col gap-6 pb-14 animate-hbs-in">
+      <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
+        <div className="flex flex-col gap-2">
+          <span className="font-mono-hbs text-[12px] tracking-[.12em] text-action">{dataCabecalho()}</span>
+          <h1 className="font-display text-[28px] md:text-[32px] leading-[1.15] font-extrabold -tracking-[.025em] text-foreground">O que precisa de você hoje</h1>
           <p className="text-[15px] text-muted-foreground">Só aparece aqui o que pede decisão ou ação. Cada item tem o botão que resolve.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -189,55 +227,63 @@ export default function InicioPage() {
       </header>
 
       {inicio.comece ? (
-        <section className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-5 rounded-[14px] bg-navy text-white">
-          <div className="flex-[1_1_420px] flex flex-col gap-1.5 min-w-0">
-            <span className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8FB4E8]">Comece por aqui</span>
-            <span className="text-[18px] font-semibold leading-snug">{inicio.comece.frase}</span>
-            {inicio.comece.detalhe && <span className="text-[14px] text-menu-text">{inicio.comece.detalhe}</span>}
-          </div>
-          <Botao variante="primario" onClick={() => executar(inicio.comece!.acao)}>Resolver agora</Botao>
-        </section>
+        <FaixaComece frase={inicio.comece.frase} detalhe={inicio.comece.detalhe}>
+          <Botao variante="claro" className="min-h-12 px-5 text-[15px]" onClick={() => executar(inicio.comece!.acao)}>Resolver agora</Botao>
+        </FaixaComece>
       ) : dados.clients.length === 0 ? (
         // Empresa nova: o primeiro passo é o primeiro cliente; depois o trabalho dele.
-        <section className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-5 rounded-[14px] bg-navy text-white">
-          <div className="flex-[1_1_420px] flex flex-col gap-1.5">
-            <span className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8FB4E8]">Comece por aqui</span>
-            <span className="text-[18px] font-semibold leading-snug">Cadastre seu primeiro cliente.</span>
-            <span className="text-[14px] text-menu-text">Depois crie o trabalho dele: o sistema monta as etapas, o checklist e os documentos do serviço. As cobranças saem do trabalho.</span>
-          </div>
-          <Botao variante="primario" onClick={() => shell.openNovoCliente()}>+ Cliente</Botao>
-        </section>
+        <FaixaComece frase="Cadastre seu primeiro cliente." detalhe="Depois crie o trabalho dele: o sistema monta as etapas, o checklist e os documentos do serviço. As cobranças saem do trabalho.">
+          <Botao variante="claro" className="min-h-12 px-5 text-[15px]" onClick={() => shell.openNovoCliente()}>+ Cliente</Botao>
+        </FaixaComece>
       ) : (
-        <section className="flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-5 rounded-[14px] bg-navy text-white">
-          <div className="flex-[1_1_420px] flex flex-col gap-1.5">
-            <span className="text-[12px] font-bold uppercase tracking-[.08em] text-[#8FB4E8]">Comece por aqui</span>
-            <span className="text-[18px] font-semibold leading-snug">Nada atrasado pedindo ação agora.</span>
-          </div>
-          <Botao variante="primario" onClick={() => shell.openNovoServico()}>+ Trabalho</Botao>
-        </section>
+        <FaixaComece frase="Nada atrasado pedindo ação agora.">
+          <Botao variante="claro" className="min-h-12 px-5 text-[15px]" onClick={() => shell.openNovoServico()}>+ Trabalho</Botao>
+        </FaixaComece>
       )}
 
-      <Cartao titulo="Pendências de hoje" contador={inicio.pendencias.length} tom="blue" link={{ to: '/tarefas', label: 'Ver agenda' }}>
+      <section className="bg-card border border-border rounded-[12px] overflow-hidden grid grid-cols-2 lg:grid-cols-4" aria-label="Painel do escritório">
+        <CelulaPainel
+          to="/financeiro" rotulo="A receber" valor={reais(cobrancas.receber.total)}
+          contexto={cobrancas.receber.quantidade === 0 ? 'Nenhuma cobrança aberta' : plural(cobrancas.receber.quantidade, 'parcela aberta', 'parcelas abertas')}
+        />
+        <CelulaPainel
+          to="/financeiro" rotulo="Vencido" tom={cobrancas.atraso.quantidade > 0 ? 'late' : undefined} valor={reais(cobrancas.atraso.total)}
+          contexto={cobrancas.atraso.quantidade === 0 ? 'Nada vencido' : cobrancas.atraso.quantidade === 1
+            ? `1 parcela · ${cobrancas.atraso.linhas[0].cliente?.nome || cobrancas.atraso.linhas[0].detalhe}`
+            : plural(cobrancas.atraso.quantidade, 'parcela', 'parcelas')}
+        />
+        <CelulaPainel
+          to="/producao" rotulo="Documentos a gerar" valor={dois(inicio.documentos.length)}
+          contexto={inicio.documentos.length === 0 ? 'Nenhum pendente' : 'nos trabalhos ativos'}
+        />
+        <CelulaPainel
+          to="/trabalhos" rotulo="Atrasados ou parados" tom={inicio.trabalhos.length > 0 ? 'warn' : undefined} valor={dois(inicio.trabalhos.length)}
+          contexto={inicio.trabalhos.length === 0 ? 'Todos andando' : 'atrasados ou sem movimento'}
+        />
+      </section>
+
+      <Cartao numero="02" titulo="Pendências de hoje" contador={inicio.pendencias.length} tom="blue" link={{ to: '/tarefas', label: 'Ver agenda' }}>
         <Linhas linhas={inicio.pendencias} comMarca primario={primeiraUrgente >= 0 ? primeiraUrgente : undefined}
           vazio={<EmptyState texto="Nada marcado para hoje." acao={<Botao pequeno onClick={novaTarefa}>+ Tarefa</Botao>} />} />
       </Cartao>
 
       <div className="flex flex-wrap gap-6 items-stretch">
-        <Cartao className="flex-[1_1_440px]" titulo="Trabalhos atrasados ou parados" contador={inicio.trabalhos.length} tom="red" link={{ to: '/trabalhos', label: 'Ver todos' }}>
+        <Cartao className="flex-[1_1_440px]" numero="03" titulo="Trabalhos atrasados ou parados" contador={inicio.trabalhos.length} tom="red" link={{ to: '/trabalhos', label: 'Ver todos' }}>
           <Linhas linhas={inicio.trabalhos} primario={0} vazio={<EmptyState texto="Nenhum trabalho atrasado ou parado." />} />
         </Cartao>
-        <Cartao className="flex-[1_1_440px]" titulo="Documentos aguardando" contador={inicio.documentos.length} tom="yellow" link={{ to: '/producao', label: 'Ver todos' }}>
+        <Cartao className="flex-[1_1_440px]" numero="04" titulo="Documentos aguardando" contador={inicio.documentos.length} tom="yellow" link={{ to: '/producao', label: 'Ver todos' }}>
           <Linhas linhas={inicio.documentos} primario={0} vazio={<EmptyState texto="Nenhum documento pendente nos trabalhos ativos." />} />
         </Cartao>
       </div>
 
       <div className="flex flex-wrap gap-6 items-stretch">
-        <Cartao className="flex-[1_1_440px]" titulo="Próximas tarefas" link={{ to: '/agenda', label: 'Ver semana' }}>
+        <Cartao className="flex-[1_1_440px]" numero="05" titulo="Próximas tarefas" link={{ to: '/agenda', label: 'Ver semana' }}>
           <Linhas linhas={inicio.proximas} comMarca
             vazio={<EmptyState texto="Nada marcado para os próximos 7 dias." acao={<Botao pequeno onClick={novaTarefa}>+ Tarefa</Botao>} />} />
         </Cartao>
         <Cartao
           className="flex-[1_1_440px]"
+          numero="06"
           titulo="Cobranças"
           contador={inicio.cobrancasVencidas > 0 ? `${inicio.cobrancasVencidas} ${inicio.cobrancasVencidas === 1 ? 'vencida' : 'vencidas'}` : inicio.cobrancas.length}
           tom={inicio.cobrancasVencidas > 0 ? 'red' : 'blue'}
@@ -274,7 +320,7 @@ export default function InicioPage() {
             {trabalhosAtivos.length === 0 && <li className="px-2 py-6 text-center text-[14px] text-muted-foreground">Nenhum trabalho ativo encontrado.</li>}
             {trabalhosAtivos.map(p => (
               <li key={p.id}>
-                <button onClick={() => { setEscolherTrabalho(false); navigate(`/trabalhos/${p.id}?aba=documentos`); }} className="w-full text-left px-2 py-2.5 rounded-lg hover:bg-[#F4F6F9]">
+                <button onClick={() => { setEscolherTrabalho(false); navigate(`/trabalhos/${p.id}?aba=documentos`); }} className="w-full text-left px-2 py-2.5 rounded-lg hover:bg-muted">
                   <div className="text-[14.5px] font-semibold">{p.tipoTrabalho || p.objeto}</div>
                   <div className="text-[13px] text-muted-foreground">{[p.objeto, dados.clients.find(c => c.id === p.clienteId)?.nome].filter(Boolean).join(' · ')}</div>
                 </button>
