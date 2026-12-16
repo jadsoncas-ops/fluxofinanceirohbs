@@ -15,15 +15,15 @@ export function SectionCard({ id, titulo, contador, verTodos, acoes, children, c
   semPadding?: boolean;
 }) {
   return (
-    <section id={id} className={cn('bg-card border border-border rounded-[14px] scroll-mt-24', className)}>
+    <section id={id} className={cn('bg-card border border-border rounded-[12px] scroll-mt-24', className)}>
       <div className="flex items-center gap-2.5 px-5 pt-4 pb-3">
-        <h2 className="text-[17px] font-bold text-foreground">{titulo}</h2>
+        <h2 className="font-display text-[18px] font-bold text-foreground">{titulo}</h2>
         {contador !== undefined && contador !== null && (
-          <span className="text-[12.5px] font-semibold text-muted-foreground bg-tone-gray-bg rounded-full px-2 h-6 inline-flex items-center font-mono-hbs">{contador}</span>
+          <span className="text-[12.5px] font-semibold text-muted-foreground bg-tone-gray-bg rounded-[6px] px-2 h-6 inline-flex items-center font-mono-hbs">{contador}</span>
         )}
         <div className="ml-auto flex items-center gap-2">
           {acoes}
-          {verTodos && <Link to={verTodos.to} className="text-[13.5px] font-semibold text-blue hover:underline">{verTodos.label || 'Ver todos'}</Link>}
+          {verTodos && <Link to={verTodos.to} className="text-[13.5px] font-semibold text-action hover:underline">{verTodos.label || 'Ver todos'}</Link>}
         </div>
       </div>
       <div className={cn(!semPadding && 'px-5 pb-5')}>{children}</div>
