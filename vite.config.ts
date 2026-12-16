@@ -19,19 +19,19 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: "autoUpdate",
       devOptions: { enabled: true },
-      includeAssets: ["favicon.ico", "icon.png"],
+      includeAssets: ["brand/croquio-favicon.svg", "brand/favicon-32.png", "brand/apple-touch-icon.png"],
       manifest: {
-        name: "HBS Engineering — Portal de Gestão",
-        short_name: "HBS Engineering",
-        description: "Portal de gestão da HBS Engenharia — clientes, trabalhos, produção técnica e financeiro.",
+        name: "Croquio",
+        short_name: "Croquio",
+        description: "Croquio: gestão para escritórios de engenharia e arquitetura. Clientes, trabalhos, documentos e financeiro.",
         start_url: "/",
         display: "standalone",
-        background_color: "#09090b",
-        theme_color: "#09090b",
+        background_color: "#0A1628",
+        theme_color: "#0A1628",
         icons: [
-          { src: "/icon.png", sizes: "192x192", type: "image/png", purpose: "any" },
-          { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "any" },
-          { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "/brand/croquio-icone-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/brand/croquio-icone-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png", purpose: "any" },
         ],
       },
       workbox: {
