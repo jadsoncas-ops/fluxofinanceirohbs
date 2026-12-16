@@ -131,6 +131,8 @@
     --neutral-bg: 213 36% 95%;  /* #EEF2F7 */
     --neutral: 216 24% 31%;  /* #3B4A61 */
     --warn-bar: 43 100% 44%;  /* #E0A100 */
+    /* Texto de documento sobre papel branco (prévias e páginas legais): igual nos dois modos. */
+    --papel-tinta: 215 39% 17%;  /* #1D2939 */
     --late-on-dark: 0 94% 82%;  /* #FCA5A5 */
   }
 
@@ -268,6 +270,17 @@
      com algarismos de largura fixa. Trocar aqui aplica em todas as telas. */
   .font-mono-hbs { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
   .font-display { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+  /* Faixa do cabeçalho de página: sai até as bordas da área de conteúdo (main é container de consulta)
+     e devolve o mesmo espaço como padding, para o texto continuar alinhado com o resto da página. */
+  .app-shell-main { container-type: inline-size; --pad-main: 1rem; --pad-topo: .75rem; }
+  @media (min-width: 1024px) { .app-shell-main { --pad-main: 2rem; --pad-topo: 1rem; } }
+  @media (min-width: 1536px) { .app-shell-main { --pad-main: 2.5rem; } }
+  .faixa-cabecalho {
+    margin-inline: calc(50% - 50cqi - var(--pad-main));
+    padding-inline: calc(50cqi - 50% + var(--pad-main));
+    margin-top: calc(-1 * var(--pad-topo));
+  }
+
   .grade-clara {
     background-image: linear-gradient(hsl(var(--grid-light)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--grid-light)) 1px, transparent 1px);
     background-size: 24px 24px;

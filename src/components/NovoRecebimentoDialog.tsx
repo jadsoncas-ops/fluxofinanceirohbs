@@ -198,7 +198,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
               <input className={cn(CAMPO, 'font-mono-hbs')} inputMode="decimal" value={valorTotal} onChange={e => { setValorTotal(e.target.value); if (modo === 'unico') updateParcela(0, { valor: parseFloat(e.target.value.replace(',', '.')) || 0 }); }} placeholder="0,00" autoFocus />
             </Campo>
             <Campo rotulo="Forma">
-              <div className="flex gap-1 p-1 rounded-[10px] bg-[#E9EEF5]" role="radiogroup">
+              <div className="flex gap-1 p-1 rounded-[10px] bg-muted" role="radiogroup">
                 <button type="button" role="radio" aria-checked={modo === 'unico'} onClick={() => resetParaModo('unico')} className={segmento(modo === 'unico')}>À vista</button>
                 <button type="button" role="radio" aria-checked={modo === 'parcelado'} onClick={() => resetParaModo('parcelado')} className={segmento(modo === 'parcelado')}>Parcelado</button>
               </div>
@@ -213,7 +213,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
                 <span className="text-[14px] font-semibold">Quantas parcelas</span>
                 <div className="flex flex-wrap gap-2">
                   {[2, 3, 4, 6, 12].map(n => (
-                    <button key={n} type="button" onClick={() => definirQuantidade(n)} className={cn('min-h-9 px-3.5 rounded-full border text-[14px] font-medium', parcelas.length === n ? 'bg-navy border-navy text-white' : 'bg-card border-[#CDD5E0] hover:border-[#9AA8BC]')}>{n}x</button>
+                    <button key={n} type="button" onClick={() => definirQuantidade(n)} className={cn('min-h-9 px-3.5 rounded-full border text-[14px] font-medium', parcelas.length === n ? 'bg-navy border-navy text-white' : 'bg-card border-input-border hover:border-muted-foreground-2')}>{n}x</button>
                   ))}
                   <input type="number" min={2} placeholder="Outra" aria-label="Outra quantidade" className={cn(CAMPO, 'w-24 min-h-9')} onChange={e => { const n = parseInt(e.target.value); if (n > 1) definirQuantidade(n); }} />
                 </div>

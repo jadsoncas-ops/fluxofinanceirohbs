@@ -165,7 +165,7 @@ export default function DocumentoGeradorPage() {
           <Botao pequeno onClick={() => navigate(`/trabalhos/${trabalho.id}?aba=documentos`)}>Fechar</Botao>
         </div>
         {template.disponivel && (
-          <ol className="flex flex-wrap gap-0.5 p-1 rounded-[10px] bg-[#E9EEF5] w-fit" aria-label="Passos">
+          <ol className="flex flex-wrap gap-0.5 p-1 rounded-[10px] bg-muted w-fit" aria-label="Passos">
             {passos.map((p, i) => {
               const feito = p.id === 'aprovar' ? aprovado : p.id === 'enviar' ? enviado : i < idxAtual;
               const atual = i === idxAtual;
@@ -176,7 +176,7 @@ export default function DocumentoGeradorPage() {
                     aria-current={atual ? 'step' : undefined}
                     className={cn('inline-flex items-center gap-2 min-h-9 px-3 rounded-[8px] text-[14px]', atual ? 'bg-card font-semibold shadow-sm' : 'font-medium text-foreground hover:bg-white/60')}
                   >
-                    <span className={cn('w-[22px] h-[22px] rounded-full grid place-items-center text-[12px] font-bold', feito ? 'bg-[#12B76A] text-white' : atual ? 'bg-blue text-white' : 'bg-white text-muted-foreground border border-[#CDD5E0]')}>
+                    <span className={cn('w-[22px] h-[22px] rounded-full grid place-items-center text-[12px] font-bold', feito ? 'bg-ok text-white' : atual ? 'bg-blue text-white' : 'bg-white text-muted-foreground border border-input-border')}>
                       {feito ? <Check className="w-3.5 h-3.5" strokeWidth={3} /> : i + 1}
                     </span>
                     {p.label}

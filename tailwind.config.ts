@@ -109,6 +109,7 @@ export default {
         ok: { DEFAULT: "hsl(var(--ok) / <alpha-value>)", bg: "hsl(var(--ok-bg) / <alpha-value>)" },
         warn: { DEFAULT: "hsl(var(--warn) / <alpha-value>)", bg: "hsl(var(--warn-bg) / <alpha-value>)", bar: "hsl(var(--warn-bar) / <alpha-value>)" },
         late: { DEFAULT: "hsl(var(--late) / <alpha-value>)", bg: "hsl(var(--late-bg) / <alpha-value>)", "on-dark": "hsl(var(--late-on-dark) / <alpha-value>)" },
+        "papel-tinta": "hsl(var(--papel-tinta) / <alpha-value>)",
         neutral: { DEFAULT: "hsl(var(--neutral) / <alpha-value>)", bg: "hsl(var(--neutral-bg) / <alpha-value>)" },
       },
       borderColor: {

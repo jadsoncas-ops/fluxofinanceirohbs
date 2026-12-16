@@ -156,18 +156,18 @@ function EditorServico({ inicial, catalogo, salvando, podeEditar, onCancelar, on
 
   return (
     <div className="flex flex-col gap-5 p-[22px]">
-      <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[#33404F]">
+      <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-neutral">
         Nome do serviço
         <input className={CAMPO} value={s.nome} disabled={so} onChange={e => setS({ ...s, nome: e.target.value })} placeholder="Ex.: Alvará de construção" autoFocus />
       </label>
 
       {/* Prévia: como o trabalho deste serviço aparece para quem usa (barra de etapas do trabalho). */}
-      <div className="flex flex-col gap-2 rounded-[12px] bg-[#F4F6F9] p-3.5">
+      <div className="flex flex-col gap-2 rounded-[12px] bg-muted p-3.5">
         <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Como o trabalho vai aparecer</span>
         <div className="flex gap-3 overflow-x-auto">
           {s.etapas.map((e, i) => (
             <div key={e.id} className="flex-[1_1_0] min-w-[96px] flex flex-col gap-1.5">
-              <div className={cn('h-1 rounded-full', i === 0 ? 'bg-blue' : 'bg-[#D5DCE6]')} />
+              <div className={cn('h-1 rounded-full', i === 0 ? 'bg-blue' : 'bg-border')} />
               <span className={cn('text-[12.5px] font-semibold', i === 0 && 'text-blue')}>{i + 1} · {e.nome || 'Etapa'}</span>
               <span className="text-[11.5px] text-muted-foreground">{e.checklist.length === 1 ? '1 item' : `${e.checklist.length} itens`}{i === s.etapas.length - 1 ? ' · termina aqui' : ''}</span>
             </div>
@@ -177,11 +177,11 @@ function EditorServico({ inicial, catalogo, salvando, podeEditar, onCancelar, on
       </div>
 
       <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-semibold text-[#33404F]">Etapas, na ordem</span>
+        <span className="text-[13px] font-semibold text-neutral">Etapas, na ordem</span>
         {s.etapas.map((etapa, i) => (
           <div key={etapa.id} className="rounded-[12px] border border-border p-3.5 flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#E3E8EF] text-[12px] font-bold grid place-items-center">{i + 1}</span>
+              <span className="w-6 h-6 rounded-full bg-border text-[12px] font-bold grid place-items-center">{i + 1}</span>
               <input className={cn(CAMPO, 'flex-1 min-w-[160px] font-semibold')} value={etapa.nome} disabled={so} onChange={e => mudarEtapa(i, { nome: e.target.value })} placeholder="Nome da etapa" />
               <select className={CAMPO} value={etapa.kanban ?? ''} disabled={so} title="Coluna do quadro de trabalhos" onChange={e => mudarEtapa(i, { kanban: (e.target.value || undefined) as TrabalhoEtapa | undefined })}>
                 {COLUNAS.map(c => <option key={c.rotulo} value={c.valor}>{c.rotulo}</option>)}
@@ -213,7 +213,7 @@ function EditorServico({ inicial, catalogo, salvando, podeEditar, onCancelar, on
 
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[13px] font-semibold text-[#33404F]">Documentos que você gera neste serviço</span>
+          <span className="text-[13px] font-semibold text-neutral">Documentos que você gera neste serviço</span>
           <span className="text-[13px] text-muted-foreground">Marque os que o serviço quase sempre precisa. Eles entram na aba Documentos do trabalho e, até ficarem prontos, em "Documentos aguardando" no Início. Não travam etapa: quem trava é o checklist acima.</span>
         </div>
         <div className="grid gap-x-4 gap-y-2.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))' }}>

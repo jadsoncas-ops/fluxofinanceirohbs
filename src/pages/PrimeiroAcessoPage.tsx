@@ -29,7 +29,7 @@ const PASSOS = [
   { titulo: 'Cobrança e equipe', sub: 'Pix e convites' },
 ];
 
-const CAMPO = 'flex flex-col gap-1.5 text-[13px] font-semibold text-[#33404F]';
+const CAMPO = 'flex flex-col gap-1.5 text-[13px] font-semibold text-neutral';
 
 function Campo({ rotulo, children, className }: { rotulo: string; children: ReactNode; className?: string }) {
   return <label className={cn(CAMPO, className)}>{rotulo}{children}</label>;
@@ -116,8 +116,8 @@ export default function PrimeiroAcessoPage() {
   }
 
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-[#F4F6F9] text-foreground">
-      <header className="flex items-center justify-between gap-3 px-6 md:px-10 py-4 bg-white border-b border-[#E3E8EF]">
+    <div className="fixed inset-0 overflow-y-auto bg-muted text-foreground">
+      <header className="flex items-center justify-between gap-3 px-6 md:px-10 py-4 bg-white border-b border-border">
         <span className="text-[15px] font-bold">Configurar sua empresa <span className="font-normal text-muted-foreground">· cerca de 5 minutos</span></span>
         {passo < 5 && <button onClick={terminarDepois} className="text-[14px] font-semibold text-blue hover:text-blue-hover">Terminar depois</button>}
       </header>
@@ -133,12 +133,12 @@ export default function PrimeiroAcessoPage() {
               `${TIPOS_SERVICO_PADRAO.length} tipos de serviço prontos`,
               enviados ? `${enviados} ${enviados === 1 ? 'convite enviado' : 'convites enviados'}` : 'Equipe: convide depois em Configurações › Equipe',
             ].map(t => (
-              <div key={t} className="flex items-center gap-3 text-[15px]"><span className="w-6 h-6 rounded-full bg-[#12B76A] text-white grid place-items-center"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>{t}</div>
+              <div key={t} className="flex items-center gap-3 text-[15px]"><span className="w-6 h-6 rounded-full bg-ok text-white grid place-items-center"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>{t}</div>
             ))}
           </div>
           <div className="flex flex-wrap gap-2.5">
             <button onClick={() => navigate('/clientes', { replace: true })} className="min-h-11 px-[18px] rounded-[10px] bg-blue text-white font-semibold text-[15px]">Cadastrar meu primeiro cliente</button>
-            <button onClick={() => navigate('/', { replace: true })} className="min-h-11 px-[18px] rounded-[10px] border border-[#CDD5E0] bg-white font-semibold text-[15px]">Ir para o Início</button>
+            <button onClick={() => navigate('/', { replace: true })} className="min-h-11 px-[18px] rounded-[10px] border border-input-border bg-white font-semibold text-[15px]">Ir para o Início</button>
           </div>
         </div>
       ) : (
@@ -149,8 +149,8 @@ export default function PrimeiroAcessoPage() {
               const n = i + 1;
               const feito = n < passo;
               return (
-                <button key={p.titulo} onClick={() => setPasso(n)} className={cn('flex items-center gap-3 min-h-[60px] px-3 py-2.5 rounded-[10px] text-left', n === passo ? 'bg-white shadow-sm' : 'hover:bg-[#E9EEF5]')}>
-                  <span className={cn('w-7 h-7 flex-none rounded-full grid place-items-center text-[13px] font-bold', feito ? 'bg-[#12B76A] text-white' : n === passo ? 'bg-blue text-white' : 'bg-[#E3E8EF] text-[#4B5768]')}>{feito ? '✓' : n}</span>
+                <button key={p.titulo} onClick={() => setPasso(n)} className={cn('flex items-center gap-3 min-h-[60px] px-3 py-2.5 rounded-[10px] text-left', n === passo ? 'bg-white shadow-sm' : 'hover:bg-muted')}>
+                  <span className={cn('w-7 h-7 flex-none rounded-full grid place-items-center text-[13px] font-bold', feito ? 'bg-ok text-white' : n === passo ? 'bg-blue text-white' : 'bg-border text-neutral')}>{feito ? '✓' : n}</span>
                   <span className="flex flex-col"><span className="text-[14px] font-semibold">{p.titulo}</span><span className="text-[12.5px] text-muted-foreground">{p.sub}</span></span>
                 </button>
               );
@@ -158,17 +158,17 @@ export default function PrimeiroAcessoPage() {
             <span className="text-[12.5px] text-muted-foreground mt-3">Tudo pode ser mudado depois em Configurações › Empresa.</span>
           </nav>
 
-          <main className="bg-white rounded-[14px] border border-[#E3E8EF] p-6 md:p-8 flex flex-col gap-6 min-w-0">
+          <main className="bg-white rounded-[14px] border border-border p-6 md:p-8 flex flex-col gap-6 min-w-0">
             {passo === 1 && (
               <>
                 <div><h2 className="text-[22px] font-bold">Sua empresa e sua marca</h2><p className="text-[14px] text-muted-foreground">Aparecem nos laudos, documentos e propostas.</p></div>
-                <div className="flex items-center gap-4 p-4 rounded-[12px] border border-dashed border-[#CDD5E0]">
-                  <span className="w-16 h-16 flex-none rounded-[12px] bg-[#F4F6F9] grid place-items-center overflow-hidden">
+                <div className="flex items-center gap-4 p-4 rounded-[12px] border border-dashed border-input-border">
+                  <span className="w-16 h-16 flex-none rounded-[12px] bg-muted grid place-items-center overflow-hidden">
                     {cfg.logoUrl ? <img src={cfg.logoUrl} alt="" className="max-w-full max-h-full object-contain" /> : <ImagePlus className="w-6 h-6 text-muted-foreground" />}
                   </span>
                   <span className="flex-1 flex flex-col gap-0.5"><span className="text-[14px] font-semibold">Logo da empresa</span><span className="text-[13px] text-muted-foreground">PNG ou SVG, de preferência com fundo transparente. Até 2 MB.</span></span>
                   <input id="pa-logo" type="file" accept="image/png,image/jpeg,image/svg+xml" className="hidden" disabled={enviandoLogo} onChange={e => { enviarLogo(e.target.files?.[0]); e.target.value = ''; }} />
-                  <label htmlFor="pa-logo" className="min-h-9 px-3 rounded-lg border border-[#CDD5E0] text-[13px] font-semibold grid place-items-center cursor-pointer">{enviandoLogo ? 'Enviando…' : 'Escolher arquivo'}</label>
+                  <label htmlFor="pa-logo" className="min-h-9 px-3 rounded-lg border border-input-border text-[13px] font-semibold grid place-items-center cursor-pointer">{enviandoLogo ? 'Enviando…' : 'Escolher arquivo'}</label>
                 </div>
                 <div className="grid gap-3.5 sm:grid-cols-2">
                   <Campo rotulo="Nome da empresa"><Input value={cfg.nomeFantasia ?? ''} onChange={e => mudar({ nomeFantasia: e.target.value })} /></Campo>
@@ -180,11 +180,11 @@ export default function PrimeiroAcessoPage() {
                   <Campo rotulo="Cidade dos documentos"><Input value={cfg.cidade ?? ''} onChange={e => mudar({ cidade: e.target.value })} placeholder="Ex.: Itabuna" /></Campo>
                 </div>
                 <div className="flex flex-col gap-2.5">
-                  <span className="text-[13px] font-semibold text-[#33404F]">Cor da marca nos documentos</span>
+                  <span className="text-[13px] font-semibold text-neutral">Cor da marca nos documentos</span>
                   <div className="flex gap-3">
                     {PALETA.map(p => (
                       <button key={p.hex} type="button" title={p.nome} aria-label={p.nome} onClick={() => mudar({ corPrimaria: p.hex })}
-                        className="w-10 h-10 rounded-full border-[3px] border-white" style={{ background: p.hex, boxShadow: cor === p.hex ? '0 0 0 3px #0F1B2D' : '0 0 0 1px #CDD5E0' }} />
+                        className="w-10 h-10 rounded-full border-[3px] border-white" style={{ background: p.hex, boxShadow: cor === p.hex ? '0 0 0 3px hsl(var(--navy-950))' : '0 0 0 1px hsl(var(--input-border))' }} />
                     ))}
                   </div>
                 </div>
@@ -208,8 +208,8 @@ export default function PrimeiroAcessoPage() {
                 <div><h2 className="text-[22px] font-bold">Serviços que vocês fazem</h2><p className="text-[14px] text-muted-foreground">Estes já vêm prontos, cada um com etapas e checklist. Criar e editar serviços próprios chega numa próxima versão.</p></div>
                 <div className="flex flex-col gap-2.5">
                   {TIPOS_SERVICO_PADRAO.map(t => (
-                    <div key={t.id} className="flex items-start gap-3 p-3.5 rounded-[12px] border border-[#E3E8EF]">
-                      <span className="w-6 h-6 flex-none rounded-full bg-[#12B76A] text-white grid place-items-center mt-px"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
+                    <div key={t.id} className="flex items-start gap-3 p-3.5 rounded-[12px] border border-border">
+                      <span className="w-6 h-6 flex-none rounded-full bg-ok text-white grid place-items-center mt-px"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
                       <span className="flex flex-col"><span className="text-[15px] font-semibold">{t.nome}</span><span className="text-[13px] text-muted-foreground">{t.etapas.length} etapas · {t.etapas.map(e => e.nome).join(', ')}</span></span>
                     </div>
                   ))}
@@ -222,7 +222,7 @@ export default function PrimeiroAcessoPage() {
                 <div><h2 className="text-[22px] font-bold">Cobrança e equipe</h2><p className="text-[14px] text-muted-foreground">Como seus clientes pagam e quem mais usa o sistema.</p></div>
                 <Campo rotulo="Chave Pix"><Input value={cfg.chavePix ?? ''} onChange={e => mudar({ chavePix: e.target.value })} placeholder="CNPJ, e-mail, telefone ou chave aleatória" /></Campo>
                 <div className="flex flex-col gap-2.5">
-                  <span className="text-[13px] font-semibold text-[#33404F]">Convidar equipe</span>
+                  <span className="text-[13px] font-semibold text-neutral">Convidar equipe</span>
                   {convites.map((c, i) => (
                     <div key={i} className="grid grid-cols-[minmax(0,1fr)_160px] gap-2">
                       <Input type="email" value={c.email} placeholder="E-mail" onChange={e => setConvites(l => l.map((x, j) => j === i ? { ...x, email: e.target.value } : x))} />
@@ -239,8 +239,8 @@ export default function PrimeiroAcessoPage() {
               </>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[#E3E8EF]">
-              <button onClick={() => setPasso(p => Math.max(1, p - 1))} disabled={passo === 1} className="min-h-11 px-[18px] rounded-[10px] border border-[#CDD5E0] bg-white font-semibold text-[15px] disabled:opacity-40">Voltar</button>
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-border">
+              <button onClick={() => setPasso(p => Math.max(1, p - 1))} disabled={passo === 1} className="min-h-11 px-[18px] rounded-[10px] border border-input-border bg-white font-semibold text-[15px] disabled:opacity-40">Voltar</button>
               <span className="flex gap-2.5">
                 {passo < 4 && <button onClick={() => setPasso(p => p + 1)} className="min-h-11 px-[18px] text-[15px] font-semibold text-muted-foreground">Pular este passo</button>}
                 <button onClick={avancar} disabled={salvando} className="min-h-11 px-[18px] rounded-[10px] bg-blue text-white font-semibold text-[15px] disabled:opacity-60">{passo === 4 ? (salvando ? 'Concluindo…' : 'Concluir') : 'Continuar'}</button>
@@ -250,14 +250,14 @@ export default function PrimeiroAcessoPage() {
 
           <aside className="hidden lg:flex flex-col gap-3">
             <span className="text-[12px] font-semibold tracking-[.06em] uppercase text-muted-foreground">Prévia · como seus clientes vão ver</span>
-            <div className="bg-white rounded-[12px] border border-[#E3E8EF] p-5 flex flex-col gap-4 font-serif text-[12px] leading-[1.55] text-[#1D2939]">
+            <div className="bg-white rounded-[12px] border border-border p-5 flex flex-col gap-4 font-serif text-[12px] leading-[1.55] text-papel-tinta">
               <div className="flex items-center gap-3 pb-3" style={{ borderBottom: `3px solid ${cor}` }}>
                 {cfg.logoUrl ? <img src={cfg.logoUrl} alt="" className="h-9 w-auto max-w-[90px] object-contain" /> : <span className="w-9 h-9 rounded-lg grid place-items-center text-white font-sans font-bold text-[13px]" style={{ background: cor }}>{nomeEmpresa.slice(0, 2).toUpperCase()}</span>}
                 <span className="flex flex-col font-sans"><strong className="text-[13px]">{nomeEmpresa}</strong><span className="text-[11px] text-muted-foreground">{[cfg.cnpj && `CNPJ ${cfg.cnpj}`, cfg.telefone].filter(Boolean).join(' · ') || 'CNPJ e contato'}</span></span>
               </div>
               <strong className="font-sans text-[11px] tracking-[.12em]" style={{ color: cor }}>LAUDO TÉCNICO</strong>
-              <div className="flex flex-col gap-1.5"><span className="h-2 rounded bg-[#E9EEF5]" /><span className="h-2 rounded bg-[#E9EEF5] w-11/12" /><span className="h-2 rounded bg-[#E9EEF5] w-4/5" /></div>
-              <div className="mt-3 pt-2 border-t border-[#CDD5E0] text-center font-sans">
+              <div className="flex flex-col gap-1.5"><span className="h-2 rounded bg-muted" /><span className="h-2 rounded bg-muted w-11/12" /><span className="h-2 rounded bg-muted w-4/5" /></div>
+              <div className="mt-3 pt-2 border-t border-input-border text-center font-sans">
                 <div className="text-[12px] font-semibold">{cfg.responsavelNome || 'Responsável técnico'}</div>
                 <div className="text-[11px] text-muted-foreground">{[cfg.responsavelTitulo, cfg.responsavelCrea].filter(Boolean).join(' · ') || 'Formação · registro'}</div>
               </div>

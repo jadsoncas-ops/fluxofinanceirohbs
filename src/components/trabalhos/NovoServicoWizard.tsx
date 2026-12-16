@@ -193,15 +193,15 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
             </BlocoPainel>
           ) : (
             <BlocoPainel titulo="Para quem é o trabalho?" descricao="Busque pelo nome ou CPF, ou cadastre um cliente novo.">
-              <label className="flex items-center gap-2.5 min-h-11 px-3.5 border border-[#CDD5E0] rounded-[10px] bg-card text-muted-foreground focus-within:ring-2 focus-within:ring-blue/25 focus-within:border-blue">
+              <label className="flex items-center gap-2.5 min-h-11 px-3.5 border border-input-border rounded-[10px] bg-card text-muted-foreground focus-within:ring-2 focus-within:ring-blue/25 focus-within:border-blue">
                 <Search className="w-[18px] h-[18px] flex-none" />
                 <span className="sr-only">Buscar cliente</span>
-                <input autoFocus value={busca} onChange={e => setBusca(e.target.value)} placeholder="Nome ou CPF do cliente" className="flex-1 min-w-0 border-0 outline-none bg-transparent text-[15px] text-foreground placeholder:text-[#9AA8BC]" />
+                <input autoFocus value={busca} onChange={e => setBusca(e.target.value)} placeholder="Nome ou CPF do cliente" className="flex-1 min-w-0 border-0 outline-none bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground-2" />
               </label>
               <ul className="-mx-5 border-t border-divider">
                 {encontrados.map(c => (
                   <li key={c.id} className="border-b border-divider last:border-b-0">
-                    <button onClick={() => escolherCliente(c)} className={cn('w-full text-left px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#F8FAFC]', c.id === clienteId && 'bg-tone-blue-bg')}>
+                    <button onClick={() => escolherCliente(c)} className={cn('w-full text-left px-5 py-3 flex items-center justify-between gap-3 hover:bg-bg-header', c.id === clienteId && 'bg-tone-blue-bg')}>
                       <span className="text-[15px] font-semibold text-foreground truncate">{c.nome}</span>
                       {c.documento && <span className="text-[13px] font-mono-hbs text-muted-foreground flex-none">{c.documento}</span>}
                     </button>
@@ -222,7 +222,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tipo de serviço">
                 {TIPOS_TRABALHO.map(t => (
                   <button key={t} role="radio" aria-checked={t === tipo} onClick={() => escolherTipo(t)}
-                    className={cn('min-h-9 px-3.5 rounded-full border text-[14px] transition-colors', t === tipo ? 'bg-navy border-navy text-white font-semibold' : 'bg-card border-[#CDD5E0] text-foreground font-medium hover:border-[#9AA8BC]')}>
+                    className={cn('min-h-9 px-3.5 rounded-full border text-[14px] transition-colors', t === tipo ? 'bg-navy border-navy text-white font-semibold' : 'bg-card border-input-border text-foreground font-medium hover:border-muted-foreground-2')}>
                     {t}
                   </button>
                 ))}

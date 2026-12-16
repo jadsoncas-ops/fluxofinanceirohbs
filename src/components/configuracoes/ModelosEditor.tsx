@@ -142,14 +142,14 @@ function EditorTrecho({ slug, trecho, texto, exemplo, so, onChange }: {
           {!so && trecho.campos.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {trecho.campos.map(c => (
-                <button key={c} type="button" title={`{{${c}}}`} onClick={() => inserir(c)} className="min-h-7 px-2.5 rounded-full bg-[#EEF3FA] text-blue text-[12.5px] font-medium">
+                <button key={c} type="button" title={`{{${c}}}`} onClick={() => inserir(c)} className="min-h-7 px-2.5 rounded-full bg-accent-soft text-blue text-[12.5px] font-medium">
                   + {CAMPOS[c]?.descricao ?? c}
                 </button>
               ))}
             </div>
           )}
         </div>
-        <div className={cn('rounded-lg border border-border bg-white p-4 text-[#1D2939] documento-previa', 'font-serif')}>
+        <div className={cn('rounded-lg border border-border bg-white p-4 text-papel-tinta documento-previa', 'font-serif')}>
           <span className="block mb-2 font-sans text-[11px] font-semibold tracking-[.06em] uppercase text-muted-foreground">Prévia</span>
           <TextoModelo slug={slug} trecho={trecho.id} texto={texto} valores={exemplo} />
         </div>

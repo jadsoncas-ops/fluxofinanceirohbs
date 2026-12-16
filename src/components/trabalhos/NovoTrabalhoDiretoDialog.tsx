@@ -230,7 +230,7 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
           </Campo>
           {enderecoCliente && (
             <label className="flex items-center gap-2.5 text-[14px] text-muted-foreground cursor-pointer -mt-1">
-              <input type="checkbox" checked={usarEnderecoCliente} onChange={e => setUsarEnderecoCliente(e.target.checked)} className="w-5 h-5 accent-[#1A56A6]" />
+              <input type="checkbox" checked={usarEnderecoCliente} onChange={e => setUsarEnderecoCliente(e.target.checked)} className="w-5 h-5 accent-action" />
               Usar o endereço do cliente ({enderecoCliente})
             </label>
           )}

@@ -6,7 +6,12 @@ export interface Trilha { label: string; to?: string }
 
 /** Faixa do cabeçalho de página (identidade visual): fundo --bg-header com grade de planta clara e
  *  borda inferior, encostada nas bordas da área de conteúdo do AppShell. */
-export const FAIXA_CABECALHO = '-mx-4 lg:-mx-8 2xl:-mx-10 -mt-3 lg:-mt-4 px-4 lg:px-8 2xl:px-10 pt-6 pb-6 lg:pt-8 lg:pb-7 bg-bg-header grade-clara border-b border-border';
+export const FAIXA_CABECALHO = 'faixa-cabecalho pt-6 pb-6 lg:pt-8 lg:pb-7 bg-bg-header grade-clara border-b border-border';
+
+/** Rótulo acima do título (seção / trilha), em mono na cor de ação. */
+export const ROTULO_CABECALHO = 'font-mono-hbs text-[12px] uppercase tracking-[.12em] text-action';
+/** Título de página em Plus Jakarta. */
+export const TITULO_CABECALHO = 'font-display text-[28px] md:text-[32px] leading-[1.15] font-extrabold -tracking-[.025em] text-foreground';
 
 /** Data do cabeçalho em mono: "TER · 15 DEZ 2026". */
 export function dataCabecalho(d = new Date()): string {

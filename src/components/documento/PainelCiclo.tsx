@@ -142,7 +142,7 @@ export function PainelCiclo(props: {
     toast.success('Documento arquivado.');
   }
 
-  const cartao = 'no-print mx-7 mt-6 rounded-[12px] border border-border bg-[#F8FAFC] px-5 py-4 flex flex-col gap-3';
+  const cartao = 'no-print mx-7 mt-6 rounded-[12px] border border-border bg-bg-header px-5 py-4 flex flex-col gap-3';
 
   if (!documento) {
     return (
@@ -155,7 +155,7 @@ export function PainelCiclo(props: {
 
   const historicoVersoes = versoes.length > 0 && (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-semibold text-[#33404F]">Versões aprovadas</span>
+      <span className="text-[13px] font-semibold text-neutral">Versões aprovadas</span>
       {versoes.map(v => (
         <div key={v.id} className="flex flex-wrap items-center justify-between gap-2 text-[14px] border-t border-divider pt-1.5">
           <span>v{v.versao}{v.numero ? ` · ${v.numero}` : ''} · {v.aprovadoPorNome} · {dataHora(v.aprovadoEm)}</span>
@@ -234,24 +234,24 @@ export function PainelCiclo(props: {
           </div>
           {!temTelefone && <span className="text-[13px] text-muted-foreground">O cliente não tem telefone cadastrado para o WhatsApp.</span>}
           <div className="flex flex-wrap items-end gap-2 border-t border-divider pt-3">
-            <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#33404F]">Outro envio
+            <label className="flex flex-col gap-1 text-[13px] font-semibold text-neutral">Outro envio
               <select value={canal} onChange={e => setCanal(e.target.value as CanalEnvio)} className="min-h-9 rounded-lg border border-border bg-white px-2 text-[14px] font-normal">
                 <option value="em_maos">Entregue em mãos</option>
                 <option value="protocolo">Protocolo</option>
                 <option value="email">E-mail</option>
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#33404F] flex-1 min-w-[160px]">Para quem
+            <label className="flex flex-col gap-1 text-[13px] font-semibold text-neutral flex-1 min-w-[160px]">Para quem
               <input value={destinatario} onChange={e => setDestinatario(e.target.value)} className="min-h-9 rounded-lg border border-border bg-white px-2 text-[14px] font-normal" />
             </label>
-            <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#33404F] flex-1 min-w-[160px]">Observação
+            <label className="flex flex-col gap-1 text-[13px] font-semibold text-neutral flex-1 min-w-[160px]">Observação
               <input value={observacao} onChange={e => setObservacao(e.target.value)} placeholder="Opcional" className="min-h-9 rounded-lg border border-border bg-white px-2 text-[14px] font-normal" />
             </label>
             <Botao onClick={async () => { await registrar(canal, destinatario); toast.success('Envio registrado.'); }}>Registrar</Botao>
           </div>
           {envios.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-semibold text-[#33404F]">Envios</span>
+              <span className="text-[13px] font-semibold text-neutral">Envios</span>
               {envios.map(e => (
                 <div key={e.id} className="text-[14px] border-t border-divider pt-1.5">
                   v{e.versao} · {NOME_CANAL[e.canal]}{e.destinatario ? ` para ${e.destinatario}` : ''} · {e.enviadoPorNome} · {dataHora(e.enviadoEm)}{e.observacao ? ` · ${e.observacao}` : ''}

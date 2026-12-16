@@ -152,7 +152,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
         <span className="text-[14px] text-muted-foreground">Busque um cliente, trabalho ou documento, ou peça em português. Nada é feito sem o seu OK.</span>
         <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[13px]">
           <span className="font-semibold text-muted-foreground">Contexto</span>
-          <span className="inline-flex items-center h-[26px] px-2.5 rounded-full bg-[#EEF1F5] font-semibold">{contexto.rotulo}</span>
+          <span className="inline-flex items-center h-[26px] px-2.5 rounded-full bg-neutral-bg font-semibold">{contexto.rotulo}</span>
           <span className="text-muted-foreground">· vem da tela em que você estava</span>
         </div>
       </div>
@@ -160,7 +160,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
       <div className="flex flex-wrap gap-2 px-6 pt-3 pb-3.5 border-b border-divider">
         {exemplos.map(e => (
           <button key={e} type="button" onClick={() => { setBusca(e); inputRef.current?.focus(); }}
-            className={'inline-flex items-center min-h-8 px-3 rounded-full border text-[13px] font-medium transition-colors ' + (busca === e ? 'bg-navy border-navy text-white' : 'bg-card border-[#CDD5E0] hover:border-[#9AA8BC]')}>
+            className={'inline-flex items-center min-h-8 px-3 rounded-full border text-[13px] font-medium transition-colors ' + (busca === e ? 'bg-navy border-navy text-white' : 'bg-card border-input-border hover:border-muted-foreground-2')}>
             {e}
           </button>
         ))}

@@ -18,7 +18,7 @@ export function ActionRow({ titulo, meta, chip, acao, icone, onClick, className 
   className?: string;
 }) {
   return (
-    <li className={cn('flex items-center gap-3 px-5 py-3.5', onClick && 'cursor-pointer hover:bg-[#F8FAFC]', className)} onClick={onClick}>
+    <li className={cn('flex items-center gap-3 px-5 py-3.5', onClick && 'cursor-pointer hover:bg-bg-header', className)} onClick={onClick}>
       {icone && <span className="flex-none">{icone}</span>}
       <div className="min-w-0 flex-1">
         <div className="text-[14.5px] font-semibold text-foreground truncate">{titulo}</div>

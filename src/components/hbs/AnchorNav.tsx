@@ -26,7 +26,7 @@ export function AnchorNav({ itens, className }: { itens: Ancora[]; className?: s
 
   return (
     <nav aria-label="Seções da página" className={cn('sticky top-0 z-20 py-2 bg-background/95 backdrop-blur', className)}>
-      <div className="flex gap-1 p-1 rounded-[10px] bg-[#E9EEF5] overflow-x-auto [scrollbar-width:none] w-fit max-w-full">
+      <div className="flex gap-1 p-1 rounded-[10px] bg-muted overflow-x-auto [scrollbar-width:none] w-fit max-w-full">
         {itens.map(i => (
           <button
             key={i.id}

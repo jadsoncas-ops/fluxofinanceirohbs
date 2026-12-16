@@ -329,7 +329,7 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
                   </div>
                   <Campo rotulo="Profissão do cônjuge"><input className={CAMPO} value={conjugeProfissao} onChange={e => setConjugeProfissao(e.target.value)} /></Campo>
                   <label className="flex items-center gap-2.5 text-[14px] cursor-pointer">
-                    <input type="checkbox" checked={conjugeAssina} onChange={e => setConjugeAssina(e.target.checked)} className="w-5 h-5 accent-[#1A56A6]" />
+                    <input type="checkbox" checked={conjugeAssina} onChange={e => setConjugeAssina(e.target.checked)} className="w-5 h-5 accent-action" />
                     Cônjuge também assina os documentos
                   </label>
                 </div>
