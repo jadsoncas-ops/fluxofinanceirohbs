@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/hbs/EmptyState';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import type { Client } from '@/lib/types';
+import { FAIXA_CABECALHO, ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
 
 const reais = (v: number, casas = 0) => `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}`;
 const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -41,7 +42,7 @@ export default function FinanceiroPage() {
   const defs: { id: AbaCobranca; label: string; cor: string; hint: string; legenda: string }[] = [
     { id: 'atraso', label: 'Em atraso', cor: 'text-tone-red-fg', hint: plural(abas.atraso.quantidade, 'cobrança', 'cobranças'), legenda: abas.atraso.quantidade === 0 ? 'Nenhuma cobrança vencida.' : `${plural(abas.atraso.quantidade, 'cobrança vencida', 'cobranças vencidas')}, da mais antiga para a mais recente.` },
     { id: 'prox', label: 'Próximas cobranças', cor: 'text-blue', hint: `${abas.prox.quantidade} nos próximos 7 dias`, legenda: abas.prox.quantidade === 0 ? 'Nenhuma cobrança vence nos próximos 7 dias.' : `${plural(abas.prox.quantidade, 'cobrança vence', 'cobranças vencem')} nos próximos 7 dias.` },
-    { id: 'receber', label: 'A receber', cor: 'text-[#4B5768]', hint: plural(abas.receber.quantidade, 'cobrança aberta', 'cobranças abertas'), legenda: 'Tudo o que está em aberto, incluindo atrasadas.' },
+    { id: 'receber', label: 'A receber', cor: 'text-neutral', hint: plural(abas.receber.quantidade, 'cobrança aberta', 'cobranças abertas'), legenda: 'Tudo o que está em aberto, incluindo atrasadas.' },
     { id: 'pago', label: 'Recebido no mês', cor: 'text-tone-green-fg', hint: plural(abas.pago.quantidade, 'pagamento', 'pagamentos'), legenda: `Pagamentos de ${new Date().toLocaleDateString('pt-BR', { month: 'long' })}.` },
   ];
   const atual = abas[aba];
@@ -76,11 +77,11 @@ export default function FinanceiroPage() {
   const paraPagamento = abas.receber.linhas.filter(l => !qPag || [l.cliente?.nome, l.detalhe, l.t.descricao].some(v => semAcento(v || '').includes(qPag))).slice(0, 12);
 
   return (
-    <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pt-2 pb-14 animate-hbs-in">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pb-14 animate-hbs-in">
+      <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Financeiro · {mesNome}</span>
-          <h1 className="text-[30px] leading-tight font-bold -tracking-[.015em] text-foreground">Financeiro</h1>
+          <span className={ROTULO_CABECALHO}>Financeiro · {mesNome}</span>
+          <h1 className={TITULO_CABECALHO}>Financeiro</h1>
           <p className="text-[15px] text-muted-foreground">Cada cobrança nasce do contrato de um trabalho. Aqui você cobra, recebe e acompanha.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -96,7 +97,7 @@ export default function FinanceiroPage() {
             return (
               <button key={d.id} role="tab" aria-selected={on} onClick={() => { setAba(d.id); setLimite(MOSTRAR); }}
                 className={cn('flex-[1_1_220px] flex flex-col items-start gap-1 px-5 py-[18px] border-b-[3px] text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue',
-                  on ? 'border-blue bg-[#F5F9FE]' : 'border-transparent bg-card hover:bg-[#F8FAFC]')}>
+                  on ? 'border-blue bg-accent-soft' : 'border-transparent bg-card hover:bg-bg-header')}>
                 <span className={cn('text-[13px] font-semibold', d.cor)}>{d.label}</span>
                 <span className="text-[24px] font-bold font-mono-hbs text-foreground">{reais(abas[d.id].total)}</span>
                 <span className="text-[13px] text-muted-foreground">{d.hint}</span>
@@ -104,9 +105,9 @@ export default function FinanceiroPage() {
             );
           })}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-[#F8FAFC]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-bg-header">
           <span className="text-[14px] font-medium">{def.legenda}{atual.quantidade > visiveis.length && ` Mostrando ${visiveis.length} de ${atual.quantidade}.`}</span>
-          {aba === 'atraso' && atrasoPorCliente.length > 0 && <Botao pequeno variante="primario" onClick={() => { setEnviados(new Set()); setLembretesOpen(true); }}>Enviar lembrete para todos</Botao>}
+          {aba === 'atraso' && atrasoPorCliente.length > 0 && <Botao pequeno onClick={() => { setEnviados(new Set()); setLembretesOpen(true); }}>Enviar lembrete para todos</Botao>}
         </div>
         {visiveis.length === 0 ? (
           <div className="border-t border-divider">
@@ -128,10 +129,10 @@ export default function FinanceiroPage() {
               {l.aberta ? (
                 <>
                   {l.cliente?.telefone?.numero && <Botao pequeno onClick={() => enviarLembrete([l])}>Enviar lembrete</Botao>}
-                  <Botao pequeno variante="primario" onClick={() => shell.openCompleteTransaction(l.t)}>Registrar pagamento</Botao>
+                  <Botao pequeno onClick={() => shell.openCompleteTransaction(l.t)}>Registrar pagamento</Botao>
                 </>
               ) : l.cliente && (
-                <Link to={`/clientes/${l.cliente.id}#historico`} className="inline-flex items-center min-h-[34px] px-3 rounded-[9px] border border-[#CDD5E0] text-[13px] font-semibold text-foreground hover:bg-[#F8FAFC]">Ver histórico</Link>
+                <Link to={`/clientes/${l.cliente.id}#historico`} className="inline-flex items-center min-h-[34px] px-3 rounded-[9px] border border-input-border text-[13px] font-semibold text-foreground hover:bg-bg-header">Ver histórico</Link>
               )}
             </div>
           </div>
@@ -141,7 +142,7 @@ export default function FinanceiroPage() {
         )}
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border border-dashed border-[#CDD5E0] rounded-[14px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border border-dashed border-input-border rounded-[14px]">
         <span className="text-[14px] text-muted-foreground">Fluxo de caixa, despesas, comissões e repasses ficam em Relatórios, fora da operação do dia a dia.</span>
         <Link to="/caixa/visao-geral" className="text-[14px] font-semibold text-blue hover:text-blue-hover">Abrir Relatórios →</Link>
       </div>
@@ -174,7 +175,7 @@ export default function FinanceiroPage() {
         <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Registrar pagamento</DialogTitle></DialogHeader>
           <p className="text-[13.5px] text-muted-foreground -mt-2">Escolha a cobrança que foi paga.</p>
-          <label className="flex items-center gap-2.5 min-h-11 px-3.5 border border-[#CDD5E0] rounded-[10px] bg-card text-muted-foreground focus-within:ring-2 focus-within:ring-blue">
+          <label className="flex items-center gap-2.5 min-h-11 px-3.5 border border-input-border rounded-[10px] bg-card text-muted-foreground focus-within:ring-2 focus-within:ring-blue">
             <Search className="w-[18px] h-[18px] flex-none" />
             <span className="sr-only">Buscar cobrança</span>
             <input autoFocus type="search" value={buscaPagamento} onChange={e => setBuscaPagamento(e.target.value)} placeholder="Cliente ou trabalho" className="flex-1 min-w-0 border-0 outline-none bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground" />
@@ -182,7 +183,7 @@ export default function FinanceiroPage() {
           <div className="flex flex-col">
             {paraPagamento.length === 0 && <p className="py-4 text-[14px] text-muted-foreground">Nenhuma cobrança aberta com essa busca.</p>}
             {paraPagamento.map(l => (
-              <button key={l.t.id} onClick={() => { setPagamentoOpen(false); shell.openCompleteTransaction(l.t); }} className="flex flex-wrap items-center gap-3 py-3 border-t border-divider text-left hover:bg-[#F8FAFC] rounded-[8px] px-1">
+              <button key={l.t.id} onClick={() => { setPagamentoOpen(false); shell.openCompleteTransaction(l.t); }} className="flex flex-wrap items-center gap-3 py-3 border-t border-divider text-left hover:bg-bg-header rounded-[8px] px-1">
                 <div className="flex-[1_1_200px] min-w-0 flex flex-col gap-0.5">
                   <span className="text-[15px] font-semibold truncate">{l.cliente?.nome || l.t.descricao}</span>
                   <span className="text-[13px] text-muted-foreground truncate">{l.detalhe}</span>
