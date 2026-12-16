@@ -14,6 +14,7 @@ export function DocumentoContrato({ dados, ajustes, onMudarClausulas }: {
   onMudarClausulas?: (novos: AjustesClausulas | undefined, aviso: string) => void;
 }) {
   const profissional = [dados.contratado.titulo, dados.contratado.crea].filter(Boolean).join(' · ');
+  const { empresa, nome } = dados.contratado;
   return (
     <DocumentoPadrao
       titulo="Contrato de prestação de serviços"
@@ -23,12 +24,15 @@ export function DocumentoContrato({ dados, ajustes, onMudarClausulas }: {
       emissao={dados.emissao}
       identificacao={[
         { rotulo: dados.plural ? 'Contratantes' : 'Contratante', conteudo: dados.contratantes.map((c, i) => <Pessoa key={i} nome={c.nome} detalhe={documentoDe(c)} />) },
-        { rotulo: 'Contratado', conteudo: <Pessoa nome={dados.contratado.nome} detalhe={profissional} /> },
+        ...(empresa ? [{ rotulo: 'Contratada', conteudo: <Pessoa nome={empresa.nome} detalhe={`CNPJ ${empresa.cnpj}`} /> }] : []),
+        { rotulo: empresa ? 'Representante' : 'Contratado', conteudo: <Pessoa nome={nome} detalhe={profissional} /> },
       ]}
       localData={localEData(dados.cidade, dados.data)}
       signatarios={[
         ...dados.contratantes.map(c => ({ nome: c.nome, papel: ['Contratante', c.representado && 'Representante legal', documentoDe(c)].filter(Boolean).join(' · ') })),
-        { nome: dados.contratado.nome, papel: `Profissional · ${profissional}` },
+        empresa
+          ? { nome: empresa.nome, papel: <><div>Contratada · CNPJ {empresa.cnpj}</div><div>Representada por {nome}</div><div>{profissional}</div></> }
+          : { nome, papel: `Profissional · ${profissional}` },
       ]}
       testemunhas={dados.testemunhas ? [1, 2].map(n => ({ nome: `Testemunha ${n}`, papel: <><div>Nome: ______________________________</div><div>CPF: ______________________________</div></> })) : undefined}
     >

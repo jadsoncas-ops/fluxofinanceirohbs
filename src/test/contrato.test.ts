@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Client, CompanyConfig, Contrato, Process, Proposta } from '@/lib/types';
 import { creaTexto, montarContrato, parcelasDoContrato, pendenciasDoContrato } from '@/lib/comercial/contratoDoc';
-import { modeloInstituicaoCondominio } from '@/lib/comercial/contratoClausulas';
+import { modeloInstituicaoCondominio, noFeminino } from '@/lib/comercial/contratoClausulas';
 
 const HOJE = new Date(2026, 9, 30); // 30/10/2026
 
@@ -328,5 +328,37 @@ describe('data do contrato', () => {
   it('usa a data escolhida; sem ela, a do dia', () => {
     expect(montarContrato(contrato(), proposta(), isailton, config, { hoje: HOJE }).data).toBe('30 de outubro de 2026');
     expect(montarContrato(contrato({ textoPersonalizado: { data: '2026-11-01' } }), proposta(), isailton, config, { hoje: HOJE })).toMatchObject({ data: '1 de novembro de 2026', emissao: '01/11/2026' });
+  });
+});
+
+describe('empresa como contratada', () => {
+  const comEmpresa = { ...config, razaoSocial: 'Empresa Teste LTDA', cnpj: '00.000.000/0001-00', endereco: 'Rua Exemplo, 1, Itabuna/BA' };
+
+  it('abre com a empresa representada pelo profissional, e o texto inteiro vai para o feminino', () => {
+    const d = montarContrato(contrato({ textoPersonalizado: { prazoEntrega: 'O CONTRATADO terá 15 dias.', clausulas: { textos: { 'v.d': 'd) Pagar ao CONTRATADO.' } } } }), proposta(), isailton, comEmpresa, { hoje: HOJE });
+    expect(d.abertura).toContain(`e do outro lado EMPRESA TESTE LTDA, pessoa jurídica de direito privado, inscrita no CNPJ sob nº 00.000.000/0001-00, com sede em Rua Exemplo, 1, Itabuna/BA, neste ato representada por ${QUALIFICACAO_CONTRATADO}, doravante denominada CONTRATADA, têm justo`);
+    expect(textoDe(d)).not.toMatch(/CONTRATADO/);
+    expect(textoDe(d)).toContain('c) A CONTRATADA terá 15 dias.');
+    expect(textoDe(d)).toContain('d) Pagar à CONTRATADA.');
+    expect(textoDe(d)).toContain('VI – OBRIGAÇÕES DA CONTRATADA');
+    expect(textoDe(d)).not.toMatch(/\b(o|ao|do|pelo) CONTRATADA/i);
+  });
+
+  it('por escolha, ou sem CNPJ, continua o profissional', () => {
+    for (const c of [{ ...comEmpresa, contratado: 'profissional' as const }, { ...comEmpresa, cnpj: '' }]) {
+      const d = montarContrato(contrato(), proposta(), isailton, c, { hoje: HOJE });
+      expect(d.contratado.empresa).toBeUndefined();
+      expect(d.abertura).toContain('doravante denominado CONTRATADO');
+    }
+  });
+
+  it('não confunde com CONTRATANTE nem mexe duas vezes', () => {
+    const t = noFeminino('pelo CONTRATADO ao CONTRATANTE');
+    expect(t).toBe('pela CONTRATADA ao CONTRATANTE');
+    expect(noFeminino(t)).toBe(t);
+  });
+
+  it('prazo suspenso enquanto depender de prefeitura ou cartório', () => {
+    expect(blocos(montarContrato(contrato(), proposta(), isailton, config, { hoje: HOJE }), 'III').find(t => t.startsWith('d)'))).toMatch(/prefeitura, do cartório .* suspenso/);
   });
 });

@@ -9,6 +9,8 @@ import { nomeDoPapel } from '@/lib/permissoes';
 import { listarEquipe, definirPapel, definirAprovador, verConvite, gerarConvite, convidarPorEmail, listarConvites, cancelarConvite, type ConvitePendente } from '@/lib/auth';
 import { enviarLogoEmpresa, getCompanyConfig, saveCompanyConfig, getPrecificacaoConfig, savePrecificacaoConfig, exportBackup, importBackup, clearAllTransactions } from '@/lib/storage';
 import { importarDadosLocaisParaSupabase } from '@/lib/localImport';
+import type { CompanyConfig } from '@/lib/types';
+import { empresaContratada } from '@/lib/comercial/contratoDoc';
 import { calcularCustoOperacionalTotal, calcularHorasProdutivas, calcularCustoHora, formatBRL } from '@/lib/comercial/precificacao';
 import { CustoItem } from '@/lib/comercial/precificacao';
 import { Input } from '@/components/ui/input';
@@ -434,14 +436,23 @@ export default function ConfiguracoesPage() {
                 <Field label="Registro (CREA ou CAU)"><Input value={config.responsavelCrea || ''} onChange={e => salvarConfig({ responsavelCrea: e.target.value })} placeholder="CREA-BA 000000" /></Field>
                 <Field label="Título profissional"><Input value={config.responsavelTitulo || ''} onChange={e => salvarConfig({ responsavelTitulo: e.target.value })} placeholder="Engenheiro Civil" /></Field>
                 <div className="col-span-full">
-                  <Field label="Qualificação do contratado (abertura do contrato)">
+                  <Field label="Quem é o contratado no contrato">
+                    <select value={config.contratado || (empresaContratada(config) ? 'empresa' : 'profissional')} onChange={e => salvarConfig({ contratado: e.target.value as CompanyConfig['contratado'] })} className="w-full max-w-[520px] h-10 px-3 rounded-lg border border-input-border bg-card text-[14px]">
+                      <option value="empresa">A empresa, representada pelo responsável</option>
+                      <option value="profissional">O profissional, como pessoa física</option>
+                    </select>
+                    {config.contratado === 'empresa' && !empresaContratada(config) && <p className="text-[13px] text-destructive mt-1.5">Preencha a razão social e o CNPJ nos dados da empresa. Sem eles, o contrato sai em nome do profissional.</p>}
+                  </Field>
+                </div>
+                <div className="col-span-full">
+                  <Field label="Qualificação do responsável (abertura do contrato)">
                     <Textarea
                       value={config.contratadoQualificacao || ''}
                       onChange={e => salvarConfig({ contratadoQualificacao: e.target.value })}
                       placeholder="Nome completo, nacionalidade, estado civil, profissão, registro no CREA, CPF, RG, endereço, telefone e e-mail, como deve abrir o contrato."
                       className="min-h-[96px]"
                     />
-                    <p className="text-[13px] text-muted-foreground mt-1.5">Aparece só no contrato, depois de "e do outro lado". Fica guardado no banco, nunca no código do site.</p>
+                    <p className="text-[13px] text-muted-foreground mt-1.5">No contrato, aparece depois de "representada por" (empresa) ou "e do outro lado" (pessoa física). Também é usada na procuração. Fica guardado no banco, nunca no código do site.</p>
                   </Field>
                 </div>
               </div>

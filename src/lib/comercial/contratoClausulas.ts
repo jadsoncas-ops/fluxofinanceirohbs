@@ -105,6 +105,12 @@ export function modeloInstituicaoCondominio(o: { plural: boolean; prazoDias: num
   };
 }
 
+const ARTIGOS: Record<string, string> = { o: 'a', O: 'A', do: 'da', DO: 'DA', ao: 'à', pelo: 'pela' };
+/** Contratada é empresa: o texto escrito com "o CONTRATADO" passa para "a CONTRATADA". */
+export function noFeminino(texto: string): string {
+  return texto.replace(/(?:\b(pelo|ao|do|DO|o|O) )?\bCONTRATADO\b/g, (_, artigo?: string) => `${artigo ? `${ARTIGOS[artigo]} ` : ''}CONTRATADA`);
+}
+
 // ----------------------------------------------------------------------------------------------------------------
 
 export function montarClausulas(c: ContextoContrato): ClausulaPadrao[] {
@@ -139,6 +145,7 @@ export function montarClausulas(c: ContextoContrato): ClausulaPadrao[] {
         { chave: 'iii.a', texto: 'a) Imediatamente após a assinatura do contrato e o recebimento da documentação necessária, o CONTRATADO dará início à elaboração dos projetos, memoriais descritivos, quadros técnicos e demais documentos de engenharia previstos neste instrumento.', recuo: true },
         { chave: 'iii.b', texto: `b) ${s('O CONTRATANTE deverá', 'Os CONTRATANTES deverão')} fornecer, às suas expensas, todos os documentos e informações necessários à execução dos serviços, devidamente atualizados, no prazo de até 05 (cinco) dias úteis, contados da respectiva solicitação pelo CONTRATADO.`, recuo: true },
         { chave: 'iii.c', auto: 'servico', texto: `c) ${c.prazoEntrega.trim()}`, recuo: true },
+        { chave: 'iii.d', texto: `d) Quando o serviço depender de análise, emissão de documento ou resposta da prefeitura, do cartório de registro de imóveis ou de outro órgão, o prazo ficará suspenso até essa resposta, que não depende do CONTRATADO nem caracteriza atraso de sua parte. O prazo também ficará suspenso enquanto houver documento ou informação pendente a cargo ${s('do CONTRATANTE', 'dos CONTRATANTES')}.`, recuo: true },
         // Sem chave: é opcional, e o que fosse acrescentado abaixo sumiria junto com ele.
         ...(c.paragrafoUnico?.trim() ? [{ auto: 'servico' as const, texto: `Parágrafo único: ${c.paragrafoUnico.trim()}` }] : []),
       ],

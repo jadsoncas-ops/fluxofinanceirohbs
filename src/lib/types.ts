@@ -549,6 +549,8 @@ export interface CompanyConfig {
   /** Qualificação completa do contratado, como abre o contrato (começando pelo nome: "Fulano, brasileiro, casado,
    *  engenheiro civil, CREA…, CPF…, RG…, endereço…, telefone, e-mail"). Fica só aqui, no banco — nunca no código. */
   contratadoQualificacao?: string;
+  /** Quem o contrato traz como contratado. Sem escolha, é a empresa quando ela tem razão social e CNPJ. */
+  contratado?: 'empresa' | 'profissional';
   /** Validade padrão de uma proposta comercial, em dias. */
   validadePropostaDias?: number;
   /** Id da Account (ver src/pages/financeiro/ContasPage.tsx) marcada como "conta reserva da

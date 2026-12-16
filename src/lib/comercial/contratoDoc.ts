@@ -2,7 +2,7 @@ import { Client, CompanyConfig, Contrato, Process, Proposta, RequerenteAdicional
 import { estadoCivilProsa } from '@/lib/producao/documentoShared';
 import { reaisPorExtenso } from '@/lib/extenso';
 import { formatBRL } from './precificacao';
-import { ParcelaContrato, montarClausulas, objetoPadrao, prazoEntregaPadrao } from './contratoClausulas';
+import { ParcelaContrato, montarClausulas, noFeminino, objetoPadrao, prazoEntregaPadrao } from './contratoClausulas';
 import { aplicarAjustes, type GrupoContrato } from './contratoAjustes';
 
 const PLACEHOLDER = '(a preencher)';
@@ -25,7 +25,8 @@ export interface ContratoDoc {
   propostaCodigo: string;
   /** Parágrafo de abertura, com as partes qualificadas. */
   abertura: string;
-  contratado: { nome: string; titulo: string; crea: string };
+  /** O profissional; com `empresa`, é ela a contratada e ele a representa. */
+  contratado: { nome: string; titulo: string; crea: string; empresa?: { nome: string; cnpj: string } };
   contratantes: ContratanteDoc[];
   plural: boolean;
   /** Cláusulas na ordem da folha, já com o que foi editado neste contrato. */
@@ -128,6 +129,12 @@ function qualificacaoContratado(config: CompanyConfig): string {
   return [nome, (config.responsavelTitulo || 'engenheiro civil').toLowerCase(), crea ? `com registro no ${crea}` : ''].filter(Boolean).join(', ');
 }
 
+/** Empresa que assina como contratada, se for o caso (ver CompanyConfig.contratado). */
+export function empresaContratada(config: CompanyConfig): { nome: string; cnpj: string } | undefined {
+  const nome = config.razaoSocial?.trim(), cnpj = config.cnpj?.trim();
+  return config.contratado !== 'profissional' && nome && cnpj ? { nome, cnpj } : undefined;
+}
+
 function percentual(valor: number, total: number): string | undefined {
   if (!(total > 0)) return undefined;
   return String(Math.round((valor / total) * 1000) / 10).replace('.', ',');
@@ -167,10 +174,13 @@ export function montarContrato(contrato: Contrato, proposta: Proposta | undefine
   const contratantes = [contratantePrincipal(cliente), ...adicionais.map(contratanteAdicional)];
   const plural = contratantes.length > 1;
 
+  const empresa = empresaContratada(config);
+  const genero = empresa ? noFeminino : (t: string) => t;
+
   const padroes = {
     objeto: objetoPadrao(proposta?.titulo || '', { endereco: opcoes.trabalho?.endereco, matricula: opcoes.trabalho?.tecnico?.matricula }),
     fases: (proposta?.itens || []).map(i => i.nome),
-    prazoEntrega: prazoEntregaPadrao(proposta?.prazoDias || PRAZO_ENTREGA_PADRAO_DIAS),
+    prazoEntrega: genero(prazoEntregaPadrao(proposta?.prazoDias || PRAZO_ENTREGA_PADRAO_DIAS)),
     paragrafoUnico: '',
   };
 
@@ -185,10 +195,16 @@ export function montarContrato(contrato: Contrato, proposta: Proposta | undefine
     parcelas: parcelasDoContrato(contrato, proposta),
     taxaArt: proposta ? (proposta.custosProtocolo?.art ? 'incluida' : 'cliente') : undefined,
     foro: CIDADE,
-  }), texto.clausulas);
+  }), texto.clausulas).map(g => ({
+    titulo: g.titulo && { ...g.titulo, texto: genero(g.titulo.texto) },
+    linhas: g.linhas.map(l => ({ ...l, texto: genero(l.texto) })),
+  }));
 
   const qualContratado = qualificacaoContratado(config);
-  const abertura = `Através do presente instrumento particular de contrato, de um lado, ${listaQualificacoes(contratantes.map(c => c.qualificacao))}, doravante denominad${plural ? 'os CONTRATANTES' : 'o CONTRATANTE'}, e do outro lado ${qualContratado}, doravante denominado CONTRATADO, têm justo e contratado entre si o que segue:`;
+  const parteContratada = empresa
+    ? `${empresa.nome.toUpperCase()}, pessoa jurídica de direito privado, inscrita no CNPJ sob nº ${empresa.cnpj}${config.endereco?.trim() ? `, com sede em ${config.endereco.trim()}` : ''}, neste ato representada por ${qualContratado}, doravante denominada CONTRATADA`
+    : `${qualContratado}, doravante denominado CONTRATADO`;
+  const abertura = `Através do presente instrumento particular de contrato, de um lado, ${listaQualificacoes(contratantes.map(c => c.qualificacao))}, doravante denominad${plural ? 'os CONTRATANTES' : 'o CONTRATANTE'}, e do outro lado ${parteContratada}, têm justo e contratado entre si o que segue:`;
 
   const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const rodape = [config.telefone?.trim() ? `Tel. ${config.telefone.trim()}` : '', config.email?.trim().toUpperCase() || ''].filter(Boolean).join(' / ');
@@ -201,6 +217,7 @@ export function montarContrato(contrato: Contrato, proposta: Proposta | undefine
       nome: config.responsavelNome?.trim() || qualContratado.split(',')[0],
       titulo: config.responsavelTitulo?.trim() || 'Engenheiro Civil',
       crea: creaTexto(config.responsavelCrea),
+      empresa,
     },
     contratantes,
     plural,
@@ -218,6 +235,7 @@ export function montarContrato(contrato: Contrato, proposta: Proposta | undefine
 export function pendenciasDoContrato(contrato: Contrato, cliente: Client, config: CompanyConfig, proposta?: Proposta): string[] {
   const p: string[] = [];
   if (!config.contratadoQualificacao?.trim()) p.push('Qualificação do contratado — nome, CPF, RG, endereço… (Configurações → dados da empresa)');
+  if (empresaContratada(config) && !config.endereco?.trim()) p.push('Endereço da empresa (Configurações → dados da empresa)');
   if (!cliente.documento?.trim()) p.push(`CPF/CNPJ de ${cliente.nome.trim()} (cadastro do cliente)`);
   if (cliente.tipo === 'Pessoa física') {
     const q = cliente.qualificacao;
