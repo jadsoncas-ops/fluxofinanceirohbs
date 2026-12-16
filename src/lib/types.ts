@@ -680,6 +680,8 @@ export interface TextoContrato {
   paragrafoUnico?: string;
   /** Acrescenta duas linhas de testemunha ao final (dão força de título executivo ao contrato). */
   testemunhas?: boolean;
+  /** Data que sai no contrato (AAAA-MM-DD). Sem ela, sai a data do dia em que for aberto. */
+  data?: string;
   clausulas?: AjustesClausulas;
 }
 

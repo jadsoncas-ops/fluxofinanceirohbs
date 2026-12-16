@@ -12,6 +12,7 @@ import { juntarNomes } from '@/lib/producao/proprietarios';
 import { Textarea } from '@/components/ui/textarea';
 import { usePrintTitle } from '@/hooks/use-print-title';
 import { AjustesClausulas, TextoContrato } from '@/lib/types';
+import { hojeIso } from '@/lib/novoServico';
 import { cn } from '@/lib/utils';
 
 const rotulo = 'text-[11px] text-mute-2 uppercase tracking-[.06em]';
@@ -35,6 +36,7 @@ export default function ContratoImpressaoPage() {
 
   // O que está na tela (e na prévia) é o rascunho; "Salvar texto" grava no contrato.
   const [texto, setTexto] = useState<TextoContrato>(() => getContratos().find(c => c.id === contratoId)?.textoPersonalizado || {});
+  const [dataCampo, setDataCampo] = useState(() => texto.data || hojeIso());
   const [painelAberto, setPainelAberto] = useState(true);
   const [salvoJson, setSalvoJson] = useState(() => JSON.stringify(getContratos().find(c => c.id === contratoId)?.textoPersonalizado || {}));
 
@@ -71,10 +73,22 @@ export default function ContratoImpressaoPage() {
     toast.success('Texto do contrato salvo.');
   }
 
-  // As cláusulas são gravadas na hora (com Desfazer), sem levar junto o que está em digitação no painel.
-  function gravarClausulas(clausulas: AjustesClausulas | undefined) {
-    gravar({ ...getContratos().find(c => c.id === contratoId)?.textoPersonalizado, clausulas });
-    setTexto(t => ({ ...t, clausulas }));
+  // Cláusulas e data são gravadas na hora, sem levar junto o que está em digitação no painel.
+  function gravarSo(parte: Pick<TextoContrato, 'clausulas'> | Pick<TextoContrato, 'data'>) {
+    gravar({ ...getContratos().find(c => c.id === contratoId)?.textoPersonalizado, ...parte });
+    setTexto(t => ({ ...t, ...parte }));
+  }
+  const gravarClausulas = (clausulas: AjustesClausulas | undefined) => gravarSo({ clausulas });
+
+  function mudarData(v: string) {
+    setDataCampo(v);
+    // Enquanto o ano está sendo digitado o navegador manda "0002-…": só grava data de verdade.
+    if (v >= '2000-01-01' && v <= '2100-01-01') gravarSo({ data: v });
+  }
+
+  function usarDataDoDia() {
+    setDataCampo(hojeIso());
+    gravarSo({ data: undefined });
   }
 
   function mudarClausulas(novas: AjustesClausulas | undefined, aviso: string) {
@@ -87,6 +101,7 @@ export default function ContratoImpressaoPage() {
     setTexto(t => ({
       ...modeloInstituicaoCondominio({ plural: dados!.plural, prazoDias: proposta?.prazoDias || 15, endereco: trabalho?.endereco, matricula: trabalho?.tecnico?.matricula }),
       testemunhas: t.testemunhas,
+      data: t.data,
       clausulas: t.clausulas,
     }));
   }
@@ -106,6 +121,15 @@ export default function ContratoImpressaoPage() {
             <Printer className="w-3.5 h-3.5" /> Imprimir / Baixar PDF
           </button>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-card border border-border rounded-xl px-[18px] py-3">
+          <label className="flex flex-wrap items-center gap-2.5 text-[13.5px] font-semibold">
+            Data do contrato
+            <input type="date" value={dataCampo} onChange={e => mudarData(e.target.value)} onBlur={() => setDataCampo(texto.data || hojeIso())} className="h-10 px-3 rounded-lg border border-input-border bg-card text-[14px] font-normal" />
+          </label>
+          <span className="text-[12.5px] text-muted-foreground">{texto.data ? 'Data fixa: não muda quando você reabrir o contrato.' : 'Sai a data do dia em que você abrir. Escolha uma para fixar.'}</span>
+          {texto.data && <button onClick={usarDataDoDia} className="h-9 px-2 text-[12.5px] font-medium text-muted-foreground hover:text-foreground">Voltar para a data do dia</button>}
         </div>
 
         {pendencias.length > 0 && (
@@ -159,7 +183,7 @@ export default function ContratoImpressaoPage() {
                   <Save className="w-3.5 h-3.5" /> Salvar texto
                 </button>
                 <button onClick={usarModeloCondominio} className="h-9 px-3.5 border-2 rounded-lg text-[12.5px] font-medium hover:border-hover transition-colors">Usar modelo de Instituição de Condomínio</button>
-                <button onClick={() => setTexto(t => ({ clausulas: t.clausulas }))} className="h-9 px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Voltar ao padrão</button>
+                <button onClick={() => setTexto(t => ({ clausulas: t.clausulas, data: t.data }))} className="h-9 px-3 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Voltar ao padrão</button>
                 {alterado && <span className="text-[11.5px] text-warning">alterações não salvas</span>}
               </div>
             </div>

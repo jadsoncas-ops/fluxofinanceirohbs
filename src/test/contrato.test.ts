@@ -323,3 +323,10 @@ describe('parcelas e pendências', () => {
     expect(p).toContain('Parcelas de pagamento (Editar contrato)');
   });
 });
+
+describe('data do contrato', () => {
+  it('usa a data escolhida; sem ela, a do dia', () => {
+    expect(montarContrato(contrato(), proposta(), isailton, config, { hoje: HOJE }).data).toBe('30 de outubro de 2026');
+    expect(montarContrato(contrato({ textoPersonalizado: { data: '2026-11-01' } }), proposta(), isailton, config, { hoje: HOJE }).data).toBe('1 de novembro de 2026');
+  });
+});

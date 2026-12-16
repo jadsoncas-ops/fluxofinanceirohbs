@@ -157,8 +157,9 @@ interface OpcoesContrato {
 /** Monta o contrato a partir do contrato aprovado + proposta + cadastro do cliente principal. Nunca inventa dado:
  *  o que falta aparece como "(a preencher)". */
 export function montarContrato(contrato: Contrato, proposta: Proposta | undefined, cliente: Client, config: CompanyConfig, opcoes: OpcoesContrato = {}): ContratoDoc {
-  const hoje = opcoes.hoje ?? new Date();
   const texto = opcoes.texto ?? contrato.textoPersonalizado ?? {};
+  // Meio-dia: a data escolhida não pode voltar um dia por causa do fuso.
+  const data = texto.data ? new Date(`${texto.data}T12:00:00`) : opcoes.hoje ?? new Date();
 
   const adicionais = (contrato.contratantesAdicionais || []).filter(r => r.nome?.trim());
   const contratantes = [contratantePrincipal(cliente), ...adicionais.map(contratanteAdicional)];
@@ -203,7 +204,7 @@ export function montarContrato(contrato: Contrato, proposta: Proposta | undefine
     plural,
     clausulas,
     cidade: CIDADE,
-    data: `${hoje.getDate()} de ${meses[hoje.getMonth()]} de ${hoje.getFullYear()}`,
+    data: `${data.getDate()} de ${meses[data.getMonth()]} de ${data.getFullYear()}`,
     testemunhas: !!texto.testemunhas,
     rodape,
     padroes,
