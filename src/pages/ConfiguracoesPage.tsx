@@ -20,13 +20,15 @@ import { ServicosEditor } from '@/components/configuracoes/ServicosEditor';
 import { ModelosEditor } from '@/components/configuracoes/ModelosEditor';
 import { SecaoPlano } from '@/components/plano/SecaoPlano';
 import { CategoriasEditor } from '@/components/configuracoes/CategoriasEditor';
+import { cn } from '@/lib/utils';
+import { FAIXA_CABECALHO, ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
 
 type Secao = 'empresa' | 'responsavel' | 'servicos' | 'modelos' | 'categorias' | 'plano' | 'precificacao' | 'equipe' | 'dados' | 'aparencia';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="text-[13px] font-semibold text-[#33404F]">{label}</div>
+      <div className="text-[13px] font-semibold text-neutral">{label}</div>
       {children}
     </div>
   );
@@ -325,22 +327,22 @@ export default function ConfiguracoesPage() {
   );
 
   return (
-    <div className="max-w-[1160px] mx-auto flex flex-col gap-[22px] pt-2 pb-14 animate-hbs-in">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-[1160px] mx-auto flex flex-col gap-[22px] pb-14 animate-hbs-in">
+      <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Configurações / {atual.titulo}</span>
-          <h1 className="text-[30px] leading-tight font-bold -tracking-[.015em] text-foreground">{atual.titulo}</h1>
+          <span className={ROTULO_CABECALHO}>Configurações / {atual.titulo}</span>
+          <h1 className={TITULO_CABECALHO}>{atual.titulo}</h1>
           <p className="text-[15px] text-muted-foreground">O que você muda aqui vale para os novos documentos, propostas e cobranças.</p>
         </div>
         <span className="text-[13px] text-muted-foreground">Salvo automaticamente</span>
       </header>
 
       {faltam.length > 0 && (
-        <section className="rounded-[14px] border border-[#F5D48A] bg-[#FFF8E6] px-[22px] py-4 flex flex-col gap-2.5">
+        <section className="rounded-[14px] border border-warning-border bg-warn-bg px-[22px] py-4 flex flex-col gap-2.5">
           <span className="text-[14px] font-semibold">Falta configurar · {faltam.length}</span>
           <div className="flex flex-wrap gap-2">
             {faltam.map(f => (
-              <button key={f.texto} onClick={() => setSecao(f.secao)} title={f.porque} className="min-h-8 px-3 rounded-full bg-white border border-[#F5D48A] text-[13px] font-medium text-left">
+              <button key={f.texto} onClick={() => setSecao(f.secao)} title={f.porque} className="min-h-8 px-3 rounded-full bg-white border border-warning-border text-[13px] font-medium text-left">
                 {f.texto} <span className="text-muted-foreground font-normal">· {f.porque}</span>
               </button>
             ))}
@@ -386,7 +388,7 @@ export default function ConfiguracoesPage() {
                 {cabecalho('Identidade visual e papel timbrado', 'A logo e a cor serão usadas nos novos documentos da empresa.')}
                 <div className="p-[22px] flex flex-col gap-5">
                   <div className="flex flex-wrap items-center gap-4">
-                    <div className="w-[180px] h-[92px] rounded-xl border border-dashed border-border bg-[#F8FAFC] grid place-items-center overflow-hidden">
+                    <div className="w-[180px] h-[92px] rounded-xl border border-dashed border-border bg-bg-header grid place-items-center overflow-hidden">
                       {config.logoUrl ? <img src={config.logoUrl} alt="Logo da empresa" className="max-w-[160px] max-h-[76px] object-contain" /> : <div className="flex flex-col items-center gap-1 text-muted-foreground"><ImagePlus className="w-5 h-5" /><span className="text-[11px]">Sem logo</span></div>}
                     </div>
                     <div className="flex flex-col gap-2">
@@ -413,7 +415,7 @@ export default function ConfiguracoesPage() {
               <section className={cartao}>
                 {cabecalho('Prévia do cabeçalho', 'Como a empresa aparece nos documentos.')}
                 <div className="p-[22px]">
-                  <div className="flex flex-col gap-1 px-5 py-4 rounded-[10px] border border-border bg-[#F8FAFC]">
+                  <div className="flex flex-col gap-1 px-5 py-4 rounded-[10px] border border-border bg-bg-header">
                     <span className="font-bold text-[16px]">{config.nomeFantasia || config.razaoSocial || 'Razão social não preenchida'}</span>
                     <span className="text-[13px] text-muted-foreground">{[config.cnpj && `CNPJ ${config.cnpj}`, config.endereco, config.telefone, config.email].filter(Boolean).join(' · ') || 'Preencha os dados acima.'}</span>
                   </div>
@@ -535,7 +537,7 @@ export default function ConfiguracoesPage() {
               {souAdmin && (
                 <div className="flex flex-col gap-3 px-[22px] py-4 border-t border-divider">
                   <span className="flex flex-col gap-0.5">
-                    <span className="text-[13px] font-semibold text-[#33404F]">Convidar por e-mail</span>
+                    <span className="text-[13px] font-semibold text-neutral">Convidar por e-mail</span>
                     <span className="text-[13px] text-muted-foreground">A pessoa recebe um link para criar a senha e já entra na sua empresa.</span>
                   </span>
                   <form onSubmit={e => { e.preventDefault(); enviarConviteEmail(); }} className="flex flex-wrap gap-2">
@@ -557,11 +559,11 @@ export default function ConfiguracoesPage() {
               {souAdmin && (
                 <div className="flex flex-wrap items-center justify-between gap-3 px-[22px] py-4 border-t border-divider">
                   <span className="flex flex-col gap-0.5">
-                    <span className="text-[13px] font-semibold text-[#33404F]">Código de convite</span>
+                    <span className="text-[13px] font-semibold text-neutral">Código de convite</span>
                     <span className="text-[13px] text-muted-foreground">Quem criar conta com este código entra como membro.</span>
                   </span>
                   <span className="flex items-center gap-2">
-                    <code className="px-3 py-1.5 rounded-lg bg-[#F4F6F9] text-[15px] font-semibold tracking-wider">{convite || '—'}</code>
+                    <code className="px-3 py-1.5 rounded-lg bg-muted text-[15px] font-semibold tracking-wider">{convite || '—'}</code>
                     <button onClick={novoConvite} className="min-h-8 px-3 rounded-lg border border-border text-[13px] font-medium">Gerar novo</button>
                   </span>
                 </div>
@@ -638,7 +640,7 @@ export default function ConfiguracoesPage() {
               {cabecalho('Aparência', 'Como o sistema aparece neste aparelho.')}
               <div className="flex items-center justify-between gap-3 p-[22px]">
                 <span className="flex items-center gap-2 text-[15px] font-medium"><Moon className="w-4 h-4 text-muted-foreground" /> Modo escuro</span>
-                <button role="switch" aria-checked={dark} aria-label="Modo escuro" onClick={() => toggleDark(!dark)} className={`w-11 h-6 rounded-full transition-colors relative ${dark ? 'bg-blue' : 'bg-[#CDD5E0]'}`}>
+                <button role="switch" aria-checked={dark} aria-label="Modo escuro" onClick={() => toggleDark(!dark)} className={`w-11 h-6 rounded-full transition-colors relative ${dark ? 'bg-blue' : 'bg-input-border'}`}>
                   <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${dark ? 'translate-x-[20px]' : 'translate-x-0.5'}`} />
                 </button>
               </div>
