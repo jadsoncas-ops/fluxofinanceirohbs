@@ -14,7 +14,7 @@ import { montarInstituicao } from '@/lib/producao/instituicao';
 import { montarConvencao } from '@/lib/producao/convencao';
 import { montarInstituicaoSimplificada } from '@/lib/producao/instituicaoSimplificada';
 import { montarRequerimento } from '@/lib/producao/requerimento';
-import { proprietariosDoTrabalho, conjugeParaAssinatura } from '@/lib/producao/documentoShared';
+import { proprietariosDoTrabalho, conjugeParaAssinatura, qualificacoesComConjuge } from '@/lib/producao/documentoShared';
 import { DadosTecnicosForm } from '@/components/producao/DadosTecnicosForm';
 import { PreencherDeArquivo } from '@/components/producao/PreencherDeArquivo';
 import { DocumentoMemorial } from '@/components/documento/DocumentoMemorial';
@@ -45,7 +45,7 @@ import { useAuth } from '@/hooks/useAuth';
 // O número e a versão são carimbados no cabeçalho depois de salvar: não contam como mudança de texto.
 // `comIdentificacao` só serve para comparar com versões guardadas antes desta regra.
 function textoDoDocumento(comIdentificacao = false) {
-  return Array.from(document.querySelectorAll('.documento-folha')).map(folha => {
+  return Array.from(document.querySelectorAll('.sd-doc')).map(folha => {
     const copia = folha.cloneNode(true) as HTMLElement;
     copia.querySelectorAll(comIdentificacao ? '.no-print' : '.no-print, .doc-identificacao').forEach(e => e.remove());
     return copia.textContent || '';
@@ -150,7 +150,7 @@ export default function DocumentoGeradorPage() {
   const salvo = !!(gerado || jaExiste);
 
   return (
-    <div className="max-w-[920px] w-full mx-auto flex flex-col pb-10 animate-hbs-in">
+    <div className="max-w-[920px] w-full mx-auto flex flex-col pb-10 print:pb-0 print:max-w-none animate-hbs-in">
       <div className="no-print bg-card border border-border rounded-t-[14px] px-7 pt-[22px] pb-4 flex flex-col gap-3.5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5 min-w-0">
@@ -256,6 +256,7 @@ export default function DocumentoGeradorPage() {
                 responsavel={config}
                 art={trabalho.tecnico?.art || ''}
                 proprietarios={proprietariosDoTrabalho(trabalho, cliente).map(p => ({ ...p, conjuge: conjugeParaAssinatura(p.cpf, clientes) }))}
+                qualificacoes={qualificacoesComConjuge(proprietariosDoTrabalho(trabalho, cliente), clientes)}
                 onSaved={() => setKey(k => k + 1)}
               />
             )}
@@ -269,7 +270,7 @@ export default function DocumentoGeradorPage() {
               <DocumentoInstituicaoSimplificada dados={montarInstituicaoSimplificada(trabalho, cliente, clientes)} trabalho={trabalho} onSaved={() => setKey(k => k + 1)} />
             )}
             {tipo === 'laudo' && (
-              <DocumentoLaudo trabalho={trabalho} cliente={cliente} config={config} />
+              <DocumentoLaudo trabalho={trabalho} cliente={cliente} clientes={clientes} config={config} />
             )}
             {tipo === 'requerimento' && (
               <DocumentoRequerimento dados={montarRequerimento(trabalho, cliente, clientes)} />

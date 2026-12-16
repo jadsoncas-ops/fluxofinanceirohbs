@@ -15,6 +15,7 @@ import {
 } from '@/lib/producao/requerimentoAverbacao';
 import { precisaQualificarConjuge } from '@/lib/producao/documentoShared';
 import { DocumentoRequerimentoAverbacao } from '@/components/documento/DocumentoRequerimentoAverbacao';
+import { IdentificacaoDocumento } from '@/components/documento/FolhaPadrao';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -50,6 +51,9 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
   const [data, setData] = useState<AverbacaoData>(() => dadosIniciaisAverbacao(trabalho, cliente));
   const [erros, setErros] = useState<CampoFaltante[]>([]);
   const [versaoSalva, setVersaoSalva] = useState<string | null>(existenteInicial?.versao || null);
+
+  // Lido a cada render: salvar muda versaoSalva e traz o número e a versão novos para o documento.
+  const docSalvo = getDocuments().find(d => d.processId === trabalho.id && d.tipoTecnico === 'requerimento_averbacao');
 
   usePrintTitle(`Requerimento de Averbação - ${cliente?.nome || trabalho.objeto}`);
 
@@ -132,7 +136,7 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
   const inputCls = 'h-9 text-[13px]';
 
   return (
-    <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
+    <div className="flex flex-col gap-[18px] pb-10 print:pb-0 animate-hbs-in">
       <div className="no-print flex flex-col gap-[18px]">
         <button onClick={() => navigate(`/trabalhos/${trabalho.id}`)} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 w-fit">
           <ArrowLeft className="w-3 h-3" /> {trabalho.objeto}
@@ -433,7 +437,9 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
 
       {step === 4 && (
         <div className="overflow-x-auto print:overflow-visible">
-          <DocumentoRequerimentoAverbacao dados={documentoPreview} />
+          <IdentificacaoDocumento.Provider value={docSalvo ? { numero: docSalvo.numero, versao: docSalvo.versao } : undefined}>
+            <DocumentoRequerimentoAverbacao dados={documentoPreview} />
+          </IdentificacaoDocumento.Provider>
         </div>
       )}
     </div>

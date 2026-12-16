@@ -11,10 +11,10 @@ export function TextoModelo({ slug, trecho, valores, texto }: { slug: string; tr
   return (
     <>
       {blocos.map((b, i) => {
-        if (b.tipo === 'paragrafo') return <p key={i} className="documento-p"><Partes partes={b.partes} /></p>;
+        if (b.tipo === 'paragrafo') return <p key={i}><Partes partes={b.partes} /></p>;
         const Lista = b.numerada ? 'ol' : 'ul';
         return (
-          <Lista key={i} style={{ margin: '0 0 0.85rem 1.2rem', padding: 0, fontSize: '13.5px', lineHeight: 1.7 }}>
+          <Lista key={i}>
             {b.itens.map((item, j) => <li key={j}><Partes partes={item} /></li>)}
           </Lista>
         );

@@ -6,7 +6,8 @@ import { updateProcess } from '@/lib/storage';
 import { dadosIniciaisCartaReforma, montarCartaReforma, SERVICOS_PADRAO } from '@/lib/producao/cartaReforma';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
 import { TextoModelo } from './TextoModelo';
-import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
+import { DocumentoPadrao, PainelEdicao, assinaturaResponsavel, linhaImovel, linhaResponsavel } from './FolhaPadrao';
+import { localEData } from '@/lib/documentos/localData';
 
 export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho: Process; config: CompanyConfig; onSaved?: () => void }) {
   const [data, setData] = useState<CartaReformaData>(() => dadosIniciaisCartaReforma(trabalho));
@@ -47,8 +48,8 @@ export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho:
   }
 
   return (
-    <div className="documento-folha" style={estiloDaMarca(config)}>
-      <div className="no-print" style={{ marginBottom: 24, display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid var(--doc-line)', borderRadius: 10, padding: 16, background: '#fafafa' }}>
+    <>
+      <PainelEdicao>
         <div className="flex items-center justify-between">
           <div className="text-[12.5px] font-semibold">Serviços a executar</div>
           <button onClick={restaurarPadrao} className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">Restaurar lista padrão</button>
@@ -76,36 +77,29 @@ export function DocumentoCartaReforma({ trabalho, config, onSaved }: { trabalho:
         <button onClick={salvar} className="self-start h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary-hover transition-colors">
           Salvar dados
         </button>
-      </div>
+      </PainelEdicao>
 
-      <CabecalhoDocumento config={config} direita={dados.data}>
-          <h1>Solicitação de licença para reforma simples</h1>
-          <div className="sub">À Prefeitura Municipal de {dados.cidade}</div>
-      </CabecalhoDocumento>
-
-      <p className="documento-p">{dados.cidade}, {dados.data}.</p>
+      <DocumentoPadrao
+        config={config}
+        titulo="Solicitação de licença para reforma simples"
+        subtitulo={`À Prefeitura Municipal de ${dados.cidade}`}
+        identificacao={[linhaImovel(trabalho.endereco, trabalho.tecnico?.matricula), linhaResponsavel(config)]}
+        localData={localEData(dados.cidade, dados.data)}
+        signatarios={[assinaturaResponsavel(config)]}
+      >
       <TextoModelo slug="carta_reforma" trecho="abertura" valores={valores} />
       {dados.servicos.length === 0 ? (
-        <p className="documento-p">(nenhum serviço informado — adicione ao menos um serviço acima)</p>
+        <p>(nenhum serviço informado — adicione ao menos um serviço acima)</p>
       ) : (
-        <ul style={{ margin: '0 0 0.85rem 1.2rem', padding: 0, fontSize: '13.5px', lineHeight: 1.7 }}>
+        <ul>
           {dados.servicos.map((s, i) => <li key={i}>{s};</li>)}
         </ul>
       )}
       <TextoModelo slug="carta_reforma" trecho="fechamento" valores={valores} />
-      {dados.observacoes && <p className="documento-p">{dados.observacoes}</p>}
+      {dados.observacoes && <p>{dados.observacoes}</p>}
       <TextoModelo slug="carta_reforma" trecho="despedida" valores={valores} />
 
-      <div className="documento-assinaturas">
-        <div className="documento-sign-grid">
-          <div>
-            <div className="linha">{dados.responsavelNome}</div>
-            <div className="papel">{config.responsavelTitulo || 'Responsável técnico'}{dados.responsavelCrea ? ` — ${dados.responsavelCrea}` : ''}</div>
-          </div>
-        </div>
-      </div>
-
-      <RodapeDocumento config={config} />
-    </div>
+      </DocumentoPadrao>
+    </>
   );
 }

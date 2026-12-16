@@ -148,7 +148,7 @@ export default function AvaliacaoDetailPage() {
   const sujo = rascunho !== null;
 
   return (
-    <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
+    <div className="flex flex-col gap-[18px] pb-10 print:pb-0 animate-hbs-in">
       <div className="no-print flex items-center justify-between flex-wrap gap-3">
         <button onClick={() => navigate('/avaliacoes')} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
           <ArrowLeft className="w-3 h-3" /> Avaliações

@@ -1,6 +1,6 @@
 import { Process, Client, CompanyConfig, Unidade } from '@/lib/types';
 import { agruparPorPavimento, calcularQuadroFracao, verificacaoQuadro, somaUnidade, areaTotalAutonomas, LinhaFracao } from './fracaoIdeal';
-import { proprietariosDoTrabalho, conjugeParaAssinatura, ConjugeAssinatura, ProprietarioRef, medidasTexto } from './documentoShared';
+import { proprietariosDoTrabalho, qualificacoesComConjuge, conjugeParaAssinatura, ConjugeAssinatura, ProprietarioRef, medidasTexto } from './documentoShared';
 
 export interface ParagrafoPavimento {
   pavimento: string;
@@ -13,6 +13,8 @@ export interface MemorialData {
   nomeTrabalho: string;
   responsavel: CompanyConfig;
   proprietarios: (ProprietarioRef & { conjuge?: ConjugeAssinatura })[];
+  /** Uma qualificação por proprietário, para o bloco de identificação. */
+  qualificacoes: string[];
   endereco: string;
   terreno: number;
   medidas: string;
@@ -50,6 +52,7 @@ export function montarMemorial(trabalho: Process, cliente: Client | undefined, c
   const verificacao = quadro.length ? verificacaoQuadro(quadro) : null;
 
   return {
+    qualificacoes: qualificacoesComConjuge(proprietariosDoTrabalho(trabalho, cliente), clientes),
     nomeTrabalho: trabalho.objeto,
     responsavel: config,
     proprietarios: proprietariosDoTrabalho(trabalho, cliente).map(p => ({ ...p, conjuge: conjugeParaAssinatura(p.cpf, clientes) })),

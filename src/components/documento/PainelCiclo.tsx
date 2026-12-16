@@ -89,7 +89,7 @@ export function PainelCiclo(props: {
     setAprovando(true);
     try {
       await props.salvar();
-      const folhas = Array.from(document.querySelectorAll<HTMLElement>('.documento-folha'));
+      const folhas = Array.from(document.querySelectorAll<HTMLElement>('.sd-doc'));
       const v = await aprovarDocumento({ documentoId: documento.id, versao: documento.versao || '1', texto: props.textoAtual(), folhas, titulo });
       situacaoDocumentoNoCache(documento.id, 'Aprovado');
       registrarEvento({ modulo: 'Produção Técnica', texto: `Documento aprovado (v${v})${documento.numero ? ` — ${documento.numero}` : ''} — ${titulo}`, clienteId: documento.clienteId ?? undefined, trabalhoId: props.trabalhoId });

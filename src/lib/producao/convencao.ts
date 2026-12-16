@@ -1,7 +1,6 @@
 import { Process, Client, Unidade } from '@/lib/types';
 import { agruparPorPavimento, somaUnidade, areaTotalAutonomas } from './fracaoIdeal';
 import { proprietariosDoTrabalho, conjugeParaAssinatura, qualificacoesComConjuge, ConjugeAssinatura } from './documentoShared';
-import { CONVENCAO_ARTIGOS, CONVENCAO_DUAS_UNIDADES } from './convencaoArtigos';
 
 function normalizarCpf(v: string) {
   return v.replace(/\D/g, '');
@@ -21,7 +20,6 @@ export interface ConvencaoData {
   semFracao: boolean;
   somaTotal: number;
   paragrafos: ParagrafoUnidade[];
-  artigos: string[];
   qualificacoes: string[];
   proprietarios: { nome: string; cpf?: string; unidades: string; conjuge?: ConjugeAssinatura }[];
 }
@@ -64,7 +62,6 @@ export function montarConvencao(trabalho: Process, cliente: Client | undefined, 
     semFracao,
     somaTotal,
     paragrafos,
-    artigos: tecnico?.condominioDuasUnidades ? [...CONVENCAO_ARTIGOS, ...CONVENCAO_DUAS_UNIDADES] : CONVENCAO_ARTIGOS,
     qualificacoes: qualificacoesComConjuge(proprietariosBase, clientes),
     proprietarios,
   };

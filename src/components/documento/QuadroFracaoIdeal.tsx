@@ -171,7 +171,7 @@ export function QuadroFracaoIdeal({ linhas, trabalho, onSaved }: Props) {
         </div>
       )}
 
-      <table className="documento-table">
+      <table className="sd-tabela">
         <thead>
           <tr>{CABECALHO.map(h => <th key={h}>{h}</th>)}</tr>
         </thead>
@@ -180,9 +180,9 @@ export function QuadroFracaoIdeal({ linhas, trabalho, onSaved }: Props) {
             <tr key={l.unidade.id}>
               <td>{l.unidade.pavimento}</td>
               <td>{l.unidade.nome}</td>
-              <td>{l.unidade.banheiros}</td>
+              <td className="c">{l.unidade.banheiros}</td>
               {CAMPOS_EDITAVEIS.map(campo => (
-                <td key={campo}>
+                <td key={campo} className="n">
                   {editando ? (
                     <Input
                       value={valores[l.unidade.id]?.[campo] ?? ''}
@@ -200,12 +200,12 @@ export function QuadroFracaoIdeal({ linhas, trabalho, onSaved }: Props) {
               ))}
             </tr>
           ))}
-          <tr className="verificacao">
+          <tr className="sd-total">
             <td>Verificação</td>
             <td></td>
-            <td>{totalBanheiros}</td>
+            <td className="c">{totalBanheiros}</td>
             {CAMPOS_EDITAVEIS.map(campo => (
-              <td key={campo}>
+              <td key={campo} className="n">
                 {editando ? (
                   <Input
                     value={valores[VERIFICACAO_KEY]?.[campo] ?? ''}
@@ -238,12 +238,10 @@ export function QuadroFracaoIdeal({ linhas, trabalho, onSaved }: Props) {
       </table>
 
       {!editando && !ocultarNota && (
-        <div className="documento-nota">
-          <p>
-            Nota técnica: os valores deste quadro foram arredondados conforme a precisão decimal configurada para cada coluna. Pequenas variações entre
+        <div className="sd-nota">
+            <b>Nota técnica:</b> os valores deste quadro foram arredondados conforme a precisão decimal configurada para cada coluna. Pequenas variações entre
             a soma das linhas e a Verificação podem ocorrer nas colunas de menor precisão (ex.: percentuais), sendo tecnicamente normais e sem alteração
             da área real da unidade ou do empreendimento.{temOverride && <> Valores assinalados com <strong>*</strong> foram ajustados manualmente.</>}
-          </p>
         </div>
       )}
     </div>

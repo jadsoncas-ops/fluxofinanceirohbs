@@ -13,7 +13,7 @@ export function AvisoPlano() {
   if (!s.avisar) return null;
   const bloqueado = s.estado === 'somente_leitura';
   return (
-    <div role="status" className={cn('flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-[12px] mb-4 text-[13.5px]',
+    <div role="status" className={cn('no-print flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-[12px] mb-4 text-[13.5px]',
       bloqueado ? 'bg-tone-red-bg text-tone-red-fg' : 'bg-tone-yellow-bg text-tone-yellow-fg')}>
       <span className="font-medium">{textoDaSituacao(s)}</span>
       <Link to="/configuracoes?secao=plano" className="font-semibold underline underline-offset-2">Ver plano e como pagar</Link>

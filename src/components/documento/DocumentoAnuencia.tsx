@@ -7,7 +7,8 @@ import { OutrosProprietarios } from './OutrosProprietarios';
 import { dadosIniciaisAnuencia, montarAnuencia } from '@/lib/producao/anuencia';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
 import { TextoModelo } from './TextoModelo';
-import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
+import { DocumentoPadrao, PainelEdicao, assinaturasTitulares, linhaImovel, listaTitulares } from './FolhaPadrao';
+import { localEData } from '@/lib/documentos/localData';
 
 export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Process; cliente: Client | undefined; onSaved?: () => void }) {
   const [data, setData] = useState<AnuenciaData>(() => dadosIniciaisAnuencia(trabalho, cliente));
@@ -32,8 +33,8 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
   }
 
   return (
-    <div className="documento-folha" style={estiloDaMarca(config)}>
-      <div className="no-print" style={{ marginBottom: 24, display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid var(--doc-line)', borderRadius: 10, padding: 16, background: '#fafafa' }}>
+    <>
+      <PainelEdicao>
         <div className="text-[12.5px] font-semibold">Confrontante (quem declara anuência)</div>
         <div className="grid gap-2.5" style={{ gridTemplateColumns: '2fr 1fr' }}>
           <CampoEdicao label="Nome completo"><input className={campoInputCls} value={data.declaranteNome || ''} onChange={e => set('declaranteNome', e.target.value)} /></CampoEdicao>
@@ -62,28 +63,23 @@ export function DocumentoAnuencia({ trabalho, cliente, onSaved }: { trabalho: Pr
         <button onClick={salvar} className="self-start h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary-hover transition-colors">
           Salvar dados
         </button>
-      </div>
+      </PainelEdicao>
 
-      <CabecalhoDocumento config={config} direita={dados.data}>
-          <h1>Declaração de anuência</h1>
-          <div className="sub">Demarcação de área — confrontante</div>
-      </CabecalhoDocumento>
+      <DocumentoPadrao
+        config={config}
+        titulo="Declaração de anuência"
+        subtitulo="Demarcação de área — confrontante"
+        identificacao={[
+          { rotulo: dados.plural ? 'Confrontantes' : 'Confrontante', conteudo: listaTitulares(dados.assinantes) },
+          { rotulo: 'Proprietário(s)', conteudo: dados.proprietarioNome },
+          linhaImovel(dados.imovelEndereco, data.matricula, data.cartorio),
+        ]}
+        localData={localEData(dados.cidade, dados.data)}
+        signatarios={assinaturasTitulares(dados.assinantes, 'Confrontante')}
+      >
+        <TextoModelo slug="declaracao_anuencia" trecho="corpo" valores={valores} />
 
-      <TextoModelo slug="declaracao_anuencia" trecho="corpo" valores={valores} />
-
-      <div className="documento-assinaturas">
-        <p className="documento-p" style={{ marginTop: '2rem' }}>{dados.cidade}, {dados.data}.</p>
-        <div className={dados.plural ? 'documento-sign-grid documento-sign-grid--compacto' : 'documento-sign-grid'}>
-          {dados.assinantes.map((a, i) => (
-            <div key={i}>
-              <div className="linha">{a.nome || '(preencha o confrontante)'}</div>
-              <div className="papel">CPF: {a.cpf || '(não informado)'}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <RodapeDocumento config={config} />
-    </div>
+      </DocumentoPadrao>
+    </>
   );
 }

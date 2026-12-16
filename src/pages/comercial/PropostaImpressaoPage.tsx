@@ -63,7 +63,9 @@ export default function PropostaImpressaoPage() {
   })).filter(g => g.itens.length > 0);
 
   return (
-    <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
+    <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in print:block print:pb-0">
+      {/* Página própria: a proposta não usa as margens de cartório dos documentos técnicos. */}
+      <style>{'@page { size: A4; margin: 14mm 12mm; } @page :first { margin-top: 14mm; }'}</style>
       <div className="no-print flex items-center justify-between flex-wrap gap-3">
         <button onClick={() => navigate('/comercial')} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
           <ArrowLeft className="w-3 h-3" /> Comercial

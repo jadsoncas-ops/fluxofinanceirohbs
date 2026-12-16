@@ -1,0 +1,52 @@
+/* =========================================================================
+   CORREÇÃO DA IMPRESSÃO — substitui o bloco @media print atual do app
+   Causa do problema: na impressão, o <body> e a coluna principal do layout
+   continuam com altura da tela (≈711 px) e overflow:hidden. Tudo que passa
+   dessa altura é cortado: por isso o PDF parava na assinatura do engenheiro
+   e as assinaturas dos proprietários sumiam.
+   ========================================================================= */
+
+@media print {
+  /* 1. Solta TODA a cadeia de contêineres até o documento */
+  html,
+  body,
+  #root,
+  .app-shell-root,
+  .app-shell-root > *,
+  .app-shell-column,
+  .app-shell-main {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  /* 2. Esconde só a interface do app — nunca tags genéricas.
+        (O seletor antigo "aside, header, nav" também apagava partes do documento.) */
+  .app-sidebar,
+  .app-topbar,
+  .app-mobile-nav,
+  .no-print,
+  [data-no-print],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  /* 3. O documento usa a página inteira; margens vêm do @page do documento-base.css */
+  .sd-doc {
+    width: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* 4. A proposta comercial tem capa e margens próprias (ver documento-print.css) */
+  .proposta-capa, .proposta-folha { padding-left: 0; padding-right: 0; max-width: none; }
+}

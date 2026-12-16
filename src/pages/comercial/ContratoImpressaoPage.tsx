@@ -63,7 +63,7 @@ export default function ContratoImpressaoPage() {
   }
 
   return (
-    <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
+    <div className="flex flex-col gap-[18px] pb-10 print:pb-0 animate-hbs-in">
       <div className="no-print flex flex-col gap-3.5">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <button onClick={() => navigate('/comercial')} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
@@ -126,7 +126,9 @@ export default function ContratoImpressaoPage() {
         </section>
       </div>
 
-      <DocumentoContrato dados={dados} />
+      <div className="overflow-x-auto print:overflow-visible">
+        <DocumentoContrato dados={dados} />
+      </div>
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { iniciarMonitoramento, registrarErro } from "./lib/monitoramento";
 import "./index.css";
 import "./styles/documento-print.css";
+import "./styles/documento-base.css";
+import "./styles/print-fix.css";
 
 // Aplica o tema antes do render pra evitar flash — o claro (azul institucional + dourado) é o
 // padrão do HBS Portal 2.0; o escuro é opt-in (ThemeToggle.tsx guarda a escolha em 'theme').

@@ -299,10 +299,10 @@ export function AppShell() {
       />
       {/* O assistente atual continua montado (abre por evento, a partir do painel do Ctrl+K e do
           Início); o botão dele não aparece mais — a entrada da IA é o item "Comando HBS". */}
-      <div className="hidden"><AssistenteHbs shell={ctx} /></div>
-      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+      <div className="hidden no-print"><AssistenteHbs shell={ctx} /></div>
+      <div className="app-shell-column flex-1 min-w-0 flex flex-col overflow-hidden">
       {showInstallBanner && (
-        <div className="bg-primary p-2 text-primary-foreground flex justify-between items-center px-4">
+        <div className="no-print bg-primary p-2 text-primary-foreground flex justify-between items-center px-4">
           <span className="text-[10px] font-semibold uppercase tracking-widest">Instale o app HBS no seu celular</span>
           <div className="flex gap-2">
             <button onClick={handleInstallClick} className="h-7 px-2.5 rounded-md bg-white/15 text-[11px] font-medium">Instalar</button>
@@ -311,7 +311,7 @@ export function AppShell() {
         </div>
       )}
 
-      <header className="md:hidden border-b border-border bg-background/90 backdrop-blur-md sticky top-0 z-30">
+      <header className="app-topbar md:hidden border-b border-border bg-background/90 backdrop-blur-md sticky top-0 z-30">
         <div className="px-4 py-3 flex items-center gap-3">
           <img src="/brand/croquio-favicon.svg" alt={BRAND_NAME} className="h-7 w-7" />
           <span className="text-[13px] font-semibold flex-1 truncate">{title}</span>
@@ -321,7 +321,7 @@ export function AppShell() {
       </header>
 
       {unlinkedCount > 0 && (
-        <div className="bg-accent-soft border-b border-border px-5 py-2.5 flex justify-between items-center gap-3 flex-none">
+        <div className="no-print bg-accent-soft border-b border-border px-5 py-2.5 flex justify-between items-center gap-3 flex-none">
           <p className="text-xs text-foreground">
             <strong className="font-semibold">{unlinkedCount} lançamento{unlinkedCount > 1 ? 's' : ''}</strong> sem cliente vinculado.
           </p>
@@ -330,7 +330,7 @@ export function AppShell() {
       )}
 
       {showMonthFilter && (
-        <div className="w-full px-4 lg:px-8 2xl:px-10 pt-4 pb-1 flex items-center gap-2 flex-none">
+        <div className="no-print w-full px-4 lg:px-8 2xl:px-10 pt-4 pb-1 flex items-center gap-2 flex-none">
           <Select value={String(month)} onValueChange={v => setMonth(Number(v))}>
             <SelectTrigger className="h-8 text-xs w-36 border-2"><SelectValue /></SelectTrigger>
             <SelectContent>

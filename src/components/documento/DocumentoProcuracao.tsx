@@ -6,7 +6,9 @@ import { coproprietarios } from '@/lib/producao/proprietarios';
 import { OutrosProprietarios } from './OutrosProprietarios';
 import { dadosIniciaisProcuracao, montarProcuracao } from '@/lib/producao/procuracao';
 import { CampoEdicao, campoInputCls } from './CampoEdicao';
-import { CabecalhoDocumento, estiloDaMarca } from './FolhaPadrao';
+import { DocumentoPadrao, PainelEdicao, assinaturasTitulares, linhaImovel, listaTitulares } from './FolhaPadrao';
+import { Secao } from './DocumentoBase';
+import { localEData } from '@/lib/documentos/localData';
 import { TextoModelo } from './TextoModelo';
 
 const ESTADOS_CIVIS: EstadoCivil[] = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)', 'Viúvo(a)', 'União Estável'];
@@ -35,8 +37,8 @@ export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: 
   }
 
   return (
-    <div className="documento-folha" style={estiloDaMarca(config)}>
-      <div className="no-print" style={{ marginBottom: 24, display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid var(--doc-line)', borderRadius: 10, padding: 16, background: '#fafafa' }}>
+    <>
+      <PainelEdicao>
         <div className="text-[12.5px] font-semibold">Dados do outorgante (proprietário)</div>
         <div className="grid gap-2.5" style={{ gridTemplateColumns: '2fr 1fr' }}>
           <CampoEdicao label="Nome completo"><input className={campoInputCls} value={data.outorganteNome || ''} onChange={e => set('outorganteNome', e.target.value)} /></CampoEdicao>
@@ -68,40 +70,34 @@ export function DocumentoProcuracao({ trabalho, cliente, onSaved }: { trabalho: 
         <button onClick={salvar} className="self-start h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary-hover transition-colors">
           Salvar dados
         </button>
-      </div>
+      </PainelEdicao>
 
-      <CabecalhoDocumento config={config} direita={dados.data}>
-          <h1>Procuração</h1>
-          <div className="sub">Representação perante a Prefeitura Municipal</div>
-      </CabecalhoDocumento>
+      <DocumentoPadrao
+        config={{ ...config, endereco: config.endereco || dados.outorgadoEndereco }}
+        titulo="Procuração"
+        subtitulo="Representação perante a Prefeitura Municipal"
+        identificacao={[
+          { rotulo: dados.plural ? 'Outorgantes' : 'Outorgante', conteudo: listaTitulares(dados.outorgantes) },
+          linhaImovel(dados.objeto),
+        ]}
+        localData={localEData(dados.cidade, dados.data)}
+        signatarios={assinaturasTitulares(dados.outorgantes, 'Outorgante')}
+        numeroSecaoAssinaturas="4"
+      >
+      <Secao n="1" titulo={dados.plural ? 'Outorgantes' : 'Outorgante'}>
+      {dados.outorgantes.map((o, i) => <p key={i}>{o.qualificacao}</p>)}
+      </Secao>
 
-      <div className="documento-section-title"><div className="n">1</div><div className="t">{dados.plural ? 'Outorgantes' : 'Outorgante'}</div></div>
-      {dados.outorgantes.map((o, i) => <p key={i} className="documento-p">{o.qualificacao}</p>)}
-
-      <div className="documento-section-title"><div className="n">2</div><div className="t">Outorgado</div></div>
+      <Secao n="2" titulo="Outorgado">
       <TextoModelo slug="procuracao" trecho="outorgado" valores={valores} />
+      </Secao>
 
-      <div className="documento-section-title"><div className="n">3</div><div className="t">Poderes</div></div>
+      <Secao n="3" titulo="Poderes">
       <TextoModelo slug="procuracao" trecho="poderes" valores={valores} />
       <TextoModelo slug="procuracao" trecho="validade" valores={valores} />
+      </Secao>
 
-      <div className="documento-assinaturas">
-        <p className="documento-p" style={{ marginTop: '2rem' }}>{dados.cidade}, {dados.data}.</p>
-        <div className={dados.plural ? 'documento-sign-grid documento-sign-grid--compacto' : 'documento-sign-grid'}>
-          {dados.outorgantes.map((o, i) => (
-            <div key={i}>
-              <div className="linha">{o.nome || '(preencha o outorgante)'}</div>
-              <div className="papel">CPF: {o.cpf || '(não informado)'}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {dados.outorgadoEndereco && (
-        <div className="documento-footer">
-          <div>{dados.outorgadoEndereco}</div>
-        </div>
-      )}
-    </div>
+      </DocumentoPadrao>
+    </>
   );
 }

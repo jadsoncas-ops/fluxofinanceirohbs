@@ -1,5 +1,5 @@
 import { Process, Client, CompanyConfig } from '@/lib/types';
-import { proprietariosDoTrabalho } from './documentoShared';
+import { proprietariosDoTrabalho, qualificacoesComConjuge } from './documentoShared';
 
 export interface LaudoData {
   nomeTrabalho: string;
@@ -7,6 +7,8 @@ export interface LaudoData {
   responsavel: CompanyConfig;
   art: string;
   nomesProprietarios: string;
+  /** Uma qualificação por proprietário, para o bloco de identificação. */
+  qualificacoes: string[];
   /** Vazio quando omitirDescricaoUnidades está marcado — a frase no documento se reorganiza pra
    *  não deixar um "com" solto no meio do texto. */
   descricaoAmbientes: string;
@@ -23,7 +25,8 @@ export function montarLaudo(
   config: CompanyConfig,
   inadequacoesConstatadas: string,
   construidoAntes2015 = false,
-  omitirDescricaoUnidades = false
+  omitirDescricaoUnidades = false,
+  clientes: Client[] = []
 ): LaudoData {
   const tecnico = trabalho.tecnico;
   const units = tecnico?.units || [];
@@ -47,6 +50,7 @@ export function montarLaudo(
     responsavel: config,
     art: tecnico?.art || '',
     nomesProprietarios,
+    qualificacoes: qualificacoesComConjuge(proprietarios, clientes),
     descricaoAmbientes,
     fraseInadequacoes,
     fraseEpocaConstrucao,

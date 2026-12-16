@@ -5,17 +5,10 @@ import { updateProcess } from '@/lib/storage';
 import { calcularQuadroAbnt, dadosIniciaisAbnt, fmtMoeda } from '@/lib/producao/abnt';
 import { fmt } from '@/lib/producao/fracaoIdeal';
 import { ConjugeAssinatura } from '@/lib/producao/documentoShared';
-import { AssinaturaTitular } from './AssinaturaTitular';
-import { CabecalhoDocumento, RodapeDocumento, estiloDaMarca } from './FolhaPadrao';
-
-function Th({ principal, secundario }: { principal: string; secundario?: string }) {
-  return (
-    <th>
-      <span className="th-principal">{principal}</span>
-      {secundario && <span className="th-secundario">{secundario}</span>}
-    </th>
-  );
-}
+import { DocumentoPadrao, PainelEdicao, Pessoa, assinaturaResponsavel, assinaturasTitulares, linhaImovel, linhaResponsavel, rotuloProprietarios } from './FolhaPadrao';
+import { Nota, Secao, TabelaTecnica } from './DocumentoBase';
+import { localEData } from '@/lib/documentos/localData';
+import { cidadePadrao } from '@/lib/empresa';
 
 function justificativaCub(valorNum: number, referencia: string) {
   return `O presente cálculo foi elaborado com base no Custo Unitário Básico da Construção Civil (CUB/m²)${
@@ -37,6 +30,7 @@ export function DocumentoAbnt({
   responsavel,
   art,
   proprietarios,
+  qualificacoes,
   onSaved,
 }: {
   trabalho: Process;
@@ -44,6 +38,8 @@ export function DocumentoAbnt({
   responsavel: CompanyConfig;
   art: string;
   proprietarios: { nome: string; cpf?: string; conjuge?: ConjugeAssinatura; unidadesRef?: string }[];
+  /** Uma qualificação por proprietário, para o bloco de identificação. */
+  qualificacoes: string[];
   onSaved?: () => void;
 }) {
   const [data, setData] = useState<AbntData>(() => dadosIniciaisAbnt(trabalho));
@@ -70,8 +66,8 @@ export function DocumentoAbnt({
   const justificativaCompleta = !ehCub && justificativaComplemento.trim() ? `${justificativa}\n\n${justificativaComplemento.trim()}` : justificativa;
 
   return (
-    <div className="documento-folha" style={estiloDaMarca(responsavel)}>
-      <div className="no-print" style={{ marginBottom: '24px', display: 'flex', flexDirection: 'column', gap: '14px', border: '1px solid var(--doc-line)', borderRadius: '10px', padding: '16px', background: '#fafafa' }}>
+    <>
+      <PainelEdicao>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <label style={{ fontSize: '11px', fontWeight: 500, color: 'var(--doc-muted)', fontFamily: 'system-ui, sans-serif' }}>Tipo de referência</label>
           <div style={{ display: 'inline-flex', width: 'fit-content', border: '1px solid var(--doc-line)', borderRadius: '8px', padding: '3px' }}>
@@ -101,145 +97,65 @@ export function DocumentoAbnt({
         <button type="button" onClick={salvar} style={{ alignSelf: 'flex-start', height: 32, padding: '0 12px', borderRadius: 8, background: 'var(--doc-accent, #1e293b)', color: '#fff', fontSize: 12, fontWeight: 500, fontFamily: 'system-ui, sans-serif', border: 'none', cursor: 'pointer' }}>
           Salvar dados
         </button>
-      </div>
+      </PainelEdicao>
 
-      <CabecalhoDocumento config={responsavel}>
-          <div className="kicker">Conforme ABNT NBR 12721:2006</div>
-          <h1>Quadros IV-A e IV-B</h1>
-      </CabecalhoDocumento>
+      <DocumentoPadrao
+        config={responsavel}
+        kicker="Conforme ABNT NBR 12721:2006"
+        titulo="Quadros IV-A e IV-B"
+        identificacao={[
+          { rotulo: rotuloProprietarios(qualificacoes.length), conteudo: qualificacoes.length ? qualificacoes.map((q, i) => <Pessoa key={i} qualificacao={q} />) : '(preencha o proprietário)' },
+          linhaImovel(trabalho.endereco, trabalho.tecnico?.matricula),
+          linhaResponsavel(responsavel, art),
+          { rotulo: 'Tipo de referência', conteudo: ehCub ? 'CUB' : 'Valor unitário de referência específico' },
+          {
+            rotulo: ehCub ? 'CUB de referência' : 'Valor unitário de referência',
+            conteudo: `${valorNum ? `R$ ${fmtMoeda(valorNum)}/m²` : '(a preencher)'}${referencia ? ` — ${ehCub ? '' : 'referência temporal: '}${referencia}` : ''}`,
+          },
+        ]}
+        localData={localEData(cidadePadrao(), new Date())}
+        dataAutomatica
+        signatarios={[
+          ...assinaturasTitulares(proprietarios.map(p => ({ ...p, unidades: p.unidadesRef })), 'Proprietário(a)'),
+          assinaturaResponsavel(responsavel, art),
+        ]}
+        numeroSecaoAssinaturas="C"
+      >
+        <Secao n="A" titulo="Quadro IV-A — Custo de construção da unidade autônoma">
+          <TabelaTecnica
+            colunas={[
+              { titulo: 'Designação da unidade' },
+              { titulo: 'Área equivalente', detalhe: 'em área de custo padrão das unidades', alinhar: 'dir' },
+              { titulo: 'Custo', alinhar: 'dir' },
+              { titulo: 'Coeficiente de proporcionalidade', detalhe: '(para rateio do custo de construção)', alinhar: 'dir' },
+              { titulo: 'Total', detalhe: '(total de unidades idênticas sub-rogadas ou não)', alinhar: 'centro' },
+              { titulo: 'Unidades sub-rogadas', alinhar: 'centro' },
+              { titulo: 'Diferença', detalhe: '(unidades que suportam o custo da edificação)', alinhar: 'centro' },
+            ]}
+            linhas={linhas.map(l => [l.label, fmt(l.privativaTotal), `R$ ${fmtMoeda(l.custo)}`, fmt(l.coefCusto, 5), '1', '—', '1'])}
+            total={['TOTAIS', fmt(totais.privativaTotal), `R$ ${fmtMoeda(totais.custo)}`, '1,00000', linhas.length, '—', linhas.length]}
+          />
+          <Nota>{justificativaCompleta.split('\n\n')}</Nota>
+        </Secao>
 
-      <div className="documento-idbox">
-        <div className="row">
-          <div className="lbl">Profissional</div>
-          <div className="val">
-            {responsavel.responsavelNome || '(configure em Configurações)'}
-            {responsavel.responsavelCrea ? ` — ${responsavel.responsavelCrea}` : ''}
-            {art ? ` — ART Nº ${art}` : ''}
-          </div>
-        </div>
-        <div className="row">
-          <div className="lbl">Tipo de referência</div>
-          <div className="val">{ehCub ? 'CUB' : 'Valor unitário de referência específico'}</div>
-        </div>
-        {ehCub ? (
-          <div className="row">
-            <div className="lbl">CUB de referência</div>
-            <div className="val">{valorNum ? `R$ ${fmtMoeda(valorNum)}/m²` : '(a preencher)'}{referencia ? ` — ${referencia}` : ''}</div>
-          </div>
-        ) : (
-          <div className="row">
-            <div className="lbl">Valor unitário de referência</div>
-            <div className="val">{valorNum ? `R$ ${fmtMoeda(valorNum)}/m²` : '(a preencher)'}{referencia ? ` — referência temporal: ${referencia}` : ''}</div>
-          </div>
-        )}
-      </div>
-
-      <div className="documento-section-title"><div className="n">A</div><div className="t">Quadro IV-A — Custo de construção da unidade autônoma</div></div>
-      <table className="documento-table">
-        <colgroup>
-          <col style={{ width: '12%' }} /><col style={{ width: '16%' }} /><col style={{ width: '12%' }} /><col style={{ width: '21%' }} /><col style={{ width: '15%' }} /><col style={{ width: '13%' }} /><col style={{ width: '11%' }} />
-        </colgroup>
-        <thead>
-          <tr>
-            <Th principal="Designação da unidade" />
-            <Th principal="Área equivalente" secundario="em área de custo padrão das unidades" />
-            <Th principal="Custo" />
-            <Th principal="Coeficiente de proporcionalidade" secundario="(para rateio do custo de construção)" />
-            <Th principal="Total" secundario="(total de unidades idênticas sub-rogadas ou não)" />
-            <Th principal="Unidades sub-rogadas" />
-            <Th principal="Diferença" secundario="(unidades que suportam o custo da edificação)" />
-          </tr>
-        </thead>
-        <tbody>
-          {linhas.map(l => (
-            <tr key={l.label}>
-              <td>{l.label}</td>
-              <td>{fmt(l.privativaTotal)}</td>
-              <td style={{ whiteSpace: 'nowrap' }}>R$ {fmtMoeda(l.custo)}</td>
-              <td>{fmt(l.coefCusto, 5)}</td>
-              <td>1</td>
-              <td>—</td>
-              <td>1</td>
-            </tr>
-          ))}
-          <tr className="verificacao">
-            <td>TOTAIS</td>
-            <td>{fmt(totais.privativaTotal)}</td>
-            <td style={{ whiteSpace: 'nowrap' }}>R$ {fmtMoeda(totais.custo)}</td>
-            <td>1,00000</td>
-            <td>{linhas.length}</td>
-            <td>—</td>
-            <td>{linhas.length}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div className="documento-nota">
-        {justificativaCompleta.split('\n\n').map((paragrafo, i) => <p key={i}>{paragrafo}</p>)}
-      </div>
-
-      <div className="documento-section-title"><div className="n">B</div><div className="t">Quadro IV-B — Áreas reais</div></div>
-      <table className="documento-table">
-        <colgroup>
-          <col style={{ width: '11%' }} /><col style={{ width: '9%' }} /><col style={{ width: '11%' }} /><col style={{ width: '9%' }} /><col style={{ width: '9%' }} /><col style={{ width: '9%' }} /><col style={{ width: '22%' }} /><col style={{ width: '20%' }} />
-        </colgroup>
-        <thead>
-          <tr>
-            <Th principal="Designação da unidade" />
-            <Th principal="Área privativa" secundario="(principal)" />
-            <Th principal="Outras áreas privativas" secundario="(acessórias)" />
-            <Th principal="Área privativa total" />
-            <Th principal="Área de uso comum" />
-            <Th principal="Área real total" />
-            <Th principal="Coeficiente de proporcionalidade" />
-            <Th principal="Quantitativo" secundario="(número de unidades idênticas)" />
-          </tr>
-        </thead>
-        <tbody>
-          {linhas.map(l => (
-            <tr key={l.label}>
-              <td>{l.label}</td>
-              <td>{fmt(l.privativa)}</td>
-              <td>{fmt(l.garagem)}</td>
-              <td>{fmt(l.privativaTotal)}</td>
-              <td>{fmt(l.comum)}</td>
-              <td>{fmt(l.areaReal)}</td>
-              <td>{fmt(l.coefArea, 5)}</td>
-              <td>1</td>
-            </tr>
-          ))}
-          <tr className="verificacao">
-            <td>TOTAL</td>
-            <td>{fmt(totais.privativa)}</td>
-            <td>{fmt(totais.garagem)}</td>
-            <td>{fmt(totais.privativaTotal)}</td>
-            <td>{fmt(totais.comum)}</td>
-            <td>{fmt(totais.areaReal)}</td>
-            <td>{fmt(somaTotal ? totais.areaReal / somaTotal : 0, 5)}</td>
-            <td>{linhas.length}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div className="documento-assinaturas">
-        <div className="documento-section-title"><div className="n">✓</div><div className="t">Responsáveis</div></div>
-        <div className="documento-sign-grid" style={{ gap: '48px 24px', marginTop: '5.5rem' }}>
-          <div>
-            <div className="linha">{responsavel.responsavelNome || '(configure em Configurações)'}</div>
-            <div className="papel">
-              {responsavel.responsavelTitulo || ''}
-              {responsavel.responsavelCrea ? ` — ${responsavel.responsavelCrea}` : ''}
-              {art ? ` — ART Nº ${art}` : ''}
-            </div>
-          </div>
-          {proprietarios.map((p, i) => (
-            <AssinaturaTitular key={i} nome={p.nome || '(preencha o proprietário)'} conjuge={p.conjuge} secundaria={<>{p.cpf ? `CPF/CNPJ: ${p.cpf}` : '(CPF/CNPJ não informado)'}{p.unidadesRef ? ` — ${p.unidadesRef}` : ''}</>} />
-          ))}
-        </div>
-      </div>
-
-      <RodapeDocumento config={responsavel} />
-    </div>
+        <Secao n="B" titulo="Quadro IV-B — Áreas reais">
+          <TabelaTecnica
+            colunas={[
+              { titulo: 'Designação da unidade' },
+              { titulo: 'Área privativa', detalhe: '(principal)', alinhar: 'dir' },
+              { titulo: 'Outras áreas privativas', detalhe: '(acessórias)', alinhar: 'dir' },
+              { titulo: 'Área privativa total', alinhar: 'dir' },
+              { titulo: 'Área de uso comum', alinhar: 'dir' },
+              { titulo: 'Área real total', alinhar: 'dir' },
+              { titulo: 'Coeficiente de proporcionalidade', alinhar: 'dir' },
+              { titulo: 'Quantitativo', detalhe: '(número de unidades idênticas)', alinhar: 'centro' },
+            ]}
+            linhas={linhas.map(l => [l.label, fmt(l.privativa), fmt(l.garagem), fmt(l.privativaTotal), fmt(l.comum), fmt(l.areaReal), fmt(l.coefArea, 5), '1'])}
+            total={['TOTAL', fmt(totais.privativa), fmt(totais.garagem), fmt(totais.privativaTotal), fmt(totais.comum), fmt(totais.areaReal), fmt(somaTotal ? totais.areaReal / somaTotal : 0, 5), linhas.length]}
+          />
+        </Secao>
+      </DocumentoPadrao>
+    </>
   );
 }
 

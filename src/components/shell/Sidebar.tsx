@@ -56,7 +56,7 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
   const rodape = NAV_BOTTOM.filter(i => i.to !== '/configuracoes' || PERMISSOES.configuracoes(profile?.role));
 
   return (
-    <aside className="hidden md:flex w-[232px] flex-none flex-col bg-navy text-menu-text h-full">
+    <aside className="app-sidebar hidden md:flex w-[232px] flex-none flex-col bg-navy text-menu-text h-full">
       <div className="px-5 pt-5 pb-5"><img src={LOGO_FUNDO_ESCURO} alt={BRAND_NAME} className="h-7 w-auto" /></div>
       <div className="px-3 pb-3">{novo}</div>
 

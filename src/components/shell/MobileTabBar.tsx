@@ -27,7 +27,7 @@ export function MobileTabBar({ onComando }: { onComando: () => void }) {
   return (
     <nav
       aria-label="Menu principal"
-      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card border-t border-border flex items-end px-1 shadow-[0_-6px_20px_hsl(var(--navy-950)/.08)]"
+      className="app-mobile-nav md:hidden fixed bottom-0 inset-x-0 z-30 bg-card border-t border-border flex items-end px-1 shadow-[0_-6px_20px_hsl(var(--navy-950)/.08)]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <Aba item={inicio} ativo={ativo === inicio} />

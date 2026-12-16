@@ -107,32 +107,126 @@ ${corpo}
 </html>`;
 }
 
-/** PDF em A4 a partir da imagem de cada folha (o texto não fica selecionável; o HTML guarda o texto). */
+// Mesma página da impressão (src/styles/documento-base.css), em mm.
+const PAGINA = { largura: 210, altura: 297, topo: 28, base: 24, esquerda: 30, direita: 20 };
+
+/** Faixa vertical do documento que não pode ser partida entre duas páginas. */
+export interface Faixa { topo: number; fim: number }
+
+/**
+ * Onde cortar o documento em páginas. Nunca corta dentro de uma faixa (linha de texto, linha de
+ * tabela, assinatura), a não ser que ela sozinha não caiba numa página. Devolve o início de cada
+ * página mais o fim do conteúdo.
+ */
+export function calcularCortes(fim: number, limitePrimeira: number, limiteDemais: number, faixas: Faixa[], forcadas: number[] = []): number[] {
+  const cortes = [0];
+  let inicio = 0;
+  for (;;) {
+    let y = inicio + (cortes.length === 1 ? limitePrimeira : limiteDemais);
+    const forcada = forcadas.filter(f => f > inicio + 1 && f < fim).sort((a, b) => a - b)[0];
+    if (forcada !== undefined && forcada <= y) y = forcada;
+    else if (y >= fim) break;
+    const cheia = y;
+    for (let partida = faixas.find(f => f.topo < y && f.fim > y); partida; partida = faixas.find(f => f.topo < y && f.fim > y)) y = partida.topo;
+    if (y <= inicio) y = cheia;
+    cortes.push(y);
+    inicio = y;
+  }
+  cortes.push(fim);
+  return cortes;
+}
+
+/** Mede a folha (já sem os controles de tela): o que não se parte, as quebras forçadas e onde o conteúdo acaba. */
+function medirFolha(folha: HTMLElement): { faixas: Faixa[]; forcadas: number[]; fim: number } {
+  const origem = folha.getBoundingClientRect().top;
+  const faixa = (r: DOMRect): Faixa => ({ topo: r.top - origem, fim: r.bottom - origem });
+  const faixas = Array.from(folha.querySelectorAll('tr, img, .sd-timbrado, .sd-ass, .sd-nota')).map(e => faixa(e.getBoundingClientRect()));
+
+  const textos = folha.ownerDocument.createTreeWalker(folha, NodeFilter.SHOW_TEXT);
+  const trecho = folha.ownerDocument.createRange();
+  while (textos.nextNode()) {
+    if (!textos.currentNode.textContent?.trim()) continue;
+    trecho.selectNodeContents(textos.currentNode);
+    Array.from(trecho.getClientRects()).forEach(r => faixas.push(faixa(r)));
+  }
+
+  // Título acompanha o começo do que vem depois; o das assinaturas, a primeira assinatura.
+  folha.querySelectorAll('.sd-secao-titulo, .sd-subtitulo').forEach(t => {
+    const f = faixa(t.getBoundingClientRect());
+    const assinatura = t.closest('.sd-assinaturas')?.querySelector('.sd-ass');
+    faixas.push({ topo: f.topo - 2, fim: assinatura ? faixa(assinatura.getBoundingClientRect()).fim : f.fim + 45 });
+  });
+
+  const forcadas = Array.from(folha.querySelectorAll('.sd-nova-pagina')).map(e => e.getBoundingClientRect().top - origem);
+  const fim = Math.max(...Array.from(folha.children).map(e => e.getBoundingClientRect().bottom - origem));
+  return { faixas, forcadas, fim };
+}
+
+/** PDF em A4 a partir da imagem de cada folha (o texto não fica selecionável; o HTML guarda o texto),
+ *  com o mesmo cabeçalho, rodapé e "Página X de Y" da impressão. */
 export async function gerarPdf(folhas: HTMLElement[]): Promise<Blob> {
   const [{ default: html2canvas }, { default: JsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
   const pdf = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-  const larguraPagina = 210;
-  const alturaPagina = 297;
-  let primeira = true;
+  const folhaDaPagina: { folha: HTMLElement; primeira: boolean }[] = [];
+
+  // O html2canvas mede a linha de base com uma <img> solta no body; o "img { display: block }" do Tailwind
+  // estraga essa medida e o texto sai deslocado para baixo.
+  const ajuste = document.createElement('style');
+  ajuste.textContent = 'body > div > img { display: inline-block !important; }';
+  document.head.appendChild(ajuste);
+  try {
 
   for (const folha of folhas) {
+    const escala = 2;
+    let medidas: ReturnType<typeof medirFolha> | undefined;
     const canvas = await html2canvas(folha, {
-      scale: 2,
+      scale: escala,
       useCORS: true,
       backgroundColor: '#ffffff',
       ignoreElements: el => el.classList?.contains('no-print'),
+      onclone: (_doc, copia) => { medidas = medirFolha(copia); },
     });
-    const pxPorPagina = Math.floor(canvas.width * (alturaPagina / larguraPagina));
-    for (let y = 0; y < canvas.height; y += pxPorPagina) {
+    const { faixas, forcadas, fim } = medidas ?? medirFolha(folha);
+    const pxPorMm = canvas.width / escala / PAGINA.largura;
+    const cortes = calcularCortes(fim, (PAGINA.altura - PAGINA.base) * pxPorMm, (PAGINA.altura - PAGINA.topo - PAGINA.base) * pxPorMm, faixas, forcadas);
+
+    for (let n = 0; n < cortes.length - 1; n++) {
+      const y = Math.round(cortes[n] * escala);
+      const altura = Math.max(1, Math.round(cortes[n + 1] * escala) - y);
       const fatia = document.createElement('canvas');
       fatia.width = canvas.width;
-      fatia.height = Math.min(pxPorPagina, canvas.height - y);
-      fatia.getContext('2d')!.drawImage(canvas, 0, y, canvas.width, fatia.height, 0, 0, canvas.width, fatia.height);
-      if (!primeira) pdf.addPage();
-      primeira = false;
-      pdf.addImage(fatia.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, larguraPagina, (fatia.height * larguraPagina) / canvas.width);
+      fatia.height = altura;
+      const ctx = fatia.getContext('2d')!;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, fatia.width, altura);
+      ctx.drawImage(canvas, 0, y, canvas.width, altura, 0, 0, canvas.width, altura);
+      if (folhaDaPagina.length > 0) pdf.addPage();
+      folhaDaPagina.push({ folha, primeira: n === 0 });
+      pdf.addImage(fatia.toDataURL('image/jpeg', 0.92), 'JPEG', 0, n === 0 ? 0 : PAGINA.topo, PAGINA.largura, altura / escala / pxPorMm);
     }
   }
+  } finally {
+    ajuste.remove();
+  }
+
+  const direita = PAGINA.largura - PAGINA.direita;
+  folhaDaPagina.forEach(({ folha, primeira }, i) => {
+    const { empresa = '', titulo = '', rodape1 = '', rodape2 = '' } = folha.dataset;
+    pdf.setPage(i + 1);
+    pdf.setFont('helvetica', 'normal').setTextColor(77).setDrawColor(166).setLineWidth(0.14);
+    if (!primeira) {
+      pdf.setFontSize(7.5);
+      pdf.text(empresa, PAGINA.esquerda, 17);
+      pdf.text(titulo, direita, 17, { align: 'right' });
+      pdf.line(PAGINA.esquerda, 21, direita, 21);
+    }
+    const base = PAGINA.altura - PAGINA.base;
+    pdf.line(PAGINA.esquerda, base + 1, direita, base + 1);
+    pdf.setFontSize(7);
+    pdf.text([...pdf.splitTextToSize(rodape1, 135), ...pdf.splitTextToSize(rodape2, 135)].filter(Boolean), PAGINA.esquerda, base + 6);
+    pdf.setFontSize(7.5);
+    pdf.text(`Página ${i + 1} de ${folhaDaPagina.length}`, direita, base + 6, { align: 'right' });
+  });
   return pdf.output('blob');
 }
 

@@ -236,6 +236,15 @@ export interface FluxoTrabalho {
   marcados?: Record<string, string>;
 }
 
+export interface ClausulasConvencao {
+  /** Capítulos II a VIII. */
+  corpo?: string[];
+  /** Capítulo IX: só aparece quando o trabalho está marcado como condomínio de duas unidades. */
+  duasUnidades?: string[];
+  /** Cláusulas acrescentadas no fim, depois de todos os capítulos. */
+  final?: string[];
+}
+
 export interface DadosTecnicosTrabalho {
   matricula?: string;
   /** Nº da ART/RRT do responsável técnico para este trabalho. */
@@ -256,6 +265,8 @@ export interface DadosTecnicosTrabalho {
   semFracao?: boolean;
   /** Ativa o Capítulo IX da Convenção (regras específicas p/ condomínios de 2 unidades). */
   condominioDuasUnidades?: boolean;
+  /** Cláusulas da Convenção editadas só neste trabalho. Parte ausente = texto padrão (convencaoArtigos.ts). */
+  convencaoClausulas?: ClausulasConvencao;
   atosRegistraisRequerimento?: ('especificacao' | 'instituicao' | 'convencao' | 'inventario' | 'partilha' | 'transmissao' | 'doacao' | 'outros')[];
   proprietariosGerais?: ProprietarioGeral[];
   units: Unidade[];
