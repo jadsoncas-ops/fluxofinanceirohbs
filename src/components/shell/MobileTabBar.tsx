@@ -9,7 +9,7 @@ function Aba({ item, ativo }: { item: NavItem; ativo: boolean }) {
     <Link
       to={item.to}
       aria-current={ativo ? 'page' : undefined}
-      className={cn('flex-1 min-h-[52px] flex flex-col items-center justify-center gap-1 text-[11px] font-medium', ativo ? 'text-blue' : 'text-muted-foreground')}
+      className={cn('flex-1 min-h-[52px] flex flex-col items-center justify-center gap-1 text-[11px] font-medium', ativo ? 'text-action font-semibold' : 'text-muted-foreground')}
     >
       <item.icon className="w-5 h-5" strokeWidth={1.8} />
       {item.label}
@@ -27,7 +27,7 @@ export function MobileTabBar({ onComando }: { onComando: () => void }) {
   return (
     <nav
       aria-label="Menu principal"
-      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card border-t border-border flex items-end px-1 shadow-[0_-6px_20px_rgba(15,27,45,.08)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card border-t border-border flex items-end px-1 shadow-[0_-6px_20px_hsl(var(--navy-950)/.08)]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <Aba item={inicio} ativo={ativo === inicio} />
@@ -36,7 +36,7 @@ export function MobileTabBar({ onComando }: { onComando: () => void }) {
         <button
           onClick={onComando}
           aria-label={`Abrir o Comando ${BRAND_NAME}`}
-          className="-mt-5 mb-1.5 w-14 h-14 rounded-full bg-navy text-white grid place-items-center shadow-[0_6px_16px_rgba(15,27,45,.35)] ring-4 ring-background"
+          className="-mt-5 mb-1.5 w-14 h-14 rounded-full bg-navy-950 text-brand grid place-items-center shadow-[0_6px_16px_hsl(var(--navy-950)/.35)] ring-4 ring-background"
         >
           <Sparkles className="w-6 h-6" strokeWidth={1.8} />
         </button>
