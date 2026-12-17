@@ -62,7 +62,9 @@
   margin-bottom: 1.2mm;
 }
 .sd-timbrado + .sd-filete { border-top: .4pt solid var(--doc-line); margin-bottom: 7mm; }
-.sd-logo { width: 34mm; max-height: 22mm; height: auto; object-fit: contain; object-position: left center; display: block; }
+/* Sem object-fit: o html2canvas (PDF congelado) ignora e estica a imagem pra caixa toda. Com largura e
+   altura automáticas limitadas pelos max-*, a própria caixa segue a proporção da logo. */
+.sd-logo { width: auto; height: auto; max-width: 34mm; max-height: 22mm; display: block; }
 .sd-logo-texto { font-family: var(--doc-sans); font-size: 10pt; font-weight: 700; line-height: 1.2; }
 .sd-titulo { text-align: center; }
 .sd-kicker {
