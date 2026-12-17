@@ -38,6 +38,9 @@ export default defineConfig(({ mode }) => ({
         // Precacha todo o build (app shell inteiro) para que qualquer rota abra offline,
         // não só a home — essencial numa SPA onde o roteamento é 100% client-side.
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
+        // O bundle principal passou dos 2 MiB padrão do Workbox — sem isso o build falha
+        // (e o app deixaria de abrir offline). 4 MiB dá folga até dividir o bundle em partes.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: "/index.html",
         runtimeCaching: [
           {
