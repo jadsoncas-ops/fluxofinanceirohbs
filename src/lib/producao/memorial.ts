@@ -1,6 +1,6 @@
 import { Process, Client, CompanyConfig, Unidade } from '@/lib/types';
 import { agruparPorPavimento, calcularQuadroFracao, verificacaoQuadro, somaUnidade, areaTotalAutonomas, LinhaFracao } from './fracaoIdeal';
-import { proprietariosDoTrabalho, qualificacoesComConjuge, conjugeParaAssinatura, ConjugeAssinatura, ProprietarioRef, medidasTexto } from './documentoShared';
+import { proprietariosDoTrabalho, qualificacoesComConjuge, conjugeParaAssinatura, ConjugeAssinatura, ProprietarioRef, medidasTexto, elementosAreaComum } from './documentoShared';
 
 export interface ParagrafoPavimento {
   pavimento: string;
@@ -66,7 +66,7 @@ export function montarMemorial(trabalho: Process, cliente: Client | undefined, c
     quadro,
     verificacao,
     somaTotal,
-    areasComunsTexto: tecnico?.areasComunsDescricao || tecnico?.areasComuns || '',
+    areasComunsTexto: elementosAreaComum(tecnico),
     temAreaComum: somaComum > 0 && !semFracao,
   };
 }

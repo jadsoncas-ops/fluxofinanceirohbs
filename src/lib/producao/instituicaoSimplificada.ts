@@ -1,6 +1,6 @@
 import { Process, Client, Unidade } from '@/lib/types';
 import { agruparPorPavimento, somaUnidade, areaTotalAutonomas, calcularQuadroFracao, verificacaoQuadro, LinhaFracao } from './fracaoIdeal';
-import { proprietariosDoTrabalho, qualificacaoCompleta, qualificacaoCasal, conjugeParaAssinatura, AREAS_COMUNS_BOILERPLATE, ConjugeAssinatura, medidasTexto, temQualificacaoInline, qualificacaoInlineTexto } from './documentoShared';
+import { proprietariosDoTrabalho, qualificacaoCompleta, qualificacaoCasal, conjugeParaAssinatura, AREAS_COMUNS_BOILERPLATE, elementosAreaComum, ConjugeAssinatura, medidasTexto, temQualificacaoInline, qualificacaoInlineTexto } from './documentoShared';
 
 function normalizarCpf(v: string) {
   return v.replace(/\D/g, '');
@@ -93,8 +93,9 @@ export function montarInstituicaoSimplificada(trabalho: Process, cliente: Client
     paragrafos,
     quadro,
     verificacao,
-    areasComunsTexto: tecnico?.areasComuns || '',
-    areasComunsBoilerplate: tecnico?.areasComunsDescricao || AREAS_COMUNS_BOILERPLATE,
+    // Mesmos elementos do Memorial Descritivo; o texto padrão só entra quando o trabalho não descreve a área comum.
+    areasComunsTexto: elementosAreaComum(tecnico),
+    areasComunsBoilerplate: AREAS_COMUNS_BOILERPLATE,
     semFracao,
     somaTotal,
   };

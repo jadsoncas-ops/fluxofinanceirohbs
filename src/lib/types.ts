@@ -261,6 +261,9 @@ export interface DadosTecnicosTrabalho {
   areasComuns?: string;
   /** Override do texto padrão de áreas comuns, quando o empreendimento tem particularidades. */
   areasComunsDescricao?: string;
+  /** Seção "Das áreas e coisas de uso comum" da Especificação Simplificada reescrita para este trabalho
+   *  (um item por parágrafo). Ausente = texto padrão + elementos da área comum do Memorial. */
+  areasComunsSimplificada?: string[];
   /** true = documento não usa % de fração, só "área total" (empreendimentos sem condomínio). */
   semFracao?: boolean;
   /** Ativa o Capítulo IX da Convenção (regras específicas p/ condomínios de 2 unidades). */

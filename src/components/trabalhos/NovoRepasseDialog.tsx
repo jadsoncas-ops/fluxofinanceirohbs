@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,8 @@ interface Props {
   clienteId: string;
   /** Presente quando o repasse é lançado a partir de um Trabalho — ausente quando lançado direto do Cliente (sem trabalho vinculado). */
   processId?: string;
+  /** Lançado da ficha do Cliente (sem processId fixo): trabalhos do cliente pra escolher a qual o repasse pertence. */
+  trabalhos?: { id: string; objeto?: string }[];
   onCreated: () => void;
 }
 
@@ -36,9 +38,16 @@ function fmt(v: number) {
 
 /** Registra um repasse (parcelado ou único) a um Parceiro, vinculado ao Cliente e, quando houver, a um Trabalho.
  *  Reaproveita o modelo de Transaction existente (isRepasse) — apenas com partnerId. */
-export function NovoRepasseDialog({ open, onClose, clienteId, processId, onCreated }: Props) {
+export function NovoRepasseDialog({ open, onClose, clienteId, processId, trabalhos, onCreated }: Props) {
   const partners = useMemo(() => getPartners(), [open]);
   const [partnerId, setPartnerId] = useState('');
+  const escolheTrabalho = !processId && !!trabalhos && trabalhos.length > 0;
+  const [trabalhoEscolhido, setTrabalhoEscolhido] = useState('');
+  // Ao abrir pela ficha do cliente: com um trabalho só, ele já vem escolhido.
+  useEffect(() => {
+    if (open && escolheTrabalho) setTrabalhoEscolhido(trabalhos!.length === 1 ? trabalhos![0].id : '');
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const processIdFinal = processId || trabalhoEscolhido || undefined;
   const [valorTotal, setValorTotal] = useState('');
   const [parcelas, setParcelas] = useState<ParcelaRepasse[]>([{ descricao: 'Repasse único', valor: 0, data: todayPlus(0) }]);
 
@@ -66,6 +75,7 @@ export function NovoRepasseDialog({ open, onClose, clienteId, processId, onCreat
 
   function handleCreate() {
     if (!partnerId) { toast.error('Selecione o parceiro.'); return; }
+    if (escolheTrabalho && !trabalhoEscolhido) { toast.error('Escolha de qual trabalho é o repasse.'); return; }
     if (parcelas.length === 0 || totalParcelas <= 0) { toast.error('Defina ao menos uma parcela com valor.'); return; }
     const partner = partners.find(p => p.id === partnerId)!;
 
@@ -81,11 +91,11 @@ export function NovoRepasseDialog({ open, onClose, clienteId, processId, onCreat
         isRepasse: true,
         partnerId: partner.id,
         clienteId,
-        processId,
+        processId: processIdFinal,
       });
     });
 
-    registrarEvento({ modulo: 'Financeiro', texto: `${parcelas.length} repasse${parcelas.length > 1 ? 's' : ''} previsto${parcelas.length > 1 ? 's' : ''} para ${partner.nome} — total de ${fmt(totalParcelas)}`, clienteId, trabalhoId: processId });
+    registrarEvento({ modulo: 'Financeiro', texto: `${parcelas.length} repasse${parcelas.length > 1 ? 's' : ''} previsto${parcelas.length > 1 ? 's' : ''} para ${partner.nome} — total de ${fmt(totalParcelas)}`, clienteId, trabalhoId: processIdFinal });
     toast.success('Repasse registrado.');
     onCreated();
     onClose();
@@ -107,6 +117,16 @@ export function NovoRepasseDialog({ open, onClose, clienteId, processId, onCreat
               <Select value={partnerId} onValueChange={setPartnerId}>
                 <SelectTrigger><SelectValue placeholder="Selecione o parceiro" /></SelectTrigger>
                 <SelectContent>{partners.map(p => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {escolheTrabalho && (
+            <div className="space-y-1.5">
+              <Label>Trabalho</Label>
+              <Select value={trabalhoEscolhido} onValueChange={setTrabalhoEscolhido}>
+                <SelectTrigger><SelectValue placeholder="De qual trabalho é o repasse?" /></SelectTrigger>
+                <SelectContent>{trabalhos!.map(t => <SelectItem key={t.id} value={t.id}>{t.objeto || 'Trabalho'}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           )}

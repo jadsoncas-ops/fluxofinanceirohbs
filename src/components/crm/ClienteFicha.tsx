@@ -26,6 +26,7 @@ import { ProprietariosEditor } from '@/components/crm/ProprietariosEditor';
 import { donosEmEdicao, removerDono, salvarDono } from '@/lib/clientes/proprietarios';
 import { ehPapelDeDono, enderecoEmTexto } from '@/lib/producao/proprietarios';
 import { PropostaDetailDialog } from '@/components/comercial/PropostaDetailDialog';
+import { NovoRepasseDialog } from '@/components/trabalhos/NovoRepasseDialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
@@ -76,6 +77,8 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
   const [novoValor, setNovoValor] = useState('');
   const [novaData, setNovaData] = useState(() => new Date().toISOString().slice(0, 10));
   const [novoJaAconteceu, setNovoJaAconteceu] = useState(false);
+  const [novoTrabalhoId, setNovoTrabalhoId] = useState('');
+  const [repasseOpen, setRepasseOpen] = useState(false);
   const [fotoEnviando, setFotoEnviando] = useState(false);
   const [contatoOpen, setContatoOpen] = useState(false);
   const [contatoTexto, setContatoTexto] = useState('');
@@ -158,6 +161,9 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
   const pctFin = financials && financials.totalContratado > 0 ? Math.min(100, Math.round((financials.recebido / financials.totalContratado) * 100)) : 0;
 
   const txsAvulsos = txs.filter(t => !t.processId);
+  const trabalhosDoCliente = processes.filter(p => !p.isArchived);
+  // Saídas ainda não pagas (despesas e repasses a parceiros) — ficam separadas das cobranças.
+  const aPagar = txs.filter(t => (t.tipo === 'A Pagar' || t.tipo === 'Saída') && t.status !== 'Concluído').sort((a, b) => a.data.localeCompare(b.data));
   const trabalhosAtivos = processes.filter(p => !p.isArchived && (p.etapa || 'Elaboração') !== 'Concluído').length;
   const podeExcluir = processes.length === 0 && txs.length === 0 && propostas.length === 0;
 
@@ -211,21 +217,25 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
     const valor = parseFloat(novoValor.replace(',', '.')) || 0;
     if (valor <= 0) { toast.error('Informe um valor.'); return; }
     const isIncome = novoTipo === 'Receita';
+    const trabalho = processes.find(p => p.id === novoTrabalhoId);
+    const jaAconteceu = novoJaAconteceu;
     addTransaction({
       id: crypto.randomUUID(),
       data: novaData,
       tipo: isIncome ? 'A Receber' : 'A Pagar',
-      categoria: isIncome ? categoriaDoTrabalho(undefined) : 'Custos operacionais',
+      categoria: isIncome ? categoriaDoTrabalho(trabalho?.tipoTrabalho) : 'Custos operacionais',
       descricao: novaDescricao.trim(),
       valor,
-      status: novoJaAconteceu ? 'Concluído' : 'Pendente',
+      status: jaAconteceu ? 'Concluído' : 'Pendente',
       isRepasse: false,
       clienteId: client.id,
+      processId: trabalho?.id,
     });
     registrarEvento({
       modulo: 'Financeiro',
-      texto: `${isIncome ? 'Receita' : 'Despesa'} ${novoJaAconteceu ? 'registrada' : 'prevista'} — ${novaDescricao.trim()} — ${fmt(valor)}`,
+      texto: `${isIncome ? 'Receita' : 'Despesa'} ${jaAconteceu ? 'registrada' : 'prevista'} — ${novaDescricao.trim()} — ${fmt(valor)}`,
       clienteId: client.id,
+      trabalhoId: trabalho?.id,
     });
     toast.success('Lançamento adicionado.');
     setNovaDescricao(''); setNovoValor(''); setNovaData(new Date().toISOString().slice(0, 10)); setNovoJaAconteceu(false);
@@ -542,6 +552,28 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                 {abertas.length > 6 && <span className="text-[13px] text-muted-foreground pt-1">e mais {abertas.length - 6} em aberto</span>}
               </div>
             )}
+            {aPagar.length > 0 && (
+              <div className="flex flex-col">
+                <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground pt-1 pb-1">A pagar</span>
+                {aPagar.slice(0, 6).map(t => {
+                  const vencida = t.data < hoje;
+                  const trabalho = processes.find(p => p.id === t.processId);
+                  return (
+                    <div key={t.id} className="flex justify-between items-center gap-3 py-[11px] border-t border-divider text-[14px]">
+                      <button onClick={() => shell.openEditTransaction(t)} className="text-left min-w-0 flex flex-col items-start gap-1 hover:text-blue">
+                        <span className="truncate">{t.descricao}</span>
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <StatusChip tone={t.status === 'Parcial' ? 'yellow' : vencida ? 'red' : 'blue'}>{t.status === 'Parcial' ? 'Parcial' : vencida ? `Vencida ${dataCurta(t.data)}` : `Vence ${dataCurta(t.data)}`}</StatusChip>
+                          <span className="text-[12px] text-muted-foreground">{t.isRepasse ? 'Repasse' : 'Despesa'}{trabalho ? ` · ${trabalho.objeto || 'Trabalho'}` : ' · sem trabalho'}</span>
+                        </span>
+                      </button>
+                      <span className="font-semibold font-mono-hbs whitespace-nowrap">{fmt(t.valor)}</span>
+                    </div>
+                  );
+                })}
+                {aPagar.length > 6 && <span className="text-[13px] text-muted-foreground pt-1">e mais {aPagar.length - 6} a pagar</span>}
+              </div>
+            )}
             <div className="flex flex-wrap gap-2">
               {proximaCobranca && <Botao pequeno onClick={() => shell.openCompleteTransaction(emAtraso[0] || proximaCobranca)}>Registrar pagamento</Botao>}
               {abertas.length > 0 && hasWhatsApp && <Botao pequeno onClick={enviarLembreteCobranca}>Enviar lembrete</Botao>}
@@ -556,11 +588,14 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                 {trabalhoPendente && <div><Botao pequeno onClick={() => irPara(`/trabalhos/${trabalhoPendente.p.id}`)}>Ir para {trabalhoPendente.p.objeto || 'o trabalho'} <ArrowRight className="w-3.5 h-3.5" /></Botao></div>}
                 {txsAvulsos.length > 0 && (
                   <p className="text-[13px] rounded-[10px] bg-tone-yellow-bg text-tone-yellow-fg px-3 py-2.5">
-                    {txsAvulsos.length} {txsAvulsos.length > 1 ? 'lançamentos' : 'lançamento'} sem trabalho vinculado. Edite no <button onClick={() => irPara('/caixa/receitas')} className="underline font-semibold">Financeiro</button>.
+                    {txsAvulsos.length} {txsAvulsos.length > 1 ? 'lançamentos' : 'lançamento'} sem trabalho vinculado. Para ligar a um trabalho, clique no lançamento em aberto acima ou edite no <button onClick={() => irPara('/caixa/receitas')} className="underline font-semibold">Financeiro</button>.
                   </p>
                 )}
                 {!novoLancamentoAberto ? (
-                  <div><Botao pequeno onClick={() => setNovoLancamentoAberto(true)}><Plus className="w-4 h-4" /> Lançamento avulso</Botao></div>
+                  <div className="flex flex-wrap gap-2">
+                    <Botao pequeno onClick={() => { setNovoTrabalhoId(trabalhosDoCliente.length === 1 ? trabalhosDoCliente[0].id : ''); setNovoLancamentoAberto(true); }}><Plus className="w-4 h-4" /> Lançamento</Botao>
+                    {trabalhosDoCliente.length > 0 && <Botao pequeno onClick={() => setRepasseOpen(true)}>Repasse a parceiro</Botao>}
+                  </div>
                 ) : (
                   <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-bg-header p-3">
                     <div className="flex gap-1 p-1 rounded-[10px] bg-muted w-fit">
@@ -568,6 +603,13 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                         <button key={op} onClick={() => setNovoTipo(op)} className={cn('min-h-8 px-3 rounded-[8px] text-[13px]', novoTipo === op ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground font-medium')}>{op}</button>
                       ))}
                     </div>
+                    {trabalhosDoCliente.length > 0 && (
+                      <select value={novoTrabalhoId} onChange={e => setNovoTrabalhoId(e.target.value)} aria-label="Trabalho"
+                        className="h-10 px-3 rounded-md border border-input bg-background text-sm">
+                        <option value="">Sem trabalho (despesa geral do cliente)</option>
+                        {trabalhosDoCliente.map(p => <option key={p.id} value={p.id}>{p.objeto || 'Trabalho'}</option>)}
+                      </select>
+                    )}
                     <Input value={novaDescricao} onChange={e => setNovaDescricao(e.target.value)} placeholder="Descrição" autoFocus aria-label="Descrição" />
                     <div className="grid grid-cols-2 gap-2">
                       <Input type="number" value={novoValor} onChange={e => setNovoValor(e.target.value)} placeholder="Valor" aria-label="Valor" />
@@ -684,6 +726,8 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
 
       <ClientForm open={editOpen} onClose={() => setEditOpen(false)} onSave={() => { setEditOpen(false); setLocalKey(k => k + 1); shell.refresh(); }} editItem={client} />
       <PropostaDetailDialog propostaId={propostaAberta} onClose={() => setPropostaAberta(null)} onChanged={() => setLocalKey(k => k + 1)} />
+      <NovoRepasseDialog open={repasseOpen} onClose={() => setRepasseOpen(false)} clienteId={client.id}
+        trabalhos={trabalhosDoCliente.map(p => ({ id: p.id, objeto: p.objeto }))} onCreated={() => shell.refresh()} />
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>

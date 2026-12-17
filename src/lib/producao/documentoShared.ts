@@ -244,5 +244,17 @@ export const ENDERECO_ESCRITORIO = {
 export const TEXTO_ATIPICIDADE_SIMPLIFICADA =
   'Cientes de que o presente empreendimento é atípico nos termos do art. 1.179 do Provimento 15/2023 do TJBA, os proprietários declaram ciência de que o empreendimento está em situação atípica perante o ente Municipal e/ou perante o Cartório de Imóveis, não tendo sido apresentado o habite-se para a averbação da construção das unidades, conforme previsto no art. 1.143, I do CNBA.';
 
+/** Parágrafo de áreas comuns do Memorial Descritivo, em volta da lista de elementos do trabalho.
+ *  A Especificação Simplificada usa o mesmo texto: é o mesmo imóvel, então as duas peças têm que dizer o mesmo. */
+export const AREAS_COMUNS_MEMORIAL_ANTES =
+  'As áreas comuns descritas na tabela referem-se aos espaços de uso coletivo dos condôminos, que garantem a funcionalidade, segurança e conforto do edifício. Elas são compostas pelos seguintes elementos: ';
+export const AREAS_COMUNS_MEMORIAL_DEPOIS =
+  '. Esses espaços são indispensáveis para o pleno funcionamento do condomínio e são proporcionalmente compartilhados entre todos os proprietários, conforme a fração ideal de cada unidade. São de propriedade comum, indivisíveis e inalienáveis.';
+
+/** Lista de elementos da área comum, igual para Memorial e Especificação Simplificada. */
+export function elementosAreaComum(tecnico?: { areasComunsDescricao?: string; areasComuns?: string }): string {
+  return (tecnico?.areasComunsDescricao || tecnico?.areasComuns || '').trim().replace(/\.+$/, '');
+}
+
 export const AREAS_COMUNS_BOILERPLATE =
   'Áreas e partes comuns, indivisíveis e inalienáveis: o terreno sobre o qual foram edificadas as unidades autônomas, bem como as fundações, colunas e vigas de sustentação, telhados, cobertura, paredes externas, paredes laterais e perimetrais de cada unidade, pisos de concreto armado, encanamentos e respectivas instalações de água e esgoto, bem como luz, força e telefone, assim também seus medidores, tudo até o ponto de interseção com as ligações de propriedade dos condôminos, calhas e condutores de águas pluviais, hall de entrada, garagem, playground, jardim, escadas, áreas internas, reservatórios superiores de água, bombas de elevação de água e respectivos pertences, instalações contra incêndio, calçadas, enfim, tudo o que mais sirva a qualquer dependência de uso comum dos condôminos, destacados das unidades autônomas, bem como qualquer instalação que, por sua natureza, se destine a uso comum.';

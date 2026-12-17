@@ -1,5 +1,5 @@
 import { MemorialData } from '@/lib/producao/memorial';
-import { descricaoAreas } from '@/lib/producao/documentoShared';
+import { descricaoAreas, AREAS_COMUNS_MEMORIAL_ANTES, AREAS_COMUNS_MEMORIAL_DEPOIS } from '@/lib/producao/documentoShared';
 import { fmtProsa } from '@/lib/producao/fracaoIdeal';
 import { Process } from '@/lib/types';
 import { QuadroFracaoIdeal } from './QuadroFracaoIdeal';
@@ -77,10 +77,7 @@ export function DocumentoMemorial({ dados, trabalho, onSaved }: { dados: Memoria
       {dados.temAreaComum && (
         <Secao n="3" titulo="Áreas comuns">
           <p>
-            As áreas comuns descritas na tabela referem-se aos espaços de uso coletivo dos condôminos, que garantem a funcionalidade, segurança e conforto do edifício.
-            Elas são compostas pelos seguintes elementos: <strong>{dados.areasComunsTexto.trim().replace(/\.+$/, '') || '(descreva os elementos que compõem a área comum)'}</strong>.
-            Esses espaços são indispensáveis para o pleno funcionamento do condomínio e são proporcionalmente compartilhados entre todos os proprietários, conforme a fração
-            ideal de cada unidade. São de propriedade comum, indivisíveis e inalienáveis.
+            {AREAS_COMUNS_MEMORIAL_ANTES}<strong>{dados.areasComunsTexto || '(descreva os elementos que compõem a área comum)'}</strong>{AREAS_COMUNS_MEMORIAL_DEPOIS}
           </p>
         </Secao>
       )}
