@@ -22,11 +22,11 @@ function semAcento(t: string) {
 const LIMITE_SEM_BUSCA = 8;
 
 const GLOSSARIO:{ termo: string; definicao: string }[] = [
-  { termo: 'Trabalho', definicao: 'O serviço técnico que a HBS presta para um cliente — reúne etapa, produção técnica, financeiro e cartório num só lugar.' },
+  { termo: 'Trabalho', definicao: 'O serviço técnico que você presta para um cliente — reúne etapa, produção técnica, financeiro e cartório num só lugar.' },
   { termo: 'Documentos', definicao: 'Onde os documentos técnicos do trabalho (memorial, plantas, laudos etc.) são gerados e organizados.' },
   { termo: 'Reserva', definicao: 'Conta marcada como "reserva da empresa" em Contas — protegida do valor disponível para retirada.' },
-  { termo: 'A receber', definicao: 'Lançamentos de entrada ainda pendentes de recebimento.' },
-  { termo: 'A pagar', definicao: 'Lançamentos de saída ainda pendentes de pagamento.' },
+  { termo: 'A receber', definicao: 'Valores que o cliente ainda vai pagar.' },
+  { termo: 'A pagar', definicao: 'Contas que você ainda vai pagar.' },
   { termo: 'Repasse', definicao: 'Valor devido a um parceiro (comissionado, indicador, prestador) vinculado a um trabalho.' },
   { termo: 'Proposta', definicao: 'Orçamento comercial enviado ao cliente, antes de virar contrato.' },
   { termo: 'Contrato', definicao: 'Gerado ao aprovar uma proposta — ainda não é um Trabalho até ter o Trabalho criado a partir dele.' },
@@ -288,7 +288,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
           </>
         )}
         {buscando && (
-          <CommandGroup heading="Assistente HBS" forceMount>
+          <CommandGroup heading="Assistente" forceMount>
             <CommandItem value={`__assistente__ ${busca}`} onSelect={pedirAoAssistente} className="gap-3 py-2" forceMount>
               <span className="w-[22px] h-[22px] flex-none rounded-[5px] bg-accent-soft grid place-items-center"><Sparkles className="w-[13px] h-[13px] text-accent" strokeWidth={1.75} /></span>
               <span className="text-[13px] truncate">Pedir ao Assistente: <span className="font-medium">“{busca.trim()}”</span></span>

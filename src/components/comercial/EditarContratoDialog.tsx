@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -138,7 +139,7 @@ export function EditarContratoDialog({ open, onClose, onSaved, contrato }: Props
         <div className="space-y-4">
           <label className="flex flex-col gap-1.5 sm:max-w-[220px]">
             <span className="text-[14px] font-semibold">Valor do contrato</span>
-            <input className={CAMPO} inputMode="decimal" value={valor} onChange={e => mudarValor(e.target.value)} />
+            <CampoDinheiro nativo className={CAMPO} value={valor} onChange={v => mudarValor(v)} />
           </label>
           <ParcelasEditor linhas={linhas} onChange={setLinhas} total={total} trocarForma={!temRecebida} />
           {contrato.trabalhoId && (

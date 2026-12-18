@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -223,7 +224,7 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
     if (isParcial) {
       toast.success(`Baixa registrada. Restante (R$ ${diferenca.toFixed(2)}) listado.`);
     } else {
-      toast.success('Lançamento concluído com sucesso.');
+      toast.success('Pagamento registrado.');
     }
 
     onSave();
@@ -257,14 +258,10 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
 
           <div className={recebeuTudo ? 'hidden' : 'space-y-1.5 pt-1'}>
              <Label className="text-xs uppercase tracking-wide font-bold ml-1 text-foreground/80">Quanto entrou?</Label>
-             <Input
-               type="number"
-               min="0"
-               step="0.01"
+             <CampoDinheiro
                className="h-12 text-lg font-bold px-4"
                value={valorRecebido}
-               onChange={e => setValorRecebido(e.target.value)}
-               placeholder="0,00"
+               onChange={v => setValorRecebido(v)}
              />
           </div>
 
@@ -348,14 +345,10 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
                        </div>
                        <div className="flex items-center gap-3">
                           <span className="text-[10px] uppercase font-bold text-muted-foreground/60 tracking-wider">Pagar:</span>
-                          <Input 
-                            type="number" 
-                            min="0" 
-                            max={rep.valor}
-                            step="0.01" 
+                          <CampoDinheiro 
                             className="h-8 text-xs font-bold tabular-nums bg-accent/20" 
                             value={repasseInputs[rep.id] ?? ''} 
-                            onChange={e => handleRepasseChange(rep.id, e.target.value)} 
+                            onChange={v => handleRepasseChange(rep.id, v)} 
                           />
                        </div>
                     </div>

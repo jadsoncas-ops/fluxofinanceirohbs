@@ -131,7 +131,7 @@ export default function FinanceiroMovimentacoesPage() {
   function handleConfirmDelete() {
     if (!deleteTarget) return;
     deleteTransaction(deleteTarget.id);
-    toast.success('Lançamento excluído.');
+    toast.success('Excluído.');
     setDeleteTarget(null);
     shell.refresh();
   }
@@ -173,7 +173,7 @@ export default function FinanceiroMovimentacoesPage() {
 
       {/* Busca + Filtros */}
       <div className="flex items-center gap-2">
-        <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar lançamento..." className="flex-1 h-9 text-[13px] border-2" />
+        <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por descrição..." className="flex-1 h-9 text-[13px] border-2" />
         <Popover open={filtrosAbertos} onOpenChange={setFiltrosAbertos}>
           <PopoverTrigger asChild>
             <button className={cn('h-9 px-3 rounded-lg border-2 text-[12.5px] font-medium flex items-center gap-1.5 flex-none transition-colors', filtrosAtivos ? 'border-primary text-primary' : 'hover:border-hover')}>
@@ -205,10 +205,10 @@ export default function FinanceiroMovimentacoesPage() {
       {blocos.length === 0 ? (
         <div className="bg-card border border-dash border-2 rounded-xl py-10 text-center">
           {shell.monthTransactions.length === 0 ? (
-            <p className="text-[12.5px] text-muted-foreground">Nenhuma movimentação neste período. Lançamentos de entrada e saída aparecem aqui assim que forem registrados.</p>
+            <p className="text-[12.5px] text-muted-foreground">Nenhuma movimentação neste período. Tudo o que entra e sai aparece aqui assim que forem registrados.</p>
           ) : (
             <>
-              <p className="text-[12.5px] text-muted-foreground">Nenhum lançamento corresponde à busca ou aos filtros.</p>
+              <p className="text-[12.5px] text-muted-foreground">Nada corresponde à busca ou aos filtros.</p>
               <button onClick={() => { setSearch(''); setFiltroTipo('todos'); setFiltroStatus('todos'); }} className="mt-2 text-[11.5px] font-medium text-accent">Limpar busca e filtros</button>
             </>
           )}
@@ -255,8 +255,8 @@ export default function FinanceiroMovimentacoesPage() {
       <AlertDialog open={!!deleteTarget} onOpenChange={v => !v && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir lançamento</AlertDialogTitle>
-            <AlertDialogDescription>Tem certeza que deseja excluir este lançamento? Esta ação não pode ser desfeita.</AlertDialogDescription>
+            <AlertDialogTitle>Excluir este valor</AlertDialogTitle>
+            <AlertDialogDescription>Tem certeza que deseja excluir este valor? Esta ação não pode ser desfeita.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

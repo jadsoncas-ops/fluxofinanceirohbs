@@ -190,7 +190,7 @@ export default function DocumentoGeradorPage() {
 
       {!template.disponivel ? (
         <div className="no-print bg-card border border-t-0 border-border rounded-b-[14px]">
-          <EmptyState texto={`${template.label} ainda não tem gerador no HBS. Memorial descritivo e Quadro NBR 12721 já estão disponíveis.`} />
+          <EmptyState texto={`${template.label} ainda não tem gerador. Memorial descritivo e Quadro NBR 12721 já estão disponíveis.`} />
         </div>
       ) : (
         <div className="bg-card border border-t-0 border-border rounded-b-[14px] print:border-0 print:bg-transparent">

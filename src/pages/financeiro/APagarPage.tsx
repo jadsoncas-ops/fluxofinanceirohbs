@@ -147,7 +147,7 @@ export default function FinanceiroAPagarPage() {
       </div>
 
       <div className="flex items-center gap-2">
-        <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar fornecedor ou lançamento..." className="flex-1 h-9 text-[13px] border-2" />
+        <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar fornecedor ou descrição..." className="flex-1 h-9 text-[13px] border-2" />
         <Popover open={filtrosAbertos} onOpenChange={setFiltrosAbertos}>
           <PopoverTrigger asChild>
             <button className={cn('h-9 px-3 rounded-lg border-2 text-[12.5px] font-medium flex items-center gap-1.5 flex-none transition-colors', filtrosAtivos ? 'border-primary text-primary' : 'hover:border-hover')}>

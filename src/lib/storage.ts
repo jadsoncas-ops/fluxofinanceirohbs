@@ -641,7 +641,7 @@ export function addTransactions(newTxs: Transaction[]): void {
   notify();
   void (async () => {
     const { error } = await supabase.from('hbs_transactions').insert(newTxs.map(transactionToRow));
-    if (error) { reportError(error, 'Não foi possível salvar alguns lançamentos. Sincronizando novamente…'); await resyncTable('hbs_transactions', rowToTransaction, v => cache.transactions = v); }
+    if (error) { reportError(error, 'Não foi possível salvar alguns valores do financeiro. Sincronizando novamente…'); await resyncTable('hbs_transactions', rowToTransaction, v => cache.transactions = v); }
   })();
 }
 
@@ -650,7 +650,7 @@ export function clearAllTransactions(): void {
   notify();
   void (async () => {
     const { error } = await supabase.from('hbs_transactions').delete().not('id', 'is', null);
-    if (error) reportError(error, 'Não foi possível apagar todos os lançamentos.');
+    if (error) reportError(error, 'Não foi possível apagar todo o financeiro.');
   })();
 }
 
@@ -775,7 +775,7 @@ export async function importBackup(json: string): Promise<void> {
     cache.transactions = validated;
     notify();
     const { error } = await supabase.from('hbs_transactions').upsert(validated.map(transactionToRow));
-    if (error) reportError(error, 'Não foi possível importar todos os lançamentos.');
+    if (error) reportError(error, 'Não foi possível importar todos os valores do financeiro.');
   }
   if (Array.isArray(data.tarefas)) {
     cache.tasks = data.tarefas;

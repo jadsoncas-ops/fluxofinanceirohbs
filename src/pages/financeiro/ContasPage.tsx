@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
@@ -230,7 +231,7 @@ export default function FinanceiroContasPage() {
             </div>
             <div className="space-y-1.5">
               <Label>Saldo atual</Label>
-              <Input type="number" step="0.01" value={saldo} onChange={e => setSaldo(e.target.value)} placeholder="0,00" />
+              <CampoDinheiro value={saldo} onChange={v => setSaldo(v)} />
               <p className="text-[10.5px] text-mute-3">Corrige o número diretamente, sem data. Para aportes/retiradas do dia a dia, use "Movimentar".</p>
             </div>
             <label className="flex items-center gap-2 text-[12.5px] cursor-pointer pt-1">
@@ -264,7 +265,7 @@ export default function FinanceiroContasPage() {
                 Retirada
               </button>
             </div>
-            <div className="space-y-1.5"><Label>Valor</Label><Input type="number" step="0.01" value={movValor} onChange={e => setMovValor(e.target.value)} placeholder="0,00" autoFocus /></div>
+            <div className="space-y-1.5"><Label>Valor</Label><CampoDinheiro value={movValor} onChange={v => setMovValor(v)} autoFocus /></div>
             <div className="space-y-1.5"><Label>Data</Label><Input type="date" value={movData} onChange={e => setMovData(e.target.value)} /></div>
             <div className="space-y-1.5"><Label>Observação (opcional)</Label><Input value={movObservacao} onChange={e => setMovObservacao(e.target.value)} placeholder="Ex: transferência da conta corrente" /></div>
             {contaEmEdicao && saldoDepoisDaEdicao !== undefined && (
@@ -285,7 +286,7 @@ export default function FinanceiroContasPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remover conta</AlertDialogTitle>
-            <AlertDialogDescription>Remover a conta "{deleteTarget?.nome}"? O histórico de lançamentos não é afetado.</AlertDialogDescription>
+            <AlertDialogDescription>Remover a conta "{deleteTarget?.nome}"? As cobranças e contas a pagar não são afetadas.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

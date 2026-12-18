@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -171,7 +172,7 @@ export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, propost
               {parcelas.map((p, i) => (
                 <div key={i} className="flex gap-2 items-center">
                   <Input value={p.descricao} onChange={e => updateParcela(i, { descricao: e.target.value })} placeholder="Descrição" className="flex-1 h-8 text-xs" />
-                  <Input type="number" value={p.valor || ''} onChange={e => updateParcela(i, { valor: Number(e.target.value) || 0 })} placeholder="Valor" className="w-24 h-8 text-xs" />
+                  <CampoDinheiro value={p.valor || ''} onChange={v => updateParcela(i, { valor: Number(v) || 0 })} placeholder="Valor" className="w-24 h-8 text-xs" />
                   <Input type="date" value={p.vencimento} onChange={e => updateParcela(i, { vencimento: e.target.value })} className="w-36 h-8 text-xs" />
                   <button onClick={() => removeParcela(i)} className="text-destructive p-1"><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>

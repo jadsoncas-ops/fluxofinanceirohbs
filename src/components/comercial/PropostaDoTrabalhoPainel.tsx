@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
@@ -110,7 +111,7 @@ export function PropostaDoTrabalhoPainel({ open, onClose, onSaved, trabalho, pro
         <BlocoPainel titulo="Serviço e valor">
           <Campo rotulo="Serviço" obrigatorio dica="Aparece na capa da proposta e no objeto do contrato."><input className={CAMPO} value={titulo} onChange={e => setTitulo(e.target.value)} /></Campo>
           <div className="grid sm:grid-cols-2 gap-3">
-            <Campo rotulo="Valor combinado" obrigatorio><input className={CAMPO} inputMode="decimal" value={valor} onChange={e => mudarValor(e.target.value)} placeholder="0,00" /></Campo>
+            <Campo rotulo="Valor combinado" obrigatorio><CampoDinheiro nativo className={CAMPO} value={valor} onChange={v => mudarValor(v)} /></Campo>
             <Campo rotulo="Prazo (dias)"><input className={CAMPO} type="number" min={1} value={prazoDias} onChange={e => setPrazoDias(e.target.value)} /></Campo>
           </div>
         </BlocoPainel>

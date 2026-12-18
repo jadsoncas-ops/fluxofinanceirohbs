@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -86,7 +87,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
 
     if (editItem?.id) {
       updateTransaction({ ...editItem, tipo: tipoFinal, categoria, descricao, valor: numValor, data, status, dataConclusao: dataConclusaoFinal, clienteId: clienteId || undefined, processId: processId || undefined, updatedAt: Date.now() });
-      toast.success('Lançamento atualizado.');
+      toast.success('Alterações salvas.');
     } else {
       addTransaction({
         id: crypto.randomUUID(),
@@ -101,7 +102,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
         clienteId: clienteId || undefined,
         processId: processId || undefined,
       });
-      toast.success('Lançamento registrado.');
+      toast.success('Registrado.');
     }
 
     onSave();
@@ -111,7 +112,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
   function handleDelete() {
     if (!editItem?.id) return;
     deleteTransaction(editItem.id);
-    toast.success('Lançamento excluído.');
+    toast.success('Excluído.');
     setShowDeleteConfirm(false);
     onSave();
     onClose();
@@ -146,7 +147,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
 
             <div className="rounded-xl bg-surface-2 border border-border p-3.5">
               <Label className="text-[11px] uppercase tracking-[.08em] text-mute-2">Quanto?</Label>
-              <div className="flex items-center gap-2 mt-1"><span className="text-xl font-semibold text-mute-2">R$</span><Input type="number" min="0" step="0.01" value={valor} onChange={e => setValor(e.target.value)} placeholder="0,00" className="h-12 border-0 bg-transparent p-0 text-[28px] font-semibold focus-visible:ring-0" autoFocus /></div>
+              <div className="flex items-center gap-2 mt-1"><span className="text-xl font-semibold text-mute-2">R$</span><CampoDinheiro semPrefixo value={valor} onChange={v => setValor(v)} className="h-12 border-0 bg-transparent p-0 text-[28px] font-semibold focus-visible:ring-0" autoFocus /></div>
             </div>
 
             <div className="text-[11px] uppercase tracking-[.08em] font-semibold text-mute-2 -mb-2">Informações básicas</div>
@@ -217,8 +218,8 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
       <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir lançamento</AlertDialogTitle>
-            <AlertDialogDescription>Tem certeza que deseja excluir este lançamento? Esta ação não pode ser desfeita.</AlertDialogDescription>
+            <AlertDialogTitle>Excluir este valor</AlertDialogTitle>
+            <AlertDialogDescription>Tem certeza que deseja excluir este valor? Esta ação não pode ser desfeita.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

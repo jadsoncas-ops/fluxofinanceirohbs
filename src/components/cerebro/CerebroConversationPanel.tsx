@@ -28,13 +28,13 @@ export function CerebroConversationPanel({ chat, onAntesDeAbrir, placeholder = '
           onKeyDown={e => e.key === 'Enter' && void enviarPedido()}
           placeholder={placeholder}
           className={cn(compact ? 'h-10 text-[12.5px]' : 'h-14 text-[15px] rounded-2xl px-5')}
-          aria-label="Pedido para o Cérebro HBS"
+          aria-label="Pedido para o Assistente"
         />
         <button
           onClick={alternarVoz}
           className={cn('shrink-0 rounded-lg border-2 grid place-items-center transition-colors', compact ? 'h-10 w-10' : 'h-14 w-14 rounded-2xl', gravandoVoz ? 'border-destructive bg-destructive-soft text-destructive' : 'border-border text-muted-foreground hover:border-accent hover:text-accent')}
-          title={gravandoVoz ? 'Parar gravação' : 'Falar com o Cérebro HBS'}
-          aria-label={gravandoVoz ? 'Parar gravação' : 'Falar com o Cérebro HBS'}
+          title={gravandoVoz ? 'Parar gravação' : 'Falar com o Assistente'}
+          aria-label={gravandoVoz ? 'Parar gravação' : 'Falar com o Assistente'}
         >
           {gravandoVoz ? <MicOff className={compact ? 'w-4 h-4' : 'w-5 h-5'} /> : <Mic className={compact ? 'w-4 h-4' : 'w-5 h-5'} />}
         </button>
@@ -49,7 +49,7 @@ export function CerebroConversationPanel({ chat, onAntesDeAbrir, placeholder = '
 
       {resposta && (
         <div className={cn('rounded-xl bg-accent-soft border border-accent/25 leading-[1.45]', compact ? 'p-3 text-[12px]' : 'p-4 text-[13.5px]')}>
-          <strong className="font-semibold">Cérebro HBS:</strong> {resposta}
+          <strong className="font-semibold">Assistente:</strong> {resposta}
           {perguntaGuia && <div className="mt-3 rounded-lg bg-card border border-border p-2.5 text-[12px] font-medium">{perguntaGuia}</div>}
           {rascunhoPronto && (
             <div className="mt-3 rounded-lg bg-card border border-accent/30 p-3 space-y-1">

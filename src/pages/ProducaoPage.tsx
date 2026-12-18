@@ -124,7 +124,7 @@ export default function ProducaoPage() {
       <SubTabs items={TRABALHOS_TABS} />
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="text-[10px] uppercase tracking-[.12em] text-accent font-semibold mb-1">Biblioteca HBS</div>
+          <div className="text-[10px] uppercase tracking-[.12em] text-accent font-semibold mb-1">Biblioteca de documentos</div>
           <h1 className="text-[24px] font-semibold -tracking-[.03em]">Documentos técnicos</h1>
           <p className="text-[13px] text-muted-foreground mt-1 max-w-[680px]">Crie documentos padronizados a partir dos dados que já estão no cliente e no trabalho. Você revisa, gera e o sistema organiza tudo automaticamente.</p>
         </div>

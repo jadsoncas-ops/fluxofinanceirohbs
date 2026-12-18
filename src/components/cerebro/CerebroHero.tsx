@@ -81,7 +81,7 @@ export function CerebroHero({ shell, agentes, saudacaoTexto, dataTexto, statusTi
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <span className="text-[10.5px] font-semibold truncate max-w-full">HBS {a.nome}</span>
+                    <span className="text-[10.5px] font-semibold truncate max-w-full">{a.nome}</span>
                     <span className="flex items-center gap-1 text-[8px] font-semibold text-primary-foreground/80 flex-none">
                       <span className="w-1 h-1 rounded-full bg-success animate-pulse" /> Ativo
                     </span>
@@ -106,8 +106,8 @@ export function CerebroHero({ shell, agentes, saudacaoTexto, dataTexto, statusTi
           onClick={() => window.dispatchEvent(new CustomEvent('hbs:assistente'))}
           className="w-full rounded-xl bg-white text-primary px-4 py-3 text-left text-[12px] font-medium shadow-xl hover:bg-white/90 transition-colors"
         >
-          <span className="block text-[10px] uppercase tracking-[.08em] text-primary/60 font-semibold">Comando HBS</span>
-          <span className="block mt-1">Diga o que você precisa resolver e o HBS encontra o caminho.</span>
+          <span className="block text-[10px] uppercase tracking-[.08em] text-primary/60 font-semibold">Assistente</span>
+          <span className="block mt-1">Diga o que você precisa resolver e o Assistente encontra o caminho.</span>
         </button>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { Check, FileText, Search, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { addClient, addTransactions, getClients, registrarEvento, updateProcess } from '@/lib/storage';
@@ -251,7 +252,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
               <Campo rotulo="Nome do trabalho" obrigatorio dica="Como você chama este trabalho. Ex.: Edifício Sousa."><input className={CAMPO} value={objeto} onChange={e => setObjeto(e.target.value)} /></Campo>
               <Campo rotulo="Endereço do imóvel"><input className={CAMPO} value={endereco} onChange={e => setEndereco(e.target.value)} placeholder="Rua, número, bairro, cidade" /></Campo>
               <div className="grid sm:grid-cols-2 gap-3">
-                <Campo rotulo="Valor do trabalho"><input className={CAMPO} inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)} placeholder="0,00" /></Campo>
+                <Campo rotulo="Valor do trabalho"><CampoDinheiro nativo className={CAMPO} value={valor} onChange={v => setValor(v)} /></Campo>
                 <Campo rotulo="Prazo de entrega"><input className={CAMPO} type="date" value={prazo} onChange={e => setPrazo(e.target.value)} /></Campo>
               </div>
               {valorNum > 0 && (

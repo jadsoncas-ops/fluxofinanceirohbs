@@ -65,7 +65,7 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
   function handleExcluir() {
     if (!transaction) return;
     deleteTransaction(transaction.id);
-    toast.success('Lançamento excluído.');
+    toast.success('Excluído.');
     setConfirmarExclusao(false);
     shell.refresh();
     onClose();
@@ -76,7 +76,7 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
       <Dialog open={!!transaction} onOpenChange={v => !v && onClose()}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="sr-only">Detalhe do lançamento</DialogTitle>
+            <DialogTitle className="sr-only">Detalhe do valor</DialogTitle>
           </DialogHeader>
 
           <div className={cn('font-mono-hbs text-[26px] font-semibold', income ? 'text-success' : 'text-destructive')}>
@@ -167,8 +167,8 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
       <AlertDialog open={confirmarExclusao} onOpenChange={setConfirmarExclusao}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir lançamento</AlertDialogTitle>
-            <AlertDialogDescription>Tem certeza que deseja excluir este lançamento? Esta ação não pode ser desfeita.</AlertDialogDescription>
+            <AlertDialogTitle>Excluir este valor</AlertDialogTitle>
+            <AlertDialogDescription>Tem certeza que deseja excluir este valor? Esta ação não pode ser desfeita.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

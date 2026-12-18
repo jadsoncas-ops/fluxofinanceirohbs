@@ -303,7 +303,7 @@ export function AppShell() {
       <div className="app-shell-column flex-1 min-w-0 flex flex-col overflow-hidden">
       {showInstallBanner && (
         <div className="no-print bg-primary p-2 text-primary-foreground flex justify-between items-center px-4">
-          <span className="text-[10px] font-semibold uppercase tracking-widest">Instale o app HBS no seu celular</span>
+          <span className="text-[10px] font-semibold uppercase tracking-widest">Instale o Croquio no seu celular</span>
           <div className="flex gap-2">
             <button onClick={handleInstallClick} className="h-7 px-2.5 rounded-md bg-white/15 text-[11px] font-medium">Instalar</button>
             <button onClick={() => setShowInstallBanner(false)} className="h-7 w-7 grid place-items-center"><X className="w-4 h-4" /></button>
@@ -348,7 +348,7 @@ export function AppShell() {
             <TooltipTrigger asChild>
               <Info className="w-3.5 h-3.5 text-mute-3 cursor-help" />
             </TooltipTrigger>
-            <TooltipContent className="max-w-[260px] text-[11.5px]">Esta tela organiza por data de vencimento do lançamento. A Visão geral e o Início usam a data em que o valor foi efetivamente recebido/pago — por isso os totais dos dois lugares podem não bater no mesmo mês.</TooltipContent>
+            <TooltipContent className="max-w-[260px] text-[11.5px]">Esta tela organiza por data de vencimento. A Visão geral e o Início usam a data em que o valor foi efetivamente recebido/pago — por isso os totais dos dois lugares podem não bater no mesmo mês.</TooltipContent>
           </Tooltip>
         </div>
       )}

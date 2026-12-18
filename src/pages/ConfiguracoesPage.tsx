@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { useRef } from 'react';
 import { Moon, Download, Upload, Trash2, Plus, CloudUpload, ImagePlus, Palette, ExternalLink } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
@@ -60,7 +61,7 @@ function CustoList({ titulo, campo, itens, onAdd, onUpdate, onRemove }: {
           {itens.map(item => (
             <div key={item.id} className="flex items-center gap-2">
               <Input value={item.descricao} onChange={e => onUpdate(campo, item.id, { descricao: e.target.value })} placeholder="Descrição" className="flex-1 h-8 text-xs" />
-              <Input type="number" value={item.valor || ''} onChange={e => onUpdate(campo, item.id, { valor: parseFloat(e.target.value) || 0 })} placeholder="R$" className="w-24 h-8 text-xs" />
+              <CampoDinheiro value={item.valor || ''} onChange={v => onUpdate(campo, item.id, { valor: parseFloat(v) || 0 })} className="w-24 h-8 text-xs" />
               <button onClick={() => onRemove(campo, item.id)} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 text-destructive hover:border-destructive transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
             </div>
           ))}
@@ -301,7 +302,7 @@ export default function ConfiguracoesPage() {
 
   function confirmarLimparLancamentosAgora() {
     clearAllTransactions();
-    toast.success('Todos os lançamentos foram apagados.');
+    toast.success('Todo o financeiro foi apagado.');
     setConfirmarLimparLancamentos(false);
     setPalavraLimpar('');
     shell.refresh();
@@ -374,8 +375,8 @@ export default function ConfiguracoesPage() {
               <section className={cartao}>
                 {cabecalho('Dados da empresa', 'Usados em contratos, propostas e no cabeçalho dos documentos.')}
                 <div className="grid gap-4 p-[22px]" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
-                  <Field label="Nome fantasia"><Input value={config.nomeFantasia || ''} onChange={e => salvarConfig({ nomeFantasia: e.target.value })} placeholder="HBS Engenharia" /></Field>
-                  <Field label="Razão social"><Input value={config.razaoSocial || ''} onChange={e => salvarConfig({ razaoSocial: e.target.value })} placeholder="HBS Engenharia Civil LTDA" /></Field>
+                  <Field label="Nome fantasia"><Input value={config.nomeFantasia || ''} onChange={e => salvarConfig({ nomeFantasia: e.target.value })} placeholder="Ex.: Silva Engenharia" /></Field>
+                  <Field label="Razão social"><Input value={config.razaoSocial || ''} onChange={e => salvarConfig({ razaoSocial: e.target.value })} placeholder="Ex.: Silva Engenharia Ltda" /></Field>
                   <Field label="CNPJ"><Input value={config.cnpj || ''} onChange={e => salvarConfig({ cnpj: e.target.value })} placeholder="00.000.000/0001-00" /></Field>
                   <Field label="Inscrição municipal"><Input value={config.inscricaoMunicipal || ''} onChange={e => salvarConfig({ inscricaoMunicipal: e.target.value })} placeholder="Opcional" /></Field>
                   <Field label="Telefone"><Input value={config.telefone || ''} onChange={e => salvarConfig({ telefone: e.target.value })} placeholder="(73) 9 9118-9164" /></Field>
@@ -404,7 +405,7 @@ export default function ConfiguracoesPage() {
                   </div>
                   <div className="grid gap-4" style={{ gridTemplateColumns: 'minmax(180px, 240px) 1fr' }}>
                     <Field label="Cor principal"><div className="flex items-center gap-2"><input type="color" value={config.corPrimaria || '#1F5EAE'} onChange={e => salvarConfig({ corPrimaria: e.target.value })} className="w-10 h-10 rounded-lg border border-border p-1 bg-white cursor-pointer" /><Input value={config.corPrimaria || '#1F5EAE'} onChange={e => salvarConfig({ corPrimaria: e.target.value })} placeholder="#1F5EAE" /></div></Field>
-                    <Field label="Texto do rodapé / identificação"><Input value={config.numeracaoDocumentos || ''} onChange={e => salvarConfig({ numeracaoDocumentos: e.target.value })} placeholder="Ex.: Documento emitido pela HBS Engenharia · CNPJ ..." /></Field>
+                    <Field label="Texto do rodapé / identificação"><Input value={config.numeracaoDocumentos || ''} onChange={e => salvarConfig({ numeracaoDocumentos: e.target.value })} placeholder="Ex.: Documento emitido por Silva Engenharia · CNPJ ..." /></Field>
                   </div>
                   <div className="rounded-xl border border-border bg-white p-5">
                     <div className="flex items-center gap-2 text-[11px] uppercase tracking-[.07em] text-muted-foreground mb-3"><Palette className="w-3.5 h-3.5" /> Prévia do papel timbrado</div>
@@ -466,8 +467,8 @@ export default function ConfiguracoesPage() {
                 <div className="grid gap-3 mb-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
                   <Field label="Horas disponíveis / mês"><Input type="number" value={preco.horasDisponiveis} onChange={e => salvarPreco({ horasDisponiveis: parseFloat(e.target.value) || 0 })} /></Field>
                   <Field label="Horas não faturáveis / mês"><Input type="number" value={preco.horasNaoFaturaveis} onChange={e => salvarPreco({ horasNaoFaturaveis: parseFloat(e.target.value) || 0 })} /></Field>
-                  <Field label="ART / RRT (R$)"><Input type="number" value={preco.custosProtocolo.art} onChange={e => salvarPreco({ custosProtocolo: { ...preco.custosProtocolo, art: parseFloat(e.target.value) || 0 } })} /></Field>
-                  <Field label="Assinatura técnica (R$)"><Input type="number" value={preco.custosProtocolo.assinatura} onChange={e => salvarPreco({ custosProtocolo: { ...preco.custosProtocolo, assinatura: parseFloat(e.target.value) || 0 } })} /></Field>
+                  <Field label="ART / RRT (R$)"><CampoDinheiro value={preco.custosProtocolo.art} onChange={v => salvarPreco({ custosProtocolo: { ...preco.custosProtocolo, art: parseFloat(v) || 0 } })} /></Field>
+                  <Field label="Assinatura técnica (R$)"><CampoDinheiro value={preco.custosProtocolo.assinatura} onChange={v => salvarPreco({ custosProtocolo: { ...preco.custosProtocolo, assinatura: parseFloat(v) || 0 } })} /></Field>
                 </div>
         
                 <div className="grid gap-3 mb-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
@@ -641,7 +642,7 @@ export default function ConfiguracoesPage() {
                   <button onClick={handleClear} className="w-full h-[52px] px-3.5 border-2 border-destructive/30 rounded-lg text-left hover:bg-destructive-soft transition-colors flex items-center gap-2.5 text-destructive">
                     <Trash2 className="w-4 h-4 flex-none" />
                     <div>
-                      <div className="text-[12px] font-medium">Limpar lançamentos</div>
+                      <div className="text-[12px] font-medium">Apagar todo o financeiro</div>
                       <div className="text-[10.5px] opacity-70">Apagar transações, manter clientes</div>
                     </div>
                   </button>
@@ -706,10 +707,10 @@ export default function ConfiguracoesPage() {
       <AlertDialog open={confirmarLimparLancamentos} onOpenChange={v => { setConfirmarLimparLancamentos(v); if (!v) setPalavraLimpar(''); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Limpar lançamentos</AlertDialogTitle>
+            <AlertDialogTitle>Apagar todo o financeiro</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-2.5">
-                <p>Tem certeza que deseja apagar TODOS os lançamentos? Esta ação não pode ser desfeita. Seus clientes serão mantidos.</p>
+                <p>Tem certeza que deseja apagar TODAS as cobranças, contas a pagar e repasses? Esta ação não pode ser desfeita. Seus clientes serão mantidos.</p>
                 <p>Para confirmar, digite <strong className="text-foreground font-medium">APAGAR</strong> abaixo:</p>
                 <Input value={palavraLimpar} onChange={e => setPalavraLimpar(e.target.value)} placeholder="APAGAR" autoFocus />
               </div>

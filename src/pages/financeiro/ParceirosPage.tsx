@@ -99,7 +99,7 @@ export default function FinanceiroParceirosPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 className="text-[16px] font-semibold">Parceiros</h2>
-          <p className="text-[12.5px] text-muted-foreground mt-0.5">Quem recebe repasses da HBS — comissionados, indicadores, prestadores terceirizados</p>
+          <p className="text-[12.5px] text-muted-foreground mt-0.5">Quem recebe repasses da sua empresa: comissionados, indicadores, prestadores terceirizados</p>
         </div>
         <button onClick={openNew} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
           <Plus className="w-3.5 h-3.5" /> Novo parceiro

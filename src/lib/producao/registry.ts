@@ -108,7 +108,7 @@ export const DOCUMENT_REGISTRY: DocumentTemplate[] = [
   {
     slug: 'procuracao',
     label: 'Procuração',
-    descricao: 'Procuração do proprietário para a HBS representá-lo junto à Prefeitura e demais órgãos',
+    descricao: 'Procuração do proprietário para a empresa representá-lo junto à Prefeitura e demais órgãos',
     icon: '🖊️',
     grupo: 'Cartas e Declarações',
     disponivel: true,

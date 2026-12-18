@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { Trash2, Plus } from 'lucide-react';
 import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
@@ -195,7 +196,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
         <BlocoPainel titulo="Valor e vencimento">
           <div className="grid sm:grid-cols-2 gap-3">
             <Campo rotulo="Valor total" obrigatorio>
-              <input className={cn(CAMPO, 'font-mono-hbs')} inputMode="decimal" value={valorTotal} onChange={e => { setValorTotal(e.target.value); if (modo === 'unico') updateParcela(0, { valor: parseFloat(e.target.value.replace(',', '.')) || 0 }); }} placeholder="0,00" autoFocus />
+              <CampoDinheiro nativo className={cn(CAMPO, 'font-mono-hbs')} value={valorTotal} onChange={v => { setValorTotal(v); if (modo === 'unico') updateParcela(0, { valor: parseFloat(v.replace(',', '.')) || 0 }); }} autoFocus />
             </Campo>
             <Campo rotulo="Forma">
               <div className="flex gap-1 p-1 rounded-[10px] bg-muted" role="radiogroup">
@@ -223,7 +224,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
                   <li key={i} className="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-divider last:border-b-0">
                     <span className="text-[13px] font-semibold text-muted-foreground w-14 flex-none">{i + 1} de {parcelas.length}</span>
                     <input className={cn(CAMPO, 'flex-[1_1_160px]')} value={p.descricao} onChange={e => updateParcela(i, { descricao: e.target.value })} placeholder="Descrição" aria-label={`Descrição da parcela ${i + 1}`} />
-                    <input className={cn(CAMPO, 'w-[120px] font-mono-hbs')} type="number" value={p.valor || ''} onChange={e => updateParcela(i, { valor: Number(e.target.value) || 0 })} placeholder="Valor" aria-label={`Valor da parcela ${i + 1}`} />
+                    <CampoDinheiro nativo className={cn(CAMPO, 'w-[120px] font-mono-hbs')} value={p.valor || ''} onChange={v => updateParcela(i, { valor: Number(v) || 0 })} placeholder="Valor" aria-label={`Valor da parcela ${i + 1}`} />
                     <input className={cn(CAMPO, 'w-[160px]')} type="date" value={p.data} onChange={e => updateParcela(i, { data: e.target.value })} aria-label={`Vencimento da parcela ${i + 1}`} />
                     {parcelas.length > 1 && <button type="button" onClick={() => removeParcela(i)} aria-label={`Remover parcela ${i + 1}`} className="w-10 h-10 grid place-items-center rounded-[9px] text-muted-foreground hover:bg-tone-red-bg hover:text-tone-red-fg"><Trash2 className="w-4 h-4" /></button>}
                   </li>

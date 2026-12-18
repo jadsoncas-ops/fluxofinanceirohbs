@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { nomeDaEmpresa } from '@/lib/empresa';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { PageHeader } from '@/components/hbs/PageHeader';
@@ -403,7 +404,7 @@ export default function TrabalhoDetailPage() {
   }
 
   function adicionarLancamentoRapido() {
-    if (!novaDescricao.trim()) { toast.error('Descreva o lançamento.'); return; }
+    if (!novaDescricao.trim()) { toast.error('Escreva uma descrição.'); return; }
     const valor = parseFloat(novoValor.replace(',', '.')) || 0;
     if (valor <= 0) { toast.error('Informe um valor.'); return; }
     const isIncome = novoTipo === 'Receita';
@@ -421,11 +422,11 @@ export default function TrabalhoDetailPage() {
     });
     registrarEvento({
       modulo: 'Financeiro',
-      texto: `${isIncome ? 'Receita' : 'Despesa'} ${novoJaAconteceu ? 'registrada' : 'prevista'} — ${novaDescricao.trim()} — ${fmt(valor)}`,
+      texto: `${isIncome ? 'Valor a receber' : 'Conta a pagar'} ${novoJaAconteceu ? 'registrada' : 'prevista'} — ${novaDescricao.trim()} — ${fmt(valor)}`,
       clienteId: trabalho.clienteId,
       trabalhoId: trabalho.id,
     });
-    toast.success('Lançamento adicionado.');
+    toast.success('Registrado.');
     setNovaDescricao(''); setNovoValor(''); setNovaData(new Date().toISOString().slice(0, 10)); setNovoJaAconteceu(false);
     setNovoLancamentoAberto(false);
     shell.refresh();
@@ -438,7 +439,7 @@ export default function TrabalhoDetailPage() {
   function confirmarExclusaoLancamento() {
     if (!lancamentoParaExcluir) return;
     deleteTransaction(lancamentoParaExcluir.id);
-    toast.success('Lançamento excluído.');
+    toast.success('Excluído.');
     setLancamentoParaExcluir(null);
     shell.refresh();
   }
@@ -1120,7 +1121,7 @@ export default function TrabalhoDetailPage() {
                   <span className="text-muted-foreground">Valor contratado</span>
                   {editandoContratado ? (
                     <span className="flex items-center gap-1.5">
-                      <Input type="number" autoFocus value={contratadoInput} onChange={e => setContratadoInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && salvarContratado()} className="h-9 w-28 font-mono-hbs" aria-label="Valor contratado" />
+                      <CampoDinheiro autoFocus value={contratadoInput} onChange={v => setContratadoInput(v)} onKeyDown={e => e.key === 'Enter' && salvarContratado()} className="h-9 w-28 font-mono-hbs" aria-label="Valor contratado" />
                       <Botao pequeno variante="primario" onClick={salvarContratado}>Salvar</Botao>
                     </span>
                   ) : (
@@ -1133,25 +1134,25 @@ export default function TrabalhoDetailPage() {
                 {contrato && <span className="text-[13px] text-muted-foreground">Contrato {contrato.codigo} · gerado em {new Date(contrato.createdAt).toLocaleDateString('pt-BR')}</span>}
                 {outrosLancamentos.length > 0 && (
                   <div className="flex flex-col">
-                    <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground mb-1">Despesas do trabalho</span>
+                    <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground mb-1">Custos do trabalho</span>
                     {outrosLancamentos.map(t => linhaLancamento(t))}
                   </div>
                 )}
                 {!novoLancamentoAberto ? (
                   <div className="flex flex-wrap gap-2">
-                    <Botao pequeno onClick={() => setNovoLancamentoAberto(true)}><Plus className="w-4 h-4" /> Lançamento</Botao>
+                    <Botao pequeno onClick={() => setNovoLancamentoAberto(true)}><Plus className="w-4 h-4" /> Outro valor</Botao>
                     <Botao pequeno onClick={() => setRepasseOpen(true)}>Repasse a parceiro</Botao>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-bg-header p-3">
                     <div className="flex gap-1 p-1 rounded-[10px] bg-muted w-fit">
                       {(['Receita', 'Despesa'] as const).map(op => (
-                        <button key={op} onClick={() => setNovoTipo(op)} className={cn('min-h-8 px-3 rounded-[8px] text-[13px]', novoTipo === op ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground font-medium')}>{op}</button>
+                        <button key={op} onClick={() => setNovoTipo(op)} className={cn('min-h-8 px-3 rounded-[8px] text-[13px]', novoTipo === op ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground font-medium')}>{op === 'Receita' ? 'A receber' : 'A pagar'}</button>
                       ))}
                     </div>
                     <Input value={novaDescricao} onChange={e => setNovaDescricao(e.target.value)} placeholder="Descrição (ex.: Parcela 2)" autoFocus aria-label="Descrição" />
                     <div className="grid grid-cols-2 gap-2">
-                      <Input type="number" value={novoValor} onChange={e => setNovoValor(e.target.value)} placeholder="Valor" aria-label="Valor" />
+                      <CampoDinheiro value={novoValor} onChange={v => setNovoValor(v)} placeholder="Valor" aria-label="Valor" />
                       <Input type="date" value={novaData} onChange={e => setNovaData(e.target.value)} aria-label="Data" />
                     </div>
                     {novoTipo === 'Despesa' && /repasse/i.test(novaDescricao) && (
@@ -1430,7 +1431,7 @@ export default function TrabalhoDetailPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir trabalho</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir "{trabalho.objeto}"? Isso remove o trabalho, suas tarefas e os documentos vinculados. Os lançamentos financeiros deste trabalho também são removidos. Esta ação não pode ser desfeita.
+              Tem certeza que deseja excluir "{trabalho.objeto}"? Isso remove o trabalho, suas tarefas e os documentos vinculados. As cobranças e contas a pagar deste trabalho também são removidas. Esta ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1443,9 +1444,9 @@ export default function TrabalhoDetailPage() {
       <AlertDialog open={!!lancamentoParaExcluir} onOpenChange={v => !v && setLancamentoParaExcluir(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir lançamento</AlertDialogTitle>
+            <AlertDialogTitle>Excluir este valor</AlertDialogTitle>
             <AlertDialogDescription>
-              Excluir o lançamento "{lancamentoParaExcluir?.descricao}"? Esta ação não pode ser desfeita.
+              Excluir "{lancamentoParaExcluir?.descricao}"? Esta ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

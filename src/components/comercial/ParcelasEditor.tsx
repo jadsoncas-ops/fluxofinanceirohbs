@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { Plus, Trash2 } from 'lucide-react';
 import { CAMPO } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
@@ -78,7 +79,7 @@ export function ParcelasEditor({ linhas, onChange, total, trocarForma = true }: 
       {linhas.map((l, i) => (
         <div key={i} className="rounded-[10px] border border-border p-3 grid gap-2 grid-cols-[1fr_36px] sm:grid-cols-[1fr_130px_36px] items-center">
           <input aria-label={`Descrição da parcela ${i + 1}`} list={l.marco ? lista : undefined} className={`${CAMPO} max-sm:col-span-2`} value={l.descricao} onChange={e => mudar(i, { descricao: e.target.value })} placeholder={l.marco ? 'Ex.: Na assinatura do contrato' : 'Ex.: Entrada'} />
-          <input aria-label={`Valor da parcela ${i + 1}`} className={CAMPO} inputMode="decimal" value={l.valor} onChange={e => mudar(i, { valor: e.target.value })} placeholder="0,00" />
+          <CampoDinheiro nativo aria-label={`Valor da parcela ${i + 1}`} className={CAMPO} value={l.valor} onChange={v => mudar(i, { valor: v })} />
           <button type="button" disabled={linhas.length === 1} onClick={() => onChange(linhas.filter((_, idx) => idx !== i))} aria-label={`Remover parcela ${i + 1}`} className="w-9 h-9 grid place-items-center rounded-[8px] text-muted-foreground hover:bg-tone-red-bg hover:text-tone-red-fg disabled:opacity-30 disabled:pointer-events-none">
             <Trash2 className="w-4 h-4" />
           </button>

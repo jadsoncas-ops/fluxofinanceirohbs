@@ -25,15 +25,15 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
   return (
     <Dialog open={open} onOpenChange={v => { if (v) chat.resetConversa(); setOpen(v); }}>
       <DialogTrigger asChild>
-        <button className="h-[34px] px-3 rounded-lg border-2 bg-card text-[12px] font-medium text-muted-foreground hover:border-accent hover:text-accent transition-colors flex items-center gap-1.5" title="Abrir Assistente HBS">
-          <Sparkles className="w-3.5 h-3.5" /> Assistente HBS
+        <button className="h-[34px] px-3 rounded-lg border-2 bg-card text-[12px] font-medium text-muted-foreground hover:border-accent hover:text-accent transition-colors flex items-center gap-1.5" title="Abrir o Assistente">
+          <Sparkles className="w-3.5 h-3.5" /> Assistente
         </button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-xl rounded-2xl">
         <DialogHeader>
           <div className="flex items-center gap-3 rounded-2xl bg-accent-soft border border-accent/20 p-4">
             <span className="w-11 h-11 rounded-xl bg-accent text-accent-foreground grid place-items-center"><Bot className="w-6 h-6" /></span>
-            <div><DialogTitle className="text-lg">O que você precisa resolver?</DialogTitle><p className="text-[12px] text-muted-foreground mt-1">Digite uma solicitação. O HBS identifica a área e conduz o próximo passo.</p></div>
+            <div><DialogTitle className="text-lg">O que você precisa resolver?</DialogTitle><p className="text-[12px] text-muted-foreground mt-1">Digite uma solicitação. O Assistente identifica a área e conduz o próximo passo.</p></div>
           </div>
         </DialogHeader>
         <div className="space-y-3">
@@ -47,7 +47,7 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
             ))}
           </div>
         </div>
-        <div className="rounded-xl bg-surface-2 p-3 text-[11.5px] text-mute-2 flex items-start gap-2"><Sparkles className="w-4 h-4 text-accent flex-none" /> O HBS cruza clientes, serviços, documentos e financeiro. Nada é gravado sem sua confirmação.</div>
+        <div className="rounded-xl bg-surface-2 p-3 text-[11.5px] text-mute-2 flex items-start gap-2"><Sparkles className="w-4 h-4 text-accent flex-none" /> O Assistente cruza clientes, serviços, documentos e financeiro. Nada é gravado sem sua confirmação.</div>
       </DialogContent>
     </Dialog>
   );

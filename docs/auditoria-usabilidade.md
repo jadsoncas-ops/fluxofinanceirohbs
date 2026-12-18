@@ -4,6 +4,15 @@ Data: 17/12/2026. Base: código em `main` (commit b2d0dc2). Complementa a `audit
 
 Limite: a análise foi feita lendo o código. As telas não foram vistas logadas (o login pede a sua senha). Os pontos de celular e de visual precisam de uma passada com o sistema aberto.
 
+## Progresso
+
+| Item | Situação |
+|------|----------|
+| 1. Restante sem cliente | Feito em 17/12 (código + 2 registros corrigidos em produção) |
+| 2. "HBS" fora da interface | Feito em 17/12 |
+| 3. `CampoDinheiro` | Feito em 17/12: 24 campos de valor (áreas, dias e % continuam numéricos) |
+| 4. Vocabulário do financeiro | Feito em 17/12: telas de fluxo; Categorias e importação ainda dizem "lançamento" |
+
 ## 1. Notas por área (0 a 10)
 
 | # | Área | Nota | Em uma frase |

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 import { nomeDaEmpresa } from '@/lib/empresa';
 import { useNavigate } from 'react-router-dom';
@@ -213,7 +214,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
 
   function adicionarLancamentoRapido() {
     if (!client) return;
-    if (!novaDescricao.trim()) { toast.error('Descreva o lançamento.'); return; }
+    if (!novaDescricao.trim()) { toast.error('Escreva uma descrição.'); return; }
     const valor = parseFloat(novoValor.replace(',', '.')) || 0;
     if (valor <= 0) { toast.error('Informe um valor.'); return; }
     const isIncome = novoTipo === 'Receita';
@@ -233,11 +234,11 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
     });
     registrarEvento({
       modulo: 'Financeiro',
-      texto: `${isIncome ? 'Receita' : 'Despesa'} ${jaAconteceu ? 'registrada' : 'prevista'} — ${novaDescricao.trim()} — ${fmt(valor)}`,
+      texto: `${isIncome ? 'Valor a receber' : 'Conta a pagar'} ${jaAconteceu ? 'registrada' : 'prevista'} — ${novaDescricao.trim()} — ${fmt(valor)}`,
       clienteId: client.id,
       trabalhoId: trabalho?.id,
     });
-    toast.success('Lançamento adicionado.');
+    toast.success('Registrado.');
     setNovaDescricao(''); setNovoValor(''); setNovaData(new Date().toISOString().slice(0, 10)); setNovoJaAconteceu(false);
     setNovoLancamentoAberto(false);
     shell.refresh();
@@ -358,7 +359,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
               {hasWhatsApp && <DropdownMenuItem onClick={abrirBoasVindas} className="gap-2"><MessageCircle className="w-3.5 h-3.5" /> Enviar boas-vindas</DropdownMenuItem>}
               <DropdownMenuItem onClick={() => setEditOpen(true)} className="gap-2"><Pencil className="w-3.5 h-3.5" /> Editar cadastro</DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => podeExcluir ? setDeleteOpen(true) : toast.error('Este cliente tem trabalhos, propostas ou lançamentos vinculados. Remova-os primeiro.')}
+                onClick={() => podeExcluir ? setDeleteOpen(true) : toast.error('Este cliente tem trabalhos, propostas ou valores no financeiro vinculados. Remova-os primeiro.')}
                 className="gap-2 text-destructive focus:text-destructive"
               ><Trash2 className="w-3.5 h-3.5" /> Excluir cliente</DropdownMenuItem>
             </DropdownMenuContent>
@@ -564,7 +565,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                         <span className="truncate">{t.descricao}</span>
                         <span className="flex flex-wrap items-center gap-1.5">
                           <StatusChip tone={t.status === 'Parcial' ? 'yellow' : vencida ? 'red' : 'blue'}>{t.status === 'Parcial' ? 'Parcial' : vencida ? `Vencida ${dataCurta(t.data)}` : `Vence ${dataCurta(t.data)}`}</StatusChip>
-                          <span className="text-[12px] text-muted-foreground">{t.isRepasse ? 'Repasse' : 'Despesa'}{trabalho ? ` · ${trabalho.objeto || 'Trabalho'}` : ' · sem trabalho'}</span>
+                          <span className="text-[12px] text-muted-foreground">{t.isRepasse ? 'Repasse' : 'A pagar'}{trabalho ? ` · ${trabalho.objeto || 'Trabalho'}` : ' · sem trabalho'}</span>
                         </span>
                       </button>
                       <span className="font-semibold font-mono-hbs whitespace-nowrap">{fmt(t.valor)}</span>
@@ -588,19 +589,19 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                 {trabalhoPendente && <div><Botao pequeno onClick={() => irPara(`/trabalhos/${trabalhoPendente.p.id}`)}>Ir para {trabalhoPendente.p.objeto || 'o trabalho'} <ArrowRight className="w-3.5 h-3.5" /></Botao></div>}
                 {txsAvulsos.length > 0 && (
                   <p className="text-[13px] rounded-[10px] bg-tone-yellow-bg text-tone-yellow-fg px-3 py-2.5">
-                    {txsAvulsos.length} {txsAvulsos.length > 1 ? 'lançamentos' : 'lançamento'} sem trabalho vinculado. Para ligar a um trabalho, clique no lançamento em aberto acima ou edite no <button onClick={() => irPara('/caixa/receitas')} className="underline font-semibold">Financeiro</button>.
+                    {txsAvulsos.length} {txsAvulsos.length > 1 ? 'valores' : 'valor'} sem trabalho vinculado. Para ligar a um trabalho, clique no valor em aberto acima ou edite no <button onClick={() => irPara('/caixa/receitas')} className="underline font-semibold">Financeiro</button>.
                   </p>
                 )}
                 {!novoLancamentoAberto ? (
                   <div className="flex flex-wrap gap-2">
-                    <Botao pequeno onClick={() => { setNovoTrabalhoId(trabalhosDoCliente.length === 1 ? trabalhosDoCliente[0].id : ''); setNovoLancamentoAberto(true); }}><Plus className="w-4 h-4" /> Lançamento</Botao>
+                    <Botao pequeno onClick={() => { setNovoTrabalhoId(trabalhosDoCliente.length === 1 ? trabalhosDoCliente[0].id : ''); setNovoLancamentoAberto(true); }}><Plus className="w-4 h-4" /> Outro valor</Botao>
                     {trabalhosDoCliente.length > 0 && <Botao pequeno onClick={() => setRepasseOpen(true)}>Repasse a parceiro</Botao>}
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-bg-header p-3">
                     <div className="flex gap-1 p-1 rounded-[10px] bg-muted w-fit">
                       {(['Receita', 'Despesa'] as const).map(op => (
-                        <button key={op} onClick={() => setNovoTipo(op)} className={cn('min-h-8 px-3 rounded-[8px] text-[13px]', novoTipo === op ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground font-medium')}>{op}</button>
+                        <button key={op} onClick={() => setNovoTipo(op)} className={cn('min-h-8 px-3 rounded-[8px] text-[13px]', novoTipo === op ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground font-medium')}>{op === 'Receita' ? 'A receber' : 'A pagar'}</button>
                       ))}
                     </div>
                     {trabalhosDoCliente.length > 0 && (
@@ -612,7 +613,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                     )}
                     <Input value={novaDescricao} onChange={e => setNovaDescricao(e.target.value)} placeholder="Descrição" autoFocus aria-label="Descrição" />
                     <div className="grid grid-cols-2 gap-2">
-                      <Input type="number" value={novoValor} onChange={e => setNovoValor(e.target.value)} placeholder="Valor" aria-label="Valor" />
+                      <CampoDinheiro value={novoValor} onChange={v => setNovoValor(v)} placeholder="Valor" aria-label="Valor" />
                       <Input type="date" value={novaData} onChange={e => setNovaData(e.target.value)} aria-label="Data" />
                     </div>
                     <label className="flex items-center gap-2 text-[13px] text-muted-foreground cursor-pointer">

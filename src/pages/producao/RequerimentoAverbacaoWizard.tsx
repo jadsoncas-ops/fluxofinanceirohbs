@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Printer, Save, AlertTriangle, Pencil, Plus, Trash2 } from 'lucide-react';
 import { AverbacaoData, Client, DocumentRecord, EstadoCivil, Process, RequerenteAdicional } from '@/lib/types';
@@ -353,7 +354,7 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
                 </Field>
               </div>
               <Field label="Valor atribuído à construção" error={erroDe('valorConstrucao')}>
-                <Input type="number" value={data.valorConstrucao ?? ''} onChange={e => set('valorConstrucao', e.target.value ? parseFloat(e.target.value) : undefined)} className={inputCls} placeholder="R$ 0,00" />
+                <CampoDinheiro value={data.valorConstrucao ?? ''} onChange={v => set('valorConstrucao', v ? parseFloat(v) : undefined)} className={inputCls} />
                 <div className="text-[11px] text-mute-2 mt-1">Valor atribuído à construção/obra para fins registrais — não é o valor do terreno nem o valor de mercado do imóvel. Edição manual; sem cálculo automático.</div>
               </Field>
             </div>

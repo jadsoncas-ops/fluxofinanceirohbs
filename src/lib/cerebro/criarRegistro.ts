@@ -76,7 +76,7 @@ export function criarPropostaDireta(opts: CriarPropostaOpts): Proposta {
     updatedAt: Date.now(),
   };
   addProposta(proposta);
-  registrarEvento({ modulo: 'Comercial', texto: `Proposta ${proposta.codigo} criada pelo Cérebro HBS`, clienteId: opts.clienteId, propostaId: proposta.id });
+  registrarEvento({ modulo: 'Comercial', texto: `Proposta ${proposta.codigo} criada pelo Assistente`, clienteId: opts.clienteId, propostaId: proposta.id });
   return proposta;
 }
 
@@ -95,7 +95,7 @@ export function criarEntradaDireta(opts: CriarEntradaOpts): Transaction {
     clienteId: opts.clienteId,
   };
   addTransaction(tx);
-  registrarEvento({ modulo: 'Financeiro', texto: `${opts.descricao} — R$ ${opts.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} criado pelo Cérebro HBS`, clienteId: opts.clienteId });
+  registrarEvento({ modulo: 'Financeiro', texto: `${opts.descricao} — R$ ${opts.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} criado pelo Assistente`, clienteId: opts.clienteId });
   return tx;
 }
 
@@ -114,7 +114,7 @@ export function criarSaidaDireta(opts: CriarSaidaOpts): Transaction {
     isRepasse: false,
   };
   addTransaction(tx);
-  registrarEvento({ modulo: 'Financeiro', texto: `${opts.descricao} — R$ ${opts.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} registrado pelo Cérebro HBS` });
+  registrarEvento({ modulo: 'Financeiro', texto: `${opts.descricao} — R$ ${opts.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} registrado pelo Assistente` });
   return tx;
 }
 
@@ -136,7 +136,7 @@ export function criarTrabalhoDireto(opts: CriarTrabalhoOpts): Process {
     updatedAt: now,
   }, hoje());
   updateProcess(trabalho);
-  registrarEvento({ modulo: 'Trabalhos', texto: `Trabalho "${trabalho.objeto}" criado pelo Cérebro HBS`, clienteId: opts.clienteId, trabalhoId: trabalho.id });
+  registrarEvento({ modulo: 'Trabalhos', texto: `Trabalho "${trabalho.objeto}" criado pelo Assistente`, clienteId: opts.clienteId, trabalhoId: trabalho.id });
   if (opts.valor && opts.valor > 0) {
     const tx: Transaction = {
       id: crypto.randomUUID(),

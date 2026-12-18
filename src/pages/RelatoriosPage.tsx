@@ -89,7 +89,7 @@ export default function RelatoriosPage() {
       </section>
 
       <div className="grid gap-[18px] items-start" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-        <ReportCard titulo="Faturamento" periodo="acumulado" valor={fmtMoney(faturamento)} leitura="Receita concluída, somada por categoria de serviço." bars={faturamentoPorCategoria} />
+        <ReportCard titulo="Faturamento" periodo="acumulado" valor={fmtMoney(faturamento)} leitura="O que já foi recebido, somado por categoria de serviço." bars={faturamentoPorCategoria} />
         <ReportCard titulo="Clientes por receita" periodo={`${clientesPorReceita.length} ativos`} valor={String(clientesPorReceita.length)} leitura="Quem mais contribuiu para a receita concluída." bars={clientesPorReceita} />
         <ReportCard titulo="Despesas" periodo="acumulado" valor={fmtMoney(despesas)} leitura="Para onde o dinheiro da empresa está indo." bars={despesasPorCategoria} />
         <ReportCard titulo="Prazos" periodo="tarefas abertas" valor={`${prazos.pct}% em dia`} leitura="Situação das tarefas com prazo definido." bars={prazos.bars} format={v => String(v)} />

@@ -135,7 +135,7 @@ export default function TrabalhosPage() {
       ) : trabalhos.length === 0 ? (
         <div className="bg-card border border-dash border-2 rounded-xl py-16 text-center px-6">
           <p className="text-sm font-semibold">Você ainda não tem nenhum Trabalho</p>
-          <p className="text-xs text-muted-foreground mt-1.5 max-w-[360px] mx-auto">Trabalho é o serviço técnico que a HBS presta para um cliente — regularização, projeto, laudo... Crie o primeiro pra começar a acompanhar etapa, produção e financeiro num só lugar.</p>
+          <p className="text-xs text-muted-foreground mt-1.5 max-w-[360px] mx-auto">Trabalho é o serviço técnico que você presta para um cliente — regularização, projeto, laudo... Crie o primeiro pra começar a acompanhar etapa, produção e financeiro num só lugar.</p>
           <button onClick={() => setNovoOpen(true)} className="mt-4 h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors inline-flex items-center gap-1.5">
             <Plus className="w-3.5 h-3.5" /> Novo trabalho
           </button>

@@ -1,4 +1,5 @@
 import { nomesDeServicos } from '@/lib/trabalhos/tiposServico';
+import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { useState, useEffect } from 'react';
 import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
@@ -198,7 +199,7 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
       onClose={onClose}
       rotulo="Trabalhos"
       titulo={editando ? 'Editar trabalho' : 'Novo trabalho'}
-      descricao={editando ? 'Mude os dados do trabalho. Cobranças e documentos continuam como estão.' : 'Trabalho é o serviço técnico que a HBS presta para este cliente.'}
+      descricao={editando ? 'Mude os dados do trabalho. Cobranças e documentos continuam como estão.' : 'Trabalho é o serviço técnico que você presta para este cliente.'}
       largura={720}
       rodape={<>
         <Botao onClick={onClose}>Cancelar</Botao>
@@ -236,7 +237,7 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
           )}
           <div className="grid sm:grid-cols-2 gap-3">
             <Campo rotulo="Valor contratado" dica={!editando && valorContratoNum > 0 ? `Já vira cobrança com vencimento ${prazo ? new Date(prazo + 'T12:00:00').toLocaleDateString('pt-BR') : 'hoje'}.` : undefined}>
-              <input className={cn(CAMPO, 'font-mono-hbs')} type="number" value={valorContrato} onChange={e => setValorContrato(e.target.value)} placeholder="0,00" />
+              <CampoDinheiro nativo className={cn(CAMPO, 'font-mono-hbs')} value={valorContrato} onChange={v => setValorContrato(v)} />
             </Campo>
             <Campo rotulo="Prazo final"><input className={CAMPO} type="date" value={prazo} onChange={e => setPrazo(e.target.value)} /></Campo>
           </div>
@@ -250,7 +251,7 @@ export function NovoTrabalhoDiretoDialog({ open, onClose, onCreated, trabalho, c
                   <option value="">Parceiro</option>
                   {partners.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
                 </select>
-                <input className={cn(CAMPO, 'w-[130px] font-mono-hbs')} type="number" value={r.valor} onChange={e => updateRepasseRow(i, { valor: e.target.value })} placeholder="Valor" aria-label="Valor do repasse" />
+                <CampoDinheiro nativo className={cn(CAMPO, 'w-[130px] font-mono-hbs')} value={r.valor} onChange={v => updateRepasseRow(i, { valor: v })} placeholder="Valor" aria-label="Valor do repasse" />
                 <button type="button" onClick={() => removeRepasseRow(i)} aria-label="Remover repasse" className="w-10 h-10 grid place-items-center rounded-[9px] text-muted-foreground hover:bg-tone-red-bg hover:text-tone-red-fg flex-none"><Trash2 className="w-4 h-4" /></button>
               </div>
             ))}
