@@ -167,3 +167,22 @@ export async function definirPlanoDaEmpresa(empresa: string, plano: string, pago
   const { error } = await supabase.rpc('hbs_plataforma_definir_plano', { empresa, novo_plano: plano, novo_pago_ate: pagoAte, obs: obs ?? null });
   if (error) throw error;
 }
+
+/** Regra da senha nova (a mesma conferida na tela). Devolve o problema, ou null se estiver boa. */
+export function problemaNaSenhaNova(atual: string, nova: string, confirmacao: string): string | null {
+  if (nova.length < 8) return 'A senha nova precisa ter pelo menos 8 caracteres.';
+  if (nova === atual) return 'A senha nova precisa ser diferente da atual.';
+  if (nova !== confirmacao) return 'A confirmação não é igual à senha nova.';
+  return null;
+}
+
+/** Troca a senha de quem está logado: confere a atual entrando de novo e só então grava a nova. */
+export async function trocarSenha(atual: string, nova: string) {
+  const { data } = await supabase.auth.getUser();
+  const email = data.user?.email;
+  if (!email) throw new Error('Sua sessão expirou. Entre de novo para trocar a senha.');
+  const { error: erroAtual } = await supabase.auth.signInWithPassword({ email, password: atual });
+  if (erroAtual) throw new Error('A senha atual não confere.');
+  const { error } = await supabase.auth.updateUser({ password: nova });
+  if (error) throw error;
+}

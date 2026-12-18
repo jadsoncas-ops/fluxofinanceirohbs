@@ -12,6 +12,8 @@ import { Botao } from '@/components/hbs/Botao';
 import { EmptyState } from '@/components/hbs/EmptyState';
 import { cn } from '@/lib/utils';
 import { FAIXA_CABECALHO, ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
+import { SubTabs, Segmentos } from '@/components/SubTabs';
+import { CLIENTES_TABS, CLIENTES_VISOES } from '@/lib/navigation';
 
 const FILTROS: { id: FiltroClientes; label: string; ponto?: string }[] = [
   { id: 'todos', label: 'Todos' },
@@ -89,6 +91,7 @@ export default function ClientesListaPage() {
 
   return (
     <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pb-14 animate-hbs-in">
+      <SubTabs items={CLIENTES_TABS} />
       <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
         <div className="flex flex-col gap-1.5">
           <span className={ROTULO_CABECALHO}>Clientes</span>
@@ -97,7 +100,10 @@ export default function ClientesListaPage() {
             {linhas.length === 0 ? 'Nenhum cliente cadastrado.' : `${linhas.length} ${linhas.length === 1 ? 'cliente' : 'clientes'}. Cada linha mostra o trabalho atual e o que fazer em seguida.`}
           </p>
         </div>
-        <Botao variante="primario" onClick={() => shell.openNovoCliente()}><Plus className="w-4 h-4" /> Novo cliente</Botao>
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmentos grupos={[CLIENTES_VISOES]} />
+          <Botao variante="primario" onClick={() => shell.openNovoCliente()}><Plus className="w-4 h-4" /> Novo cliente</Botao>
+        </div>
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -168,9 +174,6 @@ export default function ClientesListaPage() {
           {filtradas.length > visiveis.length && <Botao pequeno onClick={() => setLimite(n => n + POR_PAGINA)}>Mostrar mais</Botao>}
         </div>
       )}
-      <p className="text-[13px] text-muted-foreground">
-        Outras áreas: <Link to="/comercial" className="hover:text-foreground hover:underline">Propostas e contratos</Link> · <Link to="/clientes/painel" className="hover:text-foreground hover:underline">Painel de relacionamento</Link>
-      </p>
     </div>
   );
 }

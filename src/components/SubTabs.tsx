@@ -3,6 +3,7 @@ import type { NavItem } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
 function estaAtivo(item: NavItem, pathname: string) {
+  if (item.exact) return pathname === item.to || pathname === item.to + '/';
   return [item.to, ...(item.activePrefixes || [])].some(p => pathname === p || pathname.startsWith(p + '/'));
 }
 
@@ -11,7 +12,7 @@ function estaAtivo(item: NavItem, pathname: string) {
 export function SubTabs({ items }: { items: NavItem[] }) {
   const { pathname } = useLocation();
   return (
-    <div className="flex flex-wrap gap-1 border-b border-border overflow-x-auto -mt-1 mb-1">
+    <div className="flex flex-nowrap gap-1 border-b border-border overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mt-1 mb-1">
       {items.map(item => (
         <Link
           key={item.to}

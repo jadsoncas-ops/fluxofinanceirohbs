@@ -1,7 +1,7 @@
 import {
   Home, Users, Layers, FileStack, Handshake, ScrollText, CalendarDays, ListTodo,
   LayoutDashboard, ArrowLeftRight, ArrowDownCircle, ArrowUpCircle, Wallet, UserCog,
-  BarChart3, Scale, Settings as SettingsIcon, type LucideIcon,
+  BarChart3, Scale, Settings as SettingsIcon, List, Columns3, Sun, type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -77,6 +77,12 @@ export const CLIENTES_TABS: NavItem[] = [
   { to: '/comercial', label: 'Propostas e contratos', icon: Handshake },
 ];
 
+/** Duas formas de ver os mesmos clientes (seletor Lista | Painel no topo da lista). */
+export const CLIENTES_VISOES: NavItem[] = [
+  { to: '/clientes', label: 'Lista', icon: List, exact: true },
+  { to: '/clientes/painel', label: 'Painel', icon: LayoutDashboard, exact: true },
+];
+
 /** Abas do módulo Trabalhos — cada uma continua sendo rota própria. */
 export const TRABALHOS_TABS: NavItem[] = [
   { to: '/trabalhos', label: 'Trabalhos', icon: Layers },
@@ -84,12 +90,18 @@ export const TRABALHOS_TABS: NavItem[] = [
   { to: '/cartorio', label: 'Cartório', icon: ScrollText },
   { to: '/avaliacoes', label: 'Avaliações', icon: Scale },
 ];
+/** Duas formas de ver os mesmos trabalhos (seletor Lista | Quadro no topo da lista). */
+export const TRABALHOS_VISOES: NavItem[] = [
+  { to: '/trabalhos', label: 'Lista', icon: List, exact: true },
+  { to: '/trabalhos/quadro', label: 'Quadro', icon: Columns3, exact: true },
+];
 /** Nome antigo, mantido pra quem ainda importa. */
 export const PROJETOS_TABS = TRABALHOS_TABS;
 
 /** Abas do Financeiro: 4 lugares em vez de 7. Telas irmãs ficam juntas numa aba e trocam por um
  *  seletor logo abaixo (FINANCEIRO_SEGMENTOS) — cada uma continua com o próprio endereço. */
 export const FINANCEIRO_TABS: NavItem[] = [
+  { to: '/caixa', label: 'Hoje', icon: Sun, exact: true },
   { to: '/caixa/visao-geral', label: 'Visão geral', icon: LayoutDashboard, activePrefixes: ['/caixa/relatorios'] },
   { to: '/caixa/cobranca', label: 'A receber e a pagar', icon: ArrowDownCircle, activePrefixes: ['/caixa/apagar'] },
   { to: '/caixa/receitas', label: 'Movimentações', icon: ArrowLeftRight },

@@ -10,8 +10,8 @@ import { ETAPA_DESCRICAO } from '@/lib/etapas';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { SubTabs } from '@/components/SubTabs';
-import { TRABALHOS_TABS } from '@/lib/navigation';
+import { TRABALHOS_TABS, TRABALHOS_VISOES } from '@/lib/navigation';
+import { SubTabs, Segmentos } from '@/components/SubTabs';
 import { OperationContextBar } from '@/components/OperationContextBar';
 
 const COLUNAS: TrabalhoEtapa[] = ['Aguardando cliente', 'Elaboração', 'Tramitando prefeitura', 'Tramitando cartório', 'Pendência/Exigência', 'Concluído'];
@@ -105,13 +105,13 @@ export default function TrabalhosPage() {
   return (
     <div className="space-y-[18px] pb-10 animate-hbs-in">
       <SubTabs items={TRABALHOS_TABS} />
+      <Segmentos grupos={[TRABALHOS_VISOES]} />
       <OperationContextBar eyebrow="Execução" title="Aqui o contrato vira trabalho acompanhado" description="Escolha uma etapa para saber o que está parado e qual cliente precisa de atenção." next="Criar trabalho" onNext={() => setNovoOpen(true)} />
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex gap-1 bg-surface-2 p-1 rounded-xl border border-3">
             <button onClick={() => setView('fluxo')} className={cn('px-3 py-[6px] rounded-lg text-[12px] font-medium transition-colors', view === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Fluxo</button>
             <button onClick={() => setView('kanban')} className={cn('px-3 py-[6px] rounded-lg text-[12px] font-medium transition-colors', view === 'kanban' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Kanban</button>
-            <button onClick={() => setView('lista')} className={cn('px-3 py-[6px] rounded-lg text-[12px] font-medium transition-colors', view === 'lista' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Lista</button>
           </div>
           <span className="text-[12px] text-mute-2 font-mono-hbs">{ativos} ativos · {aguardando} aguardando cliente</span>
         </div>

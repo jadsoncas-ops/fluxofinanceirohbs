@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, LogOut, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, LogOut, Sparkles } from 'lucide-react';
+import { TrocarSenhaDialog } from '@/components/conta/TrocarSenhaDialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { NAV_GROUPS, NAV_BOTTOM, findNavItem, type NavItem } from '@/lib/navigation';
 import { useAuth } from '@/hooks/useAuth';
@@ -53,6 +54,7 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
   const { profile, session } = useAuth();
   const ativo = findNavItem(pathname);
   const nome = profile?.nome || session?.user.email || 'Usuário';
+  const [trocarSenhaOpen, setTrocarSenhaOpen] = useState(false);
   const rodape = NAV_BOTTOM.filter(i => i.to !== '/configuracoes' || PERMISSOES.configuracoes(profile?.role));
 
   return (
@@ -94,12 +96,16 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
               {valoresOcultos ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
               {valoresOcultos ? 'Mostrar valores' : 'Esconder valores'}
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setTrocarSenhaOpen(true)} className="gap-2">
+              <KeyRound className="w-3.5 h-3.5" /> Trocar senha
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => signOut().then(() => navigate('/login', { replace: true }))} className="gap-2 text-destructive focus:text-destructive">
               <LogOut className="w-3.5 h-3.5" /> Sair
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <TrocarSenhaDialog open={trocarSenhaOpen} onClose={() => setTrocarSenhaOpen(false)} />
       </div>
     </aside>
   );

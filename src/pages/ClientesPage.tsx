@@ -1,6 +1,6 @@
 import { ClientesHub } from '@/components/crm/ClientesHub';
-import { SubTabs } from '@/components/SubTabs';
-import { CLIENTES_TABS } from '@/lib/navigation';
+import { SubTabs, Segmentos } from '@/components/SubTabs';
+import { CLIENTES_TABS, CLIENTES_VISOES } from '@/lib/navigation';
 import { useShell } from '@/hooks/use-shell';
 
 export default function ClientesPage() {
@@ -8,6 +8,7 @@ export default function ClientesPage() {
   return (
     <div className="flex flex-col gap-[14px]">
       <SubTabs items={CLIENTES_TABS} />
+      <Segmentos grupos={[CLIENTES_VISOES]} />
       <ClientesHub refreshSignal={shell.refreshKey} />
     </div>
   );

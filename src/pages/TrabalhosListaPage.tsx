@@ -11,6 +11,8 @@ import { Botao } from '@/components/hbs/Botao';
 import { EmptyState } from '@/components/hbs/EmptyState';
 import { cn } from '@/lib/utils';
 import { FAIXA_CABECALHO, ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
+import { SubTabs, Segmentos } from '@/components/SubTabs';
+import { TRABALHOS_TABS, TRABALHOS_VISOES } from '@/lib/navigation';
 
 const FILTROS: { id: FiltroLista; label: string; ponto?: string }[] = [
   { id: 'ativos', label: 'Ativos' },
@@ -70,6 +72,7 @@ export default function TrabalhosListaPage() {
 
   return (
     <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pb-14 animate-hbs-in">
+      <SubTabs items={TRABALHOS_TABS} />
       <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
         <div className="flex flex-col gap-1.5">
           <span className={ROTULO_CABECALHO}>Trabalhos</span>
@@ -78,7 +81,10 @@ export default function TrabalhosListaPage() {
             {ativos === 0 ? 'Nenhum trabalho ativo.' : `${ativos} ${ativos === 1 ? 'trabalho ativo' : 'trabalhos ativos'}. Os que precisam de você aparecem primeiro.`}
           </p>
         </div>
-        <Botao variante="primario" onClick={() => shell.openNovoServico()}><Plus className="w-4 h-4" /> Novo trabalho</Botao>
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmentos grupos={[TRABALHOS_VISOES]} />
+          <Botao variante="primario" onClick={() => shell.openNovoServico()}><Plus className="w-4 h-4" /> Novo trabalho</Botao>
+        </div>
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -175,9 +181,6 @@ export default function TrabalhosListaPage() {
       {visiveis.length > 0 && (
         <p className="text-[14px] text-muted-foreground">Mostrando {visiveis.length} de {contagem(filtro)} · clique no trabalho para ver tudo dele: etapas, documentos, tarefas e valores.</p>
       )}
-      <p className="text-[13px] text-muted-foreground">
-        Outras áreas: <Link to="/cartorio" className="hover:text-foreground hover:underline">Cartório</Link> · <Link to="/avaliacoes" className="hover:text-foreground hover:underline">Avaliações</Link> · <Link to="/producao" className="hover:text-foreground hover:underline">Biblioteca de documentos</Link>
-      </p>
     </div>
   );
 }

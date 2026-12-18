@@ -9,7 +9,7 @@ import { FINANCEIRO_TABS, FINANCEIRO_SEGMENTOS } from '@/lib/navigation';
 export default function FinanceiroLayout() {
   const shell = useShell();
   const { pathname } = useLocation();
-  // A tela principal do Financeiro (molde v2) não mostra as abas antigas: elas ficam em Relatórios.
+  // A tela principal (Hoje) desenha as próprias abas dentro do seu layout.
   if (pathname === '/caixa' || pathname === '/caixa/') return <Outlet context={shell} />;
 
   return (

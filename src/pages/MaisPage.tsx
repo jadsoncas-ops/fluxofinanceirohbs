@@ -1,31 +1,58 @@
-import { useNavigate } from 'react-router-dom';
-import { Card, CardContent } from '@/components/ui/card';
-import { ListTodo, Settings as SettingsIcon, ChevronRight, Scale } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { TrocarSenhaDialog } from '@/components/conta/TrocarSenhaDialog';
+import { CalendarDays, ListTodo, BarChart3, Settings as SettingsIcon, ChevronRight, LogOut, KeyRound, type LucideIcon } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { signOut } from '@/lib/auth';
+import { PERMISSOES } from '@/lib/permissoes';
 
+interface Item { to: string; label: string; desc: string; icon: LucideIcon }
+
+/** "Mais" do celular: o que no computador fica no menu lateral e no topo. */
 export default function MaisPage() {
   const navigate = useNavigate();
+  const { profile } = useAuth();
+  const [trocarSenhaOpen, setTrocarSenhaOpen] = useState(false);
 
-  const items = [
-    { to: '/tarefas', label: 'Agenda', desc: 'Tarefas, prazos e compromissos', icon: ListTodo },
-    { to: '/avaliacoes', label: 'Avaliações', desc: 'Laudos de aluguel para a Prefeitura/CIUB', icon: Scale },
-    { to: '/configuracoes', label: 'Definições', desc: 'Backup, tema e dados da conta', icon: SettingsIcon },
+  const itens: Item[] = [
+    { to: '/agenda', label: 'Calendário', desc: 'Compromissos e prazos do mês', icon: CalendarDays },
+    { to: '/tarefas', label: 'Tarefas', desc: 'O que fazer, de todos os trabalhos', icon: ListTodo },
+    { to: '/caixa/relatorios', label: 'Relatórios', desc: 'Faturamento, despesas e repasses', icon: BarChart3 },
+    ...(PERMISSOES.configuracoes(profile?.role)
+      ? [{ to: '/configuracoes', label: 'Configurações', desc: 'Empresa, equipe, modelos e plano', icon: SettingsIcon }]
+      : []),
   ];
 
   return (
-    <div className="space-y-3 pb-10">
-      <h2 className="text-lg font-black tracking-tight mb-2">Mais</h2>
-      {items.map(item => (
-        <Card key={item.to} onClick={() => navigate(item.to)} className="rounded-2xl border-border/50 cursor-pointer active:scale-[0.98] transition-transform">
-          <CardContent className="p-4 flex items-center gap-4">
-            <div className="p-2.5 rounded-xl bg-muted"><item.icon className="w-5 h-5 text-muted-foreground" /></div>
-            <div className="flex-1 min-w-0">
-              <p className="font-bold text-sm">{item.label}</p>
-              <p className="text-xs text-muted-foreground">{item.desc}</p>
-            </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
-          </CardContent>
-        </Card>
-      ))}
+    <div className="flex flex-col gap-4 pb-10 animate-hbs-in">
+      <h1 className="text-[20px] font-semibold">Mais</h1>
+      <ul className="bg-card border border-border rounded-[14px] overflow-hidden">
+        {itens.map((item, i) => (
+          <li key={item.to} className={i > 0 ? 'border-t border-divider' : undefined}>
+            <Link to={item.to} className="flex items-center gap-3.5 px-4 min-h-[64px] active:bg-bg-header">
+              <span className="w-10 h-10 rounded-[10px] bg-muted grid place-items-center flex-none"><item.icon className="w-5 h-5 text-muted-foreground" strokeWidth={1.8} /></span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[15px] font-semibold">{item.label}</span>
+                <span className="block text-[13px] text-muted-foreground truncate">{item.desc}</span>
+              </span>
+              <ChevronRight className="w-4 h-4 text-muted-foreground flex-none" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <button
+        onClick={() => setTrocarSenhaOpen(true)}
+        className="flex items-center justify-center gap-2 min-h-12 rounded-[14px] border border-border bg-card text-[15px] font-medium"
+      >
+        <KeyRound className="w-4 h-4" /> Trocar senha
+      </button>
+      <button
+        onClick={() => signOut().then(() => navigate('/login', { replace: true }))}
+        className="flex items-center justify-center gap-2 min-h-12 rounded-[14px] border border-border bg-card text-[15px] font-medium text-tone-red-fg"
+      >
+        <LogOut className="w-4 h-4" /> Sair
+      </button>
+      <TrocarSenhaDialog open={trocarSenhaOpen} onClose={() => setTrocarSenhaOpen(false)} />
     </div>
   );
 }

@@ -12,11 +12,10 @@ import { CommandPalette } from '@/components/CommandPalette';
 import { getTransactions, getTasks, getClients, getProcesses, getPropostas, getDocuments, onStorageChange } from '@/lib/storage';
 import { computeAttentionItems } from '@/lib/attention';
 import { Transaction, Task, TransactionType } from '@/lib/types';
-import { Search, X, LogOut, Info, CalendarDays } from 'lucide-react';
+import { Search, X, Info, CalendarDays } from 'lucide-react';
 import { AgendaPainel } from '@/components/AgendaPainel';
 import { NovoServicoWizard, type InicialNovoTrabalho } from '@/components/trabalhos/NovoServicoWizard';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { signOut } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { useValoresOcultos, toggleValoresOcultos } from '@/lib/privacidade';
 import { Sidebar } from '@/components/shell/Sidebar';
@@ -76,6 +75,7 @@ function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: nu
   if (pathname.startsWith('/avaliacoes')) return { title: 'Avaliações', meta: 'Trabalhos' };
   if (pathname.startsWith('/agenda')) return { title: 'Calendário', meta: 'Agenda' };
   if (pathname.startsWith('/tarefas')) return { title: 'Tarefas', meta: 'Agenda' };
+  if (pathname.startsWith('/mais')) return { title: 'Mais', meta: BRAND_NAME };
   if (pathname.startsWith('/cartorio')) return { title: 'Cartório', meta: 'Trabalhos' };
   if (pathname.startsWith('/configuracoes')) return { title: 'Configurações', meta: nomeDaEmpresa() };
   return { title: BRAND_NAME, meta: null };
@@ -270,6 +270,17 @@ export function AppShell() {
     openNovoServico: () => abrirNovoTrabalho(),
   };
 
+  // O mesmo "+ Novo" no menu lateral (computador) e no topo (celular).
+  const acoesNovo: NovoDropdownProps = {
+    onNewServico: () => abrirNovoTrabalho(),
+    onNewClient: () => setClientFormOpen(true),
+    onNewProposta: () => navigate('/comercial'),
+    onNewReceita: () => { setRecebimentoSeed({ tipo: 'receber' }); setRecebimentoOpen(true); },
+    onNewDespesa: () => { setRecebimentoSeed({ tipo: 'pagar' }); setRecebimentoOpen(true); },
+    onNewCompromisso: () => setCompromissoOpen(true),
+    onNewTask: () => { setPendingNewTask({}); navigate('/tarefas'); },
+  };
+
   return (
     <div className="app-shell-root h-screen bg-background flex overflow-hidden">
       <Sidebar
@@ -279,15 +290,7 @@ export function AppShell() {
         onAlternarValores={toggleValoresOcultos}
         novo={
           <div className="flex gap-2">
-            <NovoDropdown
-              onNewServico={() => abrirNovoTrabalho()}
-              onNewClient={() => setClientFormOpen(true)}
-              onNewProposta={() => navigate('/comercial')}
-              onNewReceita={() => { setRecebimentoSeed({ tipo: 'receber' }); setRecebimentoOpen(true); }}
-              onNewDespesa={() => { setRecebimentoSeed({ tipo: 'pagar' }); setRecebimentoOpen(true); }}
-              onNewCompromisso={() => setCompromissoOpen(true)}
-              onNewTask={() => { setPendingNewTask({}); navigate('/tarefas'); }}
-            />
+            <NovoDropdown {...acoesNovo} />
             <button
               onClick={() => setAgendaOpen(true)}
               aria-label="Agenda: atrasado, hoje e próximos 7 dias"
@@ -317,8 +320,9 @@ export function AppShell() {
         <div className="px-4 py-3 flex items-center gap-3">
           <img src="/brand/croquio-favicon.svg" alt={BRAND_NAME} className="h-7 w-7" />
           <span className="text-[13px] font-semibold flex-1 truncate">{title}</span>
-          <button onClick={() => setCommandOpen(true)} className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2"><Search className="w-3.5 h-3.5" /></button>
-          <button onClick={() => signOut().then(() => navigate('/login', { replace: true }))} className="w-8 h-8 grid place-items-center rounded-lg border-2 text-mute-2"><LogOut className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setCommandOpen(true)} aria-label="Buscar ou pedir ao assistente" className="w-9 h-9 grid place-items-center rounded-lg border-2 text-mute-2"><Search className="w-4 h-4" /></button>
+          <button onClick={() => setAgendaOpen(true)} aria-label="Agenda: atrasado, hoje e próximos 7 dias" className="w-9 h-9 grid place-items-center rounded-lg border-2 text-mute-2"><CalendarDays className="w-4 h-4" /></button>
+          <NovoDropdown {...acoesNovo} compacto />
         </div>
       </header>
 
@@ -368,7 +372,7 @@ export function AppShell() {
       </main>
       </div>
 
-      <MobileTabBar onComando={() => setCommandOpen(true)} />
+      <MobileTabBar />
 
       <TransactionForm
         open={formOpen}
@@ -478,6 +482,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { BRAND_NAME } from '@/lib/marca';
 
 interface NovoDropdownProps {
+  /** Botão menor, para o topo do celular. */
+  compacto?: boolean;
   onNewServico: () => void;
   onNewClient: () => void;
   onNewProposta: () => void;
@@ -488,7 +494,7 @@ interface NovoDropdownProps {
 }
 
 /** "+ Novo": o caminho completo (Novo trabalho) em destaque; embaixo, os atalhos do dia a dia. */
-function NovoDropdown({ onNewServico, onNewClient, onNewProposta, onNewReceita, onNewDespesa, onNewCompromisso, onNewTask }: NovoDropdownProps) {
+function NovoDropdown({ compacto, onNewServico, onNewClient, onNewProposta, onNewReceita, onNewDespesa, onNewCompromisso, onNewTask }: NovoDropdownProps) {
   // HBS v2: os mesmos atalhos de antes, com os nomes das telas novas.
   const items = [
     { label: 'Novo cliente', icon: UserPlus, onClick: onNewClient },
@@ -501,11 +507,15 @@ function NovoDropdown({ onNewServico, onNewClient, onNewProposta, onNewReceita, 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex-1 h-11 px-3.5 bg-blue text-white rounded-[10px] text-[14px] font-semibold whitespace-nowrap transition-colors hover:bg-blue-hover flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
-          + Novo <ChevronDown className="w-3.5 h-3.5 opacity-80" />
-        </button>
+        {compacto ? (
+          <button className="h-9 px-3 bg-blue text-white rounded-lg text-[13px] font-semibold whitespace-nowrap">+ Novo</button>
+        ) : (
+          <button className="flex-1 h-11 px-3.5 bg-blue text-white rounded-[10px] text-[14px] font-semibold whitespace-nowrap transition-colors hover:bg-blue-hover flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+            + Novo <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+          </button>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-[260px] p-1.5 rounded-[12px] border-border shadow-[0_12px_32px_rgba(15,27,45,.18)]">
+      <DropdownMenuContent align={compacto ? 'end' : 'start'} className="w-[260px] p-1.5 rounded-[12px] border-border shadow-[0_12px_32px_rgba(15,27,45,.18)]">
         <DropdownMenuItem onClick={onNewServico} className="gap-3 min-h-12 px-3 rounded-[9px] bg-tone-blue-bg focus:bg-tone-blue-bg/80 items-center">
           <span className="w-8 h-8 rounded-[8px] bg-blue text-white grid place-items-center flex-none"><Layers className="w-[18px] h-[18px]" strokeWidth={1.8} /></span>
           <span className="flex flex-col leading-tight">

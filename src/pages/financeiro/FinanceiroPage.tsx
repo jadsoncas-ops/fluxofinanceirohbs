@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SubTabs } from '@/components/SubTabs';
+import { FINANCEIRO_TABS } from '@/lib/navigation';
 import { Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { useShell } from '@/hooks/use-shell';
@@ -78,6 +80,7 @@ export default function FinanceiroPage() {
 
   return (
     <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pb-14 animate-hbs-in">
+      <SubTabs items={FINANCEIRO_TABS} />
       <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
         <div className="flex flex-col gap-1.5">
           <span className={ROTULO_CABECALHO}>Financeiro · {mesNome}</span>
@@ -141,11 +144,6 @@ export default function FinanceiroPage() {
           <div className="px-5 py-3 border-t border-divider"><Botao pequeno onClick={() => setLimite(n => n + MOSTRAR)}>Mostrar mais</Botao></div>
         )}
       </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border border-dashed border-input-border rounded-[14px]">
-        <span className="text-[14px] text-muted-foreground">Fluxo de caixa, despesas, comissões e repasses ficam em Relatórios, fora da operação do dia a dia.</span>
-        <Link to="/caixa/visao-geral" className="text-[14px] font-semibold text-blue hover:text-blue-hover">Abrir Relatórios →</Link>
-      </div>
 
       <Dialog open={lembretesOpen} onOpenChange={setLembretesOpen}>
         <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
