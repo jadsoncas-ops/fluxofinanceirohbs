@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { getClients, addCompromisso, updateCompromisso, deleteCompromisso } from '@/lib/storage';
 import { Compromisso, CORES_COMPROMISSO } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 interface Props {
   open: boolean;
@@ -75,8 +76,8 @@ export function NovoCompromissoDialog({ open, onClose, compromisso, dataInicial 
 
   function confirmarExclusaoCompromisso() {
     if (!compromisso) return;
-    deleteCompromisso(compromisso.id);
-    toast.success('Compromisso excluído.');
+    const c = compromisso;
+    excluirComDesfazer('Compromisso', c.titulo, l => deleteCompromisso(c.id, l));
     setConfirmarExclusao(false);
     onClose();
   }
@@ -153,7 +154,7 @@ export function NovoCompromissoDialog({ open, onClose, compromisso, dataInicial 
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir compromisso</AlertDialogTitle>
-          <AlertDialogDescription>Excluir "{compromisso?.titulo}"? Esta ação não pode ser desfeita.</AlertDialogDescription>
+          <AlertDialogDescription>Excluir "{compromisso?.titulo}"? Fica 30 dias na lixeira, de onde dá para trazer de volta.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>

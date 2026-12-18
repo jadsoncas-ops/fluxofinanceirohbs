@@ -12,6 +12,7 @@ import { KpiCard, type KpiTone } from '@/components/KpiCard';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { cn } from '@/lib/utils';
 import { OperationContextBar } from '@/components/OperationContextBar';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 type FilterTab = 'todas' | 'hoje' | 'atrasadas' | 'semana' | 'concluidas';
 
@@ -161,8 +162,8 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
 
   function handleDelete() {
     if (!deleteTarget) return;
-    deleteTask(deleteTarget.id);
-    toast.success('Tarefa removida.');
+    const t = deleteTarget;
+    excluirComDesfazer('Tarefa', t.titulo, l => deleteTask(t.id, l));
     setDeleteTarget(null);
     refresh();
   }
@@ -423,7 +424,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
           <AlertDialogHeader>
             <AlertDialogTitle>Apagar tarefa?</AlertDialogTitle>
             <AlertDialogDescription>
-              "{deleteTarget?.titulo}" será removida. Esta ação não pode ser desfeita.
+              "{deleteTarget?.titulo}" será removida. Fica 30 dias na lixeira, de onde dá para trazer de volta.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -522,6 +522,40 @@ export type Database = {
           },
         ]
       }
+      hbs_lixeira: {
+        Row: {
+          apagados: Json
+          desligados: Json
+          empresa_id: string
+          excluido_em: string
+          excluido_por: string | null
+          id: string
+          rotulo: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          apagados?: Json
+          desligados?: Json
+          empresa_id?: string
+          excluido_em?: string
+          excluido_por?: string | null
+          id?: string
+          rotulo: string
+          tipo: string
+        }
+        Update: {
+          apagados?: Json
+          desligados?: Json
+          empresa_id?: string
+          excluido_em?: string
+          excluido_por?: string | null
+          id?: string
+          rotulo?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
       hbs_historico_events: {
         Row: {
           cliente_id: string | null
@@ -1145,6 +1179,11 @@ export type Database = {
     }
     Functions: {
       hbs_check_invite_code: { Args: { code: string }; Returns: boolean }
+      hbs_mover_para_lixeira: {
+        Args: { p_id: string; p_alvos: Json; p_tipo: string; p_rotulo: string }
+        Returns: undefined
+      }
+      hbs_restaurar_da_lixeira: { Args: { p_id: string }; Returns: undefined }
       hbs_next_contrato_codigo: {
         Args: Record<PropertyKey, never>
         Returns: string

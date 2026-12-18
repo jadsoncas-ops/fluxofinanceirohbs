@@ -626,6 +626,79 @@ function reportError(err: unknown, msg: string) {
 }
 
 // ----------------------------------------------------------------------------
+// Lixeira (item 8 da auditoria): exclusão feita pela pessoa vai para a lixeira
+// por 30 dias e pode ser desfeita. Exclusões internas do app (repasse refeito,
+// parcela trocada) continuam apagando direto: chamam deleteX sem `lixeira`.
+// Ver supabase/migrations/20261220120000_lixeira.sql e lib/lixeira.ts.
+// ----------------------------------------------------------------------------
+
+export interface Lixeira { id: string; tipo: string; rotulo: string }
+
+type TabelaDados = 'hbs_transactions' | 'hbs_clients' | 'hbs_processes' | 'hbs_tasks' | 'hbs_accounts'
+  | 'hbs_partners' | 'hbs_documents' | 'hbs_propostas' | 'hbs_contratos' | 'hbs_compromissos'
+  | 'hbs_avaliacoes' | 'hbs_pessoas' | 'hbs_participantes';
+
+const lixeiraPendente = new Map<string, Promise<unknown>[]>();
+
+async function apagarNoServidor(tabela: TabelaDados, ids: string[], lixeira?: Lixeira): Promise<{ error: unknown }> {
+  if (!lixeira) {
+    const { error } = await supabase.from(tabela as 'hbs_tasks').delete().in('id', ids);
+    return { error };
+  }
+  const envio = (async () => {
+    const { error } = await supabase.rpc('hbs_mover_para_lixeira', {
+      p_id: lixeira.id, p_alvos: [{ tabela, ids }], p_tipo: lixeira.tipo, p_rotulo: lixeira.rotulo,
+    });
+    return { error };
+  })();
+  lixeiraPendente.set(lixeira.id, [...(lixeiraPendente.get(lixeira.id) ?? []), envio]);
+  return envio;
+}
+
+/** Recarrega do servidor tudo o que uma restauração pode trazer de volta. */
+async function resyncTudo(): Promise<void> {
+  await Promise.all([
+    resyncTable('hbs_transactions', rowToTransaction, v => cache.transactions = v),
+    resyncTable('hbs_clients', rowToClient, v => cache.clients = v),
+    resyncTable('hbs_processes', rowToProcess, v => cache.processes = v),
+    resyncTable('hbs_tasks', rowToTask, v => cache.tasks = v),
+    resyncTable('hbs_accounts', rowToAccount, v => cache.accounts = v),
+    resyncTable('hbs_partners', rowToPartner, v => cache.partners = v),
+    resyncTable('hbs_documents', rowToDocument, v => cache.documents = v),
+    resyncTable('hbs_propostas', rowToProposta, v => cache.propostas = v),
+    resyncTable('hbs_contratos', rowToContrato, v => cache.contratos = v),
+    resyncTable('hbs_compromissos', rowToCompromisso, v => cache.compromissos = v),
+    resyncTable('hbs_avaliacoes', rowToAvaliacao, v => cache.avaliacoes = v),
+    resyncTable('hbs_pessoas', rowToPessoa, v => cache.pessoas = v),
+    resyncTable('hbs_participantes', rowToParticipante, v => cache.participantes = v),
+  ]);
+}
+
+/** Devolve um item da lixeira. Espera a exclusão terminar de chegar ao servidor antes. */
+export async function restaurarDaLixeira(id: string): Promise<void> {
+  await Promise.allSettled(lixeiraPendente.get(id) ?? []);
+  lixeiraPendente.delete(id);
+  const { error } = await supabase.rpc('hbs_restaurar_da_lixeira', { p_id: id });
+  if (error) throw error;
+  await resyncTudo();
+}
+
+export interface ItemLixeira { id: string; tipo: string; rotulo: string; excluidoEm: string }
+
+export async function listarLixeira(): Promise<ItemLixeira[]> {
+  const { data, error } = await supabase.from('hbs_lixeira')
+    .select('id, tipo, rotulo, excluido_em').order('excluido_em', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(r => ({ id: r.id, tipo: r.tipo, rotulo: r.rotulo, excluidoEm: r.excluido_em }));
+}
+
+/** Tira da lixeira de vez (não tem volta). */
+export async function apagarDaLixeira(id: string): Promise<void> {
+  const { error } = await supabase.from('hbs_lixeira').delete().eq('id', id);
+  if (error) throw error;
+}
+
+// ----------------------------------------------------------------------------
 // Transactions
 // ----------------------------------------------------------------------------
 
@@ -669,11 +742,14 @@ export function addTransactions(newTxs: Transaction[]): void {
   })();
 }
 
-export function clearAllTransactions(): void {
+export function clearAllTransactions(lixeira?: Lixeira): void {
+  const ids = cache.transactions.filter(t => !t.parentId).map(t => t.id);
   cache.transactions = [];
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_transactions').delete().not('id', 'is', null);
+    const { error } = lixeira
+      ? await apagarNoServidor('hbs_transactions', ids, lixeira)
+      : await supabase.from('hbs_transactions').delete().not('id', 'is', null);
     if (error) reportError(error, 'Não foi possível apagar todo o financeiro.');
   })();
 }
@@ -708,7 +784,7 @@ export function bulkUpdateTransactions(updates: (Partial<Transaction> & { id: st
   })();
 }
 
-export function deleteTransaction(id: string): void {
+export function deleteTransaction(id: string, lixeira?: Lixeira): void {
   const all = cache.transactions;
   const toDelete = new Set<string>([id]);
   let added = true;
@@ -722,7 +798,7 @@ export function deleteTransaction(id: string): void {
   notify();
   avisarParcelas(all.filter(t => toDelete.has(t.id)));
   void (async () => {
-    const { error } = await supabase.from('hbs_transactions').delete().in('id', Array.from(toDelete));
+    const { error } = await apagarNoServidor('hbs_transactions', Array.from(toDelete), lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_transactions', rowToTransaction, v => cache.transactions = v); }
   })();
 }
@@ -845,11 +921,11 @@ export function updateClient(updated: Client): void {
   })();
 }
 
-export function deleteClient(id: string): void {
+export function deleteClient(id: string, lixeira?: Lixeira): void {
   cache.clients = cache.clients.filter(c => c.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_clients').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_clients', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_clients', rowToClient, v => cache.clients = v); }
   })();
 }
@@ -887,11 +963,11 @@ export function updatePessoa(updated: Pessoa): void {
 
 /** Só remove a pessoa se ela não tiver nenhum vínculo registrado (ver `getParticipantes`) — quem
  *  chama decide a UI de bloqueio, igual ao padrão já usado em `deleteClient`. */
-export function deletePessoa(id: string): void {
+export function deletePessoa(id: string, lixeira?: Lixeira): void {
   cache.pessoas = cache.pessoas.filter(p => p.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_pessoas').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_pessoas', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_pessoas', rowToPessoa, v => cache.pessoas = v); }
   })();
 }
@@ -938,11 +1014,11 @@ export function updateParticipante(updated: Participante): void {
   })();
 }
 
-export function removeParticipante(id: string): void {
+export function removeParticipante(id: string, lixeira?: Lixeira): void {
   cache.participantes = cache.participantes.filter(p => p.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_participantes').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_participantes', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível remover. Sincronizando novamente…'); await resyncTable('hbs_participantes', rowToParticipante, v => cache.participantes = v); }
   })();
 }
@@ -996,7 +1072,7 @@ export function deleteProcessAndData(clienteId: string): void {
   })();
 }
 
-export function deleteProcess(processId: string): void {
+export function deleteProcess(processId: string, lixeira?: Lixeira): void {
   const proc = cache.processes.find(p => p.id === processId);
   if (!proc) return;
   cache.transactions = cache.transactions.filter(t => t.processId !== processId);
@@ -1005,7 +1081,7 @@ export function deleteProcess(processId: string): void {
   notify();
   void (async () => {
     // ON DELETE CASCADE em transactions.process_id e tasks.process_id cuida do resto no servidor.
-    const { error } = await supabase.from('hbs_processes').delete().eq('id', processId);
+    const { error } = await apagarNoServidor('hbs_processes', [processId], lixeira);
     if (error) {
       reportError(error, 'Não foi possível excluir. Sincronizando novamente…');
       await Promise.all([
@@ -1043,11 +1119,11 @@ export function updateTask(updated: Task): void {
   })();
 }
 
-export function deleteTask(id: string): void {
+export function deleteTask(id: string, lixeira?: Lixeira): void {
   cache.tasks = cache.tasks.filter(t => t.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_tasks').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_tasks', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_tasks', rowToTask, v => cache.tasks = v); }
   })();
 }
@@ -1108,11 +1184,11 @@ export function editarMovimentacaoConta(accountId: string, movId: string, novo: 
   return true;
 }
 
-export function deleteAccount(id: string): void {
+export function deleteAccount(id: string, lixeira?: Lixeira): void {
   cache.accounts = cache.accounts.filter(a => a.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_accounts').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_accounts', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_accounts', rowToAccount, v => cache.accounts = v); }
   })();
 }
@@ -1147,11 +1223,11 @@ export function updatePartner(updated: Partner): void {
   })();
 }
 
-export function deletePartner(id: string): void {
+export function deletePartner(id: string, lixeira?: Lixeira): void {
   cache.partners = cache.partners.filter(p => p.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_partners').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_partners', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_partners', rowToPartner, v => cache.partners = v); }
   })();
 }
@@ -1200,11 +1276,11 @@ export function updateDocument(updated: DocumentRecord): Promise<void> {
   })();
 }
 
-export function deleteDocument(id: string): void {
+export function deleteDocument(id: string, lixeira?: Lixeira): void {
   cache.documents = cache.documents.filter(d => d.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_documents').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_documents', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_documents', rowToDocument, v => cache.documents = v); }
   })();
 }
@@ -1407,11 +1483,11 @@ export function updateProposta(updated: Proposta): void {
   })();
 }
 
-export function deleteProposta(id: string): void {
+export function deleteProposta(id: string, lixeira?: Lixeira): void {
   cache.propostas = cache.propostas.filter(p => p.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_propostas').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_propostas', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_propostas', rowToProposta, v => cache.propostas = v); }
   })();
 }
@@ -1459,11 +1535,11 @@ export function updateContrato(updated: Contrato): void {
   })();
 }
 
-export function deleteContrato(id: string): void {
+export function deleteContrato(id: string, lixeira?: Lixeira): void {
   cache.contratos = cache.contratos.filter(c => c.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_contratos').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_contratos', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_contratos', rowToContrato, v => cache.contratos = v); }
   })();
 }
@@ -1534,11 +1610,11 @@ export function updateCompromisso(updated: Compromisso): void {
   })();
 }
 
-export function deleteCompromisso(id: string): void {
+export function deleteCompromisso(id: string, lixeira?: Lixeira): void {
   cache.compromissos = cache.compromissos.filter(c => c.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_compromissos').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_compromissos', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_compromissos', rowToCompromisso, v => cache.compromissos = v); }
   })();
 }
@@ -1570,11 +1646,11 @@ export function updateAvaliacao(updated: AvaliacaoAluguel): void {
   })();
 }
 
-export function deleteAvaliacao(id: string): void {
+export function deleteAvaliacao(id: string, lixeira?: Lixeira): void {
   cache.avaliacoes = cache.avaliacoes.filter(a => a.id !== id);
   notify();
   void (async () => {
-    const { error } = await supabase.from('hbs_avaliacoes').delete().eq('id', id);
+    const { error } = await apagarNoServidor('hbs_avaliacoes', [id], lixeira);
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_avaliacoes', rowToAvaliacao, v => cache.avaliacoes = v); }
   })();
 }

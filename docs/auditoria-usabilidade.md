@@ -15,6 +15,7 @@ Limite: a análise foi feita lendo o código. As telas não foram vistas logadas
 | 5. Repasse como regra do trabalho | Feito em 18/12: regra no Novo trabalho e na ficha, repasse preso a cada parcela, "Paguei Fulano" no recebimento. Repasses antigos lançados à mão continuam como estavam |
 | 7. Conta no recebimento e saldo calculado | Feito em 19/12: ao registrar dinheiro que já entrou ou saiu (pagamento da parcela, formulário único, edição, extrato), o sistema pergunta a conta e sugere a última usada. O saldo da conta = saldo informado + entradas − saídas ligadas a ela. Registros antigos não mudam nenhum saldo |
 | 6. Porta única para dinheiro | Feito em 18/12: um formulário ("Vou receber / Vou pagar", "Já aconteceu?", parcelado) para tudo que é novo; os formulários paralelos da ficha do trabalho e do cliente saíram. Editar continua no formulário de edição |
+| 8. Desfazer e lixeira | Feito em 20/12: toda exclusão feita pela pessoa (lançamento, cliente, trabalho, tarefa, conta, parceiro, documento, proposta, compromisso, avaliação e "Apagar todo o financeiro") mostra "Desfazer" por 8 s e vai para a Lixeira por 30 dias, com o que sumiu junto (parcelas, tarefas). Lixeira no rodapé do menu e em Mais. Excluir contrato continua direto (mexe na proposta e no trabalho) |
 
 ## 1. Notas por área (0 a 10)
 

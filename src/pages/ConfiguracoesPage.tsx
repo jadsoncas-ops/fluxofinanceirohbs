@@ -8,6 +8,7 @@ import { pendenciasDeConfiguracao } from '@/lib/configuracaoPendente';
 import { useAuth } from '@/hooks/useAuth';
 import { nomeDoPapel } from '@/lib/permissoes';
 import { listarEquipe, definirPapel, definirAprovador, verConvite, gerarConvite, convidarPorEmail, listarConvites, cancelarConvite, type ConvitePendente } from '@/lib/auth';
+import { excluirComDesfazer } from '@/lib/lixeira';
 import { enviarLogoEmpresa, getCompanyConfig, saveCompanyConfig, getPrecificacaoConfig, savePrecificacaoConfig, exportBackup, importBackup, clearAllTransactions } from '@/lib/storage';
 import { importarDadosLocaisParaSupabase } from '@/lib/localImport';
 import type { CompanyConfig } from '@/lib/types';
@@ -301,8 +302,7 @@ export default function ConfiguracoesPage() {
   }
 
   function confirmarLimparLancamentosAgora() {
-    clearAllTransactions();
-    toast.success('Todo o financeiro foi apagado.');
+    excluirComDesfazer('Financeiro inteiro', 'Todos os lançamentos', l => clearAllTransactions(l), 'Todo o financeiro foi apagado.');
     setConfirmarLimparLancamentos(false);
     setPalavraLimpar('');
     shell.refresh();
@@ -710,7 +710,7 @@ export default function ConfiguracoesPage() {
             <AlertDialogTitle>Apagar todo o financeiro</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-2.5">
-                <p>Tem certeza que deseja apagar TODAS as cobranças, contas a pagar e repasses? Esta ação não pode ser desfeita. Seus clientes serão mantidos.</p>
+                <p>Tem certeza que deseja apagar TODAS as cobranças, contas a pagar e repasses? Tudo fica 30 dias na lixeira, de onde dá para trazer de volta. Seus clientes serão mantidos.</p>
                 <p>Para confirmar, digite <strong className="text-foreground font-medium">APAGAR</strong> abaixo:</p>
                 <Input value={palavraLimpar} onChange={e => setPalavraLimpar(e.target.value)} placeholder="APAGAR" autoFocus />
               </div>

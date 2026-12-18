@@ -9,9 +9,9 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { KpiCard } from '@/components/KpiCard';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
 import { SubTabs } from '@/components/SubTabs';
 import { TRABALHOS_TABS } from '@/lib/navigation';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 type Aba = 'Lista' | 'Relatório';
 const ABAS: Aba[] = ['Lista', 'Relatório'];
@@ -42,8 +42,8 @@ export default function AvaliacoesPage() {
 
   function confirmarExclusaoAvaliacao() {
     if (!avaliacaoParaExcluir) return;
-    deleteAvaliacao(avaliacaoParaExcluir.id);
-    toast.success('Avaliação removida.');
+    const a = avaliacaoParaExcluir;
+    excluirComDesfazer('Avaliação', a.endereco || 'Avaliação', l => deleteAvaliacao(a.id, l));
     setAvaliacaoParaExcluir(null);
     setKey(k => k + 1);
   }
@@ -160,7 +160,7 @@ export default function AvaliacoesPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Remover avaliação</AlertDialogTitle>
             <AlertDialogDescription>
-              Remover a avaliação{avaliacaoParaExcluir?.endereco ? ` de "${avaliacaoParaExcluir.endereco}"` : ''}? Esta ação não pode ser desfeita.
+              Remover a avaliação{avaliacaoParaExcluir?.endereco ? ` de "${avaliacaoParaExcluir.endereco}"` : ''}? Fica 30 dias na lixeira, de onde dá para trazer de volta.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

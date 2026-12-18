@@ -12,6 +12,7 @@ import { CheckCircle2, Clock3, Trash2, Pencil, CalendarClock, ArrowRight, ArrowD
 import { deleteTransaction, updateTransaction } from '@/lib/storage';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -101,8 +102,8 @@ export function TransactionList({ transactions, tipo, onEdit, onComplete, onDele
 
   function handleConfirmDelete() {
     if (!deleteTarget) return;
-    deleteTransaction(deleteTarget.id);
-    toast.success('Lançamento excluído.');
+    const t = deleteTarget;
+    excluirComDesfazer('Lançamento', t.descricao || 'Lançamento', l => deleteTransaction(t.id, l));
     setDeleteTarget(null);
     onDelete();
   }
@@ -234,7 +235,7 @@ export function TransactionList({ transactions, tipo, onEdit, onComplete, onDele
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir lançamento</AlertDialogTitle>
-            <AlertDialogDescription>Tem certeza que deseja excluir este lançamento? Esta ação não pode ser desfeita.</AlertDialogDescription>
+            <AlertDialogDescription>Tem certeza que deseja excluir este lançamento? Fica 30 dias na lixeira, de onde dá para trazer de volta.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

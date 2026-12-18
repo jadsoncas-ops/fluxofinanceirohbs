@@ -35,6 +35,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 function initials(nome: string) {
   const parts = nome.trim().split(/\s+/);
@@ -174,8 +175,8 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
   }
 
   function handleDeleteCliente() {
-    deleteClient(client!.id);
-    toast.success('Cliente excluído.');
+    const c = client!;
+    excluirComDesfazer('Cliente', c.nome, l => deleteClient(c.id, l));
     irPara('/clientes');
   }
 
@@ -201,7 +202,8 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
   }
 
   function removerTarefa(id: string) {
-    deleteTask(id);
+    const t = tasks.find(x => x.id === id);
+    excluirComDesfazer('Tarefa', t?.titulo || 'Tarefa', l => deleteTask(id, l));
     setLocalKey(k => k + 1);
   }
 
@@ -666,7 +668,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir cliente</AlertDialogTitle>
-            <AlertDialogDescription>Tem certeza que deseja excluir "{client.nome}"? Esta ação não pode ser desfeita.</AlertDialogDescription>
+            <AlertDialogDescription>Tem certeza que deseja excluir "{client.nome}"? Fica 30 dias na lixeira, de onde dá para trazer de volta.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

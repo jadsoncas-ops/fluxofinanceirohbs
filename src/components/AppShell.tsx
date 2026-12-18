@@ -10,6 +10,7 @@ import { ClientForm } from '@/components/ClientForm';
 import { NovoCompromissoDialog } from '@/components/dashboard/NovoCompromissoDialog';
 import { CommandPalette } from '@/components/CommandPalette';
 import { getTransactions, getTasks, getClients, getProcesses, getPropostas, getDocuments, onStorageChange } from '@/lib/storage';
+import { onRestauracao } from '@/lib/lixeira';
 import { computeAttentionItems } from '@/lib/attention';
 import { Transaction, Task, TransactionType } from '@/lib/types';
 import { Search, X, Info, CalendarDays } from 'lucide-react';
@@ -130,6 +131,10 @@ export function AppShell() {
   }, [location.pathname, navigate]);
 
   useEffect(() => onStorageChange(refresh), [refresh]);
+  // Depois de um "Desfazer" ou de restaurar da lixeira, redesenha a tela aberta: várias telas
+  // guardam a própria lista e não percebem o item que voltou.
+  const [restauracoes, setRestauracoes] = useState(0);
+  useEffect(() => onRestauracao(() => setRestauracoes(n => n + 1)), []);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -368,7 +373,7 @@ export function AppShell() {
           ? 'pb-24 md:pb-6 overflow-y-auto lg:pb-2 lg:overflow-hidden lg:flex lg:flex-col lg:min-h-0'
           : 'pb-24 md:pb-10 overflow-y-auto'
       )}>
-        <div key={location.pathname} className={cn('animate-hbs-route min-h-full', isDashboard && 'lg:flex-1 lg:flex lg:flex-col lg:min-h-0')}><AvisoPlano /><Outlet context={ctx} /></div>
+        <div key={`${location.pathname}#${restauracoes}`} className={cn('animate-hbs-route min-h-full', isDashboard && 'lg:flex-1 lg:flex lg:flex-col lg:min-h-0')}><AvisoPlano /><Outlet context={ctx} /></div>
       </main>
       </div>
 

@@ -14,6 +14,7 @@ import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 import { updateTransaction, addTransaction, deleteTransaction, getClients, getProcesses } from '@/lib/storage';
 import { toast } from 'sonner';
 import { Trash2, ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 interface Props {
   open: boolean;
@@ -119,8 +120,8 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
 
   function handleDelete() {
     if (!editItem?.id) return;
-    deleteTransaction(editItem.id);
-    toast.success('Excluído.');
+    const t = editItem;
+    excluirComDesfazer('Lançamento', t.descricao || 'Lançamento', l => deleteTransaction(t.id!, l));
     setShowDeleteConfirm(false);
     onSave();
     onClose();
@@ -233,7 +234,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir este valor</AlertDialogTitle>
-            <AlertDialogDescription>Tem certeza que deseja excluir este valor? Esta ação não pode ser desfeita.</AlertDialogDescription>
+            <AlertDialogDescription>Tem certeza que deseja excluir este valor? Fica 30 dias na lixeira, de onde dá para trazer de volta.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

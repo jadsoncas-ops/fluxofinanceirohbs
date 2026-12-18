@@ -12,7 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { ValorMonetario } from '@/components/ValorMonetario';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 function fmt(v: number) {
   return `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -64,8 +64,8 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
 
   function handleExcluir() {
     if (!transaction) return;
-    deleteTransaction(transaction.id);
-    toast.success('Excluído.');
+    const t = transaction;
+    excluirComDesfazer('Lançamento', t.descricao || 'Lançamento', l => deleteTransaction(t.id, l));
     setConfirmarExclusao(false);
     shell.refresh();
     onClose();
@@ -168,7 +168,7 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir este valor</AlertDialogTitle>
-            <AlertDialogDescription>Tem certeza que deseja excluir este valor? Esta ação não pode ser desfeita.</AlertDialogDescription>
+            <AlertDialogDescription>Tem certeza que deseja excluir este valor? Fica 30 dias na lixeira, de onde dá para trazer de volta.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

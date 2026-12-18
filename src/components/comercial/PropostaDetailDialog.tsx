@@ -17,6 +17,7 @@ import { EditarContratoDialog } from './EditarContratoDialog';
 import { ExcluirContratoDialog } from './ExcluirContratoDialog';
 import { ClientForm } from '@/components/ClientForm';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 interface Props {
   propostaId: string | null;
@@ -131,8 +132,8 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
 
   function handleDeleteProposta() {
     registrarEvento({ modulo: 'Comercial', texto: `Proposta ${proposta!.codigo} excluída`, clienteId: proposta!.clienteId });
-    deleteProposta(proposta!.id);
-    toast.success('Proposta excluída.');
+    const p = proposta!;
+    excluirComDesfazer('Proposta', p.codigo, l => deleteProposta(p.id, l));
     setDeleteConfirm(null);
     onChanged();
     onClose();
@@ -307,7 +308,7 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir proposta</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir a proposta {proposta.codigo}? Esta ação não pode ser desfeita.
+              Tem certeza que deseja excluir a proposta {proposta.codigo}? Fica 30 dias na lixeira, de onde dá para trazer de volta.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -10,9 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { OperationContextBar } from '@/components/OperationContextBar';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 type Aba = 'Em produção' | 'Recentes' | 'Concluídos' | 'Modelos';
 const ABAS: Aba[] = ['Em produção', 'Recentes', 'Concluídos', 'Modelos'];
@@ -63,8 +63,8 @@ export default function ProducaoPage() {
 
   function confirmarExclusaoDocumento() {
     if (!documentoParaExcluir) return;
-    deleteDocument(documentoParaExcluir.id);
-    toast.success('Documento removido.');
+    const d = documentoParaExcluir;
+    excluirComDesfazer('Documento', d.nome, l => deleteDocument(d.id, l));
     setDocumentoParaExcluir(null);
     setKey(k => k + 1);
   }
@@ -286,7 +286,7 @@ export default function ProducaoPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Remover documento</AlertDialogTitle>
             <AlertDialogDescription>
-              Remover "{documentoParaExcluir?.nome}"? Esta ação não pode ser desfeita.
+              Remover "{documentoParaExcluir?.nome}"? Fica 30 dias na lixeira, de onde dá para trazer de volta.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

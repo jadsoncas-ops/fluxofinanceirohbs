@@ -44,6 +44,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { FAIXA_CABECALHO, ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 const ETAPAS: TrabalhoEtapa[] = ['Aguardando cliente', 'Elaboração', 'Tramitando prefeitura', 'Tramitando cartório', 'Pendência/Exigência', 'Concluído'];
 // Mesmo padrão de tom por etapa já usado em ClienteDetailPage.tsx e TrabalhosPage.tsx — reaproveitado
@@ -374,7 +375,8 @@ export default function TrabalhoDetailPage() {
   }
 
   function removerTarefa(id: string) {
-    deleteTask(id);
+    const t = tasks.find(x => x.id === id);
+    excluirComDesfazer('Tarefa', t?.titulo || 'Tarefa', l => deleteTask(id, l));
     setKey(k => k + 1);
   }
 
@@ -406,8 +408,8 @@ export default function TrabalhoDetailPage() {
 
   function confirmarExclusaoLancamento() {
     if (!lancamentoParaExcluir) return;
-    deleteTransaction(lancamentoParaExcluir.id);
-    toast.success('Excluído.');
+    const t = lancamentoParaExcluir;
+    excluirComDesfazer('Lançamento', t.descricao || 'Lançamento', l => deleteTransaction(t.id, l));
     setLancamentoParaExcluir(null);
     shell.refresh();
   }
@@ -453,8 +455,8 @@ export default function TrabalhoDetailPage() {
 
   function confirmarExclusaoDocumento() {
     if (!documentoParaExcluir) return;
-    deleteDocument(documentoParaExcluir.id);
-    toast.success('Documento removido.');
+    const d = documentoParaExcluir;
+    excluirComDesfazer('Documento', d.nome, l => deleteDocument(d.id, l));
     setDocumentoParaExcluir(null);
     setKey(k => k + 1);
   }
@@ -586,9 +588,10 @@ export default function TrabalhoDetailPage() {
   ];
 
   function handleDeleteTrabalho() {
-    documentos.forEach(d => deleteDocument(d.id));
-    deleteProcess(trabalho.id);
-    toast.success('Trabalho excluído.');
+    excluirComDesfazer('Trabalho', trabalho.objeto || 'Trabalho', l => {
+      documentos.forEach(d => deleteDocument(d.id, l));
+      deleteProcess(trabalho.id, l);
+    });
     navigate('/trabalhos');
   }
 
@@ -1381,7 +1384,7 @@ export default function TrabalhoDetailPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir trabalho</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir "{trabalho.objeto}"? Isso remove o trabalho, suas tarefas e os documentos vinculados. As cobranças e contas a pagar deste trabalho também são removidas. Esta ação não pode ser desfeita.
+              Tem certeza que deseja excluir "{trabalho.objeto}"? Isso remove o trabalho, suas tarefas e os documentos vinculados. As cobranças e contas a pagar deste trabalho também são removidas. Fica 30 dias na lixeira, de onde dá para trazer de volta.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1396,7 +1399,7 @@ export default function TrabalhoDetailPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir este valor</AlertDialogTitle>
             <AlertDialogDescription>
-              Excluir "{lancamentoParaExcluir?.descricao}"? Esta ação não pode ser desfeita.
+              Excluir "{lancamentoParaExcluir?.descricao}"? Fica 30 dias na lixeira, de onde dá para trazer de volta.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

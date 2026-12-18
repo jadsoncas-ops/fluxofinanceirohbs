@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, KeyRound, LogOut, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, LogOut, Sparkles, Trash2 } from 'lucide-react';
 import { TrocarSenhaDialog } from '@/components/conta/TrocarSenhaDialog';
+import { LixeiraDialog } from '@/components/conta/LixeiraDialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { NAV_GROUPS, NAV_BOTTOM, findNavItem, type NavItem } from '@/lib/navigation';
 import { useAuth } from '@/hooks/useAuth';
@@ -55,6 +56,7 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
   const ativo = findNavItem(pathname);
   const nome = profile?.nome || session?.user.email || 'Usuário';
   const [trocarSenhaOpen, setTrocarSenhaOpen] = useState(false);
+  const [lixeiraOpen, setLixeiraOpen] = useState(false);
   const rodape = NAV_BOTTOM.filter(i => i.to !== '/configuracoes' || PERMISSOES.configuracoes(profile?.role));
 
   return (
@@ -78,6 +80,14 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
 
       <div className="mt-auto px-3 pb-3 flex flex-col gap-1">
         {rodape.map(item => <ItemMenu key={item.to} item={item} ativo={item === ativo} discreto />)}
+        <button
+          type="button"
+          onClick={() => setLixeiraOpen(true)}
+          className="flex items-center gap-3 h-11 px-3 rounded-[10px] text-[14px] font-medium text-on-dark-3 hover:bg-navy-900 hover:text-white transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70"
+        >
+          <Trash2 className="w-[18px] h-[18px] flex-none" strokeWidth={1.8} />
+          <span className="flex-1">Lixeira</span>
+        </button>
 
         <div className="h-px bg-navy-line my-2" />
 
@@ -106,6 +116,7 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
           </DropdownMenuContent>
         </DropdownMenu>
         <TrocarSenhaDialog open={trocarSenhaOpen} onClose={() => setTrocarSenhaOpen(false)} />
+        <LixeiraDialog open={lixeiraOpen} onClose={() => setLixeiraOpen(false)} />
       </div>
     </aside>
   );

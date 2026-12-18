@@ -13,6 +13,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { DetalheLancamentoDialog } from '@/components/financeiro/DetalheLancamentoDialog';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 function fmt(v: number) {
   return `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -88,8 +89,8 @@ export default function FinanceiroParceirosPage() {
 
   function handleConfirmDelete() {
     if (!deleteTarget) return;
-    deletePartner(deleteTarget.id);
-    toast.success('Parceiro removido.');
+    const p = deleteTarget;
+    excluirComDesfazer('Parceiro', p.nome, l => deletePartner(p.id, l));
     setDeleteTarget(null);
     refresh();
   }

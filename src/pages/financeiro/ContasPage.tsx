@@ -15,6 +15,7 @@ import { KpiCard } from '@/components/KpiCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { excluirComDesfazer } from '@/lib/lixeira';
 
 const TIPOS: AccountType[] = ['Conta Corrente', 'Poupança', 'Conta Digital', 'Caixa', 'Investimento'];
 
@@ -138,8 +139,8 @@ export default function FinanceiroContasPage() {
 
   function handleConfirmDelete() {
     if (!deleteTarget) return;
-    deleteAccount(deleteTarget.id);
-    toast.success('Conta removida.');
+    const c = deleteTarget;
+    excluirComDesfazer('Conta', c.nome, l => deleteAccount(c.id, l));
     setDeleteTarget(null);
     refresh();
   }
