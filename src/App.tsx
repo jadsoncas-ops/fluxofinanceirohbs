@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { carregarTela } from "@/lib/carregarTela";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,43 +9,46 @@ import { AppShell } from "@/components/AppShell";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AuthProvider } from "@/hooks/useAuth";
 import LoginPage from "./pages/LoginPage";
-import CadastroPage from "./pages/CadastroPage";
-import TermosPage from "./pages/legal/TermosPage";
-import PlataformaPage from "./pages/PlataformaPage";
-import PrivacidadePage from "./pages/legal/PrivacidadePage";
-import EsqueciSenhaPage from "./pages/EsqueciSenhaPage";
-import DefinirSenhaPage from "./pages/DefinirSenhaPage";
-import PrimeiroAcessoPage from "./pages/PrimeiroAcessoPage";
 // O Início anterior (src/pages/DashboardPage.tsx) continua no código, sem rota.
 import InicioPage from "./pages/InicioPage";
-import ClientesPage from "./pages/ClientesPage";
-import ClientesListaPage from "./pages/ClientesListaPage";
-import ClienteDetailPage from "./pages/ClienteDetailPage";
-import TrabalhosPage from "./pages/TrabalhosPage";
-import TrabalhosListaPage from "./pages/TrabalhosListaPage";
-import TrabalhoDetailPage from "./pages/TrabalhoDetailPage";
-import TarefasPage from "./pages/TarefasPage";
-import AgendaPage from "./pages/AgendaPage";
-import ConfiguracoesPage from "./pages/ConfiguracoesPage";
-import MaisPage from "./pages/MaisPage";
-import ProducaoPage from "./pages/ProducaoPage";
-import DocumentoGeradorPage from "./pages/producao/DocumentoGeradorPage";
-import ComercialPage from "./pages/ComercialPage";
-import PropostaImpressaoPage from "./pages/comercial/PropostaImpressaoPage";
-import ContratoImpressaoPage from "./pages/comercial/ContratoImpressaoPage";
-import RelatoriosPage from "./pages/RelatoriosPage";
-import AvaliacoesPage from "./pages/AvaliacoesPage";
-import AvaliacaoDetailPage from "./pages/AvaliacaoDetailPage";
-import CartorioPage from "./pages/CartorioPage";
 import CaixaLayout from "./pages/financeiro/FinanceiroLayout";
-import CaixaVisaoGeralPage from "./pages/financeiro/VisaoGeralPage";
-import FinanceiroPage from "./pages/financeiro/FinanceiroPage";
-import CaixaMovimentacoesPage from "./pages/financeiro/MovimentacoesPage";
-import CaixaContasPage from "./pages/financeiro/ContasPage";
-import CaixaParceirosPage from "./pages/financeiro/ParceirosPage";
-import CaixaCobrancaPage from "./pages/financeiro/CobrancaPage";
-import CaixaAPagarPage from "./pages/financeiro/APagarPage";
 import NotFound from "./pages/NotFound.tsx";
+import { CarregandoTela } from "@/components/CarregandoTela";
+
+// Telas carregadas sob demanda (item 14 da auditoria): só o login e o Início vêm no primeiro carregamento.
+const CadastroPage = carregarTela(() => import("./pages/CadastroPage"));
+const TermosPage = carregarTela(() => import("./pages/legal/TermosPage"));
+const PlataformaPage = carregarTela(() => import("./pages/PlataformaPage"));
+const PrivacidadePage = carregarTela(() => import("./pages/legal/PrivacidadePage"));
+const EsqueciSenhaPage = carregarTela(() => import("./pages/EsqueciSenhaPage"));
+const DefinirSenhaPage = carregarTela(() => import("./pages/DefinirSenhaPage"));
+const PrimeiroAcessoPage = carregarTela(() => import("./pages/PrimeiroAcessoPage"));
+const ClientesPage = carregarTela(() => import("./pages/ClientesPage"));
+const ClientesListaPage = carregarTela(() => import("./pages/ClientesListaPage"));
+const ClienteDetailPage = carregarTela(() => import("./pages/ClienteDetailPage"));
+const TrabalhosPage = carregarTela(() => import("./pages/TrabalhosPage"));
+const TrabalhosListaPage = carregarTela(() => import("./pages/TrabalhosListaPage"));
+const TrabalhoDetailPage = carregarTela(() => import("./pages/TrabalhoDetailPage"));
+const TarefasPage = carregarTela(() => import("./pages/TarefasPage"));
+const AgendaPage = carregarTela(() => import("./pages/AgendaPage"));
+const ConfiguracoesPage = carregarTela(() => import("./pages/ConfiguracoesPage"));
+const MaisPage = carregarTela(() => import("./pages/MaisPage"));
+const ProducaoPage = carregarTela(() => import("./pages/ProducaoPage"));
+const DocumentoGeradorPage = carregarTela(() => import("./pages/producao/DocumentoGeradorPage"));
+const ComercialPage = carregarTela(() => import("./pages/ComercialPage"));
+const PropostaImpressaoPage = carregarTela(() => import("./pages/comercial/PropostaImpressaoPage"));
+const ContratoImpressaoPage = carregarTela(() => import("./pages/comercial/ContratoImpressaoPage"));
+const RelatoriosPage = carregarTela(() => import("./pages/RelatoriosPage"));
+const AvaliacoesPage = carregarTela(() => import("./pages/AvaliacoesPage"));
+const AvaliacaoDetailPage = carregarTela(() => import("./pages/AvaliacaoDetailPage"));
+const CartorioPage = carregarTela(() => import("./pages/CartorioPage"));
+const CaixaVisaoGeralPage = carregarTela(() => import("./pages/financeiro/VisaoGeralPage"));
+const FinanceiroPage = carregarTela(() => import("./pages/financeiro/FinanceiroPage"));
+const CaixaMovimentacoesPage = carregarTela(() => import("./pages/financeiro/MovimentacoesPage"));
+const CaixaContasPage = carregarTela(() => import("./pages/financeiro/ContasPage"));
+const CaixaParceirosPage = carregarTela(() => import("./pages/financeiro/ParceirosPage"));
+const CaixaCobrancaPage = carregarTela(() => import("./pages/financeiro/CobrancaPage"));
+const CaixaAPagarPage = carregarTela(() => import("./pages/financeiro/APagarPage"));
 
 const queryClient = new QueryClient();
 
@@ -54,6 +59,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+        <Suspense fallback={<CarregandoTela />}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/cadastro" element={<CadastroPage />} />
@@ -82,7 +88,7 @@ const App = () => (
             <Route path="/comercial" element={<ComercialPage />} />
             <Route path="/comercial/propostas/:propostaId/imprimir" element={<PropostaImpressaoPage />} />
             <Route path="/comercial/contratos/:contratoId/imprimir" element={<ContratoImpressaoPage />} />
-            <Route path="/relatorios" element={<Navigate to="/caixa/relatorios" replace />} />
+            <Route path="/relatorios" element={<RelatoriosPage />} />
             <Route path="/avaliacoes" element={<AvaliacoesPage />} />
             <Route path="/avaliacoes/:avaliacaoId" element={<AvaliacaoDetailPage />} />
             <Route path="/cartorio" element={<CartorioPage />} />
@@ -103,7 +109,7 @@ const App = () => (
               <Route path="despesas" element={<Navigate to="/caixa/receitas" replace />} />
               <Route path="contas" element={<CaixaContasPage />} />
               <Route path="parceiros" element={<CaixaParceirosPage />} />
-              <Route path="relatorios" element={<RelatoriosPage />} />
+              <Route path="relatorios" element={<Navigate to="/relatorios" replace />} />
             </Route>
             <Route path="/financeiro/*" element={<Navigate to="/caixa" replace />} />
 
@@ -111,6 +117,7 @@ const App = () => (
           </Route>
           </Route>
         </Routes>
+        </Suspense>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

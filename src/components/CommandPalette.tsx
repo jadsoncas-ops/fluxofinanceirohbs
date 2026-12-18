@@ -178,7 +178,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
           <CommandItem onSelect={() => go('/producao')} className="gap-3 py-2"><Tile icon={FileText} /><span className="text-[13px]">Documentos</span></CommandItem>
           <CommandItem onSelect={() => go('/comercial')} className="gap-3 py-2"><Tile icon={Receipt} /><span className="text-[13px]">Propostas e contratos</span></CommandItem>
           <CommandItem onSelect={() => go('/caixa')} className="gap-3 py-2"><Tile icon={Receipt} /><span className="text-[13px]">Financeiro</span></CommandItem>
-          <CommandItem onSelect={() => go('/caixa/relatorios')} className="gap-3 py-2"><Tile icon={BarChart3} /><span className="text-[13px]">Relatórios</span></CommandItem>
+          <CommandItem onSelect={() => go('/relatorios')} className="gap-3 py-2"><Tile icon={BarChart3} /><span className="text-[13px]">Relatórios</span></CommandItem>
           <CommandItem onSelect={() => go('/cartorio')} className="gap-3 py-2"><Tile icon={ScrollText} /><span className="text-[13px]">Cartório</span></CommandItem>
           <CommandItem onSelect={() => go('/tarefas')} className="gap-3 py-2"><Tile icon={ListTodo} /><span className="text-[13px]">Agenda e tarefas</span></CommandItem>
           <CommandItem onSelect={() => go('/configuracoes')} className="gap-3 py-2"><Tile icon={SettingsIcon} /><span className="text-[13px]">Configurações</span></CommandItem>

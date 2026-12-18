@@ -1,4 +1,5 @@
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef, Suspense } from 'react';
+import { CarregandoTela } from '@/components/CarregandoTela';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { TransactionForm } from '@/components/TransactionForm';
@@ -66,7 +67,6 @@ function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: nu
       '/caixa/apagar': 'A pagar',
       '/caixa/contas': 'Contas',
       '/caixa/parceiros': 'Parceiros',
-      '/caixa/relatorios': 'Relatórios',
     };
     return { title: CAIXA_TITLES[pathname] || 'Financeiro', meta: 'Financeiro' };
   }
@@ -362,7 +362,7 @@ export function AppShell() {
           ? 'pb-24 md:pb-6 overflow-y-auto lg:pb-2 lg:overflow-hidden lg:flex lg:flex-col lg:min-h-0'
           : 'pb-24 md:pb-10 overflow-y-auto'
       )}>
-        <div key={`${location.pathname}#${restauracoes}`} className={cn('animate-hbs-route min-h-full', isDashboard && 'lg:flex-1 lg:flex lg:flex-col lg:min-h-0')}><AvisoPlano /><Outlet context={ctx} /></div>
+        <div key={`${location.pathname}#${restauracoes}`} className={cn('animate-hbs-route min-h-full', isDashboard && 'lg:flex-1 lg:flex lg:flex-col lg:min-h-0')}><AvisoPlano /><Suspense fallback={<CarregandoTela />}><Outlet context={ctx} /></Suspense></div>
       </main>
       </div>
 

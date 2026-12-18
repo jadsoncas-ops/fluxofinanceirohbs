@@ -135,7 +135,32 @@ export default function ClientesListaPage() {
             acao={!busca.trim() && <Botao pequeno onClick={() => shell.openNovoCliente()}>Novo cliente</Botao>}
           />
         ) : (
-          <table className="w-full min-w-[1040px] border-collapse">
+          <>
+          {/* No celular: um cartão por cliente, como na lista de Trabalhos (item 15 da auditoria). */}
+          <ul className="md:hidden divide-y divide-divider" aria-label="Clientes">
+            {visiveis.map(l => {
+              const c = l.cliente;
+              const t = l.trabalho?.trabalho;
+              return (
+                <li key={c.id} className="flex flex-col gap-2.5 px-4 py-4">
+                  <div className="flex items-start justify-between gap-3 min-w-0">
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <Link to={`/clientes/${c.id}`} className="text-[15px] font-semibold text-foreground hover:text-action break-words">{c.nome}</Link>
+                      <span className="text-[13px] text-muted-foreground truncate">
+                        {t ? <Link to={`/trabalhos/${t.id}`} className="text-blue">{t.tipoTrabalho || t.objeto}</Link> : l.semTrabalhoTexto}
+                        {l.trabalhosAtivos > 1 && ` e mais ${l.trabalhosAtivos - 1}`}
+                        {c.endereco?.cidade && ` · ${c.endereco.cidade}`}
+                      </span>
+                    </div>
+                    {l.status && <StatusChip tone={l.status.tone}>{l.status.texto}</StatusChip>}
+                  </div>
+                  <div><StatusChip tone={l.financeiro.tone}>{l.financeiro.texto}</StatusChip></div>
+                  <Botao pequeno onClick={() => executar(l)} className="w-full"><span className="truncate">{l.proximaAcao.rotulo}</span></Botao>
+                </li>
+              );
+            })}
+          </ul>
+          <table className="hidden md:table w-full min-w-[1040px] border-collapse">
             <thead>
               <tr>
                 {[['Cliente', '19%'], ['Tipo', '10%'], ['Cidade', '9%'], ['Trabalho atual', '17%'], ['Status', '13%'], ['Próxima ação', '17%'], ['Financeiro', '15%']].map(([t, w]) => (
@@ -166,6 +191,7 @@ export default function ClientesListaPage() {
               })}
             </tbody>
           </table>
+          </>
         )}
       </div>
       {visiveis.length > 0 && (

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { NavItem } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -11,15 +12,22 @@ function estaAtivo(item: NavItem, pathname: string) {
  *  própria; `activePrefixes` deixa uma aba acesa também nas telas irmãs que ela agrupa. */
 export function SubTabs({ items }: { items: NavItem[] }) {
   const { pathname } = useLocation();
+  const barra = useRef<HTMLDivElement>(null);
+  // No celular as abas rolam de lado: traz a aba atual para dentro da tela.
+  useEffect(() => {
+    const ativa = barra.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    const b = barra.current;
+    if (ativa && b) b.scrollLeft += ativa.getBoundingClientRect().left - b.getBoundingClientRect().left - 16;
+  }, [pathname]);
   return (
-    <div className="flex flex-nowrap gap-1 border-b border-border overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mt-1 mb-1">
+    <div ref={barra} className="flex flex-nowrap gap-1 border-b border-border overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mt-1 mb-1">
       {items.map(item => (
         <Link
           key={item.to}
           to={item.to}
           aria-current={estaAtivo(item, pathname) ? 'page' : undefined}
           className={cn(
-            'border-0 bg-transparent px-3 py-[9px] text-[13px] font-medium -mb-px border-b-2 whitespace-nowrap transition-colors hover:text-foreground',
+            'border-0 bg-transparent px-3 py-[9px] min-h-11 flex items-center text-[14px] font-medium -mb-px border-b-2 whitespace-nowrap transition-colors hover:text-foreground',
             estaAtivo(item, pathname) ? 'text-foreground border-foreground' : 'text-muted-foreground border-transparent',
           )}
         >

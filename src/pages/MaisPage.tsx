@@ -19,7 +19,7 @@ export default function MaisPage() {
   const itens: Item[] = [
     { to: '/agenda', label: 'Calendário', desc: 'Compromissos e prazos do mês', icon: CalendarDays },
     { to: '/tarefas', label: 'Tarefas', desc: 'O que fazer, de todos os trabalhos', icon: ListTodo },
-    { to: '/caixa/relatorios', label: 'Relatórios', desc: 'Faturamento, despesas e repasses', icon: BarChart3 },
+    { to: '/relatorios', label: 'Relatórios', desc: 'Faturamento, despesas e repasses', icon: BarChart3 },
     ...(PERMISSOES.configuracoes(profile?.role)
       ? [{ to: '/configuracoes', label: 'Configurações', desc: 'Empresa, equipe, modelos e plano', icon: SettingsIcon }]
       : []),

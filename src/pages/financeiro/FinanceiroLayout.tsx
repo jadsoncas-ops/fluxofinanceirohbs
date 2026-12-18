@@ -1,7 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { SubTabs, Segmentos } from '@/components/SubTabs';
+import { SubTabs } from '@/components/SubTabs';
 import { useShell } from '@/hooks/use-shell';
-import { FINANCEIRO_TABS, FINANCEIRO_SEGMENTOS } from '@/lib/navigation';
+import { FINANCEIRO_TABS } from '@/lib/navigation';
 
 /** A sidebar agora tem um único item "Financeiro" (/caixa) — as 6 sub-telas viraram abas aqui
  *  dentro, visíveis em qualquer tamanho de tela (antes só apareciam no mobile, porque a sidebar
@@ -15,7 +15,6 @@ export default function FinanceiroLayout() {
   return (
     <div className="flex flex-col gap-[18px] animate-hbs-in pb-10">
       <SubTabs items={FINANCEIRO_TABS} />
-      <Segmentos grupos={FINANCEIRO_SEGMENTOS} />
       <Outlet context={shell} />
     </div>
   );

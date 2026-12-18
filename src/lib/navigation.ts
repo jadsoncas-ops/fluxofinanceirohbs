@@ -44,7 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
 /** Rodapé do menu lateral (HBS v2, seção 2): Relatórios e Configurações. A Agenda saiu do menu e
  *  abre pelo botão ao lado do "+ Novo" e pelo Ctrl+K (rotas /tarefas e /agenda continuam). */
 export const NAV_BOTTOM: NavItem[] = [
-  { to: '/relatorios', label: 'Relatórios', icon: BarChart3, activePrefixes: ['/caixa/relatorios'] },
+  { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
   { to: '/configuracoes', label: 'Configurações', icon: SettingsIcon },
 ];
 
@@ -98,30 +98,16 @@ export const TRABALHOS_VISOES: NavItem[] = [
 /** Nome antigo, mantido pra quem ainda importa. */
 export const PROJETOS_TABS = TRABALHOS_TABS;
 
-/** Abas do Financeiro: 4 lugares em vez de 7. Telas irmãs ficam juntas numa aba e trocam por um
- *  seletor logo abaixo (FINANCEIRO_SEGMENTOS) — cada uma continua com o próprio endereço. */
+/** Abas do Financeiro num nível só (item 13 da auditoria): cada tela é uma aba, sem seletor
+ *  dentro da aba. Relatórios mora só no rodapé do menu (/relatorios). */
 export const FINANCEIRO_TABS: NavItem[] = [
   { to: '/caixa', label: 'Hoje', icon: Sun, exact: true },
-  { to: '/caixa/visao-geral', label: 'Visão geral', icon: LayoutDashboard, activePrefixes: ['/caixa/relatorios'] },
-  { to: '/caixa/cobranca', label: 'A receber e a pagar', icon: ArrowDownCircle, activePrefixes: ['/caixa/apagar'] },
+  { to: '/caixa/visao-geral', label: 'Resumo', icon: LayoutDashboard },
+  { to: '/caixa/cobranca', label: 'A receber', icon: ArrowDownCircle },
+  { to: '/caixa/apagar', label: 'A pagar', icon: ArrowUpCircle },
   { to: '/caixa/receitas', label: 'Movimentações', icon: ArrowLeftRight },
-  { to: '/caixa/contas', label: 'Contas e parceiros', icon: Wallet, activePrefixes: ['/caixa/parceiros'] },
-];
-
-/** Seletor dentro de cada aba do Financeiro que junta duas telas. */
-export const FINANCEIRO_SEGMENTOS: NavItem[][] = [
-  [
-    { to: '/caixa/visao-geral', label: 'Resumo', icon: LayoutDashboard },
-    { to: '/caixa/relatorios', label: 'Relatórios', icon: BarChart3 },
-  ],
-  [
-    { to: '/caixa/cobranca', label: 'A receber', icon: ArrowDownCircle },
-    { to: '/caixa/apagar', label: 'A pagar', icon: ArrowUpCircle },
-  ],
-  [
-    { to: '/caixa/contas', label: 'Contas', icon: Wallet },
-    { to: '/caixa/parceiros', label: 'Parceiros', icon: UserCog },
-  ],
+  { to: '/caixa/contas', label: 'Contas', icon: Wallet },
+  { to: '/caixa/parceiros', label: 'Parceiros', icon: UserCog },
 ];
 
 /** Abas da Agenda (tela cheia) — Tarefas e Calendário continuam rotas próprias. */

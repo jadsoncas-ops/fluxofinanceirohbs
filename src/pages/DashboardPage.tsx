@@ -732,7 +732,7 @@ export default function DashboardPage() {
                   </span>
                 </div>
                 {saudeEscritorio.motivoPrincipal && <div className="text-[11px] text-muted-foreground mt-1">{saudeEscritorio.motivoPrincipal}</div>}
-                <button onClick={() => { setDetalhesOpen(false); navigate('/caixa/relatorios'); }} className="text-[11.5px] font-semibold text-primary mt-1.5">Ver análise →</button>
+                <button onClick={() => { setDetalhesOpen(false); navigate('/relatorios'); }} className="text-[11.5px] font-semibold text-primary mt-1.5">Ver análise →</button>
               </div>
 
               <div className="pt-2.5 border-t border-3">
