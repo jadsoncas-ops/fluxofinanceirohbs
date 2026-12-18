@@ -22,8 +22,8 @@ import { formatBRL } from '@/lib/comercial/precificacao';
 import { montarMensagemBoasVindas, montarMensagemLembreteVencimento, linkWhatsApp } from '@/lib/mensagens';
 import { comprimirFoto } from '@/lib/clientes/foto';
 import { ClientForm } from '@/components/ClientForm';
-import { ParticipantesEditor } from '@/components/crm/ParticipantesEditor';
-import { ProprietariosEditor } from '@/components/crm/ProprietariosEditor';
+import { PessoasEnvolvidas } from '@/components/crm/PessoasEnvolvidas';
+import { telefoneEmTexto } from '@/lib/clientes/contato';
 import { donosEmEdicao, removerDono, salvarDono } from '@/lib/clientes/proprietarios';
 import { ehPapelDeDono, enderecoEmTexto } from '@/lib/producao/proprietarios';
 import { PropostaDetailDialog } from '@/components/comercial/PropostaDetailDialog';
@@ -577,7 +577,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
               ['Cônjuge', q?.conjuge?.nome],
               ['Profissão', q?.profissao],
               ['Endereço', [[client.endereco?.rua, client.endereco?.numero].filter(Boolean).join(', '), client.endereco?.bairro, client.endereco?.cidade].filter(Boolean).join(' · ')],
-              ['Contato', hasWhatsApp ? `(${client.telefone!.ddd}) ${client.telefone!.numero}` : null],
+              ['Contato', hasWhatsApp ? telefoneEmTexto(client.telefone) : null],
             ].filter(([, v]) => !!v).map(([k, v]) => (
               <div key={k as string} className={kv}><span className="text-muted-foreground flex-none">{k}</span><span className="text-right min-w-0 break-words">{v}</span></div>
             ))}
@@ -587,22 +587,16 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
               </div>
             )}
             <div className="pt-3 mt-1 border-t border-divider flex flex-col gap-2">
-              <span className="text-[14px] font-semibold">Outros proprietários</span>
-              <ProprietariosEditor
-                lista={donosEmEdicao(client.id)}
+              <span className="text-[14px] font-semibold">Pessoas envolvidas</span>
+              <PessoasEnvolvidas
+                donos={donosEmEdicao(client.id)}
+                participantes={participantes.filter(x => !x.participante.papeis.some(ehPapelDeDono)).map(({ participante, nome }) => ({ key: participante.id, pessoaId: participante.pessoaId, nome, papeis: participante.papeis }))}
                 principal={{ nome: client.nome, cpf: client.documento }}
                 enderecoPrincipal={enderecoEmTexto(client.endereco)}
-                onSalvar={d => { void salvarDono(client.id, d, client.endereco).then(() => setLocalKey(k => k + 1)); }}
-                onRemover={key => { const p = participantes.find(x => x.participante.id === key); if (p) removerDono(p.participante); setLocalKey(k => k + 1); }}
-              />
-            </div>
-            <div className="pt-3 mt-3 border-t border-divider flex flex-col gap-2">
-              <span className="text-[14px] font-semibold">Participantes</span>
-              <ParticipantesEditor
-                ocultar={['Proprietário', 'Coproprietário']}
-                items={participantes.filter(x => !x.participante.papeis.some(ehPapelDeDono)).map(({ participante, nome }) => ({ key: participante.id, pessoaId: participante.pessoaId, nome, papeis: participante.papeis }))}
-                onAdd={d => { addParticipante({ id: crypto.randomUUID(), pessoaId: d.pessoaId, contextoTipo: 'cliente', contextoId: client.id, papeis: d.papeis, createdAt: Date.now() }); setLocalKey(k => k + 1); }}
-                onRemove={key => { removeParticipante(key); setLocalKey(k => k + 1); }}
+                onSalvarDono={d => { void salvarDono(client.id, d, client.endereco).then(() => setLocalKey(k => k + 1)); }}
+                onRemoverDono={key => { const p = participantes.find(x => x.participante.id === key); if (p) removerDono(p.participante); setLocalKey(k => k + 1); }}
+                onAddParticipante={d => { addParticipante({ id: crypto.randomUUID(), pessoaId: d.pessoaId, contextoTipo: 'cliente', contextoId: client.id, papeis: d.papeis, createdAt: Date.now() }); setLocalKey(k => k + 1); }}
+                onRemoverParticipante={key => { removeParticipante(key); setLocalKey(k => k + 1); }}
               />
             </div>
             <p className="text-[13px] text-muted-foreground mt-3">Esses dados preenchem sozinhos contratos, cobranças e documentos técnicos.</p>

@@ -5,6 +5,17 @@ export const PAPEIS_PARTICIPANTE: PapelParticipante[] = [
   'Contratante', 'Proprietário', 'Coproprietário', 'Representante', 'Participante', 'Assinante', 'Responsável financeiro',
 ];
 
+/** Como o papel aparece na tela. O valor gravado continua o mesmo. */
+const ROTULOS_PAPEL: Partial<Record<PapelParticipante, string>> = {
+  Proprietário: 'Dono do imóvel',
+  Coproprietário: 'Dono do imóvel',
+  Representante: 'Procurador ou representante',
+  Assinante: 'Assina os documentos',
+  'Responsável financeiro': 'Paga o serviço',
+  Participante: 'Outro',
+};
+export const rotuloDoPapel = (p: PapelParticipante) => ROTULOS_PAPEL[p] ?? p;
+
 export function normalizarDocumento(doc?: string | null): string {
   return (doc || '').replace(/\D/g, '');
 }

@@ -19,7 +19,7 @@ function mascara(v: string) {
 }
 
 /** "+ Proprietário": os outros donos, com a qualificação que os documentos usam. Quem usa decide quando gravar. */
-export function ProprietariosEditor({ lista, onSalvar, onRemover, principal, enderecoPrincipal, onPendente, somenteAdicionar }: {
+export function ProprietariosEditor({ lista, onSalvar, onRemover, principal, enderecoPrincipal, onPendente, somenteAdicionar, semBotao, pedirNovo }: {
   lista: DonoDraft[];
   onSalvar: (d: DonoDraft) => void;
   onRemover: (key: string) => void;
@@ -28,6 +28,10 @@ export function ProprietariosEditor({ lista, onSalvar, onRemover, principal, end
   /** Avisa que há alguém digitado e ainda não adicionado, para a tela não fechar e perder. */
   onPendente?: (pendente: boolean) => void;
   somenteAdicionar?: boolean;
+  /** O botão de adicionar fica com quem usa (ex.: "+ Pessoa" das Pessoas envolvidas). */
+  semBotao?: boolean;
+  /** Muda de valor para abrir o formulário de um dono novo. */
+  pedirNovo?: number;
 }) {
   const [edicao, setEdicao] = useState<DonoDraft | null>(null);
   const [achado, setAchado] = useState<MatchParticipante | null>(null);
@@ -35,6 +39,7 @@ export function ProprietariosEditor({ lista, onSalvar, onRemover, principal, end
   const pendente = !!d && !!(d.nome.trim() || d.cpf);
   useEffect(() => { onPendente?.(pendente); return () => onPendente?.(false); }, [pendente, onPendente]);
   const doCadastro = !!edicao && ehClienteCadastrado(edicao);
+  useEffect(() => { if (pedirNovo) abrir(); }, [pedirNovo]);
   const mudar = (p: Partial<ProprietarioGeral>) => setEdicao(e => e && { ...e, dados: { ...e.dados, ...p } });
 
   function abrir(x?: DonoDraft) {
@@ -75,7 +80,7 @@ export function ProprietariosEditor({ lista, onSalvar, onRemover, principal, end
           <div key={x.key} className="flex items-center justify-between gap-2 border border-border rounded-[10px] pl-3.5 pr-1.5 py-2">
             <div className="min-w-0">
               <div className="text-[15px] font-semibold break-words">{x.dados.nome}</div>
-              <div className="text-[13px] text-muted-foreground">{[x.dados.cpf, falta.length > 0 && `falta ${falta.join(', ')}`].filter(Boolean).join(' · ')}</div>
+              <div className="text-[13px] text-muted-foreground">{['Dono do imóvel', x.dados.cpf, falta.length > 0 && `falta ${falta.join(', ')}`].filter(Boolean).join(' · ')}</div>
             </div>
             <div className="flex flex-none">
               <button type="button" aria-label={`Editar ${x.dados.nome}`} onClick={() => abrir(x)} className="w-10 h-10 grid place-items-center rounded-lg text-muted-foreground hover:text-foreground"><Pencil className="w-4 h-4" /></button>
@@ -85,7 +90,7 @@ export function ProprietariosEditor({ lista, onSalvar, onRemover, principal, end
         );
       })}
 
-      {!edicao || !d ? (
+      {!edicao || !d ? (semBotao ? null :
         <div><Botao pequeno onClick={() => abrir()}><Plus className="w-4 h-4" /> Proprietário</Botao></div>
       ) : (
         <div role="group" aria-label="Dados do proprietário" className="border border-input-border rounded-[10px] p-4 flex flex-col gap-3">

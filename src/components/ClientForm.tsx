@@ -4,8 +4,8 @@ import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDraw
 import { Botao } from '@/components/hbs/Botao';
 import { Client, ClientTipo, EstadoCivil, RegimeBens, Participante } from '@/lib/types';
 import { addClient, updateClient, getParticipantes, addParticipante, removeParticipante, getPessoa } from '@/lib/storage';
-import { ParticipantesEditor, type ParticipanteDraft } from '@/components/crm/ParticipantesEditor';
-import { ProprietariosEditor } from '@/components/crm/ProprietariosEditor';
+import type { ParticipanteDraft } from '@/components/crm/ParticipantesEditor';
+import { PessoasEnvolvidas } from '@/components/crm/PessoasEnvolvidas';
 import { donosEmEdicao, sincronizarDonos, type DonoDraft } from '@/lib/clientes/proprietarios';
 import { ehPapelDeDono, enderecoEmTexto } from '@/lib/producao/proprietarios';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 // "Participantes e relacionamentos" é a 5ª etapa (acrescentada na Fase 1 do CRM — participantes
 // reutilizáveis) — fica no fim, opcional, sem reordenar as 4 etapas que já existiam.
 // HBS v2: no máximo 3 passos (especificação, seção 1). Os mesmos campos de antes, reagrupados.
-const PASSOS = ['Identificação', 'Endereço e qualificação', 'Participantes'] as const;
+const PASSOS = ['Identificação', 'Endereço e qualificação', 'Pessoas envolvidas'] as const;
 
 const TIPOS: ClientTipo[] = ['Pessoa física', 'Pessoa jurídica', 'Condomínio'];
 const ESTADOS_CIVIS: EstadoCivil[] = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)', 'Viúvo(a)', 'União Estável'];
@@ -199,7 +199,7 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
   }
 
   function donoPorAdicionar() {
-    if (donoPendente) toast.error('Falta adicionar o proprietário que você digitou.', { description: 'Toque em "Adicionar proprietário" ou cancele.' });
+    if (donoPendente) toast.error('Falta adicionar o dono que você digitou.', { description: 'Toque em "Adicionar proprietário" ou cancele.' });
     return donoPendente;
   }
 
@@ -333,7 +333,7 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
           >
             <span className="flex-1 min-w-0">
               <span className="block text-[15px] font-semibold">Completar o cadastro agora</span>
-              <span className="block text-[13px] text-muted-foreground">Endereço, dados para documentos (RG, estado civil, cônjuge), outros donos e participantes</span>
+              <span className="block text-[13px] text-muted-foreground">Endereço, dados para documentos (RG, estado civil, cônjuge) e outras pessoas: donos, procurador, quem paga</span>
             </span>
             <ChevronRight className="w-4 h-4 text-muted-foreground flex-none" />
           </button>
@@ -367,16 +367,6 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
           <>
             {blocoQuem}
             {blocoContato}
-            <BlocoPainel titulo="Outros proprietários" descricao="O imóvel tem mais de um dono? O cliente já conta como o 1º. Se o cônjuge também é dono, adicione aqui.">
-              <ProprietariosEditor
-                lista={donos}
-                principal={{ nome, cpf: documento }}
-                enderecoPrincipal={enderecoEmTexto({ rua, numero: numEnd, bairro, cidade, estado: rua || cidade ? estado : '' })}
-                onSalvar={d => setDonos(l => l.some(x => x.key === d.key) ? l.map(x => (x.key === d.key ? d : x)) : [...l, d])}
-                onRemover={key => setDonos(l => l.filter(x => x.key !== key))}
-                onPendente={setDonoPendente}
-              />
-            </BlocoPainel>
           </>
         )}
 
@@ -443,12 +433,17 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
 
         {step === 2 && (
           <>
-            <BlocoPainel titulo="Participantes" descricao="Representante, assinante, sócio ou responsável financeiro. Os donos do imóvel ficam no 1º passo.">
-              <ParticipantesEditor
-                ocultar={['Proprietário', 'Coproprietário']}
-                items={participantesDraft}
-                onAdd={d => setParticipantesDraft(cur => [...cur, d])}
-                onRemove={key => setParticipantesDraft(cur => cur.filter(d => d.key !== key))}
+            <BlocoPainel titulo="Pessoas envolvidas" descricao="Quem mais faz parte: outros donos do imóvel (o cliente já conta como o 1º), procurador, quem paga. Entram sozinhos nos documentos.">
+              <PessoasEnvolvidas
+                donos={donos}
+                participantes={participantesDraft}
+                principal={{ nome, cpf: documento }}
+                enderecoPrincipal={enderecoEmTexto({ rua, numero: numEnd, bairro, cidade, estado: rua || cidade ? estado : '' })}
+                onSalvarDono={d => setDonos(l => l.some(x => x.key === d.key) ? l.map(x => (x.key === d.key ? d : x)) : [...l, d])}
+                onRemoverDono={key => setDonos(l => l.filter(x => x.key !== key))}
+                onPendente={setDonoPendente}
+                onAddParticipante={d => setParticipantesDraft(cur => [...cur, d])}
+                onRemoverParticipante={key => setParticipantesDraft(cur => cur.filter(d => d.key !== key))}
               />
             </BlocoPainel>
             <BlocoPainel titulo="Observações">
