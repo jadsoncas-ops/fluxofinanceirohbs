@@ -253,13 +253,13 @@ export default function PrimeiroAcessoPage() {
             <div className="bg-white rounded-[12px] border border-border p-5 flex flex-col gap-4 font-serif text-[12px] leading-[1.55] text-papel-tinta">
               <div className="flex items-center gap-3 pb-3" style={{ borderBottom: `3px solid ${cor}` }}>
                 {cfg.logoUrl ? <img src={cfg.logoUrl} alt="" className="h-9 w-auto max-w-[90px] object-contain" /> : <span className="w-9 h-9 rounded-lg grid place-items-center text-white font-sans font-bold text-[13px]" style={{ background: cor }}>{nomeEmpresa.slice(0, 2).toUpperCase()}</span>}
-                <span className="flex flex-col font-sans"><strong className="text-[13px]">{nomeEmpresa}</strong><span className="text-[11px] text-muted-foreground">{[cfg.cnpj && `CNPJ ${cfg.cnpj}`, cfg.telefone].filter(Boolean).join(' · ') || 'CNPJ e contato'}</span></span>
+                <span className="flex flex-col font-sans"><strong className="text-[13px]">{nomeEmpresa}</strong><span className="text-[12.5px] text-muted-foreground">{[cfg.cnpj && `CNPJ ${cfg.cnpj}`, cfg.telefone].filter(Boolean).join(' · ') || 'CNPJ e contato'}</span></span>
               </div>
-              <strong className="font-sans text-[11px] tracking-[.12em]" style={{ color: cor }}>LAUDO TÉCNICO</strong>
+              <strong className="font-sans text-[12.5px] tracking-[.12em]" style={{ color: cor }}>LAUDO TÉCNICO</strong>
               <div className="flex flex-col gap-1.5"><span className="h-2 rounded bg-muted" /><span className="h-2 rounded bg-muted w-11/12" /><span className="h-2 rounded bg-muted w-4/5" /></div>
               <div className="mt-3 pt-2 border-t border-input-border text-center font-sans">
                 <div className="text-[12px] font-semibold">{cfg.responsavelNome || 'Responsável técnico'}</div>
-                <div className="text-[11px] text-muted-foreground">{[cfg.responsavelTitulo, cfg.responsavelCrea].filter(Boolean).join(' · ') || 'Formação · registro'}</div>
+                <div className="text-[12.5px] text-muted-foreground">{[cfg.responsavelTitulo, cfg.responsavelCrea].filter(Boolean).join(' · ') || 'Formação · registro'}</div>
               </div>
             </div>
           </aside>

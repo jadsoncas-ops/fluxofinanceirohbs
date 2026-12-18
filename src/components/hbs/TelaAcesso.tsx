@@ -16,7 +16,7 @@ export function TelaAcesso({ children }: { children: ReactNode }) {
           <img src={LOGO_FUNDO_ESCURO} alt={BRAND_NAME} className="h-8 md:h-10 w-auto self-start" />
 
           <div className="flex flex-col gap-2.5 md:gap-[22px] max-w-[600px] md:mt-0 mt-2">
-            <span className="font-mono-hbs text-[11px] md:text-[12px] tracking-[.12em] text-brand">
+            <span className="font-mono-hbs text-[12.5px] md:text-[12px] tracking-[.12em] text-brand">
               <span className="md:hidden">ENGENHARIA E ARQUITETURA</span>
               <span className="hidden md:inline">GESTÃO PARA ESCRITÓRIOS DE ENGENHARIA E ARQUITETURA</span>
             </span>
@@ -34,7 +34,7 @@ export function TelaAcesso({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2.5">
               <span className="w-px h-3 bg-on-dark-3/60" />
               <span className="flex-1 h-px bg-on-dark-3/60" />
-              <span className="font-mono-hbs text-[11px] tracking-[.1em] text-on-dark-3">6 ETAPAS POR TRABALHO</span>
+              <span className="font-mono-hbs text-[12.5px] tracking-[.1em] text-on-dark-3">6 ETAPAS POR TRABALHO</span>
               <span className="flex-1 h-px bg-on-dark-3/60" />
               <span className="w-px h-3 bg-on-dark-3/60" />
             </div>
@@ -43,13 +43,13 @@ export function TelaAcesso({ children }: { children: ReactNode }) {
               {ETAPAS_COTA.map((e, i) => (
                 <div key={e} className="relative flex-1 flex flex-col items-center gap-2.5">
                   <i className={i === ETAPAS_COTA.length - 1 ? 'block w-3 h-3 rounded-full border-2 border-brand bg-brand' : 'block w-3 h-3 rounded-full border-2 border-brand bg-navy-950'} />
-                  <span className={i === ETAPAS_COTA.length - 1 ? 'font-mono-hbs text-[10.5px] tracking-[.06em] uppercase text-white' : 'font-mono-hbs text-[10.5px] tracking-[.06em] uppercase text-on-dark-3'}>{e}</span>
+                  <span className={i === ETAPAS_COTA.length - 1 ? 'font-mono-hbs text-[12px] tracking-[.06em] uppercase text-white' : 'font-mono-hbs text-[12px] tracking-[.06em] uppercase text-on-dark-3'}>{e}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="hidden md:grid self-end grid-cols-[auto_auto] border border-on-dark-3/40 font-mono-hbs text-[10.5px] tracking-[.08em] text-on-dark-3" aria-hidden>
+          <div className="hidden md:grid self-end grid-cols-[auto_auto] border border-on-dark-3/40 font-mono-hbs text-[12px] tracking-[.08em] text-on-dark-3" aria-hidden>
             <span className="px-2.5 py-1.5 border-r border-b border-on-dark-3/40">FOLHA</span>
             <span className="px-2.5 py-1.5 border-b border-on-dark-3/40 text-white">01 / 01</span>
             <span className="px-2.5 py-1.5 border-r border-on-dark-3/40">ESCALA</span>

@@ -410,7 +410,7 @@ export default function TrabalhoDetailPage() {
   function confirmarExclusaoLancamento() {
     if (!lancamentoParaExcluir) return;
     const t = lancamentoParaExcluir;
-    excluirComDesfazer('Lançamento', t.descricao || 'Lançamento', l => deleteTransaction(t.id, l));
+    excluirComDesfazer('Movimentação', t.descricao || 'Movimentação', l => deleteTransaction(t.id, l));
     setLancamentoParaExcluir(null);
     shell.refresh();
   }
@@ -1159,15 +1159,15 @@ export default function TrabalhoDetailPage() {
           <p className="text-[12px] text-muted-foreground -mt-2">Vincula um link (Drive, etc.) a este trabalho — sem passar pelo gerador técnico.</p>
           <div className="space-y-2.5">
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Nome do documento</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Nome do documento</label>
               <Input value={anexarNome} onChange={e => setAnexarNome(e.target.value)} placeholder="Ex: Contrato assinado" className="h-9 text-[12.5px] mt-1" autoFocus />
             </div>
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Link</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Link</label>
               <Input value={anexarLink} onChange={e => setAnexarLink(e.target.value)} placeholder="https://drive.google.com/…" className="h-9 text-[12.5px] mt-1" />
             </div>
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Situação</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Situação</label>
               <Select value={anexarSituacao} onValueChange={v => setAnexarSituacao(v as DocumentSituacao)}>
                 <SelectTrigger className="h-9 text-[12.5px] mt-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -1195,7 +1195,7 @@ export default function TrabalhoDetailPage() {
           </DialogHeader>
           <div className="space-y-2.5">
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Ofício</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Ofício</label>
               <Select value={protocoloOficio} onValueChange={v => setProtocoloOficio(v as Oficio)}>
                 <SelectTrigger className="h-9 text-[12.5px] mt-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -1207,16 +1207,16 @@ export default function TrabalhoDetailPage() {
               </Select>
             </div>
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Número do protocolo</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Número do protocolo</label>
               <Input value={protocoloNumero} onChange={e => setProtocoloNumero(e.target.value)} placeholder="Ex: 123456" className="h-9 text-[12.5px] mt-1" autoFocus />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Data do protocolo</label>
+                <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Data do protocolo</label>
                 <Input type="date" value={protocoloData} onChange={e => setProtocoloData(e.target.value)} className="h-9 text-[12.5px] mt-1 font-mono-hbs" />
               </div>
               <div>
-                <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Prazo da prenotação (dias)</label>
+                <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Prazo da prenotação (dias)</label>
                 <Input type="number" value={protocoloPrazoDias} onChange={e => setProtocoloPrazoDias(e.target.value)} className="h-9 text-[12.5px] mt-1 font-mono-hbs" />
               </div>
             </div>
@@ -1235,11 +1235,11 @@ export default function TrabalhoDetailPage() {
           </DialogHeader>
           <div className="space-y-2.5">
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Descrição</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Descrição</label>
               <Textarea value={exigenciaDescricao} onChange={e => setExigenciaDescricao(e.target.value)} placeholder="O que o ofício exigiu?" className="min-h-[80px] text-[12.5px] mt-1" autoFocus />
             </div>
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Prazo (opcional)</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Prazo (opcional)</label>
               <Input type="date" value={exigenciaPrazo} onChange={e => setExigenciaPrazo(e.target.value)} className="h-9 text-[12.5px] mt-1 font-mono-hbs" />
             </div>
           </div>
@@ -1262,19 +1262,19 @@ export default function TrabalhoDetailPage() {
                 : 'Esta exigência está sem prazo definido.'}
             </div>
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Novo prazo</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Novo prazo</label>
               <div className="flex flex-wrap items-center gap-2 mt-1">
                 <Input type="date" value={prorrogarData} onChange={e => setProrrogarData(e.target.value)} className="h-9 text-[12.5px] w-[160px] font-mono-hbs" />
                 {sugestoesProrrogacao(limiteProrrogacao, hoje).map(s => (
-                  <button key={s.dias} type="button" onClick={() => setProrrogarData(s.data)} className={cn('h-8 px-2.5 rounded-lg border-2 text-[11.5px] font-medium transition-colors', prorrogarData === s.data ? 'border-primary text-primary' : 'hover:border-hover')}>
+                  <button key={s.dias} type="button" onClick={() => setProrrogarData(s.data)} className={cn('h-8 px-2.5 rounded-lg border-2 text-[12.5px] font-medium transition-colors', prorrogarData === s.data ? 'border-primary text-primary' : 'hover:border-hover')}>
                     +{s.dias} dias
                   </button>
                 ))}
               </div>
-              <div className="text-[10.5px] text-mute-2 mt-1">{limiteProrrogacao && limiteProrrogacao > hoje ? 'Os atalhos contam a partir do prazo atual.' : 'Os atalhos contam a partir de hoje.'}</div>
+              <div className="text-[12px] text-mute-2 mt-1">{limiteProrrogacao && limiteProrrogacao > hoje ? 'Os atalhos contam a partir do prazo atual.' : 'Os atalhos contam a partir de hoje.'}</div>
             </div>
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Motivo / observação (opcional)</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Motivo / observação (opcional)</label>
               <Input value={prorrogarMotivo} onChange={e => setProrrogarMotivo(e.target.value)} placeholder="Ex: prorrogação concedida pelo Oficial" className="h-9 text-[12.5px] mt-1" />
             </div>
           </div>
@@ -1292,11 +1292,11 @@ export default function TrabalhoDetailPage() {
           </DialogHeader>
           <div className="space-y-2.5">
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Número da matrícula</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Número da matrícula</label>
               <Input value={matriculaNumero} onChange={e => setMatriculaNumero(e.target.value)} placeholder="Ex: 12.345" className="h-9 text-[12.5px] mt-1" autoFocus />
             </div>
             <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Data de emissão</label>
+              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Data de emissão</label>
               <Input type="date" value={matriculaData} onChange={e => setMatriculaData(e.target.value)} className="h-9 text-[12.5px] mt-1 font-mono-hbs" />
             </div>
           </div>

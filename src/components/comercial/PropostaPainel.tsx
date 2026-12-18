@@ -299,7 +299,7 @@ export function PropostaPainel({ open, onClose, onSaved, trabalho, proposta, cli
           <ParcelasEditor linhas={parcelas} onChange={setParcelas} total={preco} />
           {cobrancaDiferente && (
             <p className="rounded-[10px] bg-tone-yellow-bg text-tone-yellow-fg px-3.5 py-3 text-[13.5px]">
-              Este trabalho já tem {cobrancas.length === 1 ? 'uma cobrança lançada' : `${cobrancas.length} cobranças lançadas`}, com valores ou datas diferentes. Elas não mudam por aqui: ajuste depois em Valores e pagamentos.
+              Este trabalho já tem {cobrancas.length === 1 ? 'uma cobrança criada' : `${cobrancas.length} cobranças criadas`}, com valores ou datas diferentes. Elas não mudam por aqui: ajuste depois em Valores e pagamentos.
             </p>
           )}
           <label className="flex items-center gap-2.5 text-[14px] cursor-pointer">

@@ -156,8 +156,8 @@ export default function TrabalhosPage() {
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold truncate">{col}</span>
-                    <span className={cn('text-[11px] font-mono-hbs', active ? 'text-primary-foreground/75' : 'text-mute-2')}>{count}</span>
+                    <span className="text-[12.5px] font-semibold truncate">{col}</span>
+                    <span className={cn('text-[12.5px] font-mono-hbs', active ? 'text-primary-foreground/75' : 'text-mute-2')}>{count}</span>
                   </div>
                   <div className={cn('h-1 rounded-full mt-2', active ? 'bg-white/25' : 'bg-border')}>
                     <div className={cn('h-full rounded-full', active ? 'bg-white/80' : 'bg-accent')} style={{ width: `${count ? Math.max(12, Math.min(100, count * 12)) : 0}%` }} />
@@ -171,9 +171,9 @@ export default function TrabalhosPage() {
             <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-[13px] font-semibold">{selectedEtapa}</h2>
-                <p className="text-[11px] text-mute-2 mt-0.5">Fila de trabalho desta etapa</p>
+                <p className="text-[12.5px] text-mute-2 mt-0.5">Fila de trabalho desta etapa</p>
               </div>
-              <span className="text-[11px] font-mono-hbs text-mute-2">{trabalhosFiltrados.filter(t => (t.etapa || 'Elaboração') === selectedEtapa).length} itens</span>
+              <span className="text-[12.5px] font-mono-hbs text-mute-2">{trabalhosFiltrados.filter(t => (t.etapa || 'Elaboração') === selectedEtapa).length} itens</span>
             </div>
             <div className="divide-y divide-border">
               {trabalhosFiltrados.filter(t => (t.etapa || 'Elaboração') === selectedEtapa).map(t => {
@@ -184,11 +184,11 @@ export default function TrabalhosPage() {
                     <span className={cn('w-2 h-2 rounded-full flex-none', pi.tone === 'destructive' ? 'bg-destructive' : pi.tone === 'warning' ? 'bg-warning' : pi.tone === 'success' ? 'bg-success' : 'bg-accent')} />
                     <span className="min-w-0 flex-1">
                       <span className="block text-[12.5px] font-medium truncate">{t.objeto}</span>
-                      <span className="block text-[11px] text-mute-2 truncate">{clienteNome(t.clienteId)}{t.tipoTrabalho ? ` · ${t.tipoTrabalho}` : ''}</span>
+                      <span className="block text-[12.5px] text-mute-2 truncate">{clienteNome(t.clienteId)}{t.tipoTrabalho ? ` · ${t.tipoTrabalho}` : ''}</span>
                     </span>
-                    <span className={cn('hidden sm:block text-[11px] font-mono-hbs flex-none', TONE_TEXT_CLASS[pi.tone])}>{pi.label}</span>
-                    {proximo && <span className="hidden md:block text-[11px] font-mono-hbs text-accent flex-none">Próx. {new Date(proximo.data + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>}
-                    {typeof t.valorContrato === 'number' && <span className="text-[11px] font-mono-hbs text-mute-2 flex-none">{fmt(t.valorContrato)}</span>}
+                    <span className={cn('hidden sm:block text-[12.5px] font-mono-hbs flex-none', TONE_TEXT_CLASS[pi.tone])}>{pi.label}</span>
+                    {proximo && <span className="hidden md:block text-[12.5px] font-mono-hbs text-accent flex-none">Próx. {new Date(proximo.data + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>}
+                    {typeof t.valorContrato === 'number' && <span className="text-[12.5px] font-mono-hbs text-mute-2 flex-none">{fmt(t.valorContrato)}</span>}
                   </button>
                 );
               })}
@@ -215,9 +215,9 @@ export default function TrabalhosPage() {
                     <TooltipTrigger asChild>
                       <span className="text-[12px] font-semibold cursor-help decoration-dotted underline-offset-2 hover:underline">{col}</span>
                     </TooltipTrigger>
-                    <TooltipContent className="max-w-[220px] text-[11.5px]">{ETAPA_DESCRICAO[col]}</TooltipContent>
+                    <TooltipContent className="max-w-[220px] text-[12.5px]">{ETAPA_DESCRICAO[col]}</TooltipContent>
                   </Tooltip>
-                  <span className="text-[10.5px] font-mono-hbs text-mute-2">{items.length}</span>
+                  <span className="text-[12px] font-mono-hbs text-mute-2">{items.length}</span>
                 </div>
                 <div className="flex flex-col gap-2.5">
                   {items.map(t => {
@@ -233,17 +233,17 @@ export default function TrabalhosPage() {
                         aria-label={`Abrir trabalho ${t.objeto}`}
                         className="bg-card border border-border rounded-[9px] p-3 cursor-grab active:cursor-grabbing hover:shadow-card-hover hover:-translate-y-px transition-all"
                       >
-                        {t.tipoTrabalho && <div className="text-[10px] uppercase tracking-[.06em] text-mute-2 mb-1">{t.tipoTrabalho}</div>}
+                        {t.tipoTrabalho && <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 mb-1">{t.tipoTrabalho}</div>}
                         <div className="text-[12.5px] font-medium leading-[1.35] line-clamp-2">{t.objeto}</div>
-                        <div className="text-[11px] text-mute-2 mt-1 truncate">{clienteNome(t.clienteId)}</div>
+                        <div className="text-[12.5px] text-mute-2 mt-1 truncate">{clienteNome(t.clienteId)}</div>
                         <div className="flex items-center justify-between mt-2.5">
                           <StatusBadge tone={pi.tone}>{pi.label}</StatusBadge>
-                          {typeof t.valorContrato === 'number' && <span className="text-[11px] font-mono-hbs text-mute-2">{fmt(t.valorContrato)}</span>}
+                          {typeof t.valorContrato === 'number' && <span className="text-[12.5px] font-mono-hbs text-mute-2">{fmt(t.valorContrato)}</span>}
                         </div>
                         {proximo && (
                           <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-border/60">
-                            <span className="text-[9.5px] uppercase tracking-[.04em] text-mute-2">Próx. recebimento</span>
-                            <span className="text-[10.5px] font-mono-hbs text-accent">
+                            <span className="text-[12px] uppercase tracking-[.04em] text-mute-2">Próx. recebimento</span>
+                            <span className="text-[12px] font-mono-hbs text-accent">
                               {new Date(proximo.data + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} · {fmt(proximo.valor)}
                             </span>
                           </div>
@@ -252,7 +252,7 @@ export default function TrabalhosPage() {
                     );
                   })}
                   {items.length === 0 && (
-                    <div className="border border-dash border-2 rounded-[9px] py-4 px-3 text-center text-[11.5px] text-mute-2 leading-[1.4]">Nenhum trabalho nesta etapa.</div>
+                    <div className="border border-dash border-2 rounded-[9px] py-4 px-3 text-center text-[12.5px] text-mute-2 leading-[1.4]">Nenhum trabalho nesta etapa.</div>
                   )}
                 </div>
               </div>
@@ -261,7 +261,7 @@ export default function TrabalhosPage() {
         </div>
       ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[10.5px] tracking-[.07em] uppercase text-mute-2">
+          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] tracking-[.07em] uppercase text-mute-2">
             <span className="flex-[2.4] min-w-0">Trabalho</span>
             <span className="flex-[1.3] min-w-0">Cliente</span>
             <span className="w-[112px] flex-none">Etapa</span>
@@ -275,12 +275,12 @@ export default function TrabalhosPage() {
                 <div key={t.id} onClick={() => navigate(`/trabalhos/${t.id}`)} className="flex flex-col sm:flex-row gap-1.5 sm:gap-3.5 sm:items-center px-[18px] py-3 border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
                   <div className="flex-[2.4] min-w-0">
                     <div className="text-[12.5px] font-medium sm:truncate">{t.objeto}</div>
-                    {t.tipoTrabalho && <div className="text-[10.5px] uppercase tracking-[.05em] text-mute-2">{t.tipoTrabalho}</div>}
+                    {t.tipoTrabalho && <div className="text-[12px] uppercase tracking-[.05em] text-mute-2">{t.tipoTrabalho}</div>}
                   </div>
                   <span className="hidden sm:block flex-[1.3] min-w-0 text-[12.5px] text-muted-foreground truncate">{clienteNome(t.clienteId)}</span>
 
                   {/* Mobile: cliente + etapa + prazo + valor numa linha só, com legenda embutida */}
-                  <div className="flex sm:hidden flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[11px]">
+                  <div className="flex sm:hidden flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[12.5px]">
                     <span className="text-muted-foreground">{clienteNome(t.clienteId)}</span>
                     <StatusBadge tone={ETAPA_TONE[etapa]} info={ETAPA_DESCRICAO[etapa]}>{etapa}</StatusBadge>
                     <span className={cn('font-mono-hbs', TONE_TEXT_CLASS[pi.tone])}>{pi.label}</span>
@@ -288,7 +288,7 @@ export default function TrabalhosPage() {
                   </div>
 
                   <span className="hidden sm:block w-[112px] flex-none"><StatusBadge tone={ETAPA_TONE[etapa]} info={ETAPA_DESCRICAO[etapa]}>{etapa}</StatusBadge></span>
-                  <span className={cn('hidden sm:block w-[84px] flex-none text-[11px] font-mono-hbs', TONE_TEXT_CLASS[pi.tone])}>{pi.label}</span>
+                  <span className={cn('hidden sm:block w-[84px] flex-none text-[12.5px] font-mono-hbs', TONE_TEXT_CLASS[pi.tone])}>{pi.label}</span>
                   <span className="hidden sm:block w-[92px] flex-none text-right text-[12px] font-mono-hbs text-mute-2">{typeof t.valorContrato === 'number' ? fmt(t.valorContrato) : '—'}</span>
                 </div>
               );

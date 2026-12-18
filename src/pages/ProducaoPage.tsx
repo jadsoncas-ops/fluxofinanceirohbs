@@ -124,11 +124,11 @@ export default function ProducaoPage() {
       <SubTabs items={TRABALHOS_TABS} />
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="text-[10px] uppercase tracking-[.12em] text-accent font-semibold mb-1">Biblioteca de documentos</div>
+          <div className="text-[12px] uppercase tracking-[.12em] text-accent font-semibold mb-1">Biblioteca de documentos</div>
           <h1 className="text-[24px] font-semibold -tracking-[.03em]">Documentos técnicos</h1>
           <p className="text-[13px] text-muted-foreground mt-1 max-w-[680px]">Crie documentos padronizados a partir dos dados que já estão no cliente e no trabalho. Você revisa, gera e o sistema organiza tudo automaticamente.</p>
         </div>
-        <div className="hidden sm:flex items-center gap-2 text-[11px] text-mute-2 bg-card border border-border rounded-xl px-3 py-2.5">
+        <div className="hidden sm:flex items-center gap-2 text-[12.5px] text-mute-2 bg-card border border-border rounded-xl px-3 py-2.5">
           <span className="w-2 h-2 rounded-full bg-success" /> {DOCUMENT_REGISTRY.filter(f => f.disponivel).length} modelos disponíveis
         </div>
       </div>
@@ -143,7 +143,7 @@ export default function ProducaoPage() {
         ].map(([n, title, text]) => (
           <div key={n} className="bg-card border border-border rounded-xl px-3.5 py-3 flex items-start gap-3">
             <span className="w-7 h-7 rounded-lg bg-accent-soft text-accent grid place-items-center text-[12px] font-semibold flex-none">{n}</span>
-            <div><div className="text-[12px] font-semibold">{title}</div><div className="text-[11px] text-mute-2 mt-0.5 leading-[1.35]">{text}</div></div>
+            <div><div className="text-[12px] font-semibold">{title}</div><div className="text-[12.5px] text-mute-2 mt-0.5 leading-[1.35]">{text}</div></div>
           </div>
         ))}
       </div>
@@ -151,16 +151,16 @@ export default function ProducaoPage() {
       <section id="modelos-hbs">
         <div className="flex items-center justify-between gap-3 mb-3">
           <div><div className="text-[16px] font-semibold">Escolha um modelo</div><div className="text-[12px] text-mute-2 mt-0.5">Organizados do jeito que você pensa no trabalho.</div></div>
-          <span className="text-[11px] text-mute-2">{DOCUMENT_REGISTRY.length} modelos</span>
+          <span className="text-[12.5px] text-mute-2">{DOCUMENT_REGISTRY.length} modelos</span>
         </div>
         <div className="space-y-5">
           {grupos.map(grupo => (
             <div key={grupo}>
-              <div className="flex items-center gap-2 mb-2"><span className="text-[10px] uppercase tracking-[.1em] font-semibold text-mute-2">{grupo}</span><span className="h-px bg-border flex-1" /></div>
+              <div className="flex items-center gap-2 mb-2"><span className="text-[12px] uppercase tracking-[.1em] font-semibold text-mute-2">{grupo}</span><span className="h-px bg-border flex-1" /></div>
               <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))' }}>
                 {DOCUMENT_REGISTRY.filter(f => f.grupo === grupo).map(f => (
                   <div key={f.slug} className={cn('group bg-card border border-border rounded-xl p-4 flex flex-col hover:border-accent/50 hover:shadow-card-hover transition-all', !f.disponivel && 'opacity-60')}>
-                    <div className="flex items-start justify-between gap-3"><span className="w-9 h-9 rounded-lg bg-accent-soft grid place-items-center text-lg">{f.icon}</span><span className={cn('text-[10px] px-2 py-1 rounded-full', f.disponivel ? 'bg-success-soft text-success' : 'bg-surface-2 text-mute-2')}>{f.disponivel ? 'Pronto' : 'Em breve'}</span></div>
+                    <div className="flex items-start justify-between gap-3"><span className="w-9 h-9 rounded-lg bg-accent-soft grid place-items-center text-lg">{f.icon}</span><span className={cn('text-[12px] px-2 py-1 rounded-full', f.disponivel ? 'bg-success-soft text-success' : 'bg-surface-2 text-mute-2')}>{f.disponivel ? 'Pronto' : 'Em breve'}</span></div>
                     <div className="text-[13.5px] font-semibold mt-3">{f.label}</div>
                     <p className="text-[12px] text-muted-foreground mt-1.5 leading-[1.45] flex-1">{f.descricao}</p>
                     <button onClick={() => f.disponivel && setEscolhendoTipo(f.slug)} disabled={!f.disponivel} className="mt-4 h-9 w-full rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary-hover transition-colors disabled:bg-surface-2 disabled:text-mute-2 disabled:pointer-events-none">{f.disponivel ? 'Criar documento' : 'Indisponível'}</button>
@@ -175,7 +175,7 @@ export default function ProducaoPage() {
       <div className="bg-card border border-border rounded-xl p-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
         {ABAS.map(a => (
           <button key={a} onClick={() => setAba(a)} className={cn('text-left rounded-lg px-3 py-2.5 border transition-all', aba === a ? 'bg-primary text-primary-foreground border-primary shadow-sm' : 'bg-surface-2 border-transparent hover:border-border-hover')}>
-            <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold truncate">{a}</span><span className={cn('text-[11px] font-mono-hbs', aba === a ? 'text-primary-foreground/75' : 'text-mute-2')}>{contagem(a)}</span></div>
+            <div className="flex items-center justify-between gap-2"><span className="text-[12.5px] font-semibold truncate">{a}</span><span className={cn('text-[12.5px] font-mono-hbs', aba === a ? 'text-primary-foreground/75' : 'text-mute-2')}>{contagem(a)}</span></div>
             <div className={cn('h-1 rounded-full mt-2', aba === a ? 'bg-white/25' : 'bg-border')}><div className={cn('h-full rounded-full', aba === a ? 'bg-white/80' : 'bg-accent')} style={{ width: `${contagem(a) ? Math.max(12, Math.min(100, contagem(a) * 12)) : 0}%` }} /></div>
           </button>
         ))}
@@ -200,7 +200,7 @@ export default function ProducaoPage() {
         </div>
         <button
           onClick={() => setSomenteRevisao(v => !v)}
-          className={cn('h-8 px-2.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1.5 border-2 transition-colors', somenteRevisao ? 'border-warning bg-warning-soft text-warning' : 'hover:border-hover text-muted-foreground')}
+          className={cn('h-8 px-2.5 rounded-lg text-[12.5px] font-medium flex items-center gap-1.5 border-2 transition-colors', somenteRevisao ? 'border-warning bg-warning-soft text-warning' : 'hover:border-hover text-muted-foreground')}
         >
           <Clock className="w-3 h-3" /> Pendente de revisão
         </button>
@@ -229,12 +229,12 @@ export default function ProducaoPage() {
               onClick={() => d.tipoTecnico && d.processId && navigate(`/producao/${d.processId}/${d.tipoTecnico}`)}
               className={cn('group flex items-center gap-3 px-[18px] py-3 border-t border-3 hover:bg-surface-3 transition-colors', d.tipoTecnico && d.processId && 'cursor-pointer')}
             >
-              <span className="w-[31px] h-[31px] flex-none rounded-[7px] bg-neutral-soft grid place-items-center text-[9.5px] font-mono-hbs text-mute-2">{extOf(d.nome)}</span>
+              <span className="w-[31px] h-[31px] flex-none rounded-[7px] bg-neutral-soft grid place-items-center text-[12px] font-mono-hbs text-mute-2">{extOf(d.nome)}</span>
               <div className="flex-1 min-w-0">
                 <div className="text-[12.5px] font-medium truncate">{d.nome}</div>
-                <div className="text-[11px] text-mute-2">{vinculoNome(d)}</div>
+                <div className="text-[12.5px] text-mute-2">{vinculoNome(d)}</div>
               </div>
-              <span className="text-[11px] font-mono-hbs text-mute-2 flex-none">{new Date(d.updatedAt).toLocaleDateString('pt-BR')}</span>
+              <span className="text-[12.5px] font-mono-hbs text-mute-2 flex-none">{new Date(d.updatedAt).toLocaleDateString('pt-BR')}</span>
               <span className="flex items-center gap-1 flex-none">
                 {tipoLabel(d) && <StatusBadge tone="neutral">{tipoLabel(d)}</StatusBadge>}
                 <StatusBadge tone={SITUACAO_TONE[d.situacao]}>{d.situacao}</StatusBadge>
@@ -270,7 +270,7 @@ export default function ProducaoPage() {
                       <FileText className="w-3.5 h-3.5 text-mute-2 flex-none" />
                       <div className="min-w-0 flex-1">
                         <div className="text-[12.5px] font-medium truncate">{p.objeto}</div>
-                        <div className="text-[11px] text-mute-2">{clienteNome(p.clienteId)}</div>
+                        <div className="text-[12.5px] text-mute-2">{clienteNome(p.clienteId)}</div>
                       </div>
                     </button>
                   ))

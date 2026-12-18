@@ -33,7 +33,7 @@ function ItemMenu({ item, ativo, badge, discreto }: { item: NavItem; ativo: bool
       <item.icon className="w-[18px] h-[18px] flex-none" strokeWidth={1.8} />
       <span className="flex-1">{item.label}</span>
       {typeof badge === 'number' && badge > 0 && (
-        <span className="min-w-[20px] h-5 px-1.5 rounded-[6px] bg-late text-white text-[11px] font-semibold grid place-items-center font-mono-hbs">{badge}</span>
+        <span className="min-w-[20px] h-5 px-1.5 rounded-[6px] bg-late text-white text-[12.5px] font-semibold grid place-items-center font-mono-hbs">{badge}</span>
       )}
     </Link>
   );

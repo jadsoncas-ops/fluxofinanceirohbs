@@ -52,11 +52,11 @@ export function TasksWidget({ onOpenTasks, onNewTask, refreshKey = 0 }: Props) {
           <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
             <ListTodo className="w-4 h-4 text-primary" /> Tarefas & Prazos
           </CardTitle>
-          <p className="text-[10px] text-muted-foreground mt-0.5 font-medium">{totalOpen} abertas • {overdue.length} atrasadas</p>
+          <p className="text-[12px] text-muted-foreground mt-0.5 font-medium">{totalOpen} abertas • {overdue.length} atrasadas</p>
         </div>
         <div className="flex gap-1">
-          <Button size="sm" variant="outline" className="h-7 px-2 gap-1 text-[10px] font-bold" onClick={onNewTask}><Plus className="w-3 h-3" />Nova</Button>
-          <Button size="sm" variant="ghost" className="h-7 px-2 gap-0.5 text-[10px] font-bold" onClick={onOpenTasks}>Ver tudo<ChevronRight className="w-3 h-3" /></Button>
+          <Button size="sm" variant="outline" className="h-7 px-2 gap-1 text-[12px] font-bold" onClick={onNewTask}><Plus className="w-3 h-3" />Nova</Button>
+          <Button size="sm" variant="ghost" className="h-7 px-2 gap-0.5 text-[12px] font-bold" onClick={onOpenTasks}>Ver tudo<ChevronRight className="w-3 h-3" /></Button>
         </div>
       </CardHeader>
       <CardContent className="p-4 pt-2 space-y-1.5">
@@ -64,7 +64,7 @@ export function TasksWidget({ onOpenTasks, onNewTask, refreshKey = 0 }: Props) {
           <div className="text-center py-6 text-muted-foreground">
             <CheckCircle2 className="w-8 h-8 mx-auto mb-2 opacity-30" />
             <p className="text-xs font-semibold">Nenhuma tarefa pendente</p>
-            <p className="text-[10px] opacity-70 mt-0.5">Tudo em dia. Crie uma para acompanhar prazos.</p>
+            <p className="text-[12px] opacity-70 mt-0.5">Tudo em dia. Crie uma para acompanhar prazos.</p>
           </div>
         ) : (
           display.map(t => {
@@ -84,7 +84,7 @@ export function TasksWidget({ onOpenTasks, onNewTask, refreshKey = 0 }: Props) {
                   {t.prazo && (
                     <div className="flex items-center gap-1 mt-0.5">
                       {isLate ? <AlertTriangle className="w-2.5 h-2.5 text-rose-600" /> : <CalendarDays className="w-2.5 h-2.5 text-muted-foreground" />}
-                      <span className={`text-[9px] font-bold ${isLate ? 'text-rose-600' : isToday ? 'text-primary' : 'text-muted-foreground'}`}>
+                      <span className={`text-[12px] font-bold ${isLate ? 'text-rose-600' : isToday ? 'text-primary' : 'text-muted-foreground'}`}>
                         {new Date(t.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}
                         {isLate && ' • Atrasada'}
                         {isToday && ' • Hoje'}
@@ -92,7 +92,7 @@ export function TasksWidget({ onOpenTasks, onNewTask, refreshKey = 0 }: Props) {
                     </div>
                   )}
                 </div>
-                <Badge variant="outline" className={`text-[9px] py-0 h-4 shrink-0 ${
+                <Badge variant="outline" className={`text-[12px] py-0 h-4 shrink-0 ${
                   t.prioridade === 'Alta' ? 'bg-rose-500/10 text-rose-600 border-rose-500/20' :
                   t.prioridade === 'Média' ? 'bg-amber-500/10 text-amber-600 border-amber-500/20' :
                   'bg-muted text-muted-foreground border-border'

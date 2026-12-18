@@ -7,7 +7,7 @@ export const TEMPO_DESFAZER_MS = 8000;
 export const DIAS_NA_LIXEIRA = 30;
 
 export type TipoLixeira =
-  | 'Lançamento' | 'Cliente' | 'Trabalho' | 'Tarefa' | 'Conta' | 'Parceiro' | 'Documento'
+  | 'Movimentação' | 'Cliente' | 'Trabalho' | 'Tarefa' | 'Conta' | 'Parceiro' | 'Documento'
   | 'Proposta' | 'Compromisso' | 'Avaliação' | 'Financeiro inteiro';
 
 /**
@@ -18,7 +18,7 @@ export type TipoLixeira =
 export function excluirComDesfazer(tipo: TipoLixeira, rotulo: string, apagar: (lixeira: Lixeira) => void, aviso?: string): void {
   const lixeira: Lixeira = { id: crypto.randomUUID(), tipo, rotulo };
   apagar(lixeira);
-  const feminino = ['Tarefa', 'Conta', 'Proposta', 'Avaliação'].includes(tipo);
+  const feminino = ['Movimentação', 'Tarefa', 'Conta', 'Proposta', 'Avaliação'].includes(tipo);
   toast.success(aviso ?? `${tipo} ${feminino ? 'excluída' : 'excluído'}.`, {
     description: `Fica ${DIAS_NA_LIXEIRA} dias na lixeira.`,
     duration: TEMPO_DESFAZER_MS,

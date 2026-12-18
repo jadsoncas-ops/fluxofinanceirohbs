@@ -36,7 +36,7 @@ export function StatusBadge({ tone, children, size = 'sm', uppercase, icon: Icon
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-[5px] font-medium flex-none whitespace-nowrap',
-        size === 'sm' ? 'text-[9.5px] px-1.5 py-[1px]' : 'text-[10.5px] px-2 py-[3px]',
+        size === 'sm' ? 'text-[12px] px-1.5 py-[1px]' : 'text-[12px] px-2 py-[3px]',
         uppercase && 'uppercase tracking-wide',
         info && 'cursor-help decoration-dotted underline-offset-2 hover:underline',
         TONE_STYLE[tone],
@@ -51,7 +51,7 @@ export function StatusBadge({ tone, children, size = 'sm', uppercase, icon: Icon
   return (
     <Tooltip delayDuration={200}>
       <TooltipTrigger asChild>{pill}</TooltipTrigger>
-      <TooltipContent className="max-w-[240px] text-[11.5px]">{info}</TooltipContent>
+      <TooltipContent className="max-w-[240px] text-[12.5px]">{info}</TooltipContent>
     </Tooltip>
   );
 }

@@ -169,7 +169,7 @@ function EditorServico({ inicial, catalogo, salvando, podeEditar, onCancelar, on
             <div key={e.id} className="flex-[1_1_0] min-w-[96px] flex flex-col gap-1.5">
               <div className={cn('h-1 rounded-full', i === 0 ? 'bg-blue' : 'bg-border')} />
               <span className={cn('text-[12.5px] font-semibold', i === 0 && 'text-blue')}>{i + 1} · {e.nome || 'Etapa'}</span>
-              <span className="text-[11.5px] text-muted-foreground">{e.checklist.length === 1 ? '1 item' : `${e.checklist.length} itens`}{i === s.etapas.length - 1 ? ' · termina aqui' : ''}</span>
+              <span className="text-[12.5px] text-muted-foreground">{e.checklist.length === 1 ? '1 item' : `${e.checklist.length} itens`}{i === s.etapas.length - 1 ? ' · termina aqui' : ''}</span>
             </div>
           ))}
         </div>

@@ -200,11 +200,11 @@ export default function FinanceiroCobrancaPage() {
           </PopoverTrigger>
           <PopoverContent align="end" className="w-[240px] space-y-3">
             <div>
-              <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Cliente</div>
+              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Cliente</div>
               <div className="flex gap-1 flex-wrap max-h-[220px] overflow-y-auto">
-                <button onClick={() => setFiltroCliente(null)} className={cn('px-2.5 py-1 rounded-md text-[11px] font-medium border', !filtroCliente ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>Todos</button>
+                <button onClick={() => setFiltroCliente(null)} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', !filtroCliente ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>Todos</button>
                 {clientesComPendencia.map(c => (
-                  <button key={c.id} onClick={() => setFiltroCliente(prev => (prev === c.id ? null : c.id))} className={cn('px-2.5 py-1 rounded-md text-[11px] font-medium border', filtroCliente === c.id ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{c.nome}</button>
+                  <button key={c.id} onClick={() => setFiltroCliente(prev => (prev === c.id ? null : c.id))} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', filtroCliente === c.id ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{c.nome}</button>
                 ))}
               </div>
             </div>
@@ -222,10 +222,10 @@ export default function FinanceiroCobrancaPage() {
             const subtotal = itens.reduce((s, { grupo }) => s + grupo.valorRestante, 0);
             return (
               <div key={bucket}>
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.06em] text-mute-2 mb-2 px-0.5">
+                <div className="flex items-center gap-1.5 text-[12.5px] font-semibold uppercase tracking-[.06em] text-mute-2 mb-2 px-0.5">
                   <span className={cn('w-1.5 h-1.5 rounded-full', BUCKET_INFO[bucket].dot)} />
                   {BUCKET_INFO[bucket].titulo}
-                  <span className="ml-auto font-mono-hbs text-[11px] normal-case tracking-normal text-foreground"><ValorMonetario value={fmt(subtotal)} /></span>
+                  <span className="ml-auto font-mono-hbs text-[12.5px] normal-case tracking-normal text-foreground"><ValorMonetario value={fmt(subtotal)} /></span>
                 </div>
                 <div className="bg-card border border-border rounded-xl overflow-hidden">
                   {itens.map(({ grupo, bucket: b }, i) => (
@@ -284,10 +284,10 @@ function LinhaAReceber({ grupo, status, isFirst, cliente, trabalho, ultimaCobran
           <span className="text-[13px] font-medium">{cliente?.nome || 'Cliente'}</span>
           <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
         </div>
-        <div className="text-[11px] text-mute-2 mt-0.5 truncate">
+        <div className="text-[12.5px] text-mute-2 mt-0.5 truncate">
           {descricaoBase}{trabalho && <> · {trabalho.objeto}</>}
         </div>
-        <div className="text-[11px] text-mute-3 mt-0.5">
+        <div className="text-[12.5px] text-mute-3 mt-0.5">
           Vencimento {grupo.proximoVencimento ? fmtData(grupo.proximoVencimento) : '—'}
           {grupo.parcelado && <> · Total {fmt(grupo.valorTotal)} · Recebido {fmt(grupo.valorRecebido)}</>}
           {ultimaCobranca && <> · última cobrança {ultimaCobranca}</>}
@@ -297,7 +297,7 @@ function LinhaAReceber({ grupo, status, isFirst, cliente, trabalho, ultimaCobran
       <div className="flex items-center gap-2 flex-wrap pl-0 sm:pl-2">
         <span className="font-mono-hbs text-[14px] flex-none"><ValorMonetario value={fmt(grupo.valorRestante)} /></span>
         <div className="flex flex-wrap items-center gap-1">
-          <button onClick={onRegistrarRecebimento} className="h-7 px-2.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:opacity-90 transition-colors flex items-center gap-1">
+          <button onClick={onRegistrarRecebimento} className="h-7 px-2.5 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium hover:opacity-90 transition-colors flex items-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" /> Receber
           </button>
           {temTelefone && (
@@ -309,11 +309,11 @@ function LinhaAReceber({ grupo, status, isFirst, cliente, trabalho, ultimaCobran
             <Phone className="w-3.5 h-3.5" />
           </button>
           {trabalho ? (
-            <button onClick={onAbrirTrabalho} className="h-7 px-2.5 rounded-lg border-2 text-[11px] font-medium hover:border-hover transition-colors flex items-center gap-1">
+            <button onClick={onAbrirTrabalho} className="h-7 px-2.5 rounded-lg border-2 text-[12.5px] font-medium hover:border-hover transition-colors flex items-center gap-1">
               Trabalho <ArrowRight className="w-3 h-3" />
             </button>
           ) : cliente ? (
-            <button onClick={onAbrirCliente} className="h-7 px-2.5 rounded-lg border-2 text-[11px] font-medium hover:border-hover transition-colors flex items-center gap-1">
+            <button onClick={onAbrirCliente} className="h-7 px-2.5 rounded-lg border-2 text-[12.5px] font-medium hover:border-hover transition-colors flex items-center gap-1">
               Cliente <ArrowRight className="w-3 h-3" />
             </button>
           ) : null}

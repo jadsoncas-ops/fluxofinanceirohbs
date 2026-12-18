@@ -45,7 +45,7 @@ export default function CartorioPage() {
       <SubTabs items={TRABALHOS_TABS} />
       <div>
         <h1 className="text-[19px] font-semibold -tracking-[.02em] leading-tight">Cartório</h1>
-        <p className="text-[11px] text-mute-2 font-mono-hbs mt-0.5">Visão cross-projeto do trâmite em cartório — {trabalhos.length} trabalho{trabalhos.length !== 1 ? 's' : ''} com registro em andamento.</p>
+        <p className="text-[12.5px] text-mute-2 font-mono-hbs mt-0.5">Visão cross-projeto do trâmite em cartório — {trabalhos.length} trabalho{trabalhos.length !== 1 ? 's' : ''} com registro em andamento.</p>
       </div>
 
       {itensAtencao.length > 0 && (
@@ -62,9 +62,9 @@ export default function CartorioPage() {
               <span className={cn('w-1.5 h-1.5 rounded-full flex-none', item.severity === 'critical' ? 'bg-destructive' : 'bg-warning')} />
               <div className="min-w-0 flex-1">
                 <div className="text-[12.5px] font-medium truncate">{item.title}</div>
-                <div className="text-[11px] text-mute-2 truncate">{item.sub}</div>
+                <div className="text-[12.5px] text-mute-2 truncate">{item.sub}</div>
               </div>
-              <span className="text-[11px] text-accent font-medium flex-none flex items-center gap-0.5">{item.cta} <ChevronRight className="w-3 h-3" /></span>
+              <span className="text-[12.5px] text-accent font-medium flex-none flex items-center gap-0.5">{item.cta} <ChevronRight className="w-3 h-3" /></span>
             </button>
           ))}
         </section>
@@ -77,7 +77,7 @@ export default function CartorioPage() {
         {trabalhos.length === 0 ? (
           <div className="px-[18px] py-10 text-center">
             <p className="text-xs text-muted-foreground max-w-[360px] mx-auto">Nenhum trabalho com registro em cartório iniciado ainda. Abra um trabalho e use o botão <strong className="text-foreground font-medium">"Iniciar registro em cartório"</strong> quando ele estiver pronto pra tramitar.</p>
-            <button onClick={() => navigate('/trabalhos')} className="mt-3 h-8 px-3 rounded-lg border-2 text-[11.5px] font-medium hover:border-hover transition-colors">Ver trabalhos</button>
+            <button onClick={() => navigate('/trabalhos')} className="mt-3 h-8 px-3 rounded-lg border-2 text-[12.5px] font-medium hover:border-hover transition-colors">Ver trabalhos</button>
           </div>
         ) : (
           trabalhos.map(({ processo, cliente, progress }) => (
@@ -89,7 +89,7 @@ export default function CartorioPage() {
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-[12.5px] font-medium truncate">{processo.objeto}</div>
-                  <div className="text-[11px] text-mute-2 truncate">{cliente?.nome || 'Cliente'}{processo.registro?.protocolo ? ` · protocolo ${processo.registro.protocolo}` : ''}</div>
+                  <div className="text-[12.5px] text-mute-2 truncate">{cliente?.nome || 'Cliente'}{processo.registro?.protocolo ? ` · protocolo ${processo.registro.protocolo}` : ''}</div>
                 </div>
                 <ChevronRight className="w-3.5 h-3.5 text-mute-3 flex-none" />
               </div>

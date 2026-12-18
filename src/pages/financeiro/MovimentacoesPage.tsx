@@ -125,14 +125,14 @@ export default function FinanceiroMovimentacoesPage() {
 
   function handlePostpone(tx: Transaction, newDate: string, monthLabel: string) {
     updateTransaction({ ...tx, data: newDate });
-    toast.success(`Lançamento movido para ${monthLabel}`);
+    toast.success(`Movimentação passada para ${monthLabel}`);
     shell.refresh();
   }
 
   function handleConfirmDelete() {
     if (!deleteTarget) return;
     const t = deleteTarget;
-    excluirComDesfazer('Lançamento', t.descricao || 'Lançamento', l => deleteTransaction(t.id, l));
+    excluirComDesfazer('Movimentação', t.descricao || 'Movimentação', l => deleteTransaction(t.id, l));
     setDeleteTarget(null);
     shell.refresh();
   }
@@ -183,18 +183,18 @@ export default function FinanceiroMovimentacoesPage() {
           </PopoverTrigger>
           <PopoverContent align="end" className="w-[240px] space-y-3">
             <div>
-              <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Tipo</div>
+              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Tipo</div>
               <div className="flex gap-1">
                 {([['todos', 'Todos'], ['entradas', 'Entradas'], ['saidas', 'Saídas']] as [FiltroTipo, string][]).map(([v, l]) => (
-                  <button key={v} onClick={() => setFiltroTipo(v)} className={cn('px-2.5 py-1 rounded-md text-[11px] font-medium border', filtroTipo === v ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{l}</button>
+                  <button key={v} onClick={() => setFiltroTipo(v)} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', filtroTipo === v ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{l}</button>
                 ))}
               </div>
             </div>
             <div>
-              <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Status</div>
+              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Status</div>
               <div className="flex gap-1 flex-wrap">
                 {([['todos', 'Todos'], ['concluidos', 'Recebidos/Pagos'], ['pendentes', 'Pendentes']] as [FiltroStatus, string][]).map(([v, l]) => (
-                  <button key={v} onClick={() => setFiltroStatus(v)} className={cn('px-2.5 py-1 rounded-md text-[11px] font-medium border', filtroStatus === v ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{l}</button>
+                  <button key={v} onClick={() => setFiltroStatus(v)} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', filtroStatus === v ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{l}</button>
                 ))}
               </div>
             </div>
@@ -210,7 +210,7 @@ export default function FinanceiroMovimentacoesPage() {
           ) : (
             <>
               <p className="text-[12.5px] text-muted-foreground">Nada corresponde à busca ou aos filtros.</p>
-              <button onClick={() => { setSearch(''); setFiltroTipo('todos'); setFiltroStatus('todos'); }} className="mt-2 text-[11.5px] font-medium text-accent">Limpar busca e filtros</button>
+              <button onClick={() => { setSearch(''); setFiltroTipo('todos'); setFiltroStatus('todos'); }} className="mt-2 text-[12.5px] font-medium text-accent">Limpar busca e filtros</button>
             </>
           )}
         </div>
@@ -218,7 +218,7 @@ export default function FinanceiroMovimentacoesPage() {
         <div className="space-y-[18px]">
           {blocos.map(([rotulo, gruposDoDia]) => (
             <div key={rotulo}>
-              <div className="text-[11px] font-semibold uppercase tracking-[.06em] text-mute-2 mb-2 px-0.5">{rotulo}</div>
+              <div className="text-[12.5px] font-semibold uppercase tracking-[.06em] text-mute-2 mb-2 px-0.5">{rotulo}</div>
               <div className="bg-card border border-border rounded-xl overflow-hidden">
                 {gruposDoDia.map((g, i) => (
                   <div key={g.chave} className={cn(i > 0 && 'border-t border-3')}>
@@ -299,18 +299,18 @@ function LinhaMovimentacao({ tx, clienteNome, trabalho, onAbrirDetalhe, onVerTra
             {income ? '+ ' : '− '}<ValorMonetario value={fmt(tx.valor)} />
           </span>
         </div>
-        <div className="text-[11px] text-mute-2 truncate mt-0.5">{clienteNome || 'Sem cliente'}{trabalho && ` · ${trabalho.objeto}`}</div>
+        <div className="text-[12.5px] text-mute-2 truncate mt-0.5">{clienteNome || 'Sem cliente'}{trabalho && ` · ${trabalho.objeto}`}</div>
         <div className="flex items-center gap-1.5 mt-1">
           <StatusBadge tone={atrasado ? 'destructive' : tx.status === 'Concluído' ? 'success' : 'warning'}>
             {atrasado ? 'Atrasado' : statusLabel(tx)}
           </StatusBadge>
-          <span className="text-[11px] text-mute-3">{new Date(dataEfetiva(tx) + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
+          <span className="text-[12.5px] text-mute-3">{new Date(dataEfetiva(tx) + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
         </div>
       </div>
 
       <div className="flex items-center gap-0.5 flex-none" onClick={e => e.stopPropagation()}>
         {vinculado ? (
-          <button onClick={onVerTrabalho} className="h-7 px-2 rounded-lg text-[10.5px] font-medium text-mute-2 hover:text-foreground hover:bg-surface-3 transition-colors flex items-center gap-1 whitespace-nowrap">
+          <button onClick={onVerTrabalho} className="h-7 px-2 rounded-lg text-[12px] font-medium text-mute-2 hover:text-foreground hover:bg-surface-3 transition-colors flex items-center gap-1 whitespace-nowrap">
             Ver trabalho <ArrowRight className="w-3 h-3" />
           </button>
         ) : (
@@ -376,7 +376,7 @@ function CartaoParcelado({ grupo, expandido, onToggle, onAbrirDetalhe, onRegistr
           </div>
           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
             <StatusBadge tone={grupo.valorRestante > 0 ? 'accent' : 'success'}>{grupo.valorRestante > 0 ? 'Parcial' : (income ? 'Recebido' : 'Pago')}</StatusBadge>
-            <span className="text-[11px] text-mute-2">
+            <span className="text-[12.5px] text-mute-2">
               {income ? 'Recebido' : 'Pago'} {fmt(grupo.valorRecebido)} de {fmt(grupo.valorTotal)}{grupo.valorRestante > 0 && ` · restam ${fmt(grupo.valorRestante)}`}
             </span>
           </div>
@@ -387,13 +387,13 @@ function CartaoParcelado({ grupo, expandido, onToggle, onAbrirDetalhe, onRegistr
       {expandido && (
         <div className="bg-surface-2 px-[16px] py-[12px] space-y-1.5 border-t border-3">
           {grupo.itens.map(t => (
-            <div key={t.id} onClick={() => onAbrirDetalhe(t)} className="flex items-center justify-between gap-2 text-[11.5px] py-1 cursor-pointer hover:opacity-70">
+            <div key={t.id} onClick={() => onAbrirDetalhe(t)} className="flex items-center justify-between gap-2 text-[12.5px] py-1 cursor-pointer hover:opacity-70">
               <span className="text-mute-2">{t.status === 'Concluído' ? `${income ? 'Recebido' : 'Pago'} em ${new Date(dataEfetiva(t) + 'T12:00:00').toLocaleDateString('pt-BR')}` : `Vencimento ${new Date(t.data + 'T12:00:00').toLocaleDateString('pt-BR')}`}</span>
               <span className="font-mono-hbs">{fmt(t.valor)}</span>
             </div>
           ))}
           {pendente && (
-            <button onClick={() => onRegistrar(pendente)} className="mt-2 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[11.5px] font-medium hover:opacity-90 transition-opacity">
+            <button onClick={() => onRegistrar(pendente)} className="mt-2 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium hover:opacity-90 transition-opacity">
               Registrar {income ? 'recebimento' : 'pagamento'}
             </button>
           )}

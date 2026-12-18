@@ -103,14 +103,14 @@ export function TransactionList({ transactions, tipo, onEdit, onComplete, onDele
   function handleConfirmDelete() {
     if (!deleteTarget) return;
     const t = deleteTarget;
-    excluirComDesfazer('Lançamento', t.descricao || 'Lançamento', l => deleteTransaction(t.id, l));
+    excluirComDesfazer('Movimentação', t.descricao || 'Movimentação', l => deleteTransaction(t.id, l));
     setDeleteTarget(null);
     onDelete();
   }
 
   function handlePostpone(tx: Transaction, newDate: string, monthLabel: string) {
     updateTransaction({ ...tx, data: newDate });
-    toast.success(`Lançamento movido para ${monthLabel}`);
+    toast.success(`Movimentação passada para ${monthLabel}`);
     onDelete();
   }
 
@@ -141,15 +141,15 @@ export function TransactionList({ transactions, tipo, onEdit, onComplete, onDele
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-[13px] font-medium sm:truncate">{t.descricao}</span>
-                        {t.isRepasse && <span className="text-[9.5px] px-1.5 py-[1px] rounded-[4px] bg-accent-soft text-accent font-medium uppercase tracking-wide flex-none">🤝 Repasse</span>}
-                        {isLate && <span className="text-[9.5px] px-1.5 py-[1px] rounded-[4px] bg-destructive-soft text-destructive font-medium uppercase tracking-wide flex-none">Atrasado</span>}
+                        {t.isRepasse && <span className="text-[12px] px-1.5 py-[1px] rounded-[4px] bg-accent-soft text-accent font-medium uppercase tracking-wide flex-none">🤝 Repasse</span>}
+                        {isLate && <span className="text-[12px] px-1.5 py-[1px] rounded-[4px] bg-destructive-soft text-destructive font-medium uppercase tracking-wide flex-none">Atrasado</span>}
                       </div>
-                      <div className="text-[11px] text-mute-2 mt-0.5 sm:truncate">
+                      <div className="text-[12.5px] text-mute-2 mt-0.5 sm:truncate">
                         {clienteNome || 'Sem cliente'}
                         {trabalho && <> · {trabalho.objeto}</>}
                         {t.categoria && <> · {nomeCategoria(t.categoria)}</>}
                       </div>
-                      <div className="text-[10.5px] text-mute-3 font-mono-hbs mt-0.5">
+                      <div className="text-[12px] text-mute-3 font-mono-hbs mt-0.5">
                         {new Date(dataEfetiva(t) + 'T12:00:00').toLocaleDateString('pt-BR')}
                       </div>
                     </div>
@@ -159,7 +159,7 @@ export function TransactionList({ transactions, tipo, onEdit, onComplete, onDele
                     <span className={cn('font-mono-hbs text-[14px] flex-none', isIncome ? 'text-success' : 'text-warning')}>
                       {isIncome ? '+' : '-'} R$ {t.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
-                    <span className={cn('text-[10px] px-2 py-[3px] rounded-[5px] font-medium flex-none flex items-center gap-1',
+                    <span className={cn('text-[12px] px-2 py-[3px] rounded-[5px] font-medium flex-none flex items-center gap-1',
                       t.status === 'Concluído' ? 'bg-success-soft text-success' : t.status === 'Parcial' ? 'bg-accent-soft text-accent' : 'bg-warning-soft text-warning')}>
                       {t.status === 'Concluído' ? <CheckCircle2 className="w-2.5 h-2.5" /> : <Clock3 className="w-2.5 h-2.5" />}
                       {t.status}
@@ -167,7 +167,7 @@ export function TransactionList({ transactions, tipo, onEdit, onComplete, onDele
 
                     <div className="flex-none flex items-center gap-1">
                       {vinculado ? (
-                        <button onClick={() => navigate(`/trabalhos/${t.processId}`)} className="h-7 px-2.5 rounded-lg border-2 text-[11px] font-medium hover:border-hover transition-colors flex items-center gap-1 whitespace-nowrap">
+                        <button onClick={() => navigate(`/trabalhos/${t.processId}`)} className="h-7 px-2.5 rounded-lg border-2 text-[12.5px] font-medium hover:border-hover transition-colors flex items-center gap-1 whitespace-nowrap">
                           Ver trabalho <ArrowRight className="w-3 h-3" />
                         </button>
                       ) : (
@@ -234,8 +234,8 @@ export function TransactionList({ transactions, tipo, onEdit, onComplete, onDele
       <AlertDialog open={!!deleteTarget} onOpenChange={v => !v && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir lançamento</AlertDialogTitle>
-            <AlertDialogDescription>Tem certeza que deseja excluir este lançamento? Fica 30 dias na lixeira, de onde dá para trazer de volta.</AlertDialogDescription>
+            <AlertDialogTitle>Excluir movimentação</AlertDialogTitle>
+            <AlertDialogDescription>Excluir esta movimentação? Fica 30 dias na lixeira, de onde dá para trazer de volta.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

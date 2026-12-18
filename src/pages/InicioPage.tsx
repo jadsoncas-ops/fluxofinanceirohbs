@@ -61,7 +61,7 @@ function FaixaComece({ frase, detalhe, children }: { frase: ReactNode; detalhe?:
   return (
     <section className="grade-escura text-white rounded-[14px] px-6 py-6 flex flex-wrap items-center gap-x-7 gap-y-[18px]">
       <div className="flex-[1_1_440px] flex flex-col gap-2 min-w-0">
-        <span className="font-mono-hbs text-[11px] tracking-[.12em] text-brand">01 · COMECE POR AQUI</span>
+        <span className="font-mono-hbs text-[12.5px] tracking-[.12em] text-brand">01 · COMECE POR AQUI</span>
         <span className="font-display text-[21px] font-bold leading-[1.3] -tracking-[.01em]">{frase}</span>
         {detalhe && <span className="text-[14px] text-on-dark-2">{detalhe}</span>}
       </div>
@@ -76,7 +76,7 @@ function CelulaPainel({ to, rotulo, valor, contexto, tom }: { to: string; rotulo
   const cor = tom === 'late' ? 'text-late' : tom === 'warn' ? 'text-warn' : undefined;
   return (
     <Link to={to} className="flex flex-col gap-1.5 px-5 py-[18px] min-w-0 border-border [&:not(:last-child)]:lg:border-r max-lg:[&:nth-child(odd)]:border-r max-lg:[&:nth-child(-n+2)]:border-b hover:bg-bg-header transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action">
-      <span className={cn('text-[11px] font-semibold uppercase tracking-[.1em]', cor || 'text-muted-foreground')}>{rotulo}</span>
+      <span className={cn('text-[12.5px] font-semibold uppercase tracking-[.1em]', cor || 'text-muted-foreground')}>{rotulo}</span>
       <span className={cn('font-mono-hbs text-[20px] md:text-[26px] font-semibold -tracking-[.02em] truncate', cor || 'text-foreground')}>{valor}</span>
       <span className="text-[13px] text-muted-foreground truncate">{contexto}</span>
     </Link>

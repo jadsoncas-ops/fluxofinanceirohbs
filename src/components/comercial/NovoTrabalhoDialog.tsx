@@ -141,7 +141,7 @@ export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, propost
             <Label>Endereço (opcional)</Label>
             <Input value={endereco} onChange={e => setEndereco(e.target.value)} placeholder="Rua, número, bairro, cidade" />
             {enderecoCliente && (
-              <label className="flex items-center gap-2 text-[11.5px] text-muted-foreground bg-surface-2 border border-3 rounded-lg px-2.5 py-2 cursor-pointer">
+              <label className="flex items-center gap-2 text-[12.5px] text-muted-foreground bg-surface-2 border border-3 rounded-lg px-2.5 py-2 cursor-pointer">
                 <input type="checkbox" checked={usarEnderecoCliente} onChange={e => setUsarEnderecoCliente(e.target.checked)} className="w-3.5 h-3.5 accent-primary" />
                 Usar o endereço já cadastrado do cliente ({enderecoCliente})
               </label>
@@ -164,8 +164,8 @@ export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, propost
             <div className="flex items-center justify-between mb-2">
               <Label>Condições de pagamento</Label>
               <div className="flex gap-2">
-                {parcelas.length > 1 && <button onClick={preencherIgualmente} className="text-[11px] text-accent font-medium">Dividir igualmente</button>}
-                <button onClick={addParcela} className="text-[11px] text-accent font-medium flex items-center gap-1"><Plus className="w-3 h-3" /> Parcela</button>
+                {parcelas.length > 1 && <button onClick={preencherIgualmente} className="text-[12.5px] text-accent font-medium">Dividir igualmente</button>}
+                <button onClick={addParcela} className="text-[12.5px] text-accent font-medium flex items-center gap-1"><Plus className="w-3 h-3" /> Parcela</button>
               </div>
             </div>
             <div className="space-y-2">

@@ -120,7 +120,7 @@ export function ImportarExtratoDialog({ open, onClose, onConcluir }: { open: boo
                         <option value={-1}>Não dar baixa</option>
                         {c.sugestoes.map((s, j) => <option key={j} value={j}>{s.nomeBate ? '✓ ' : ''}{rotulo(s)}</option>)}
                       </select>
-                      {atual >= 0 && !c.sugestoes[atual].nomeBate && <span className="text-[11.5px] text-warning">Só o valor bate; o nome no extrato é diferente. Confira antes de confirmar.</span>}
+                      {atual >= 0 && !c.sugestoes[atual].nomeBate && <span className="text-[12.5px] text-warning">Só o valor bate; o nome no extrato é diferente. Confira antes de confirmar.</span>}
                     </div>
                   );
                 })}

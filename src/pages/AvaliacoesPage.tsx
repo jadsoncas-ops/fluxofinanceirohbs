@@ -102,10 +102,10 @@ export default function AvaliacoesPage() {
                   </span>
                   <div className="flex-1 min-w-0">
                     <div className="text-[12.5px] font-medium truncate">{a.enderecoImovel || 'Endereço não informado'}</div>
-                    <div className="text-[11px] text-mute-2 truncate">{a.secretariaSolicitante || a.entidadeSolicitante || 'Sem secretaria informada'}</div>
+                    <div className="text-[12.5px] text-mute-2 truncate">{a.secretariaSolicitante || a.entidadeSolicitante || 'Sem secretaria informada'}</div>
                   </div>
-                  <span className="text-[11px] font-mono-hbs text-mute-2 flex-none">{resumo.valorMedio ? fmtMoney(resumo.valorMedio) : '—'}</span>
-                  <span className="text-[11px] font-mono-hbs text-mute-2 flex-none">{new Date(a.updatedAt).toLocaleDateString('pt-BR')}</span>
+                  <span className="text-[12.5px] font-mono-hbs text-mute-2 flex-none">{resumo.valorMedio ? fmtMoney(resumo.valorMedio) : '—'}</span>
+                  <span className="text-[12.5px] font-mono-hbs text-mute-2 flex-none">{new Date(a.updatedAt).toLocaleDateString('pt-BR')}</span>
                   <StatusBadge tone={a.status === 'Concluído' ? 'success' : 'neutral'} className="flex-none">{a.status}</StatusBadge>
                   <button onClick={e => remover(e, a.id, a.enderecoImovel || '')} aria-label="Excluir avaliação" title="Excluir" className="acao-hover w-8 h-8 grid place-items-center rounded-[8px] text-mute-3 hover:bg-tone-red-bg hover:text-destructive flex-none">
                     <Trash2 className="w-3.5 h-3.5" />
@@ -136,7 +136,7 @@ export default function AvaliacoesPage() {
               <div>
                 <div className="text-[12.5px] font-semibold mb-2">Por secretaria solicitante</div>
                 <div className="border border-border rounded-lg overflow-hidden">
-                  <div className="grid text-[10.5px] uppercase tracking-[.04em] text-mute-2 px-3 py-2 bg-surface-3" style={{ gridTemplateColumns: '2fr 1fr 1fr' }}>
+                  <div className="grid text-[12px] uppercase tracking-[.04em] text-mute-2 px-3 py-2 bg-surface-3" style={{ gridTemplateColumns: '2fr 1fr 1fr' }}>
                     <div>Secretaria</div>
                     <div>Avaliações</div>
                     <div>Valor médio</div>

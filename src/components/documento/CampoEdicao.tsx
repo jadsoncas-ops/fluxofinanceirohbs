@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 export function CampoEdicao({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="space-y-1">
-      <label className="text-[11px] font-medium text-mute-2">{label}</label>
+      <label className="text-[12.5px] font-medium text-mute-2">{label}</label>
       {children}
     </div>
   );

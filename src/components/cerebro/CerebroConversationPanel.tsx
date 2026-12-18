@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import type { CerebroChat } from '@/hooks/use-cerebro-chat';
 
 const TITULO_RASCUNHO: Record<string, string> = {
-  proposta: 'Pronto pra criar a proposta', entrada: 'Pronto pra lançar a entrada', saida: 'Pronto pra lançar a saída', trabalho: 'Pronto pra criar o trabalho', tarefa: 'Pronto pra criar a tarefa', compromisso: 'Pronto pra marcar o compromisso',
+  proposta: 'Pronto pra criar a proposta', entrada: 'Pronto pra registrar a entrada', saida: 'Pronto pra registrar a saída', trabalho: 'Pronto pra criar o trabalho', tarefa: 'Pronto pra criar a tarefa', compromisso: 'Pronto pra marcar o compromisso',
 };
 
 interface Props {
@@ -53,7 +53,7 @@ export function CerebroConversationPanel({ chat, onAntesDeAbrir, placeholder = '
           {perguntaGuia && <div className="mt-3 rounded-lg bg-card border border-border p-2.5 text-[12px] font-medium">{perguntaGuia}</div>}
           {rascunhoPronto && (
             <div className="mt-3 rounded-lg bg-card border border-accent/30 p-3 space-y-1">
-              <div className="text-[10px] uppercase tracking-wide font-semibold text-accent">{TITULO_RASCUNHO[rascunhoPronto.tipo]}</div>
+              <div className="text-[12px] uppercase tracking-wide font-semibold text-accent">{TITULO_RASCUNHO[rascunhoPronto.tipo]}</div>
               {rascunhoPronto.tipo === 'proposta' && <>
                 <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteNome}{!rascunhoPronto.clienteExistente && ' (cadastro novo)'}</div>
                 <div className="text-[12px]"><strong>Serviço:</strong> {rascunhoPronto.tipoProcessoLabel}</div>
@@ -83,13 +83,13 @@ export function CerebroConversationPanel({ chat, onAntesDeAbrir, placeholder = '
                 <div className="text-[12px]"><strong>Quando:</strong> {rascunhoPronto.data}{rascunhoPronto.horaInicio ? ` às ${rascunhoPronto.horaInicio}` : ''}</div>
                 {rascunhoPronto.clienteExistente && <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteExistente.nome}</div>}
               </>}
-              <button onClick={() => confirmarRascunho(onAntesDeAbrir)} className="block mt-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[11.5px] font-medium">
+              <button onClick={() => confirmarRascunho(onAntesDeAbrir)} className="block mt-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium">
                 Criar agora <ArrowRight className="inline w-3 h-3 ml-1" />
               </button>
             </div>
           )}
           {!rascunhoPronto && proximaAcao && (
-            <button onClick={() => executarProximaAcao(onAntesDeAbrir)} className="block mt-3 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[11.5px] font-medium">
+            <button onClick={() => executarProximaAcao(onAntesDeAbrir)} className="block mt-3 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium">
               {proximaAcao.label} <ArrowRight className="inline w-3 h-3 ml-1" />
             </button>
           )}

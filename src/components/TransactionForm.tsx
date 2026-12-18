@@ -121,7 +121,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
   function handleDelete() {
     if (!editItem?.id) return;
     const t = editItem;
-    excluirComDesfazer('Lançamento', t.descricao || 'Lançamento', l => deleteTransaction(t.id!, l));
+    excluirComDesfazer('Movimentação', t.descricao || 'Movimentação', l => deleteTransaction(t.id!, l));
     setShowDeleteConfirm(false);
     onSave();
     onClose();
@@ -143,23 +143,23 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
           </DialogHeader>
           <div className="space-y-5 pt-2">
             <div>
-              <div className="text-[11px] uppercase tracking-[.08em] font-semibold text-mute-2 mb-2">O que aconteceu?</div>
+              <div className="text-[12.5px] uppercase tracking-[.08em] font-semibold text-mute-2 mb-2">O que aconteceu?</div>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => { setTipo('Entrada'); setCategoria(''); }} className={`rounded-xl border-2 p-3 text-left transition-all ${tipo === 'Entrada' || tipo === 'A Receber' ? 'border-success bg-success-soft' : 'border-border bg-card hover:border-success/50'}`}>
-                  <ArrowDownCircle className="w-5 h-5 text-success mb-2" /><div className="text-[13px] font-semibold">Entrou dinheiro</div><div className="text-[11px] text-muted-foreground mt-0.5">Receita ou recebimento</div>
+                  <ArrowDownCircle className="w-5 h-5 text-success mb-2" /><div className="text-[13px] font-semibold">Entrou dinheiro</div><div className="text-[12.5px] text-muted-foreground mt-0.5">Receita ou recebimento</div>
                 </button>
                 <button type="button" onClick={() => { setTipo('Saída'); setCategoria(''); }} className={`rounded-xl border-2 p-3 text-left transition-all ${tipo === 'Saída' || tipo === 'A Pagar' ? 'border-destructive bg-destructive-soft' : 'border-border bg-card hover:border-destructive/50'}`}>
-                  <ArrowUpCircle className="w-5 h-5 text-destructive mb-2" /><div className="text-[13px] font-semibold">Saiu dinheiro</div><div className="text-[11px] text-muted-foreground mt-0.5">Despesa ou pagamento</div>
+                  <ArrowUpCircle className="w-5 h-5 text-destructive mb-2" /><div className="text-[13px] font-semibold">Saiu dinheiro</div><div className="text-[12.5px] text-muted-foreground mt-0.5">Despesa ou pagamento</div>
                 </button>
               </div>
             </div>
 
             <div className="rounded-xl bg-surface-2 border border-border p-3.5">
-              <Label className="text-[11px] uppercase tracking-[.08em] text-mute-2">Quanto?</Label>
+              <Label className="text-[12.5px] uppercase tracking-[.08em] text-mute-2">Quanto?</Label>
               <div className="flex items-center gap-2 mt-1"><span className="text-xl font-semibold text-mute-2">R$</span><CampoDinheiro semPrefixo value={valor} onChange={v => setValor(v)} className="h-12 border-0 bg-transparent p-0 text-[28px] font-semibold focus-visible:ring-0" autoFocus /></div>
             </div>
 
-            <div className="text-[11px] uppercase tracking-[.08em] font-semibold text-mute-2 -mb-2">Informações básicas</div>
+            <div className="text-[12.5px] uppercase tracking-[.08em] font-semibold text-mute-2 -mb-2">Informações básicas</div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">

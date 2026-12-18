@@ -83,7 +83,7 @@ export function PreencherDeArquivo({ trabalho, onApplied }: { trabalho: Process;
           <div className="text-[12.5px] font-semibold">
             {etapa === 'abrindo' ? 'Abrindo o arquivo…' : etapa === 'lendo' ? 'A IA está lendo o documento…' : 'Preencher com IA a partir de um arquivo'}
           </div>
-          <div className="text-[11px] text-muted-foreground">
+          <div className="text-[12.5px] text-muted-foreground">
             {ocupado ? 'Leva alguns segundos.' : 'Solte aqui ou clique: memorial aprovado, matrícula, planta ou foto (PDF, JPG, PNG).'}
           </div>
         </div>
@@ -104,7 +104,7 @@ export function PreencherDeArquivo({ trabalho, onApplied }: { trabalho: Process;
                 <input type="checkbox" checked={escolhidas.has(m.chave)} onChange={() => alternar(m.chave)} className="w-4 h-4 mt-0.5 accent-primary flex-none" />
                 <div className="min-w-0 flex-1">
                   <div className="text-[12px] font-medium">{m.rotulo}</div>
-                  <div className="text-[11.5px] flex items-center gap-1.5 flex-wrap mt-0.5">
+                  <div className="text-[12.5px] flex items-center gap-1.5 flex-wrap mt-0.5">
                     <span className="text-mute-2 line-through decoration-mute-3">{m.atual}</span>
                     <ArrowRight className="w-3 h-3 text-mute-3 flex-none" />
                     <span className="text-foreground font-mono-hbs break-all">{m.novo}</span>

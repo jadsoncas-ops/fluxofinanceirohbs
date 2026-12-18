@@ -11,7 +11,7 @@ function Aba({ item, ativo }: { item: Pick<NavItem, 'to' | 'label' | 'icon'>; at
     <Link
       to={item.to}
       aria-current={ativo ? 'page' : undefined}
-      className={cn('flex-1 min-h-[56px] flex flex-col items-center justify-center gap-1 text-[11px] font-medium', ativo ? 'text-action font-semibold' : 'text-muted-foreground')}
+      className={cn('flex-1 min-h-[56px] flex flex-col items-center justify-center gap-1 text-[12.5px] font-medium', ativo ? 'text-action font-semibold' : 'text-muted-foreground')}
     >
       <item.icon className="w-5 h-5" strokeWidth={1.8} />
       {item.label}

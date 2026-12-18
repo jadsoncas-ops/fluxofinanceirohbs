@@ -220,14 +220,14 @@ export default function ComercialPage() {
             </PopoverTrigger>
             <PopoverContent align="end" className="w-[300px] space-y-3">
               <div className="space-y-1.5">
-                <label className="text-[10.5px] font-semibold text-mute-2 uppercase tracking-wide">Período</label>
+                <label className="text-[12px] font-semibold text-mute-2 uppercase tracking-wide">Período</label>
                 <Select value={periodo} onValueChange={v => setPeriodo(v as Periodo)}>
                   <SelectTrigger className="h-8 text-[12.5px]"><SelectValue /></SelectTrigger>
                   <SelectContent>{(Object.keys(PERIODO_LABEL) as Periodo[]).map(p => <SelectItem key={p} value={p}>{PERIODO_LABEL[p]}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10.5px] font-semibold text-mute-2 uppercase tracking-wide">Status</label>
+                <label className="text-[12px] font-semibold text-mute-2 uppercase tracking-wide">Status</label>
                 <Select value={filtroStatus} onValueChange={v => setFiltroStatus(v as 'todos' | PropostaStatus)}>
                   <SelectTrigger className="h-8 text-[12.5px]"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -238,11 +238,11 @@ export default function ComercialPage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1.5">
-                  <label className="text-[10.5px] font-semibold text-mute-2 uppercase tracking-wide">Valor mín.</label>
+                  <label className="text-[12px] font-semibold text-mute-2 uppercase tracking-wide">Valor mín.</label>
                   <Input value={valorMin} onChange={e => setValorMin(e.target.value)} placeholder="0" className="h-8 text-[12.5px]" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10.5px] font-semibold text-mute-2 uppercase tracking-wide">Valor máx.</label>
+                  <label className="text-[12px] font-semibold text-mute-2 uppercase tracking-wide">Valor máx.</label>
                   <Input value={valorMax} onChange={e => setValorMax(e.target.value)} placeholder="Sem limite" className="h-8 text-[12.5px]" />
                 </div>
               </div>
@@ -255,7 +255,7 @@ export default function ComercialPage() {
               <label className="flex items-center gap-2 text-[12.5px] cursor-pointer">
                 <input type="checkbox" checked={somenteCerebro} onChange={e => setSomenteCerebro(e.target.checked)} className="w-3.5 h-3.5 accent-primary" /> Só geradas via Cérebro
               </label>
-              {filtrosAtivos && <button onClick={limparFiltros} className="text-[11.5px] font-medium text-accent flex items-center gap-1"><X className="w-3 h-3" /> Limpar filtros</button>}
+              {filtrosAtivos && <button onClick={limparFiltros} className="text-[12.5px] font-medium text-accent flex items-center gap-1"><X className="w-3 h-3" /> Limpar filtros</button>}
             </PopoverContent>
           </Popover>
           {/* Filtro rápido — quem veio do Cérebro HBS costuma precisar de revisão antes de enviar,
@@ -267,9 +267,9 @@ export default function ComercialPage() {
             <BrainCircuit className="w-3.5 h-3.5" /> Via Cérebro
           </button>
           <div className="flex gap-0.5 bg-surface-2 p-0.5 rounded-lg border border-3 flex-none">
-            <button onClick={() => setViewMode('fluxo')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium transition-colors', viewMode === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Fluxo</button>
-            <button onClick={() => setViewMode('kanban')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium transition-colors', viewMode === 'kanban' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Kanban</button>
-            <button onClick={() => setViewMode('tabela')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium transition-colors', viewMode === 'tabela' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Lista</button>
+            <button onClick={() => setViewMode('fluxo')} className={cn('h-8 px-2.5 rounded-md text-[12.5px] font-medium transition-colors', viewMode === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Fluxo</button>
+            <button onClick={() => setViewMode('kanban')} className={cn('h-8 px-2.5 rounded-md text-[12.5px] font-medium transition-colors', viewMode === 'kanban' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Kanban</button>
+            <button onClick={() => setViewMode('tabela')} className={cn('h-8 px-2.5 rounded-md text-[12.5px] font-medium transition-colors', viewMode === 'tabela' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Lista</button>
           </div>
           <button onClick={() => setNovaPropostaOpen(true)} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5 whitespace-nowrap">
             <Plus className="w-3.5 h-3.5" /> Nova proposta
@@ -281,10 +281,10 @@ export default function ComercialPage() {
       <section className="rounded-2xl border border-border bg-card p-3.5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
-            <div className="text-[10px] uppercase tracking-[.12em] text-accent font-semibold">Trilho do negócio</div>
+            <div className="text-[12px] uppercase tracking-[.12em] text-accent font-semibold">Trilho do negócio</div>
             <h2 className="text-[14px] font-semibold mt-0.5">Do primeiro contato ao recebimento</h2>
           </div>
-          <span className="text-[11px] text-mute-2">Cada etapa mantém o cliente e os dados conectados</span>
+          <span className="text-[12.5px] text-mute-2">Cada etapa mantém o cliente e os dados conectados</span>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
           {[
@@ -295,7 +295,7 @@ export default function ComercialPage() {
             { label: 'Financeiro', desc: 'Parcelas e recebimentos', icon: WalletCards, tone: 'text-success bg-success-soft' },
           ].map((step, index) => <div key={step.label} className="relative flex items-center gap-2 rounded-xl border border-border bg-surface-2 px-2.5 py-2">
             <span className={cn('w-8 h-8 rounded-lg grid place-items-center flex-none', step.tone)}><step.icon className="w-4 h-4" /></span>
-            <span className="min-w-0"><span className="block text-[11.5px] font-semibold truncate">{index + 1}. {step.label}</span><span className="block text-[9.5px] text-mute-2 truncate mt-0.5">{step.desc}</span></span>
+            <span className="min-w-0"><span className="block text-[12.5px] font-semibold truncate">{index + 1}. {step.label}</span><span className="block text-[12px] text-mute-2 truncate mt-0.5">{step.desc}</span></span>
           </div>)}
         </div>
       </section>
@@ -304,7 +304,7 @@ export default function ComercialPage() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-border border border-border rounded-xl overflow-hidden">
         {indicadores.map(i => (
           <div key={i.label} className="bg-card px-3.5 py-3">
-            <div className="text-[10px] uppercase tracking-[.06em] text-mute-2 truncate">{i.label}</div>
+            <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 truncate">{i.label}</div>
             <div className={cn('font-mono-hbs text-[18px] mt-1 truncate', i.tone ? INDICADOR_TEXT[i.tone] : 'text-foreground')}>{i.value}</div>
           </div>
         ))}
@@ -318,7 +318,7 @@ export default function ComercialPage() {
               const active = selectedStatus === col.status;
               return (
                 <button key={col.status} onClick={() => setSelectedStatus(col.status)} className={cn('text-left rounded-lg px-3 py-2.5 border transition-all min-w-0', active ? 'bg-primary text-primary-foreground border-primary shadow-sm' : 'bg-surface-2 border-transparent hover:border-border-hover')}>
-                  <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold truncate">{col.label}</span><span className={cn('text-[11px] font-mono-hbs', active ? 'text-primary-foreground/75' : 'text-mute-2')}>{col.items.length}</span></div>
+                  <div className="flex items-center justify-between gap-2"><span className="text-[12.5px] font-semibold truncate">{col.label}</span><span className={cn('text-[12.5px] font-mono-hbs', active ? 'text-primary-foreground/75' : 'text-mute-2')}>{col.items.length}</span></div>
                   <div className={cn('h-1 rounded-full mt-2', active ? 'bg-white/25' : 'bg-border')}><div className={cn('h-full rounded-full', active ? 'bg-white/80' : 'bg-accent')} style={{ width: `${col.items.length ? Math.max(12, Math.min(100, col.items.length * 12)) : 0}%` }} /></div>
                 </button>
               );
@@ -326,15 +326,15 @@ export default function ComercialPage() {
           </div>
           <section className="bg-card border border-border rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-3">
-              <div><h2 className="text-[13px] font-semibold">{COLUNAS.find(c => c.status === selectedStatus)?.label}</h2><p className="text-[11px] text-mute-2 mt-0.5">Fila comercial desta etapa</p></div>
-              <span className="text-[11px] font-mono-hbs text-mute-2">{colunasData.find(c => c.status === selectedStatus)?.items.length || 0} propostas</span>
+              <div><h2 className="text-[13px] font-semibold">{COLUNAS.find(c => c.status === selectedStatus)?.label}</h2><p className="text-[12.5px] text-mute-2 mt-0.5">Fila comercial desta etapa</p></div>
+              <span className="text-[12.5px] font-mono-hbs text-mute-2">{colunasData.find(c => c.status === selectedStatus)?.items.length || 0} propostas</span>
             </div>
             <div className="divide-y divide-border">
               {(colunasData.find(c => c.status === selectedStatus)?.items || []).map(p => (
                 <button key={p.id} onClick={() => abrirProposta(p)} className="w-full text-left px-4 py-3 hover:bg-surface-3 transition-colors flex items-center gap-3">
                   <span className="w-2 h-2 rounded-full bg-accent flex-none" />
-                  <span className="min-w-0 flex-1"><span className="block text-[12.5px] font-medium truncate">{nomeProposta(p)}</span><span className="block text-[11px] text-mute-2 truncate">{p.codigo} · {p.titulo}</span></span>
-                  <span className="hidden sm:block text-[11px] text-mute-2 flex-none">{p.enviadaEm ? `${diasDesde(p.enviadaEm)}d` : 'Rascunho'}</span>
+                  <span className="min-w-0 flex-1"><span className="block text-[12.5px] font-medium truncate">{nomeProposta(p)}</span><span className="block text-[12.5px] text-mute-2 truncate">{p.codigo} · {p.titulo}</span></span>
+                  <span className="hidden sm:block text-[12.5px] text-mute-2 flex-none">{p.enviadaEm ? `${diasDesde(p.enviadaEm)}d` : 'Rascunho'}</span>
                   <span className="text-[12px] font-mono-hbs text-mute-2 flex-none">{formatBRL(p.resultado.precoVenda)}</span>
                 </button>
               ))}
@@ -359,9 +359,9 @@ export default function ComercialPage() {
               >
                 <div className="flex items-center justify-between px-1 flex-none">
                   <span className="text-[12px] font-semibold">{col.label}</span>
-                  <span className="text-[10.5px] font-mono-hbs text-mute-2">{col.items.length}</span>
+                  <span className="text-[12px] font-mono-hbs text-mute-2">{col.items.length}</span>
                 </div>
-                <div className="px-1 pb-2.5 pt-0.5 text-[11px] font-mono-hbs text-mute-2 flex-none">{formatBRL(col.valor)}</div>
+                <div className="px-1 pb-2.5 pt-0.5 text-[12.5px] font-mono-hbs text-mute-2 flex-none">{formatBRL(col.valor)}</div>
                 <div className="flex flex-col gap-2">
                   {col.items.map(p => {
                     const semResposta = p.status === 'Enviada' && p.enviadaEm ? diasDesde(p.enviadaEm) : null;
@@ -378,7 +378,7 @@ export default function ComercialPage() {
                         <div className="flex items-start justify-between gap-1.5">
                           <div className="min-w-0">
                             <div className="text-[12px] font-semibold line-clamp-2">{nomeProposta(p)}</div>
-                            <div className="text-[10.5px] text-mute-2 truncate mt-0.5">{p.codigo} · {p.titulo}</div>
+                            <div className="text-[12px] text-mute-2 truncate mt-0.5">{p.codigo} · {p.titulo}</div>
                             {p.origem === 'cerebro' && <div className="flex flex-wrap items-center gap-1 mt-1"><OrigemBadges item={p} /></div>}
                           </div>
                           <DropdownMenu>
@@ -393,11 +393,11 @@ export default function ComercialPage() {
                           </DropdownMenu>
                         </div>
                         <div className="flex items-center justify-between mt-2">
-                          <span className="font-mono-hbs text-[11.5px]">{formatBRL(p.resultado.precoVenda)}</span>
-                          <span className="text-[10px] text-mute-2 font-mono-hbs">{new Date(p.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>
+                          <span className="font-mono-hbs text-[12.5px]">{formatBRL(p.resultado.precoVenda)}</span>
+                          <span className="text-[12px] text-mute-2 font-mono-hbs">{new Date(p.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>
                         </div>
                         {semResposta !== null && (
-                          <div className={cn('flex items-center gap-1 mt-1.5 text-[10px]', atrasada ? 'text-destructive font-medium' : 'text-mute-2')}>
+                          <div className={cn('flex items-center gap-1 mt-1.5 text-[12px]', atrasada ? 'text-destructive font-medium' : 'text-mute-2')}>
                             {atrasada && <AlertTriangle className="w-3 h-3 flex-none" />}
                             {atrasada ? `Prazo vencido · sem resposta há ${semResposta}d` : `Sem resposta há ${semResposta}d`}
                           </div>
@@ -406,7 +406,7 @@ export default function ComercialPage() {
                     );
                   })}
                   {col.items.length === 0 && (
-                    <div className="border border-dash border-2 rounded-[9px] py-4 px-3 text-center text-[11px] text-mute-2 leading-[1.4]">Nenhuma proposta aqui.</div>
+                    <div className="border border-dash border-2 rounded-[9px] py-4 px-3 text-center text-[12.5px] text-mute-2 leading-[1.4]">Nenhuma proposta aqui.</div>
                   )}
                 </div>
               </div>
@@ -418,7 +418,7 @@ export default function ComercialPage() {
       ) : (
         <>
           <div className="bg-card border border-border rounded-xl overflow-hidden">
-            <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[10.5px] tracking-[.07em] uppercase text-mute-2">
+            <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] tracking-[.07em] uppercase text-mute-2">
               <button onClick={() => toggleSort('cliente')} className="flex-[1.6] min-w-0 flex items-center gap-1 hover:text-foreground">Cliente <SortIcon active={sortKey === 'cliente'} dir={sortDir} /></button>
               <span className="flex-[1.6] min-w-0">Proposta</span>
               <span className="w-[130px] flex-none">Status</span>
@@ -434,7 +434,7 @@ export default function ComercialPage() {
                   <OrigemBadges item={p} />
                 </span>
                 <span className="sm:w-[100px] flex-none text-left sm:text-right font-mono-hbs text-[12.5px]">{formatBRL(p.resultado.precoVenda)}</span>
-                <span className="sm:w-[84px] flex-none text-left sm:text-right text-[11px] font-mono-hbs text-mute-2">{new Date(p.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</span>
+                <span className="sm:w-[84px] flex-none text-left sm:text-right text-[12.5px] font-mono-hbs text-mute-2">{new Date(p.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</span>
               </div>
             ))}
           </div>
@@ -463,23 +463,23 @@ export default function ComercialPage() {
               <div key={c.id} className="flex items-center gap-x-3 gap-y-2 flex-wrap px-[18px] py-[12px] border-b border-3 last:border-b-0">
                 <div className="flex-1 min-w-[200px]">
                   <div className="text-[12.5px] font-medium truncate">{c.codigo} · {clienteNome(c.clienteId)}{extras > 0 && <span className="text-mute-2 font-normal"> +{extras} contratante{extras > 1 ? 's' : ''}</span>}</div>
-                  <div className="text-[11px] text-mute-2 mt-0.5 font-mono-hbs"><ValorMonetario value={formatBRL(c.valor)} /> · {new Date(c.createdAt).toLocaleDateString('pt-BR')}</div>
+                  <div className="text-[12.5px] text-mute-2 mt-0.5 font-mono-hbs"><ValorMonetario value={formatBRL(c.valor)} /> · {new Date(c.createdAt).toLocaleDateString('pt-BR')}</div>
                 </div>
                 <span className="flex items-center gap-1 flex-none">
                   <StatusBadge tone={CONTRATO_TONE[c.status]} className="flex-none">{c.status}</StatusBadge>
                   <OrigemBadges item={c} />
                 </span>
                 <div className="flex items-center gap-3 flex-none">
-                  <button onClick={() => navigate(`/comercial/contratos/${c.id}/imprimir`)} className="text-[11.5px] font-medium text-muted-foreground hover:text-accent transition-colors flex items-center gap-1">
+                  <button onClick={() => navigate(`/comercial/contratos/${c.id}/imprimir`)} className="text-[12.5px] font-medium text-muted-foreground hover:text-accent transition-colors flex items-center gap-1">
                     <Printer className="w-3 h-3" /> Imprimir
                   </button>
-                  <button onClick={() => setContratoEditando(c)} className="text-[11.5px] font-medium text-muted-foreground hover:text-accent transition-colors flex items-center gap-1" title="Valor, parcelas e contratantes">
+                  <button onClick={() => setContratoEditando(c)} className="text-[12.5px] font-medium text-muted-foreground hover:text-accent transition-colors flex items-center gap-1" title="Valor, parcelas e contratantes">
                     <Pencil className="w-3 h-3" /> Editar
                   </button>
                   {c.trabalhoId ? (
-                    <button onClick={() => navigate(`/trabalhos/${c.trabalhoId}`)} className="text-[11.5px] font-medium text-accent flex items-center gap-1">Ver trabalho <ArrowRight className="w-3 h-3" /></button>
+                    <button onClick={() => navigate(`/trabalhos/${c.trabalhoId}`)} className="text-[12.5px] font-medium text-accent flex items-center gap-1">Ver trabalho <ArrowRight className="w-3 h-3" /></button>
                   ) : (
-                    <button onClick={() => setPropostaAberta(c.propostaId)} className="text-[11.5px] font-medium text-accent">Criar trabalho</button>
+                    <button onClick={() => setPropostaAberta(c.propostaId)} className="text-[12.5px] font-medium text-accent">Criar trabalho</button>
                   )}
                   <button onClick={() => setContratoExcluindo(c)} className="text-mute-3 hover:text-destructive transition-colors" title="Excluir contrato">
                     <Trash2 className="w-3.5 h-3.5" />

@@ -170,10 +170,10 @@ export default function FinanceiroVisaoGeralPage() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <button onClick={() => openNovoRecebimento()} className="rounded-xl bg-success-soft border border-success/25 px-3.5 py-3 text-left hover:border-success transition-colors"><ArrowDownCircle className="w-4 h-4 text-success mb-2" /><div className="text-[12px] font-semibold">Registrar entrada</div><div className="text-[10.5px] text-muted-foreground mt-0.5">Recebimento ou receita</div></button>
-        <button onClick={() => openNewTransaction({ tipo: 'Saída' })} className="rounded-xl bg-destructive-soft border border-destructive/25 px-3.5 py-3 text-left hover:border-destructive transition-colors"><ArrowUpCircle className="w-4 h-4 text-destructive mb-2" /><div className="text-[12px] font-semibold">Registrar saída</div><div className="text-[10.5px] text-muted-foreground mt-0.5">Despesa ou pagamento</div></button>
-        <button onClick={() => navigate('/caixa/cobranca')} className="rounded-xl bg-accent-soft border border-accent/25 px-3.5 py-3 text-left hover:border-accent transition-colors"><ArrowRight className="w-4 h-4 text-accent mb-2" /><div className="text-[12px] font-semibold">Cobrar clientes</div><div className="text-[10.5px] text-muted-foreground mt-0.5">Ver recebimentos pendentes</div></button>
-        <button onClick={() => navigate('/caixa/apagar')} className="rounded-xl bg-warning-soft border border-warning/25 px-3.5 py-3 text-left hover:border-warning transition-colors"><ArrowRight className="w-4 h-4 text-warning mb-2" /><div className="text-[12px] font-semibold">Contas a pagar</div><div className="text-[10.5px] text-muted-foreground mt-0.5">Ver compromissos de saída</div></button>
+        <button onClick={() => openNovoRecebimento()} className="rounded-xl bg-success-soft border border-success/25 px-3.5 py-3 text-left hover:border-success transition-colors"><ArrowDownCircle className="w-4 h-4 text-success mb-2" /><div className="text-[12px] font-semibold">Registrar entrada</div><div className="text-[12px] text-muted-foreground mt-0.5">Recebimento ou receita</div></button>
+        <button onClick={() => openNewTransaction({ tipo: 'Saída' })} className="rounded-xl bg-destructive-soft border border-destructive/25 px-3.5 py-3 text-left hover:border-destructive transition-colors"><ArrowUpCircle className="w-4 h-4 text-destructive mb-2" /><div className="text-[12px] font-semibold">Registrar saída</div><div className="text-[12px] text-muted-foreground mt-0.5">Despesa ou pagamento</div></button>
+        <button onClick={() => navigate('/caixa/cobranca')} className="rounded-xl bg-accent-soft border border-accent/25 px-3.5 py-3 text-left hover:border-accent transition-colors"><ArrowRight className="w-4 h-4 text-accent mb-2" /><div className="text-[12px] font-semibold">Cobrar clientes</div><div className="text-[12px] text-muted-foreground mt-0.5">Ver recebimentos pendentes</div></button>
+        <button onClick={() => navigate('/caixa/apagar')} className="rounded-xl bg-warning-soft border border-warning/25 px-3.5 py-3 text-left hover:border-warning transition-colors"><ArrowRight className="w-4 h-4 text-warning mb-2" /><div className="text-[12px] font-semibold">Contas a pagar</div><div className="text-[12px] text-muted-foreground mt-0.5">Ver compromissos de saída</div></button>
       </div>
 
       {/* KPIs primários — Saldo disponível com destaque visual maior que os outros 3 */}
@@ -222,7 +222,7 @@ export default function FinanceiroVisaoGeralPage() {
         <div className="bg-destructive-soft border border-destructive/30 rounded-xl p-[14px_18px] flex items-center gap-3">
           <AlertTriangle className="w-4.5 h-4.5 text-destructive flex-none" />
           <p className="text-[12.5px] text-foreground">
-            Seu caixa projetado fica <strong className="text-destructive">negativo em {fmt(Math.abs(negativeAlert.saldo))}</strong> por volta de <strong>{negativeAlert.date}</strong>, considerando os lançamentos previstos até {horizon.label.toLowerCase()}.
+            Seu caixa projetado fica <strong className="text-destructive">negativo em {fmt(Math.abs(negativeAlert.saldo))}</strong> por volta de <strong>{negativeAlert.date}</strong>, considerando o que está previsto até {horizon.label.toLowerCase()}.
           </p>
         </div>
       )}
@@ -242,7 +242,7 @@ export default function FinanceiroVisaoGeralPage() {
                 key={h.key}
                 onClick={() => setHorizon(h)}
                 className={cn(
-                  'px-2.5 py-[6px] rounded-lg text-[10.5px] font-medium uppercase tracking-wide transition-colors whitespace-nowrap',
+                  'px-2.5 py-[6px] rounded-lg text-[12px] font-medium uppercase tracking-wide transition-colors whitespace-nowrap',
                   horizon.key === h.key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                 )}
               >
@@ -261,8 +261,8 @@ export default function FinanceiroVisaoGeralPage() {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-              <XAxis dataKey="date" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+              <XAxis dataKey="date" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
               <ReferenceLine y={0} stroke="hsl(var(--destructive))" strokeDasharray="4 4" />
               <Tooltip formatter={(value: number) => [fmt(value), 'Saldo projetado']} contentStyle={{ borderRadius: '8px', border: '1px solid hsl(var(--border))', fontSize: '12px' }} />
               <Area type="monotone" dataKey="saldo" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#saldoFillVG)" />
@@ -275,7 +275,7 @@ export default function FinanceiroVisaoGeralPage() {
       <section className="bg-card border border-border rounded-xl overflow-hidden">
         <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
           <div className="text-[13.5px] font-semibold">Últimas movimentações</div>
-          <button onClick={() => navigate('/caixa/receitas')} className="flex items-center gap-1 text-[11.5px] text-accent hover:underline">
+          <button onClick={() => navigate('/caixa/receitas')} className="flex items-center gap-1 text-[12.5px] text-accent hover:underline">
             Ver todas <ArrowRight className="w-3 h-3" />
           </button>
         </div>
@@ -286,7 +286,7 @@ export default function FinanceiroVisaoGeralPage() {
             <div key={t.id} onClick={() => setDetalhe(t)} className="flex items-center gap-3 px-[18px] py-[10px] border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
               <div className="flex-1 min-w-0">
                 <div className="text-[12.5px] font-medium truncate">{t.descricao}</div>
-                <div className="text-[11px] text-mute-2 truncate">{t.clienteNome} · {new Date(t.dataReal + 'T12:00:00').toLocaleDateString('pt-BR')}</div>
+                <div className="text-[12.5px] text-mute-2 truncate">{t.clienteNome} · {new Date(t.dataReal + 'T12:00:00').toLocaleDateString('pt-BR')}</div>
               </div>
               <div className={cn('font-mono-hbs text-[13px] flex-none', t.isIncome ? 'text-success' : 'text-destructive')}>
                 {t.isIncome ? '+' : '−'} <ValorMonetario value={fmt(t.valor)} />
@@ -301,10 +301,10 @@ export default function FinanceiroVisaoGeralPage() {
           <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
             <div>
               <div className="text-[13.5px] font-semibold">Lucro líquido por trabalho</div>
-              <div className="text-[11.5px] text-mute-2 mt-0.5">a receber − repasse pendente, por trabalho</div>
+              <div className="text-[12.5px] text-mute-2 mt-0.5">a receber − repasse pendente, por trabalho</div>
             </div>
             <div className="text-right">
-              <div className="text-[10.5px] uppercase tracking-[.07em] text-mute-2">até agora</div>
+              <div className="text-[12px] uppercase tracking-[.07em] text-mute-2">até agora</div>
               <div className="font-mono-hbs text-[15px]"><ValorMonetario value={fmt(lucroLiquidoRealizadoTotal)} /></div>
             </div>
           </div>
@@ -312,14 +312,14 @@ export default function FinanceiroVisaoGeralPage() {
             <div key={t.id} onClick={() => navigate(`/trabalhos/${t.id}`)} className="flex items-center gap-[13px] px-[18px] py-[11px] border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
               <div className="min-w-0 flex-1">
                 <div className="text-[12.5px] font-medium truncate">{t.nome}</div>
-                <div className="text-[11px] text-mute-2 mt-0.5 truncate">{t.clienteNome}</div>
+                <div className="text-[12.5px] text-mute-2 mt-0.5 truncate">{t.clienteNome}</div>
               </div>
               <div className="text-right flex-none">
-                <div className="text-[10px] text-mute-2">previsto</div>
+                <div className="text-[12px] text-mute-2">previsto</div>
                 <div className="font-mono-hbs text-[13.5px]"><ValorMonetario value={fmt(t.previsto)} /></div>
               </div>
               <div className="text-right flex-none">
-                <div className="text-[10px] text-mute-2">até agora</div>
+                <div className="text-[12px] text-mute-2">até agora</div>
                 <div className="font-mono-hbs text-[13.5px] text-success"><ValorMonetario value={fmt(t.realizado)} /></div>
               </div>
             </div>
@@ -347,7 +347,7 @@ function BlocoProximos({ titulo, grupos, nomeLinha, verTodosLabel, onVerTodos, o
     <section className="bg-card border border-border rounded-xl overflow-hidden">
       <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
         <div className="text-[13.5px] font-semibold">{titulo}</div>
-        <button onClick={onVerTodos} className="flex items-center gap-1 text-[11.5px] text-primary font-semibold">
+        <button onClick={onVerTodos} className="flex items-center gap-1 text-[12.5px] text-primary font-semibold">
           {verTodosLabel} <ArrowRight className="w-3 h-3" />
         </button>
       </div>
@@ -362,7 +362,7 @@ function BlocoProximos({ titulo, grupos, nomeLinha, verTodosLabel, onVerTodos, o
             <div key={g.chave} onClick={() => onAbrirDetalhe(g)} className="flex items-center gap-3 px-[18px] py-[10px] border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
               <div className="flex-1 min-w-0">
                 <div className="text-[12.5px] font-medium truncate">{nomeLinha(g)}</div>
-                <div className="text-[11px] text-mute-2 truncate">{g.itens[0].descricao.replace(/\s*\(Restante\)\s*$/i, '')}</div>
+                <div className="text-[12.5px] text-mute-2 truncate">{g.itens[0].descricao.replace(/\s*\(Restante\)\s*$/i, '')}</div>
               </div>
               <div className="text-right flex-none">
                 <div className="font-mono-hbs text-[13px]"><ValorMonetario value={fmt(g.valorRestante)} /></div>

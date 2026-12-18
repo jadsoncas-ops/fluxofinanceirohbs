@@ -1,10 +1,9 @@
 import { useState, useMemo } from 'react';
 import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { SideDrawer, Campo, CAMPO } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
+import { Opcoes } from '@/components/hbs/Opcoes';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Pencil, Trash2, Landmark, PiggyBank, ArrowDownUp, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { getTransactions, getAccounts, addAccount, updateAccount, deleteAccount, registrarMovimentacaoConta, editarMovimentacaoConta, getCompanyConfig, saveCompanyConfig } from '@/lib/storage';
@@ -156,13 +155,11 @@ export default function FinanceiroContasPage() {
               <TooltipTrigger asChild>
                 <Info className="w-3 h-3 text-mute-3 cursor-help flex-none" />
               </TooltipTrigger>
-              <TooltipContent className="max-w-[280px] text-[11.5px]">Marcar uma conta como "reserva" não move dinheiro — é só um rótulo que diz "esse saldo é protegido". A partir daí, o Início mostra separadamente quanto está na reserva e quanto está disponível para retirada (saldo total menos a reserva).</TooltipContent>
+              <TooltipContent className="max-w-[280px] text-[12.5px]">Marcar uma conta como "reserva" não move dinheiro — é só um rótulo que diz "esse saldo é protegido". A partir daí, o Início mostra separadamente quanto está na reserva e quanto está disponível para retirada (saldo total menos a reserva).</TooltipContent>
             </Tooltip>
           </p>
         </div>
-        <button onClick={openNew} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
-          <Plus className="w-3.5 h-3.5" /> Nova conta
-        </button>
+        <Botao variante="primario" onClick={openNew}><Plus className="w-4 h-4" /> Nova conta</Botao>
       </div>
 
       <KpiCard label="Dinheiro disponível (contas ativas)" value={fmt(total)} size="hero" />
@@ -186,7 +183,7 @@ export default function FinanceiroContasPage() {
                       {!a.ativo && <StatusBadge tone="neutral">Inativa</StatusBadge>}
                       {ehReserva && <StatusBadge tone="accent">Reserva</StatusBadge>}
                     </div>
-                    <div className="text-[11px] text-mute-2 uppercase tracking-[.05em] mt-0.5">{a.tipo}</div>
+                    <div className="text-[12.5px] text-mute-2 uppercase tracking-[.05em] mt-0.5">{a.tipo}</div>
                   </div>
                   <div className="flex gap-0.5 flex-none">
                     <button onClick={() => openMovimentar(a)} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-surface-3 transition-colors text-mute-2" title="Registrar aporte ou retirada"><ArrowDownUp className="w-3.5 h-3.5" /></button>
@@ -196,14 +193,14 @@ export default function FinanceiroContasPage() {
                 </div>
                 <div className="font-mono-hbs text-[19px] mt-2.5">{fmt(a.saldo)}</div>
                 {movimentoDoMes.get(a.id) && (
-                  <div className="text-[11px] text-mute-2 mt-1 font-mono-hbs">
+                  <div className="text-[12.5px] text-mute-2 mt-1 font-mono-hbs">
                     Este mês: <span className="text-ok">+{fmt(movimentoDoMes.get(a.id)!.entrou)}</span> · <span className="text-destructive">−{fmt(movimentoDoMes.get(a.id)!.saiu)}</span>
                   </div>
                 )}
                 <button
                   onClick={() => alternarContaReserva(a)}
                   className={cn(
-                    'flex items-center gap-1.5 text-[10.5px] font-medium mt-2.5 pt-2.5 border-t w-full',
+                    'flex items-center gap-1.5 text-[12px] font-medium mt-2.5 pt-2.5 border-t w-full',
                     ehReserva ? 'border-transparent text-accent' : 'border-border text-mute-2 hover:text-foreground transition-colors'
                   )}
                 >
@@ -211,12 +208,12 @@ export default function FinanceiroContasPage() {
                 </button>
                 {a.movimentacoes && a.movimentacoes.length > 0 && (
                   <div className="mt-2.5 pt-2.5 border-t border-3">
-                    <div className="text-[10px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Últimas movimentações</div>
+                    <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Últimas movimentações</div>
                     <div className="space-y-1.5 max-h-[120px] overflow-y-auto">
                       {[...a.movimentacoes]
                         .sort((x, y) => y.data.localeCompare(x.data) || y.createdAt - x.createdAt)
                         .map(m => (
-                          <div key={m.id} className="flex items-center justify-between gap-2 text-[11px]">
+                          <div key={m.id} className="flex items-center justify-between gap-2 text-[12.5px]">
                             <div className="flex items-center gap-1.5 min-w-0">
                               <StatusBadge tone={m.tipo === 'Aporte' ? 'success' : 'warning'}>{m.tipo === 'Aporte' ? '+' : '−'}</StatusBadge>
                               <span className="text-mute-2 truncate">{m.observacao || m.tipo}</span>
@@ -237,70 +234,57 @@ export default function FinanceiroContasPage() {
         </div>
       )}
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader><DialogTitle>{editItem ? 'Editar conta' : 'Nova conta'}</DialogTitle></DialogHeader>
-          <div className="space-y-3.5 py-2">
-            <div className="space-y-1.5"><Label>Nome</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex: Banco do Brasil" /></div>
-            <div className="space-y-1.5">
-              <Label>Tipo</Label>
-              <Select value={tipo} onValueChange={v => setTipo(v as AccountType)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{TIPOS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>{editItem ? 'Saldo de hoje' : 'Saldo de hoje (confira no banco)'}</Label>
-              <CampoDinheiro value={saldo} onChange={v => setSaldo(v)} />
-              <p className="text-[10.5px] text-mute-3">Daqui para frente, o que você receber ou pagar por esta conta soma e subtrai sozinho. Só mexa aqui para acertar com o extrato do banco.</p>
-            </div>
-            <label className="flex items-center gap-2 text-[12.5px] cursor-pointer pt-1">
-              <input type="checkbox" checked={ativo} onChange={e => setAtivo(e.target.checked)} className="w-3.5 h-3.5 accent-primary" /> Conta ativa
-            </label>
-          </div>
-          <DialogFooter>
-            <button onClick={() => setOpen(false)} className="h-9 px-3.5 border-2 rounded-lg text-[12.5px]">Cancelar</button>
-            <button onClick={handleSave} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium">{editItem ? 'Salvar' : 'Criar conta'}</button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer
+        open={open}
+        onClose={() => setOpen(false)}
+        rotulo="Financeiro"
+        titulo={editItem ? 'Editar conta' : 'Nova conta'}
+        descricao="Conta do banco ou caixa por onde o dinheiro entra e sai."
+        largura={560}
+        rodape={<><Botao onClick={() => setOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={handleSave}>{editItem ? 'Salvar' : 'Criar conta'}</Botao></>}
+      >
+        <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); handleSave(); }}>
+          <Campo rotulo="Nome" obrigatorio><input autoFocus value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex.: Banco do Brasil" className={CAMPO} /></Campo>
+          <Campo rotulo="Tipo">
+            <select className={CAMPO} value={tipo} onChange={e => setTipo(e.target.value as AccountType)}>
+              {TIPOS.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </Campo>
+          <Campo rotulo={editItem ? 'Saldo de hoje' : 'Saldo de hoje (confira no banco)'} dica="Daqui para frente, o que você receber ou pagar por esta conta soma e subtrai sozinho. Só mexa aqui para acertar com o extrato do banco.">
+            <CampoDinheiro nativo className={cn(CAMPO, 'font-mono-hbs')} value={saldo} onChange={v => setSaldo(v)} />
+          </Campo>
+          <label className="flex items-center gap-2.5 min-h-11 text-[15px] cursor-pointer">
+            <input type="checkbox" checked={ativo} onChange={e => setAtivo(e.target.checked)} className="w-5 h-5 accent-primary" /> Conta ativa
+          </label>
+          <button type="submit" className="hidden" />
+        </form>
+      </SideDrawer>
 
-      <Dialog open={movOpen} onOpenChange={setMovOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader><DialogTitle>{movEditId ? 'Editar movimentação —' : 'Movimentar'} {movConta?.nome}</DialogTitle></DialogHeader>
-          <div className="space-y-3.5 py-2">
-            <div className="flex bg-surface-2 rounded-lg p-1 gap-1 w-fit">
-              <button
-                type="button"
-                onClick={() => setMovTipo('Aporte')}
-                className={cn('px-3 py-1.5 rounded-md text-[12.5px] font-medium transition-colors', movTipo === 'Aporte' ? 'bg-success text-white' : 'text-muted-foreground')}
-              >
-                Aporte
-              </button>
-              <button
-                type="button"
-                onClick={() => setMovTipo('Retirada')}
-                className={cn('px-3 py-1.5 rounded-md text-[12.5px] font-medium transition-colors', movTipo === 'Retirada' ? 'bg-warning text-white' : 'text-muted-foreground')}
-              >
-                Retirada
-              </button>
-            </div>
-            <div className="space-y-1.5"><Label>Valor</Label><CampoDinheiro value={movValor} onChange={v => setMovValor(v)} autoFocus /></div>
-            <div className="space-y-1.5"><Label>Data</Label><Input type="date" value={movData} onChange={e => setMovData(e.target.value)} /></div>
-            <div className="space-y-1.5"><Label>Observação (opcional)</Label><Input value={movObservacao} onChange={e => setMovObservacao(e.target.value)} placeholder="Ex: transferência da conta corrente" /></div>
-            {contaEmEdicao && saldoDepoisDaEdicao !== undefined && (
-              <p className="text-[11.5px] text-muted-foreground bg-surface-2 rounded-lg px-3 py-2">
-                Saldo da conta: <span className="font-mono-hbs">{fmt(contaEmEdicao.saldo)}</span>
-                {saldoDepoisDaEdicao !== contaEmEdicao.saldo && <> → <span className="font-mono-hbs text-foreground font-medium">{fmt(saldoDepoisDaEdicao)}</span></>}
-              </p>
-            )}
-          </div>
-          <DialogFooter>
-            <button onClick={() => setMovOpen(false)} className="h-9 px-3.5 border-2 rounded-lg text-[12.5px]">Cancelar</button>
-            <button onClick={handleSalvarMovimentacao} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium">{movEditId ? 'Salvar' : 'Registrar'}</button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer
+        open={movOpen}
+        onClose={() => setMovOpen(false)}
+        rotulo="Financeiro"
+        titulo={`${movEditId ? 'Editar movimentação' : 'Movimentar'} · ${movConta?.nome || ''}`}
+        descricao="Dinheiro que você colocou ou tirou da conta, fora das cobranças e contas a pagar."
+        largura={560}
+        rodape={<><Botao onClick={() => setMovOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={handleSalvarMovimentacao}>{movEditId ? 'Salvar' : 'Registrar'}</Botao></>}
+      >
+        <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); handleSalvarMovimentacao(); }}>
+          <Campo rotulo="O que foi">
+            <Opcoes rotulo="O que foi" valor={movTipo} opcoes={[{ valor: 'Aporte', texto: 'Coloquei dinheiro' }, { valor: 'Retirada', texto: 'Tirei dinheiro' }]} onChange={v => setMovTipo(v as AccountMovimentacaoTipo)} />
+          </Campo>
+          <Campo rotulo="Valor" obrigatorio><CampoDinheiro nativo className={cn(CAMPO, 'font-mono-hbs')} value={movValor} onChange={v => setMovValor(v)} autoFocus /></Campo>
+          <Campo rotulo="Data"><input type="date" value={movData} onChange={e => setMovData(e.target.value)} className={CAMPO} /></Campo>
+          <Campo rotulo="Observação" dica="Opcional."><input value={movObservacao} onChange={e => setMovObservacao(e.target.value)} placeholder="Ex.: transferência da conta corrente" className={CAMPO} /></Campo>
+          {contaEmEdicao && saldoDepoisDaEdicao !== undefined && (
+            <p className="text-[14px] text-muted-foreground bg-surface-2 rounded-[10px] px-3.5 py-2.5">
+              Saldo da conta: <span className="font-mono-hbs">{fmt(contaEmEdicao.saldo)}</span>
+              {saldoDepoisDaEdicao !== contaEmEdicao.saldo && <> → <span className="font-mono-hbs text-foreground font-medium">{fmt(saldoDepoisDaEdicao)}</span></>}
+            </p>
+          )}
+          <button type="submit" className="hidden" />
+        </form>
+      </SideDrawer>
 
       <AlertDialog open={!!deleteTarget} onOpenChange={v => !v && setDeleteTarget(null)}>
         <AlertDialogContent>

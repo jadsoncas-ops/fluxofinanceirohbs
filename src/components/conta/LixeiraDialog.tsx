@@ -74,7 +74,7 @@ export function LixeiraDialog({ open, onClose }: { open: boolean; onClose: () =>
                   <li key={item.id} className="flex items-center gap-3 px-1 py-3">
                     <div className="flex-1 min-w-0">
                       <p className="text-[14px] font-medium truncate">{item.rotulo}</p>
-                      <p className="text-[12.5px] text-muted-foreground">{item.tipo} · excluído {quando} · some em {restam} {restam === 1 ? 'dia' : 'dias'}</p>
+                      <p className="text-[12.5px] text-muted-foreground">{item.tipo === 'Lançamento' ? 'Movimentação' : item.tipo} · excluído {quando} · some em {restam} {restam === 1 ? 'dia' : 'dias'}</p>
                     </div>
                     <Botao pequeno disabled={ocupado === item.id} onClick={() => trazerDeVolta(item)}>
                       <RotateCcw className="w-3.5 h-3.5" /> Restaurar

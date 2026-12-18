@@ -288,7 +288,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
                 {endereco.trim() && <Linha rotulo="Imóvel" valor={endereco.trim()} />}
                 {escolhidos.length > 0 && donosParaOTrabalho(escolhidos, principal) && <Linha rotulo={escolhidos.length > 1 ? 'Donos do imóvel' : 'Dono do imóvel'} valor={escolhidos.map(d => d.nome).join(', ')} />}
                 {prazo && <Linha rotulo="Prazo final" valor={dataBR(prazo)} />}
-                <Linha rotulo="A receber" valor={parcelas.length === 0 ? 'Sem valor (você lança depois)' : parcelas.length === 1 ? `${fmt(valorNum)} em ${dataBR(primeira)}` : `${parcelas.length}x · total ${fmt(valorNum)}`} />
+                <Linha rotulo="A receber" valor={parcelas.length === 0 ? 'Sem valor (você cria a cobrança depois)' : parcelas.length === 1 ? `${fmt(valorNum)} em ${dataBR(primeira)}` : `${parcelas.length}x · total ${fmt(valorNum)}`} />
                 {parcelas.length > 1 && parcelas.map((p, i) => <Linha key={i} rotulo={`${i + 1} de ${parcelas.length}`} valor={`${dataBR(p.data)} · ${fmt(p.valor)}`} sutil />)}
                 {regras.map(r => <Linha key={r.id} rotulo="Repasse" valor={`${getPartners().find(p => p.id === r.partnerId)?.nome ?? 'Parceiro'}: ${descreverRegra(r)}`} />)}
               </dl>

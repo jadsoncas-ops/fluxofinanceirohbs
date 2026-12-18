@@ -167,17 +167,17 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
           </div>
 
           {contrato && (
-            <div className="text-[11.5px] text-warning bg-warning-soft rounded-lg px-3 py-2.5 leading-[1.4]">
+            <div className="text-[12.5px] text-warning bg-warning-soft rounded-lg px-3 py-2.5 leading-[1.4]">
               Esta proposta já gerou o contrato {contrato.codigo}. Alterações aqui não atualizam o valor/parcelas já registrados no contrato — revise o contrato separadamente se o valor mudar.
             </div>
           )}
 
           <div className="rounded-xl border border-border bg-surface-2 p-3">
-            <div className="text-[10px] uppercase tracking-[.1em] text-accent font-semibold mb-2">Caminho deste negócio</div>
+            <div className="text-[12px] uppercase tracking-[.1em] text-accent font-semibold mb-2">Caminho deste negócio</div>
             <div className="grid grid-cols-4 gap-1.5">
-              {[['Proposta', true], ['Contrato', !!contrato], ['Trabalho', !!contrato?.trabalhoId], ['Financeiro', !!contrato?.trabalhoId && contrato.parcelas.length > 0]].map(([label, done]) => <div key={String(label)} className="flex items-center gap-1.5 min-w-0"><span className={done ? 'w-5 h-5 rounded-full bg-success text-success-foreground grid place-items-center text-[10px]' : 'w-5 h-5 rounded-full border border-border text-mute-2 grid place-items-center text-[10px]'}>{done ? '✓' : '·'}</span><span className={done ? 'text-[10.5px] font-semibold truncate' : 'text-[10.5px] text-mute-2 truncate'}>{label}</span></div>)}
+              {[['Proposta', true], ['Contrato', !!contrato], ['Trabalho', !!contrato?.trabalhoId], ['Financeiro', !!contrato?.trabalhoId && contrato.parcelas.length > 0]].map(([label, done]) => <div key={String(label)} className="flex items-center gap-1.5 min-w-0"><span className={done ? 'w-5 h-5 rounded-full bg-success text-success-foreground grid place-items-center text-[12px]' : 'w-5 h-5 rounded-full border border-border text-mute-2 grid place-items-center text-[12px]'}>{done ? '✓' : '·'}</span><span className={done ? 'text-[12px] font-semibold truncate' : 'text-[12px] text-mute-2 truncate'}>{label}</span></div>)}
             </div>
-            <div className="text-[11px] text-mute-2 mt-2">{!contrato ? 'A próxima ação é aprovar a proposta para gerar o contrato automaticamente.' : !contrato.trabalhoId ? 'Contrato criado. Agora transforme-o em trabalho e defina as parcelas.' : contrato.parcelas.length === 0 ? 'Trabalho criado. Defina as parcelas para alimentar o financeiro.' : 'Fluxo conectado: execução e recebimentos já estão vinculados.'}</div>
+            <div className="text-[12.5px] text-mute-2 mt-2">{!contrato ? 'A próxima ação é aprovar a proposta para gerar o contrato automaticamente.' : !contrato.trabalhoId ? 'Contrato criado. Agora transforme-o em trabalho e defina as parcelas.' : contrato.parcelas.length === 0 ? 'Trabalho criado. Defina as parcelas para alimentar o financeiro.' : 'Fluxo conectado: execução e recebimentos já estão vinculados.'}</div>
           </div>
 
           <div className="space-y-4">
@@ -188,12 +188,12 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
             ) : (
               <div className="flex items-center justify-between gap-3 rounded-lg bg-surface-2 border border-3 px-3 py-2.5">
                 <div className="min-w-0">
-                  <div className="text-[13px] text-muted-foreground">Para: <span className="text-foreground font-medium">{nome}</span> <span className="text-[11px] text-mute-2">· sem cadastro</span></div>
+                  <div className="text-[13px] text-muted-foreground">Para: <span className="text-foreground font-medium">{nome}</span> <span className="text-[12.5px] text-mute-2">· sem cadastro</span></div>
                   {(proposta.prospect?.documento || proposta.prospect?.contato) && (
-                    <div className="text-[11px] text-mute-2 mt-0.5 truncate">{[proposta.prospect?.documento, proposta.prospect?.contato].filter(Boolean).join(' · ')}</div>
+                    <div className="text-[12.5px] text-mute-2 mt-0.5 truncate">{[proposta.prospect?.documento, proposta.prospect?.contato].filter(Boolean).join(' · ')}</div>
                   )}
                 </div>
-                <button onClick={() => { setAprovarAposCadastro(false); setClienteFormOpen(true); }} className="flex-none text-[11.5px] font-medium text-accent flex items-center gap-1">
+                <button onClick={() => { setAprovarAposCadastro(false); setClienteFormOpen(true); }} className="flex-none text-[12.5px] font-medium text-accent flex items-center gap-1">
                   <UserPlus className="w-3.5 h-3.5" /> Cadastrar cliente
                 </button>
               </div>
@@ -216,7 +216,7 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
 
             {proposta.parcelasPagamento && proposta.parcelasPagamento.length > 0 && (
               <div className="rounded-xl border border-border p-4 space-y-1.5">
-                <div className="text-[11px] uppercase tracking-[.07em] text-mute-2 mb-1">Condições de pagamento</div>
+                <div className="text-[12.5px] uppercase tracking-[.07em] text-mute-2 mb-1">Condições de pagamento</div>
                 {proposta.parcelasPagamento.map((p, i) => (
                   <div key={i} className="flex justify-between text-[12.5px]">
                     <span>{p.descricao}</span>
@@ -231,10 +231,10 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
                 <div className="text-[13px] font-semibold flex items-center gap-2">Contrato {contrato.codigo} <StatusBadge tone="success">{contrato.status}</StatusBadge></div>
                 <div className="flex items-center justify-between">
                   <div className="text-[12px] text-muted-foreground">Valor: <span className="font-mono-hbs text-foreground">{formatBRL(contrato.valor)}</span></div>
-                  <button onClick={() => setEditContratoOpen(true)} className="text-[11.5px] font-medium text-accent flex items-center gap-1"><Pencil className="w-3 h-3" /> Editar</button>
+                  <button onClick={() => setEditContratoOpen(true)} className="text-[12.5px] font-medium text-accent flex items-center gap-1"><Pencil className="w-3 h-3" /> Editar</button>
                 </div>
                 {(contrato.contratantesAdicionais?.length ?? 0) > 0 && (
-                  <div className="text-[11.5px] text-muted-foreground">
+                  <div className="text-[12.5px] text-muted-foreground">
                     Contratantes: <span className="text-foreground">{[nome, ...contrato.contratantesAdicionais!.map(a => a.nome)].join(', ')}</span>
                   </div>
                 )}

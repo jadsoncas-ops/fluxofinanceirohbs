@@ -65,7 +65,7 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
   function handleExcluir() {
     if (!transaction) return;
     const t = transaction;
-    excluirComDesfazer('Lançamento', t.descricao || 'Lançamento', l => deleteTransaction(t.id, l));
+    excluirComDesfazer('Movimentação', t.descricao || 'Movimentação', l => deleteTransaction(t.id, l));
     setConfirmarExclusao(false);
     shell.refresh();
     onClose();
@@ -91,28 +91,28 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
 
           <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[12.5px] pt-1 border-t border-3">
             <div>
-              <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2">Vencimento</div>
+              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Vencimento</div>
               <div className="mt-0.5">{fmtData(transaction.data)}</div>
             </div>
             <div>
-              <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2">Data efetiva</div>
+              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Data efetiva</div>
               <div className="mt-0.5">{transaction.dataConclusao ? fmtData(dataEfetiva(transaction)) : '—'}</div>
             </div>
             <div>
-              <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2">Categoria</div>
+              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Categoria</div>
               <div className="mt-0.5 truncate">{nomeCategoria(transaction.categoria)}</div>
             </div>
             <div>
-              <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2">Cliente</div>
+              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Cliente</div>
               <div className="mt-0.5 truncate">{cliente?.nome || 'Sem cliente'}</div>
             </div>
             <div>
-              <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2">Trabalho</div>
+              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Trabalho</div>
               <div className="mt-0.5 truncate">{trabalho?.objeto || '—'}</div>
             </div>
             {parceiro && (
               <div>
-                <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2">Parceiro</div>
+                <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Parceiro</div>
                 <div className="mt-0.5 truncate">{parceiro.nome}</div>
               </div>
             )}
@@ -120,7 +120,7 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
 
           {isParcelado && (
             <div className="border-t border-3 pt-3">
-              <div className="text-[11.5px] font-semibold mb-2">Histórico financeiro</div>
+              <div className="text-[12.5px] font-semibold mb-2">Histórico financeiro</div>
               <div className="bg-surface-2 rounded-lg p-3 space-y-1.5 text-[12px]">
                 <div className="flex items-center justify-between"><span className="text-mute-2">Valor original</span><span className="font-mono-hbs">{fmt(valorOriginal)}</span></div>
                 <div className="flex items-center justify-between"><span className="text-mute-2">{income ? 'Recebido' : 'Pago'}</span><span className="font-mono-hbs text-success">{fmt(recebidoGrupo)}</span></div>
@@ -128,7 +128,7 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
               </div>
               <div className="mt-2 space-y-1">
                 {grupoCompleto.map(t => (
-                  <div key={t.id} className="flex items-center justify-between text-[11.5px] px-1">
+                  <div key={t.id} className="flex items-center justify-between text-[12.5px] px-1">
                     <span className="text-mute-2">{t.status === 'Concluído' ? (income ? 'Recebido' : 'Pago') : 'Vencimento'} · {fmtData(dataEfetiva(t))}</span>
                     <span className="font-mono-hbs">{fmt(t.valor)}</span>
                   </div>

@@ -4,10 +4,9 @@ import { getPartners, addPartner, updatePartner, deletePartner, getClients, getP
 import { Partner, Transaction } from '@/lib/types';
 import { dataEfetiva } from '@/lib/financials';
 import { useShell } from '@/hooks/use-shell';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { SideDrawer, Campo, CAMPO } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { KpiCard } from '@/components/KpiCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import { DetalheLancamentoDialog } from '@/components/financeiro/DetalheLancamentoDialog';
@@ -102,9 +101,7 @@ export default function FinanceiroParceirosPage() {
           <h2 className="text-[16px] font-semibold">Parceiros</h2>
           <p className="text-[12.5px] text-muted-foreground mt-0.5">Quem recebe repasses da sua empresa: comissionados, indicadores, prestadores terceirizados</p>
         </div>
-        <button onClick={openNew} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
-          <Plus className="w-3.5 h-3.5" /> Novo parceiro
-        </button>
+        <Botao variante="primario" onClick={openNew}><Plus className="w-4 h-4" /> Novo parceiro</Botao>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border rounded-xl overflow-hidden">
@@ -120,7 +117,7 @@ export default function FinanceiroParceirosPage() {
         </div>
       ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[10.5px] tracking-[.07em] uppercase text-mute-2">
+          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] tracking-[.07em] uppercase text-mute-2">
             <span className="flex-[2] min-w-0">Parceiro</span>
             <span className="flex-1 min-w-0">Contato</span>
             <span className="flex-1 min-w-0 text-right">Repassado / Previsto no período</span>
@@ -141,7 +138,7 @@ export default function FinanceiroParceirosPage() {
                       {h && <ChevronDown className={cn('w-3.5 h-3.5 mt-[3px] flex-none text-mute-3 transition-transform', expandido && 'rotate-180')} />}
                       <div className="min-w-0">
                         <div className="text-[13px] font-medium sm:truncate">{p.nome}</div>
-                        {p.documento && <div className="text-[11px] text-mute-2">{p.documento}</div>}
+                        {p.documento && <div className="text-[12.5px] text-mute-2">{p.documento}</div>}
                       </div>
                     </div>
                     <div className="flex sm:hidden flex-none gap-1 -mt-1">
@@ -179,7 +176,7 @@ export default function FinanceiroParceirosPage() {
                         >
                           <div className="min-w-0">
                             <div className="text-[12.5px] font-medium truncate">{t.descricao}</div>
-                            <div className="text-[11px] text-mute-2 truncate">
+                            <div className="text-[12.5px] text-mute-2 truncate">
                               {clienteNome || 'Sem cliente'}{trabalho && ` · ${trabalho.objeto}`} · {new Date(dataEfetiva(t) + 'T12:00:00').toLocaleDateString('pt-BR')}
                             </div>
                           </div>
@@ -198,21 +195,23 @@ export default function FinanceiroParceirosPage() {
         </div>
       )}
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader><DialogTitle>{editItem ? 'Editar parceiro' : 'Novo parceiro'}</DialogTitle></DialogHeader>
-          <div className="space-y-3.5 py-2">
-            <div className="space-y-1.5"><Label>Nome</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome completo ou razão social" /></div>
-            <div className="space-y-1.5"><Label>CPF/CNPJ</Label><Input value={documento} onChange={e => setDocumento(e.target.value)} placeholder="Opcional" /></div>
-            <div className="space-y-1.5"><Label>Contato</Label><Input value={contato} onChange={e => setContato(e.target.value)} placeholder="Telefone ou e-mail" /></div>
-            <div className="space-y-1.5"><Label>Observação</Label><Input value={observacao} onChange={e => setObservacao(e.target.value)} placeholder="Opcional" /></div>
-          </div>
-          <DialogFooter>
-            <button onClick={() => setOpen(false)} className="h-9 px-3.5 border-2 rounded-lg text-[12.5px]">Cancelar</button>
-            <button onClick={handleSave} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium">{editItem ? 'Salvar' : 'Cadastrar'}</button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer
+        open={open}
+        onClose={() => setOpen(false)}
+        rotulo="Financeiro"
+        titulo={editItem ? 'Editar parceiro' : 'Novo parceiro'}
+        descricao="Quem recebe parte do valor de um trabalho: indicador, comissionado ou prestador."
+        largura={560}
+        rodape={<><Botao onClick={() => setOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={handleSave}>{editItem ? 'Salvar' : 'Cadastrar parceiro'}</Botao></>}
+      >
+        <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); handleSave(); }}>
+          <Campo rotulo="Nome" obrigatorio><input autoFocus value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome completo ou razão social" className={CAMPO} /></Campo>
+          <Campo rotulo="CPF ou CNPJ" dica="Opcional."><input value={documento} onChange={e => setDocumento(e.target.value)} inputMode="numeric" className={CAMPO} /></Campo>
+          <Campo rotulo="Contato"><input value={contato} onChange={e => setContato(e.target.value)} placeholder="Telefone ou e-mail" className={CAMPO} /></Campo>
+          <Campo rotulo="Observação" dica="Opcional."><input value={observacao} onChange={e => setObservacao(e.target.value)} className={CAMPO} /></Campo>
+          <button type="submit" className="hidden" />
+        </form>
+      </SideDrawer>
 
       <AlertDialog open={!!deleteTarget} onOpenChange={v => !v && setDeleteTarget(null)}>
         <AlertDialogContent>

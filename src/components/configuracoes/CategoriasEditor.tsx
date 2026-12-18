@@ -52,7 +52,7 @@ export function CategoriasEditor({ podeEditar }: { podeEditar: boolean }) {
         setTransacoes(getTransactions());
       }
     } catch {
-      toast.error('Não foi possível atualizar os lançamentos. A categoria não foi alterada.');
+      toast.error('Não foi possível atualizar as movimentações. A categoria não foi alterada.');
       setSalvando(false);
       return;
     }
@@ -68,7 +68,7 @@ export function CategoriasEditor({ podeEditar }: { podeEditar: boolean }) {
         setTransacoes(getTransactions());
       }
     } catch {
-      toast.error('Não foi possível mover os lançamentos. A categoria não foi apagada.');
+      toast.error('Não foi possível mover as movimentações. A categoria não foi apagada.');
       setSalvando(false);
       return;
     }
@@ -114,7 +114,7 @@ export function CategoriasEditor({ podeEditar }: { podeEditar: boolean }) {
         onEditar={nome => setEditando({ nome, entrada: false })}
       />
       <p className="text-[13px] text-muted-foreground">
-        Esconder só tira a categoria da lista de escolha. Apagar tira de vez, e você decide o que fazer com os lançamentos que a usam; nenhum lançamento é apagado.
+        Esconder só tira a categoria da lista de escolha. Apagar tira de vez, e você decide o que fazer com as movimentações que a usam; nenhuma é apagada.
       </p>
       {editando && (
         <EditarCategoria
@@ -171,12 +171,12 @@ function EditarCategoria({ nome, usos, ehServico, existentes, salvando, onFechar
           <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
             Nome da categoria
             <input className={cn(CAMPO, 'w-full min-w-0')} value={texto} disabled={salvando} autoFocus onChange={e => setTexto(e.target.value)} />
-            {repetida && <span className="font-normal text-tone-red-fg">Essa categoria já existe. Para juntar as duas, apague esta e passe os lançamentos para a outra.</span>}
+            {repetida && <span className="font-normal text-tone-red-fg">Essa categoria já existe. Para juntar as duas, apague esta e passe as movimentações para a outra.</span>}
           </label>
           {usos > 0 && (
             <label className="flex items-start gap-2.5 text-[14px]">
               <input type="checkbox" className="mt-1" checked={mover} disabled={salvando} onChange={e => setMover(e.target.checked)} />
-              <span>{usos === 1 ? 'Mudar também no lançamento que já usa esta categoria' : `Mudar também nos ${usos} lançamentos que já usam esta categoria`}</span>
+              <span>{usos === 1 ? 'Mudar também na movimentação que já usa esta categoria' : `Mudar também nas ${usos} movimentações que já usam esta categoria`}</span>
             </label>
           )}
           <AlertDialogFooter>
@@ -205,19 +205,19 @@ function ApagarCategoria({ nome, usos, ehServico, destinos, salvando, onFechar, 
         <AlertDialogHeader>
           <AlertDialogTitle>Apagar a categoria "{nome}"?</AlertDialogTitle>
           <AlertDialogDescription>
-            {usos === 0 ? 'Nenhum lançamento usa esta categoria.' : `${usos === 1 ? '1 lançamento usa' : `${usos} lançamentos usam`} esta categoria. Nenhum lançamento é apagado.`}
+            {usos === 0 ? 'Nenhuma movimentação usa esta categoria.' : `${usos === 1 ? '1 movimentação usa' : `${usos} movimentações usam`} esta categoria. Nenhuma movimentação é apagada.`}
             {ehServico && ' O serviço continua em Serviços; as próximas cobranças dele entram como "Serviço técnico".'}
             {' '}Para ter a categoria de volta, adicione o mesmo nome.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {usos > 0 && (
           <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-            O que fazer com os lançamentos
+            O que fazer com as movimentações
             <select className={cn(CAMPO, 'w-full min-w-0')} value={destino} disabled={salvando} onChange={e => setDestino(e.target.value)}>
               <option value="">Deixar com o nome antigo</option>
               {destinos.map(c => <option key={c} value={c}>Passar para: {c}</option>)}
             </select>
-            {destino && <span className="font-normal text-muted-foreground">Os relatórios passam a somar esses lançamentos em "{destino}". Isso não se desfaz sozinho.</span>}
+            {destino && <span className="font-normal text-muted-foreground">Os relatórios passam a somar essas movimentações em "{destino}". Isso não se desfaz sozinho.</span>}
           </label>
         )}
         <AlertDialogFooter>
@@ -277,7 +277,7 @@ function Bloco({ titulo, dica, itens, origem, entrada, transacoes, ocultas, pode
           return (
             <li key={c} className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5', oculta && 'opacity-55')}>
               <span className={cn('flex-1 min-w-[160px] text-[14px] font-medium', oculta && 'line-through')}>{c}</span>
-              <span className="text-[12px] text-muted-foreground">{origem(c)}{n > 0 ? ` · ${n} ${n === 1 ? 'lançamento' : 'lançamentos'}` : ''}</span>
+              <span className="text-[12px] text-muted-foreground">{origem(c)}{n > 0 ? ` · ${n} ${n === 1 ? 'movimentação' : 'movimentações'}` : ''}</span>
               {podeEditar && (
                 <span className="flex items-center gap-2">
                   <button type="button" onClick={() => onAlternar(c)} className="h-8 px-2.5 rounded-lg border border-border text-[12.5px] font-semibold">

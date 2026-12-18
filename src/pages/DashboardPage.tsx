@@ -304,7 +304,7 @@ export default function DashboardPage() {
     window.dispatchEvent(new CustomEvent('hbs:assistente', { detail: t }));
     setPedido('');
   }
-  const SUGESTOES = ['Recebi um pagamento', 'Lançar uma despesa', 'Criar uma proposta', 'Marcar uma visita'];
+  const SUGESTOES = ['Recebi um pagamento', 'Registrar uma despesa', 'Criar uma proposta', 'Marcar uma visita'];
   const filaVisivel = filtro === 'tudo' ? attention : attention.filter(a => a.tipo === filtro);
 
   function marcarCobrado(clienteId: string | undefined) {
@@ -379,7 +379,7 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-2 animate-hbs-in lg:flex-1 lg:min-h-0 lg:overflow-hidden">
       {mostrarPrimeirosPassos && (
         <div className="bg-accent-soft border border-accent/25 rounded-xl px-[18px] py-[15px] flex-none relative">
-          <button onClick={fecharPrimeirosPassos} className="absolute top-2.5 right-3 text-mute-2 hover:text-foreground text-[11px] px-1.5 py-0.5 rounded transition-colors" aria-label="Fechar primeiros passos">✕</button>
+          <button onClick={fecharPrimeirosPassos} className="absolute top-2.5 right-3 text-mute-2 hover:text-foreground text-[12.5px] px-1.5 py-0.5 rounded transition-colors" aria-label="Fechar primeiros passos">✕</button>
           <div className="text-[12.5px] font-semibold text-accent">Primeiros passos</div>
           <div className="flex flex-wrap gap-x-6 gap-y-1.5 mt-2 text-[12.5px]">
             <span className={cn('flex items-center gap-1.5', clientCount > 0 ? 'text-mute-2 line-through' : 'text-foreground font-medium')}>
@@ -417,29 +417,29 @@ export default function DashboardPage() {
             <div className="flex items-baseline justify-between gap-2">
               <div className="text-[12.5px] font-semibold">Funil Comercial</div>
               {funilComercial.conversao !== null && (
-                <div className="text-[10px] text-mute-2">Conversão <span className="font-mono-hbs text-foreground">{funilComercial.conversao}%</span></div>
+                <div className="text-[12px] text-mute-2">Conversão <span className="font-mono-hbs text-foreground">{funilComercial.conversao}%</span></div>
               )}
             </div>
             {/* Destaque Propostas enviadas vs. Contratos no mês — os dois extremos do funil que
                 mais importam pra ver se está convertendo. */}
             <div className="grid grid-cols-2 gap-1.5 mt-1.5">
               <div className="rounded-lg bg-accent-soft px-2 py-1.5">
-                <div className="text-[9px] uppercase tracking-wide text-accent/80 font-semibold truncate">Propostas enviadas</div>
+                <div className="text-[12px] uppercase tracking-wide text-accent/80 font-semibold truncate">Propostas enviadas</div>
                 <div className="font-mono-hbs text-[15px] text-accent leading-none mt-0.5">{funilComercial.stages[1].qtd}</div>
               </div>
               <div className="rounded-lg bg-success-soft px-2 py-1.5">
-                <div className="text-[9px] uppercase tracking-wide text-success/80 font-semibold truncate">Contratos no mês</div>
+                <div className="text-[12px] uppercase tracking-wide text-success/80 font-semibold truncate">Contratos no mês</div>
                 <div className="font-mono-hbs text-[15px] text-success leading-none mt-0.5">{funilComercial.stages[3].qtd}</div>
               </div>
             </div>
             <div className="flex flex-col gap-1.5 mt-2">
               {funilComercial.stages.map(s => (
                 <div key={s.n}>
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <div className="flex items-center justify-between gap-2 text-[12.5px]">
                     <span className="text-muted-foreground truncate">{s.nome}</span>
                     <span className="flex items-baseline gap-1 flex-none">
                       <span className="font-mono-hbs text-foreground">{s.qtd}</span>
-                      <span className="font-mono-hbs text-[10px] text-mute-2">{fmtMoney(s.valor)}</span>
+                      <span className="font-mono-hbs text-[12px] text-mute-2">{fmtMoney(s.valor)}</span>
                     </span>
                   </div>
                   <div className="h-[3px] rounded-full bg-bar-track mt-0.5 overflow-hidden">
@@ -448,28 +448,28 @@ export default function DashboardPage() {
                 </div>
               ))}
             </div>
-            <button onClick={() => navigate('/comercial')} className="text-[10.5px] font-semibold text-primary mt-1.5">Ver Comercial →</button>
+            <button onClick={() => navigate('/comercial')} className="text-[12px] font-semibold text-primary mt-1.5">Ver Comercial →</button>
           </section>
 
           <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-2.5 flex flex-col flex-1 lg:min-h-0 overflow-hidden">
             <div className="flex items-center justify-between flex-none">
               <div className="text-[12.5px] font-semibold">Trabalhos ativos</div>
-              <button onClick={() => navigate('/trabalhos')} className="text-[10.5px] font-semibold text-primary">Ver todos →</button>
+              <button onClick={() => navigate('/trabalhos')} className="text-[12px] font-semibold text-primary">Ver todos →</button>
             </div>
-            <div className="flex items-center gap-3 flex-none mt-0.5 text-[10.5px] text-mute-2">
+            <div className="flex items-center gap-3 flex-none mt-0.5 text-[12px] text-mute-2">
               <span><span className="font-mono-hbs text-foreground">{resumoEmpresa.projetosAndamento}</span> projetos ativos</span>
               <span><span className="font-mono-hbs text-foreground">{fmtMoney(servicosMes.reduce((s, x) => s + x.valor, 0))}</span> em serviços/mês</span>
             </div>
             {trabalhosAtencao.length === 0 ? (
-              <div className="text-[11.5px] text-muted-foreground py-2">Nenhum trabalho ativo agora.</div>
+              <div className="text-[12.5px] text-muted-foreground py-2">Nenhum trabalho ativo agora.</div>
             ) : (
               <div className="flex flex-col overflow-y-auto mt-1 flex-1 lg:min-h-0">
                 {trabalhosAtencao.map(t => (
                   <div key={t.id} onClick={() => navigate(`/trabalhos/${t.id}`)} className="flex flex-col gap-1 py-[6px] border-b border-3 last:border-b-0 cursor-pointer">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <div className="text-[11.5px] leading-[1.25] truncate">{t.nome}</div>
-                        <div className="text-[10px] text-mute-2 truncate">{t.clienteNome}</div>
+                        <div className="text-[12.5px] leading-[1.25] truncate">{t.nome}</div>
+                        <div className="text-[12px] text-mute-2 truncate">{t.clienteNome}</div>
                       </div>
                       <StatusBadge tone={TRABALHO_STATUS_TONE[t.status]} className="flex-none">{t.status}</StatusBadge>
                     </div>
@@ -477,7 +477,7 @@ export default function DashboardPage() {
                       <div className="flex-1 h-1 rounded-full bg-surface-3 overflow-hidden">
                         <div className="h-full rounded-full bg-primary" style={{ width: `${t.progresso}%` }} />
                       </div>
-                      <span className="font-mono-hbs text-[9.5px] text-mute-2 w-6 text-right flex-none">{t.progresso}%</span>
+                      <span className="font-mono-hbs text-[12px] text-mute-2 w-6 text-right flex-none">{t.progresso}%</span>
                     </div>
                   </div>
                 ))}
@@ -493,9 +493,9 @@ export default function DashboardPage() {
             <div className="flex items-start justify-between gap-3 flex-none">
               <div className="min-w-0">
                 <div className="text-[17px] font-semibold leading-tight">{saudacao()}!</div>
-                <div className="text-[11.5px] text-muted-foreground first-letter:uppercase">{dataPorExtenso()}</div>
+                <div className="text-[12.5px] text-muted-foreground first-letter:uppercase">{dataPorExtenso()}</div>
               </div>
-              <span className={cn('flex items-center gap-1.5 text-[11px] font-semibold px-2.5 h-6 rounded-full flex-none',
+              <span className={cn('flex items-center gap-1.5 text-[12.5px] font-semibold px-2.5 h-6 rounded-full flex-none',
                 statusGeral.tom === 'critical' ? 'bg-destructive-soft text-destructive' : statusGeral.tom === 'warning' ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success')}>
                 <span className={cn('w-1.5 h-1.5 rounded-full', statusGeral.tom === 'critical' ? 'bg-destructive' : statusGeral.tom === 'warning' ? 'bg-warning' : 'bg-success')} />
                 {statusGeral.titulo}
@@ -518,18 +518,18 @@ export default function DashboardPage() {
               </div>
               <div className="flex gap-1.5 mt-1.5 flex-wrap">
                 {SUGESTOES.map(sug => (
-                  <button key={sug} type="button" onClick={() => enviarPedido(sug)} className="h-6 px-2 rounded-full bg-surface-2 border border-border text-[10.5px] text-muted-foreground hover:text-foreground hover:border-hover transition-colors">{sug}</button>
+                  <button key={sug} type="button" onClick={() => enviarPedido(sug)} className="h-6 px-2 rounded-full bg-surface-2 border border-border text-[12px] text-muted-foreground hover:text-foreground hover:border-hover transition-colors">{sug}</button>
                 ))}
               </div>
             </form>
 
             <div className="flex items-center justify-between gap-2 flex-none pt-1 border-t border-3">
-              <div className="text-[13px] font-semibold pt-2">Precisa de você <span className="font-mono-hbs text-[11px] text-mute-2 font-normal">{attention.length}</span></div>
+              <div className="text-[13px] font-semibold pt-2">Precisa de você <span className="font-mono-hbs text-[12.5px] text-mute-2 font-normal">{attention.length}</span></div>
               {tiposPresentes.length > 1 && (
                 <div className="flex gap-1 pt-2">
-                  <button onClick={() => setFiltroHoje('tudo')} className={cn('px-2 h-6 rounded-full text-[10.5px] font-medium border', filtroHoje === 'tudo' ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>Tudo</button>
+                  <button onClick={() => setFiltroHoje('tudo')} className={cn('px-2 h-6 rounded-full text-[12px] font-medium border', filtroHoje === 'tudo' ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>Tudo</button>
                   {tiposPresentes.map(t => (
-                    <button key={t} onClick={() => setFiltroHoje(t)} className={cn('px-2 h-6 rounded-full text-[10.5px] font-medium border', filtroHoje === t ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{TIPO_LABEL[t]}</button>
+                    <button key={t} onClick={() => setFiltroHoje(t)} className={cn('px-2 h-6 rounded-full text-[12px] font-medium border', filtroHoje === t ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{TIPO_LABEL[t]}</button>
                   ))}
                 </div>
               )}
@@ -539,7 +539,7 @@ export default function DashboardPage() {
               <div className="flex-1 flex flex-col items-center justify-center gap-1.5 py-8 text-center">
                 <CheckCircle2 className="w-7 h-7 text-success" />
                 <div className="text-[13px] font-medium">Nada pendente agora.</div>
-                <div className="text-[11.5px] text-muted-foreground">Quando algo precisar de você — cobrança, prazo, exigência — aparece aqui.</div>
+                <div className="text-[12.5px] text-muted-foreground">Quando algo precisar de você — cobrança, prazo, exigência — aparece aqui.</div>
               </div>
             ) : (
               <div className="flex flex-col gap-1.5 overflow-y-auto flex-1 lg:min-h-0 -mx-1 px-1">
@@ -551,16 +551,16 @@ export default function DashboardPage() {
                       <span className={cn('w-2 h-2 rounded-full flex-none', sv.dot)} />
                       <button onClick={() => navigate(a.to)} className="min-w-0 flex-1 text-left">
                         <div className="flex items-center gap-1.5">
-                          <span className={cn('text-[8.5px] px-1.5 py-[1px] rounded-[4px] font-semibold uppercase tracking-wide flex-none', TIPO_TAG[a.tipo])}>{TIPO_LABEL[a.tipo]}</span>
+                          <span className={cn('text-[12px] px-1.5 py-[1px] rounded-[4px] font-semibold uppercase tracking-wide flex-none', TIPO_TAG[a.tipo])}>{TIPO_LABEL[a.tipo]}</span>
                           <span className="text-[12.5px] font-medium truncate">{a.title}</span>
                         </div>
-                        <div className="text-[11px] text-muted-foreground truncate mt-0.5">{a.sub}</div>
+                        <div className="text-[12.5px] text-muted-foreground truncate mt-0.5">{a.sub}</div>
                       </button>
                       <div className="flex items-center gap-1 flex-none">
                         {a.whatsapp && (
                           <button onClick={() => abrirLembrete(a)} title="Lembrete por WhatsApp" className="h-7 w-7 grid place-items-center rounded-md text-mute-2 hover:bg-warning-soft hover:text-warning transition-colors"><MessageCircle className="w-3.5 h-3.5" /></button>
                         )}
-                        <button onClick={() => atencaoItemAction(a)} className={cn('h-7 px-2.5 rounded-md text-[11px] font-semibold whitespace-nowrap hover:opacity-90 transition-opacity', sv.btn)}>{acaoLabel}</button>
+                        <button onClick={() => atencaoItemAction(a)} className={cn('h-7 px-2.5 rounded-md text-[12.5px] font-semibold whitespace-nowrap hover:opacity-90 transition-opacity', sv.btn)}>{acaoLabel}</button>
                       </div>
                     </div>
                   );
@@ -568,8 +568,8 @@ export default function DashboardPage() {
               </div>
             )}
             <div className="flex items-center justify-between flex-none">
-              <button onClick={() => setFilaOpen(true)} className="text-[11px] font-semibold text-primary">Abrir fila completa (cobrança em lote) →</button>
-              <button onClick={() => setDetalhesOpen(true)} className="text-[11px] font-medium text-accent flex items-center gap-0.5">Mais detalhes <ChevronRight className="w-3 h-3" /></button>
+              <button onClick={() => setFilaOpen(true)} className="text-[12.5px] font-semibold text-primary">Abrir fila completa (cobrança em lote) →</button>
+              <button onClick={() => setDetalhesOpen(true)} className="text-[12.5px] font-medium text-accent flex items-center gap-0.5">Mais detalhes <ChevronRight className="w-3 h-3" /></button>
             </div>
           </section>
         </div>
@@ -579,13 +579,13 @@ export default function DashboardPage() {
           <section className="hbs-dashboard-card bg-card border border-border rounded-xl p-3 flex flex-col flex-1 lg:min-h-0 overflow-hidden">
             <div className="flex items-center justify-between flex-none">
               <div className="text-[13px] font-semibold flex items-center gap-1.5"><CalendarDays className="w-3.5 h-3.5 text-mute-2" /> Agenda de hoje</div>
-              <button onClick={() => navigate('/agenda')} className="text-[10.5px] font-semibold text-primary">Agenda →</button>
+              <button onClick={() => navigate('/agenda')} className="text-[12px] font-semibold text-primary">Agenda →</button>
             </div>
             {agendaHoje.length === 0 ? (
               <div className="flex-1 grid place-items-center text-center py-4">
                 <div>
-                  <div className="text-[11.5px] text-muted-foreground">Nenhum compromisso ou tarefa para hoje.</div>
-                  <button onClick={() => enviarPedido('Marcar uma visita')} className="text-[11px] font-medium text-accent mt-1">+ Marcar algo</button>
+                  <div className="text-[12.5px] text-muted-foreground">Nenhum compromisso ou tarefa para hoje.</div>
+                  <button onClick={() => enviarPedido('Marcar uma visita')} className="text-[12.5px] font-medium text-accent mt-1">+ Marcar algo</button>
                 </div>
               </div>
             ) : (
@@ -593,9 +593,9 @@ export default function DashboardPage() {
                 {agendaHoje.map(item => (
                   <button key={item.tipo + item.id} onClick={() => navigate(item.tipo === 'tarefa' ? '/tarefas' : '/agenda')} className="flex items-center gap-2 py-[7px] border-b border-3 last:border-b-0 text-left hover:bg-surface-2 px-1 rounded transition-colors min-w-0">
                     {item.tipo === 'compromisso'
-                      ? <span className="font-mono-hbs text-[10.5px] text-accent w-10 flex-none flex items-center gap-0.5"><Clock className="w-2.5 h-2.5" />{item.hora || '—'}</span>
-                      : <span className={cn('text-[10px] w-10 flex-none flex items-center gap-0.5', item.atrasada ? 'text-destructive' : 'text-mute-2')}><ListTodo className="w-2.5 h-2.5" />{item.atrasada ? 'atras.' : 'hoje'}</span>}
-                    <span className="text-[11.5px] truncate flex-1 min-w-0">{item.titulo}</span>
+                      ? <span className="font-mono-hbs text-[12px] text-accent w-10 flex-none flex items-center gap-0.5"><Clock className="w-2.5 h-2.5" />{item.hora || '—'}</span>
+                      : <span className={cn('text-[12px] w-10 flex-none flex items-center gap-0.5', item.atrasada ? 'text-destructive' : 'text-mute-2')}><ListTodo className="w-2.5 h-2.5" />{item.atrasada ? 'atras.' : 'hoje'}</span>}
+                    <span className="text-[12.5px] truncate flex-1 min-w-0">{item.titulo}</span>
                   </button>
                 ))}
               </div>
@@ -610,7 +610,7 @@ export default function DashboardPage() {
                   <button
                     key={n}
                     onClick={() => setChartMeses(n)}
-                    className={cn('px-1.5 py-[2px] rounded text-[9.5px] font-medium transition-colors', chartMeses === n ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
+                    className={cn('px-1.5 py-[2px] rounded text-[12px] font-medium transition-colors', chartMeses === n ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
                   >
                     {n}m
                   </button>
@@ -627,7 +627,7 @@ export default function DashboardPage() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                  <XAxis dataKey="mes" tick={{ fontSize: 9 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="mes" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis hide domain={[0, 'dataMax']} />
                   <RechartsTooltip formatter={(value: number, name: string) => [fmtMoneyFull(value), name === 'receita' ? 'Entradas' : 'Saídas']} contentStyle={{ borderRadius: '8px', border: '1px solid hsl(var(--border))', fontSize: '11px' }} />
                   <Area type="monotone" dataKey="receita" stroke="hsl(var(--success))" strokeWidth={2} fill="url(#entradasFillDash)" />
@@ -653,19 +653,19 @@ export default function DashboardPage() {
               <div className="grid grid-cols-4 gap-1.5">
                 <button onClick={() => { setDetalhesOpen(false); navigate('/clientes'); }} className="text-left bg-card rounded-lg px-1.5 py-1.5 border border-border hover:bg-surface-3 transition-colors">
                   <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.clientesAtivos}</div>
-                  <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Clientes</div>
+                  <div className="text-[12px] text-mute-2 mt-1 leading-tight">Clientes</div>
                 </button>
                 <button onClick={() => { setDetalhesOpen(false); navigate('/trabalhos'); }} className="text-left bg-card rounded-lg px-1.5 py-1.5 border border-border hover:bg-surface-3 transition-colors">
                   <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.projetosAndamento}</div>
-                  <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Trabalhos</div>
+                  <div className="text-[12px] text-mute-2 mt-1 leading-tight">Trabalhos</div>
                 </button>
                 <button onClick={() => { setDetalhesOpen(false); navigate('/producao'); }} className="text-left bg-card rounded-lg px-1.5 py-1.5 border border-border hover:bg-surface-3 transition-colors">
                   <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.documentosGeradosMes}</div>
-                  <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Docs/mês</div>
+                  <div className="text-[12px] text-mute-2 mt-1 leading-tight">Docs/mês</div>
                 </button>
                 <button onClick={() => { setDetalhesOpen(false); navigate('/tarefas'); }} className="text-left bg-card rounded-lg px-1.5 py-1.5 border border-border hover:bg-surface-3 transition-colors">
                   <div className="font-mono-hbs text-[14px] leading-none">{resumoEmpresa.tarefasPendentes}</div>
-                  <div className="text-[8.5px] text-mute-2 mt-1 leading-tight">Tarefas</div>
+                  <div className="text-[12px] text-mute-2 mt-1 leading-tight">Tarefas</div>
                 </button>
               </div>
 
@@ -689,7 +689,7 @@ export default function DashboardPage() {
                       const totalServicos = servicosMes.reduce((sum, x) => sum + x.valor, 0);
                       const pct = totalServicos > 0 ? Math.round((s.valor / totalServicos) * 100) : 0;
                       return (
-                        <div key={s.categoria} className="flex items-center gap-1.5 text-[11px] min-w-0">
+                        <div key={s.categoria} className="flex items-center gap-1.5 text-[12.5px] min-w-0">
                           <span className="w-1.5 h-1.5 rounded-full flex-none" style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} />
                           <span className="truncate flex-1 text-muted-foreground">{s.categoria}</span>
                           <span className="font-mono-hbs text-foreground flex-none">{pct}%</span>
@@ -713,7 +713,7 @@ export default function DashboardPage() {
                         <Icon className={cn('w-3.5 h-3.5 flex-none mt-[2px]', m?.tone || 'text-success')} />
                         <div className="min-w-0 flex-1">
                           <div className="text-[12px] text-foreground/85 leading-[1.4]">{ev.texto}</div>
-                          <div className="text-[10.5px] text-mute-3 mt-0.5">{ev.modulo} · {tempoRelativo(ev.createdAt)}</div>
+                          <div className="text-[12px] text-mute-3 mt-0.5">{ev.modulo} · {tempoRelativo(ev.createdAt)}</div>
                         </div>
                       </div>
                     );
@@ -728,20 +728,20 @@ export default function DashboardPage() {
                   <span className="text-[13px] font-semibold">Saúde do escritório</span>
                   <span className="flex items-center gap-1.5">
                     <span className={cn('w-1.5 h-1.5 rounded-full', SAUDE_DOT[saudeEscritorio.tone])} />
-                    <span className={cn('text-[11.5px] font-semibold', SAUDE_TEXT[saudeEscritorio.tone])}>{saudeEscritorio.status}</span>
+                    <span className={cn('text-[12.5px] font-semibold', SAUDE_TEXT[saudeEscritorio.tone])}>{saudeEscritorio.status}</span>
                   </span>
                 </div>
-                {saudeEscritorio.motivoPrincipal && <div className="text-[11px] text-muted-foreground mt-1">{saudeEscritorio.motivoPrincipal}</div>}
-                <button onClick={() => { setDetalhesOpen(false); navigate('/relatorios'); }} className="text-[11.5px] font-semibold text-primary mt-1.5">Ver análise →</button>
+                {saudeEscritorio.motivoPrincipal && <div className="text-[12.5px] text-muted-foreground mt-1">{saudeEscritorio.motivoPrincipal}</div>}
+                <button onClick={() => { setDetalhesOpen(false); navigate('/relatorios'); }} className="text-[12.5px] font-semibold text-primary mt-1.5">Ver análise →</button>
               </div>
 
               <div className="pt-2.5 border-t border-3">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-[13px] font-semibold">Trabalhos por etapa</span>
-                  <button onClick={() => { setDetalhesOpen(false); navigate('/trabalhos'); }} className="text-[11px] font-medium text-accent">Kanban →</button>
+                  <button onClick={() => { setDetalhesOpen(false); navigate('/trabalhos'); }} className="text-[12.5px] font-medium text-accent">Kanban →</button>
                 </div>
                 {etapasResumo.length === 0 ? (
-                  <div className="text-[11.5px] text-muted-foreground">Nenhum trabalho em andamento.</div>
+                  <div className="text-[12.5px] text-muted-foreground">Nenhum trabalho em andamento.</div>
                 ) : (
                   <div className="text-[12px] text-muted-foreground">
                     {etapasResumo.map((e, i) => (
@@ -754,29 +754,29 @@ export default function DashboardPage() {
               <div className="pt-2.5 border-t border-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5">
                   <div className="flex items-center gap-1.5 text-[13px] font-semibold"><Wallet className="w-3.5 h-3.5 text-mute-2" /> Reserva &amp; disponível</div>
-                  <button onClick={() => { setDetalhesOpen(false); navigate('/caixa/contas'); }} className="text-[11px] font-medium text-accent">Ver contas →</button>
+                  <button onClick={() => { setDetalhesOpen(false); navigate('/caixa/contas'); }} className="text-[12.5px] font-medium text-accent">Ver contas →</button>
                 </div>
                 {reserva.temContaReserva ? (
                   <div className="flex items-center gap-4">
                     <div>
-                      <div className="flex items-center gap-1 text-[10px] uppercase tracking-[.06em] text-mute-2"><PiggyBank className="w-2.5 h-2.5" /> Reserva</div>
+                      <div className="flex items-center gap-1 text-[12px] uppercase tracking-[.06em] text-mute-2"><PiggyBank className="w-2.5 h-2.5" /> Reserva</div>
                       <div className="font-mono-hbs text-[15px] mt-0.5">{fmtMoney(reserva.reserva)}</div>
                     </div>
                     <div>
-                      <div className="flex items-center gap-1 text-[10px] uppercase tracking-[.06em] text-mute-2">
+                      <div className="flex items-center gap-1 text-[12px] uppercase tracking-[.06em] text-mute-2">
                         Disponível para retirada
                         <Tooltip delayDuration={200}>
                           <TooltipTrigger asChild>
                             <Info className="w-2.5 h-2.5 cursor-help" />
                           </TooltipTrigger>
-                          <TooltipContent className="max-w-[240px] text-[11.5px]">Saldo total das contas menos o que está guardado na reserva — é o quanto dá pra retirar sem mexer na reserva da empresa.</TooltipContent>
+                          <TooltipContent className="max-w-[240px] text-[12.5px]">Saldo total das contas menos o que está guardado na reserva — é o quanto dá pra retirar sem mexer na reserva da empresa.</TooltipContent>
                         </Tooltip>
                       </div>
                       <div className={cn('font-mono-hbs text-[15px] mt-0.5', reserva.disponivelAgora < 0 ? 'text-destructive' : 'text-success')}>{fmtMoney(reserva.disponivelAgora)}</div>
                     </div>
                   </div>
                 ) : (
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-[12.5px] text-muted-foreground">
                     Marque uma conta como "reserva da empresa" em <button onClick={() => { setDetalhesOpen(false); navigate('/caixa/contas'); }} className="text-accent font-medium underline underline-offset-2">Contas</button>.
                   </div>
                 )}
@@ -793,21 +793,21 @@ export default function DashboardPage() {
         <DialogContent className="sm:max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
           <DialogHeader><DialogTitle>Fila completa — {filaVisivel.length} de {attention.length}</DialogTitle></DialogHeader>
           <div className="flex gap-1 flex-wrap flex-none">
-            <button onClick={() => setFiltro('tudo')} className={cn('px-2 h-6 rounded-full text-[11px] font-medium border', filtro === 'tudo' ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>Tudo</button>
+            <button onClick={() => setFiltro('tudo')} className={cn('px-2 h-6 rounded-full text-[12.5px] font-medium border', filtro === 'tudo' ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>Tudo</button>
             {tiposPresentes.map(t => (
-              <button key={t} onClick={() => setFiltro(t)} className={cn('px-2 h-6 rounded-full text-[11px] font-medium border', filtro === t ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{TIPO_LABEL[t]}</button>
+              <button key={t} onClick={() => setFiltro(t)} className={cn('px-2 h-6 rounded-full text-[12.5px] font-medium border', filtro === t ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{TIPO_LABEL[t]}</button>
             ))}
           </div>
 
           {selecionados.length > 0 && (
             <div className="flex items-center gap-2 px-1 py-1.5 bg-accent-soft rounded-md flex-none">
-              <span className="text-[11.5px] font-mono-hbs font-semibold text-accent">{selecionados.length} selecionados</span>
+              <span className="text-[12.5px] font-mono-hbs font-semibold text-accent">{selecionados.length} selecionados</span>
               <div className="flex-1" />
               <button
                 onClick={() => { selecionados.forEach(id => { const a = attention.find(x => x.id === id); if (a?.clienteIdParaLembrete) marcarCobrado(a.clienteIdParaLembrete); }); setSelecionados([]); }}
-                className="h-6 px-2.5 rounded-md bg-warning text-warning-foreground text-[11px] font-medium"
+                className="h-6 px-2.5 rounded-md bg-warning text-warning-foreground text-[12.5px] font-medium"
               >Marcar como cobrado</button>
-              <button onClick={() => setSelecionados([])} className="h-6 px-2 text-[11px] text-mute-2">Limpar</button>
+              <button onClick={() => setSelecionados([])} className="h-6 px-2 text-[12.5px] text-mute-2">Limpar</button>
             </div>
           )}
 
@@ -832,10 +832,10 @@ export default function DashboardPage() {
                         <span className={cn('w-[3px] self-stretch rounded-[2px] min-h-[24px]', a.severity === 'critical' ? 'bg-destructive' : a.severity === 'warning' ? 'bg-warning' : 'bg-mute-3')} />
                         <div onClick={() => { setFilaOpen(false); navigate(a.to); }} className="min-w-0 flex-1 cursor-pointer">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className={cn('text-[8.5px] px-1.5 py-[1px] rounded-[4px] font-semibold uppercase tracking-wide flex-none', TIPO_TAG[a.tipo])}>{TIPO_LABEL[a.tipo]}</span>
-                            <span className="text-[11.5px] font-medium leading-[1.3] sm:truncate">{a.title}</span>
+                            <span className={cn('text-[12px] px-1.5 py-[1px] rounded-[4px] font-semibold uppercase tracking-wide flex-none', TIPO_TAG[a.tipo])}>{TIPO_LABEL[a.tipo]}</span>
+                            <span className="text-[12.5px] font-medium leading-[1.3] sm:truncate">{a.title}</span>
                           </div>
-                          <div className="text-[10px] text-muted-foreground sm:truncate mt-[1px]">{a.sub}{cobradoHoje && <span className="text-success font-medium"> · ✓ cobrado hoje</span>}</div>
+                          <div className="text-[12px] text-muted-foreground sm:truncate mt-[1px]">{a.sub}{cobradoHoje && <span className="text-success font-medium"> · ✓ cobrado hoje</span>}</div>
                         </div>
                       </div>
                       <div className="flex items-center gap-1 flex-wrap flex-none pl-[23px] sm:pl-0">
@@ -846,7 +846,7 @@ export default function DashboardPage() {
                           <button
                             onClick={() => { const tx = transactions.find(t => t.id === a.transactionId); if (tx) shell.openCompleteTransaction(tx); }}
                             title="Marcar como recebido — some da fila de verdade"
-                            className="h-6 px-2 rounded-md text-[10.5px] font-medium bg-success text-success-foreground hover:opacity-90 flex-none whitespace-nowrap flex items-center gap-1"
+                            className="h-6 px-2 rounded-md text-[12px] font-medium bg-success text-success-foreground hover:opacity-90 flex-none whitespace-nowrap flex items-center gap-1"
                           >
                             <Check className="w-3 h-3" /> Recebido
                           </button>
@@ -857,7 +857,7 @@ export default function DashboardPage() {
                         {semTelefone ? (
                           <button
                             onClick={() => { setTelefoneInlineId(telefoneAberto ? null : a.clienteIdParaLembrete!); setTelefoneDdd(''); setTelefoneNumero(''); }}
-                            className="text-[10px] font-medium text-accent whitespace-nowrap flex items-center gap-0.5"
+                            className="text-[12px] font-medium text-accent whitespace-nowrap flex items-center gap-0.5"
                           >
                             + telefone
                           </button>
@@ -865,7 +865,7 @@ export default function DashboardPage() {
                           <button
                             onClick={() => { setFilaOpen(false); navigate(a.to); }}
                             className={cn(
-                              'h-6 px-2 rounded-md text-[10.5px] font-medium whitespace-nowrap flex-none',
+                              'h-6 px-2 rounded-md text-[12px] font-medium whitespace-nowrap flex-none',
                               a.severity === 'critical' ? 'bg-destructive text-destructive-foreground hover:opacity-90' : 'bg-neutral-soft text-foreground hover:bg-surface-3'
                             )}
                           >
@@ -876,9 +876,9 @@ export default function DashboardPage() {
                     </div>
                     {telefoneAberto && (
                       <div className="flex items-center gap-1.5 mt-1.5 pl-[23px]">
-                        <Input value={telefoneDdd} onChange={e => setTelefoneDdd(e.target.value)} placeholder="DDD" maxLength={2} className="h-7 text-[11px] w-12" autoFocus />
-                        <Input value={telefoneNumero} onChange={e => setTelefoneNumero(e.target.value)} onKeyDown={e => e.key === 'Enter' && salvarTelefoneInline(a.clienteIdParaLembrete!)} placeholder="Número" maxLength={9} className="h-7 text-[11px] flex-1" />
-                        <button onClick={() => salvarTelefoneInline(a.clienteIdParaLembrete!)} className="h-7 px-2.5 bg-primary text-primary-foreground rounded-md text-[11px] font-medium flex-none">Salvar</button>
+                        <Input value={telefoneDdd} onChange={e => setTelefoneDdd(e.target.value)} placeholder="DDD" maxLength={2} className="h-7 text-[12.5px] w-12" autoFocus />
+                        <Input value={telefoneNumero} onChange={e => setTelefoneNumero(e.target.value)} onKeyDown={e => e.key === 'Enter' && salvarTelefoneInline(a.clienteIdParaLembrete!)} placeholder="Número" maxLength={9} className="h-7 text-[12.5px] flex-1" />
+                        <button onClick={() => salvarTelefoneInline(a.clienteIdParaLembrete!)} className="h-7 px-2.5 bg-primary text-primary-foreground rounded-md text-[12.5px] font-medium flex-none">Salvar</button>
                       </div>
                     )}
                   </div>

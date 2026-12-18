@@ -74,7 +74,7 @@ export function NovoRepasseDialog({ open, onClose, processId, trabalhos, onCreat
               {repassesSemRegra(trabalho, getTransactions()).length > 0 ? (
                 // Regra nova num trabalho com repasse lançado à mão apagaria os antigos: primeiro vira regra.
                 <>
-                  <p className="text-[14px]">Este trabalho tem repasse lançado à mão. Transforme em regra para poder adicionar ou mudar parceiros.</p>
+                  <p className="text-[14px]">Este trabalho tem repasse criado à mão. Transforme em regra para poder adicionar ou mudar parceiros.</p>
                   <RepassesAvulsos trabalho={trabalho} onConvertido={() => { setVersao(v => v + 1); onCreated(); }} />
                 </>
               ) : (

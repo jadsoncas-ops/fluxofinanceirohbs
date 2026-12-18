@@ -353,7 +353,7 @@ export function useCerebroChat(shell: ShellContext) {
     if (card.tipo === 'entrada') {
       const tx = criarEntradaDireta({ clienteId: card.clienteExistente.id, descricao: card.descricao, valor: card.valor });
       setRascunhoPronto(null);
-      setResposta(`Lançamento "${card.descricao}" criado em Caixa, como "A Receber". Confere e edita se precisar.`);
+      setResposta(`Cobrança "${card.descricao}" criada no Financeiro, como "A Receber". Confere e edita se precisar.`);
       setAcaoAtual(null);
       setRascunho({});
       shell.openEditTransaction(tx);

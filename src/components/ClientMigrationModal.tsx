@@ -37,7 +37,7 @@ export function ClientMigrationModal({ open, onClose, transactions, onComplete }
     // @ts-ignore
     bulkUpdateTransactions(updates);
     
-    toast.success('Lançamentos organizados com sucesso!');
+    toast.success('Movimentações organizadas.');
     onComplete();
     onClose();
   }
@@ -48,7 +48,7 @@ export function ClientMigrationModal({ open, onClose, transactions, onComplete }
         <DialogHeader className="shrink-0 mb-4">
           <DialogTitle className="text-lg">Vincular Clientes Antigos</DialogTitle>
           <DialogDescription className="text-sm">
-            Selecione o cliente para os lançamentos anteriores. Se deixar em branco, será marcado como <strong>"Sem cliente"</strong> automaticamente.
+            Escolha o cliente das movimentações antigas. Se deixar em branco, será marcado como <strong>"Sem cliente"</strong> automaticamente.
           </DialogDescription>
         </DialogHeader>
         
@@ -58,9 +58,9 @@ export function ClientMigrationModal({ open, onClose, transactions, onComplete }
               <div className="flex-1 min-w-0">
                 <p className="text-[13px] font-bold truncate text-foreground/90 leading-tight">{tx.descricao}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[10px] uppercase font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded-sm">{tx.tipo}</span>
-                  <span className="text-[11px] text-muted-foreground">{new Date(tx.data + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
-                  <span className="text-[11px] font-medium opacity-80 pl-1 border-l border-border/40 ml-1">R$ {tx.valor.toFixed(2)}</span>
+                  <span className="text-[12px] uppercase font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded-sm">{tx.tipo}</span>
+                  <span className="text-[12.5px] text-muted-foreground">{new Date(tx.data + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
+                  <span className="text-[12.5px] font-medium opacity-80 pl-1 border-l border-border/40 ml-1">R$ {tx.valor.toFixed(2)}</span>
                 </div>
               </div>
               <div className="w-[180px] shrink-0">

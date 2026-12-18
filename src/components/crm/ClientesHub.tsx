@@ -170,7 +170,7 @@ export function ClientesHub({ refreshSignal = 0 }: Props = {}) {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-border border border-border rounded-xl overflow-hidden">
         {indicadores.map(i => (
           <div key={i.label} className="bg-card px-3.5 py-3">
-            <div className="text-[10px] uppercase tracking-[.06em] text-mute-2 truncate">{i.label}</div>
+            <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 truncate">{i.label}</div>
             <div className={cn('font-mono-hbs text-[20px] mt-1', i.tone ? INDICADOR_TEXT[i.tone] : 'text-foreground')}>{i.value}</div>
           </div>
         ))}
@@ -222,16 +222,16 @@ export function ClientesHub({ refreshSignal = 0 }: Props = {}) {
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="text-[13.5px] font-semibold truncate">{c.client.nome}</div>
-                  <div className="text-[11px] text-mute-2 truncate">{c.client.tipo || 'Pessoa física'}{c.client.endereco?.cidade ? ` · ${c.client.endereco.cidade}` : ''}</div>
+                  <div className="text-[12.5px] text-mute-2 truncate">{c.client.tipo || 'Pessoa física'}{c.client.endereco?.cidade ? ` · ${c.client.endereco.cidade}` : ''}</div>
                 </div>
                 <StatusBadge tone={SITUACAO_TONE[c.situacao]} className="flex-none">{c.situacao}</StatusBadge>
               </div>
-              <div className="grid grid-cols-2 gap-2 mt-3.5 text-[11.5px]">
+              <div className="grid grid-cols-2 gap-2 mt-3.5 text-[12.5px]">
                 <div className="flex items-center gap-1.5 text-muted-foreground"><Briefcase className="w-3 h-3 flex-none" /> {c.trabalhosTotal > 0 ? `${c.trabalhosTotal} serviço${c.trabalhosTotal > 1 ? 's' : ''}` : 'Sem serviço'}</div>
                 <div className="flex items-center gap-1.5 text-muted-foreground justify-end text-right">{relativeTime(c.ultimaAtividadeTs)}</div>
               </div>
               <div className="flex items-center justify-between mt-2 pt-2 border-t border-3">
-                <span className="text-[10.5px] text-mute-2">Pendente</span>
+                <span className="text-[12px] text-mute-2">Pendente</span>
                 <span className={cn('font-mono-hbs text-[13px]', c.temPendencia ? 'text-destructive' : 'text-mute-2')}>{c.temPendencia ? `R$ ${fmt(c.financeiro.aReceber)}` : '—'}</span>
               </div>
             </button>
@@ -239,7 +239,7 @@ export function ClientesHub({ refreshSignal = 0 }: Props = {}) {
         </div>
       ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[10.5px] tracking-[.07em] uppercase text-mute-2">
+          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] tracking-[.07em] uppercase text-mute-2">
             <button onClick={() => toggleSort('nome')} className="flex-[2] min-w-0 flex items-center gap-1 hover:text-foreground">Cliente <SortIcon active={sortKey === 'nome'} dir={sortDir} /></button>
             <button onClick={() => toggleSort('trabalhos')} className="flex-1 min-w-0 flex items-center gap-1 hover:text-foreground">Trabalhos <SortIcon active={sortKey === 'trabalhos'} dir={sortDir} /></button>
             <span className="flex-1 min-w-0 text-right">Situação</span>
@@ -258,15 +258,15 @@ export function ClientesHub({ refreshSignal = 0 }: Props = {}) {
                 {c.client.foto ? (
                   <img src={c.client.foto} alt={c.client.nome} className="w-[30px] h-[30px] flex-none rounded-full object-cover" />
                 ) : (
-                  <span className="w-[30px] h-[30px] flex-none rounded-full bg-accent-soft text-accent grid place-items-center text-[11px] font-semibold font-mono-hbs">{initials(c.client.nome)}</span>
+                  <span className="w-[30px] h-[30px] flex-none rounded-full bg-accent-soft text-accent grid place-items-center text-[12.5px] font-semibold font-mono-hbs">{initials(c.client.nome)}</span>
                 )}
                 <div className="min-w-0">
                   <div className="text-[13.5px] font-medium sm:truncate">{c.client.nome}</div>
-                  <div className="text-[11.5px] text-mute-2">{c.client.tipo || 'Pessoa física'}{c.client.endereco?.cidade ? ` · ${c.client.endereco.cidade}` : ''}</div>
+                  <div className="text-[12.5px] text-mute-2">{c.client.tipo || 'Pessoa física'}{c.client.endereco?.cidade ? ` · ${c.client.endereco.cidade}` : ''}</div>
                 </div>
               </div>
 
-              <div className="flex sm:hidden flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] pl-[41px]">
+              <div className="flex sm:hidden flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] pl-[41px]">
                 <span className="text-mute-2">{c.trabalhosTotal > 0 ? `${c.trabalhosTotal} projeto${c.trabalhosTotal > 1 ? 's' : ''}` : 'Sem projeto'}</span>
                 <StatusBadge tone={SITUACAO_TONE[c.situacao]}>{c.situacao}</StatusBadge>
                 {c.temPendencia && <span className="font-mono-hbs text-destructive">Falta receber {fmt(c.financeiro.aReceber)}</span>}
@@ -278,7 +278,7 @@ export function ClientesHub({ refreshSignal = 0 }: Props = {}) {
               </div>
               <div className="hidden sm:flex flex-1 min-w-0 justify-end"><StatusBadge tone={SITUACAO_TONE[c.situacao]}>{c.situacao}</StatusBadge></div>
               <div className={cn('hidden sm:block flex-1 min-w-0 text-right font-mono-hbs text-[12.5px]', c.temPendencia ? 'text-destructive' : 'text-mute-2')}>{c.temPendencia ? fmt(c.financeiro.aReceber) : '—'}</div>
-              <div className="hidden sm:block flex-[.8] min-w-0 text-right text-[11.5px] text-mute-2 font-mono-hbs">{relativeTime(c.ultimaAtividadeTs)}</div>
+              <div className="hidden sm:block flex-[.8] min-w-0 text-right text-[12.5px] text-mute-2 font-mono-hbs">{relativeTime(c.ultimaAtividadeTs)}</div>
               <div className="hidden sm:flex w-[70px] flex-none justify-end gap-1">
                 <button onClick={e => abrirWhatsapp(c, e)} title="WhatsApp" className="h-7 w-7 grid place-items-center rounded-md hover:bg-surface-2 text-mute-2 hover:text-success"><MessageCircle className="w-3.5 h-3.5" /></button>
                 <button onClick={e => { e.stopPropagation(); navigate(`/clientes/${c.client.id}`); }} title="Abrir página completa" className="h-7 w-7 grid place-items-center rounded-md hover:bg-surface-2 text-mute-2 hover:text-foreground"><ExternalLink className="w-3.5 h-3.5" /></button>
@@ -304,7 +304,7 @@ export function ClientesHub({ refreshSignal = 0 }: Props = {}) {
         <SheetContent className="w-full sm:max-w-2xl lg:max-w-3xl overflow-y-auto">
           {fichaId && (
             <div className="mt-2">
-              <button onClick={() => navigate(`/clientes/${fichaId}`)} className="text-[11.5px] font-medium text-accent flex items-center gap-1 mb-3">
+              <button onClick={() => navigate(`/clientes/${fichaId}`)} className="text-[12.5px] font-medium text-accent flex items-center gap-1 mb-3">
                 <ExternalLink className="w-3 h-3" /> Abrir página completa
               </button>
               <ClienteFicha clienteId={fichaId} onLeave={() => setFichaId(null)} />

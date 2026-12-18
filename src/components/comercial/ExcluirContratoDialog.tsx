@@ -35,7 +35,7 @@ export function ExcluirContratoDialog({ contrato, onClose, onDeleted }: Props) {
               {trabalho && (
                 <p>
                   O trabalho <strong className="text-foreground font-medium">"{trabalho.objeto}"</strong>
-                  {lancamentos === 1 ? ' e o lançamento financeiro já criado' : lancamentos > 1 ? ` e os ${lancamentos} lançamentos financeiros já criados` : ''}{' '}
+                  {lancamentos === 1 ? ' e a cobrança já criada' : lancamentos > 1 ? ` e as ${lancamentos} cobranças já criadas` : ''}{' '}
                   <strong className="text-foreground font-medium">{lancamentos > 0 ? 'continuam' : 'continua'}</strong> — só {lancamentos > 0 ? 'deixam' : 'deixa'} de estar ligado{lancamentos > 0 ? 's' : ''} a este contrato.
                 </p>
               )}

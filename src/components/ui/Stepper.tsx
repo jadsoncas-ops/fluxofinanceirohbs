@@ -23,7 +23,7 @@ export function Stepper({ stages }: { stages: StepperStage[] }) {
                 s.state === 'upcoming' && 'bg-border'
               )}
             />
-            <span className={cn('text-[11.5px] font-medium', s.state === 'upcoming' ? 'text-mute-3' : 'text-foreground')}>{s.label}</span>
+            <span className={cn('text-[12.5px] font-medium', s.state === 'upcoming' ? 'text-mute-3' : 'text-foreground')}>{s.label}</span>
           </div>
           {i < stages.length - 1 && <span className={cn('w-6 h-px flex-none', s.state === 'done' ? 'bg-action' : 'bg-border')} />}
         </div>

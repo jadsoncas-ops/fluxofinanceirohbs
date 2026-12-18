@@ -15,12 +15,12 @@ const TONE_TEXT: Record<KpiTone, string> = {
 };
 
 const SIZE_STYLE = {
-  hero: { pad: 'px-[20px] py-[18px]', label: 'text-[11px]', value: 'text-[30px] mt-1.5' },
-  default: { pad: 'px-[16px] py-[18px]', label: 'text-[10.5px]', value: 'text-[17px] mt-1.5' },
+  hero: { pad: 'px-[20px] py-[18px]', label: 'text-[12.5px]', value: 'text-[30px] mt-1.5' },
+  default: { pad: 'px-[16px] py-[18px]', label: 'text-[12px]', value: 'text-[17px] mt-1.5' },
   // Responsivo: telas que empilham em 1 coluna (grid-cols-1 sm:...) nunca precisariam disso, mas
   // quem usa grid fixo (ex.: grid-cols-3 sem breakpoint) depende do valor encolher em mobile pra
   // não truncar — mesmo ajuste que "default"/"hero" não precisam porque têm mais espaço.
-  compact: { pad: 'px-[8px] sm:px-[14px] py-[11px]', label: 'text-[10px]', value: 'text-[12.5px] sm:text-[14px] mt-1' },
+  compact: { pad: 'px-[8px] sm:px-[14px] py-[11px]', label: 'text-[12px]', value: 'text-[12.5px] sm:text-[14px] mt-1' },
 } as const;
 
 interface Props {
@@ -64,14 +64,14 @@ export function KpiCard({ label, value, size = 'default', tone = 'default', subt
         {info && (
           <Tooltip delayDuration={200}>
             <TooltipTrigger asChild><Info className={cn('w-3 h-3 flex-none cursor-help', highlight ? 'text-gold-foreground/60' : 'text-mute-3')} /></TooltipTrigger>
-            <TooltipContent className="max-w-[260px] text-[11.5px]">{info}</TooltipContent>
+            <TooltipContent className="max-w-[260px] text-[12.5px]">{info}</TooltipContent>
           </Tooltip>
         )}
       </div>
       <div className={cn('font-mono-hbs truncate', s.value, highlight ? 'text-gold-foreground' : TONE_TEXT[tone])}>
         <ValorMonetario value={value} />
       </div>
-      {subtext && <div className={cn('text-[11px] mt-0.5', highlight ? 'text-gold-foreground/70' : 'text-muted-foreground')}>{subtext}</div>}
+      {subtext && <div className={cn('text-[12.5px] mt-0.5', highlight ? 'text-gold-foreground/70' : 'text-muted-foreground')}>{subtext}</div>}
     </Comp>
   );
 }

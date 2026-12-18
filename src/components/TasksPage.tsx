@@ -165,12 +165,12 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-[19px] font-semibold -tracking-[.02em] leading-tight">Tarefas</h1>
-          <p className="text-[11px] text-mute-2 font-mono-hbs mt-0.5">Tudo que precisa acontecer hoje, nos próximos dias e em cada trabalho</p>
+          <p className="text-[12.5px] text-mute-2 font-mono-hbs mt-0.5">Tudo que precisa acontecer hoje, nos próximos dias e em cada trabalho</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex gap-0.5 bg-surface-2 p-0.5 rounded-lg border border-3">
-            <button onClick={() => setViewMode('fluxo')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium', viewMode === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>Fluxo</button>
-            <button onClick={() => setViewMode('lista')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium', viewMode === 'lista' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>Lista</button>
+            <button onClick={() => setViewMode('fluxo')} className={cn('h-8 px-2.5 rounded-md text-[12.5px] font-medium', viewMode === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>Fluxo</button>
+            <button onClick={() => setViewMode('lista')} className={cn('h-8 px-2.5 rounded-md text-[12.5px] font-medium', viewMode === 'lista' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>Lista</button>
           </div>
           <Botao variante="primario" onClick={() => openCreate()}><Plus className="w-4 h-4" /> Nova tarefa</Botao>
         </div>
@@ -196,7 +196,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
             <button
               key={f.key}
               onClick={() => setFilter(f.key)}
-              className={cn('px-2.5 h-7 rounded-full text-[11px] font-medium border', filter === f.key ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}
+              className={cn('px-2.5 h-7 rounded-full text-[12.5px] font-medium border', filter === f.key ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}
             >
               {f.label}
             </button>
@@ -209,7 +209,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
         <div className="bg-card border border-dashed border-border rounded-xl px-[18px] py-8 text-center">
           <p className="text-sm font-medium">Nenhuma tarefa</p>
           <p className="text-xs text-muted-foreground mt-1 max-w-xs mx-auto leading-relaxed">Crie a primeira tarefa para acompanhar prazos, follow-ups e pendências dos seus trabalhos.</p>
-          <button onClick={() => openCreate()} className="mt-3 h-8 px-3 rounded-lg border-2 text-[11.5px] font-medium hover:border-hover transition-colors inline-flex items-center gap-1.5">
+          <button onClick={() => openCreate()} className="mt-3 h-8 px-3 rounded-lg border-2 text-[12.5px] font-medium hover:border-hover transition-colors inline-flex items-center gap-1.5">
             <Plus className="w-3.5 h-3.5" /> Nova tarefa
           </button>
         </div>
@@ -219,7 +219,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
             const items = filtered.filter(t => t.status === status);
             return (
               <section key={status} className="bg-kanban border border-border rounded-xl p-3 min-h-[180px]">
-                <div className="flex items-center justify-between px-1 pb-2.5"><span className="text-[12px] font-semibold">{status}</span><span className="text-[10.5px] font-mono-hbs text-mute-2">{items.length}</span></div>
+                <div className="flex items-center justify-between px-1 pb-2.5"><span className="text-[12px] font-semibold">{status}</span><span className="text-[12px] font-mono-hbs text-mute-2">{items.length}</span></div>
                 <div className="flex flex-col gap-2">
                   {items.map(t => {
                     const isLate = t.status !== 'Concluída' && !!t.prazo && t.prazo < today;
@@ -227,7 +227,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
                       <div className="flex items-start gap-2"><button onClick={() => toggleComplete(t)} className="alvo-toque mt-0.5 shrink-0" aria-label="Alternar conclusão">{statusIcon(t.status)}</button><div className="min-w-0 flex-1"><p className="text-[12.5px] font-medium leading-[1.35] line-clamp-2">{t.titulo}</p><div className="flex items-center gap-1.5 mt-2 flex-wrap">{t.prioridade && <StatusBadge tone={PRIORIDADE_TONE[t.prioridade]}>{t.prioridade}</StatusBadge>}{t.prazo && <StatusBadge tone={isLate ? 'destructive' : t.prazo === today ? 'accent' : 'neutral'}>{new Date(t.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}</StatusBadge>}</div></div><div className="flex gap-1 acao-hover"><button onClick={() => openEdit(t)} aria-label="Editar tarefa" title="Editar" className="w-7 h-7 grid place-items-center rounded-md hover:bg-surface-3 text-mute-2"><Pencil className="w-3.5 h-3.5" /></button><button onClick={() => setDeleteTarget(t)} aria-label="Excluir tarefa" title="Excluir" className="w-7 h-7 grid place-items-center rounded-md hover:bg-destructive-soft text-destructive"><Trash2 className="w-3.5 h-3.5" /></button></div></div>
                     </div>;
                   })}
-                  {items.length === 0 && <div className="border border-dash border-2 rounded-lg py-6 text-center text-[11px] text-mute-2">Nenhuma tarefa aqui.</div>}
+                  {items.length === 0 && <div className="border border-dash border-2 rounded-lg py-6 text-center text-[12.5px] text-mute-2">Nenhuma tarefa aqui.</div>}
                 </div>
               </section>
             );
@@ -247,7 +247,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
                 </button>
                 <div className="flex-1 min-w-0">
                   <p className={cn('text-[13px] font-medium leading-tight break-words', t.status === 'Concluída' && 'line-through text-muted-foreground')}>{t.titulo}</p>
-                  {t.descricao && <p className="text-[11px] text-muted-foreground mt-1 leading-snug line-clamp-2 break-words">{t.descricao}</p>}
+                  {t.descricao && <p className="text-[12.5px] text-muted-foreground mt-1 leading-snug line-clamp-2 break-words">{t.descricao}</p>}
                   <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                     <StatusBadge tone={PRIORIDADE_TONE[t.prioridade]}>{t.prioridade}</StatusBadge>
                     {t.prazo && (

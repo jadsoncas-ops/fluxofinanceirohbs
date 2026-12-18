@@ -28,13 +28,13 @@ export function RepassesAvulsos({ trabalho, onConvertido }: { trabalho: Process;
       {avulsos.map(a => (
         <span key={a.partnerId}>
           <span className="text-muted-foreground">Parceiro:</span> <strong className="font-semibold">{nome(a.partnerId)}</strong> recebe {fmt(a.total)}
-          <span className="text-muted-foreground"> · lançado à mão{a.pago > 0 ? `, ${fmt(a.pago)} já pago` : ''}</span>
+          <span className="text-muted-foreground"> · criado à mão{a.pago > 0 ? `, ${fmt(a.pago)} já pago` : ''}</span>
         </span>
       ))}
       <span className="text-[13px] text-muted-foreground">
         {temParcelaAReceber
           ? 'Como regra, o total não muda e o que falta pagar sai junto com cada parcela que o cliente pagar.'
-          : faltaPagar ? 'Como regra, fica registrado o combinado. O que já foi lançado continua como está.' : 'Já está tudo pago. Como regra, fica registrado o combinado e você pode adicionar ou mudar parceiros.'}
+          : faltaPagar ? 'Como regra, fica registrado o combinado. O que já foi criado continua como está.' : 'Já está tudo pago. Como regra, fica registrado o combinado e você pode adicionar ou mudar parceiros.'}
       </span>
       <div><Botao pequeno onClick={converter}>Transformar em regra</Botao></div>
     </div>

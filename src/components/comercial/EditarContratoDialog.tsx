@@ -145,7 +145,7 @@ export function EditarContratoDialog({ open, onClose, onSaved, contrato }: Props
           {contrato.trabalhoId && (
             <p className="text-[13px] text-muted-foreground">
               {cobrancasAParte(contrato)
-                ? 'Este trabalho tem cobranças lançadas à parte. Elas não mudam por aqui: ajuste em Valores e pagamentos.'
+                ? 'Este trabalho tem cobranças criadas à parte. Elas não mudam por aqui: ajuste em Valores e pagamentos.'
                 : 'As cobranças no Financeiro acompanham: mudam de valor e data, e são criadas ou retiradas junto com as parcelas.'}
             </p>
           )}
@@ -155,9 +155,9 @@ export function EditarContratoDialog({ open, onClose, onSaved, contrato }: Props
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <Label>Outros contratantes</Label>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Mais de uma pessoa assina este contrato? Todas entram no texto e respondem solidariamente. Cobrança e financeiro continuam em {principal?.nome || 'o cliente principal'}.</p>
+              <p className="text-[12.5px] text-muted-foreground mt-0.5">Mais de uma pessoa assina este contrato? Todas entram no texto e respondem solidariamente. Cobrança e financeiro continuam em {principal?.nome || 'o cliente principal'}.</p>
             </div>
-            <button type="button" onClick={() => setAdicionais(prev => [...prev, { nome: '' }])} className="text-[11.5px] font-medium text-accent flex items-center gap-1 flex-none">
+            <button type="button" onClick={() => setAdicionais(prev => [...prev, { nome: '' }])} className="text-[12.5px] font-medium text-accent flex items-center gap-1 flex-none">
               <Plus className="w-3.5 h-3.5" /> Pessoa
             </button>
           </div>
@@ -185,7 +185,7 @@ export function EditarContratoDialog({ open, onClose, onSaved, contrato }: Props
           {adicionais.map((a, i) => (
             <div key={i} className="rounded-lg border border-3 bg-surface-2 p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <div className="text-[11px] uppercase tracking-[.07em] text-mute-2">Contratante {i + 2}</div>
+                <div className="text-[12.5px] uppercase tracking-[.07em] text-mute-2">Contratante {i + 2}</div>
                 <button type="button" onClick={() => setAdicionais(prev => prev.filter((_, idx) => idx !== i))} className="text-mute-3 hover:text-destructive transition-colors" title="Remover">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

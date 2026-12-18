@@ -15,7 +15,7 @@ import type { CompanyConfig } from '@/lib/types';
 import { empresaContratada } from '@/lib/comercial/contratoDoc';
 import { calcularCustoOperacionalTotal, calcularHorasProdutivas, calcularCustoHora, formatBRL } from '@/lib/comercial/precificacao';
 import { CustoItem } from '@/lib/comercial/precificacao';
-import { Input } from '@/components/ui/input';
+import { CAMPO } from '@/components/hbs/SideDrawer';
 import { Textarea } from '@/components/ui/textarea';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
@@ -33,7 +33,7 @@ type Secao = 'empresa' | 'responsavel' | 'servicos' | 'modelos' | 'categorias' |
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="text-[13px] font-semibold text-neutral">{label}</div>
+      <div className="text-[14px] font-semibold text-foreground">{label}</div>
       {children}
     </div>
   );
@@ -50,8 +50,8 @@ function CustoList({ titulo, campo, itens, onAdd, onUpdate, onRemove }: {
   return (
     <div className="mb-3.5">
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-[11px] uppercase tracking-[.07em] text-mute-2">{titulo}</span>
-        <button onClick={() => onAdd(campo)} className="h-6 px-2 rounded-md border-2 text-[10.5px] font-medium hover:border-hover transition-colors flex items-center gap-1">
+        <span className="text-[14px] font-semibold text-foreground">{titulo}</span>
+        <button onClick={() => onAdd(campo)} className="h-6 px-2 rounded-md border-2 text-[12px] font-medium hover:border-hover transition-colors flex items-center gap-1">
           <Plus className="w-3 h-3" /> Item
         </button>
       </div>
@@ -61,9 +61,9 @@ function CustoList({ titulo, campo, itens, onAdd, onUpdate, onRemove }: {
         <div className="space-y-1.5">
           {itens.map(item => (
             <div key={item.id} className="flex items-center gap-2">
-              <Input value={item.descricao} onChange={e => onUpdate(campo, item.id, { descricao: e.target.value })} placeholder="Descrição" className="flex-1 h-8 text-xs" />
-              <CampoDinheiro value={item.valor || ''} onChange={v => onUpdate(campo, item.id, { valor: parseFloat(v) || 0 })} className="w-24 h-8 text-xs" />
-              <button onClick={() => onRemove(campo, item.id)} className="h-8 w-8 flex-none grid place-items-center rounded-lg border-2 text-destructive hover:border-destructive transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+              <input value={item.descricao} onChange={e => onUpdate(campo, item.id, { descricao: e.target.value })} placeholder="Descrição" className={cn(CAMPO, 'flex-1')} />
+              <CampoDinheiro value={item.valor || ''} onChange={v => onUpdate(campo, item.id, { valor: parseFloat(v) || 0 })} nativo className={cn(CAMPO, 'w-36 font-mono-hbs')} />
+              <button onClick={() => onRemove(campo, item.id)} className="w-10 h-10 flex-none grid place-items-center rounded-[10px] border border-input-border text-destructive hover:border-destructive transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
             </div>
           ))}
         </div>
@@ -200,7 +200,7 @@ export default function ConfiguracoesPage() {
       if (resumo.falhas.length > 0) {
         toast.error(`Importado com falhas em: ${resumo.falhas.join('; ')}`);
       } else {
-        toast.success(`Importado: ${resumo.clientes} clientes, ${resumo.lancamentos} lançamentos, ${resumo.processos} trabalhos.`);
+        toast.success(`Importado: ${resumo.clientes} clientes, ${resumo.lancamentos} movimentações, ${resumo.processos} trabalhos.`);
       }
       window.location.reload();
     } catch (err) {
@@ -302,7 +302,7 @@ export default function ConfiguracoesPage() {
   }
 
   function confirmarLimparLancamentosAgora() {
-    excluirComDesfazer('Financeiro inteiro', 'Todos os lançamentos', l => clearAllTransactions(l), 'Todo o financeiro foi apagado.');
+    excluirComDesfazer('Financeiro inteiro', 'Todas as movimentações', l => clearAllTransactions(l), 'Todo o financeiro foi apagado.');
     setConfirmarLimparLancamentos(false);
     setPalavraLimpar('');
     shell.refresh();
@@ -359,7 +359,7 @@ export default function ConfiguracoesPage() {
         <nav aria-label="Seções das configurações" className="flex-[0_1_250px] min-w-[200px] flex flex-col gap-0.5">
           {SECOES.map((x, i) => (
             <div key={x.id} className="contents">
-            {(i === 0 || SECOES[i - 1].grupo !== x.grupo) && <span className={'px-3.5 text-[11px] font-semibold uppercase tracking-[.08em] text-muted-foreground ' + (i === 0 ? 'pb-1' : 'pt-4 pb-1')}>{x.grupo}</span>}
+            {(i === 0 || SECOES[i - 1].grupo !== x.grupo) && <span className={'px-3.5 text-[12.5px] font-semibold uppercase tracking-[.08em] text-muted-foreground ' + (i === 0 ? 'pb-1' : 'pt-4 pb-1')}>{x.grupo}</span>}
             <button onClick={() => setSecao(x.id)} aria-current={secao === x.id ? 'page' : undefined}
               className={'flex flex-col items-start gap-0.5 px-3.5 py-2.5 rounded-[10px] text-left transition-colors ' + (secao === x.id ? 'bg-card border border-border shadow-sm' : 'border border-transparent hover:bg-white/70')}>
               <span className="font-semibold text-[15px]">{x.titulo}</span>
@@ -375,18 +375,18 @@ export default function ConfiguracoesPage() {
               <section className={cartao}>
                 {cabecalho('Dados da empresa', 'Usados em contratos, propostas e no cabeçalho dos documentos.')}
                 <div className="grid gap-4 p-[22px]" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
-                  <Field label="Nome fantasia"><Input value={config.nomeFantasia || ''} onChange={e => salvarConfig({ nomeFantasia: e.target.value })} placeholder="Ex.: Silva Engenharia" /></Field>
-                  <Field label="Razão social"><Input value={config.razaoSocial || ''} onChange={e => salvarConfig({ razaoSocial: e.target.value })} placeholder="Ex.: Silva Engenharia Ltda" /></Field>
-                  <Field label="CNPJ"><Input value={config.cnpj || ''} onChange={e => salvarConfig({ cnpj: e.target.value })} placeholder="00.000.000/0001-00" /></Field>
-                  <Field label="Inscrição municipal"><Input value={config.inscricaoMunicipal || ''} onChange={e => salvarConfig({ inscricaoMunicipal: e.target.value })} placeholder="Opcional" /></Field>
-                  <Field label="Telefone"><Input value={config.telefone || ''} onChange={e => salvarConfig({ telefone: e.target.value })} placeholder="(73) 9 9118-9164" /></Field>
-                  <Field label="E-mail"><Input value={config.email || ''} onChange={e => salvarConfig({ email: e.target.value })} placeholder="contato@hbs.eng.br" /></Field>
-                  <div className="col-span-full"><Field label="Endereço"><Input value={config.endereco || ''} onChange={e => salvarConfig({ endereco: e.target.value })} placeholder="Rua, número, bairro, cidade - UF" /></Field></div>
-                  <Field label="Cidade dos documentos"><Input value={config.cidade || ''} onChange={e => salvarConfig({ cidade: e.target.value })} placeholder="Cidade que aparece em procurações e declarações" /></Field>
-                  <Field label="Chave Pix"><Input value={config.chavePix || ''} onChange={e => salvarConfig({ chavePix: e.target.value })} placeholder="CNPJ, e-mail, telefone ou chave aleatória" /></Field>
-                  <Field label="Site"><Input value={config.site || ''} onChange={e => salvarConfig({ site: e.target.value })} placeholder="www.suaempresa.com.br" /></Field>
-                  <Field label="Instagram"><Input value={config.instagram || ''} onChange={e => salvarConfig({ instagram: e.target.value })} placeholder="@suaempresa" /></Field>
-                  <Field label="Validade padrão de proposta (dias)"><Input type="number" value={config.validadePropostaDias ?? ''} onChange={e => salvarConfig({ validadePropostaDias: parseInt(e.target.value) || undefined })} placeholder="15" /></Field>
+                  <Field label="Nome fantasia"><input value={config.nomeFantasia || ''} onChange={e => salvarConfig({ nomeFantasia: e.target.value })} placeholder="Ex.: Silva Engenharia" className={CAMPO} /></Field>
+                  <Field label="Razão social"><input value={config.razaoSocial || ''} onChange={e => salvarConfig({ razaoSocial: e.target.value })} placeholder="Ex.: Silva Engenharia Ltda" className={CAMPO} /></Field>
+                  <Field label="CNPJ"><input value={config.cnpj || ''} onChange={e => salvarConfig({ cnpj: e.target.value })} placeholder="00.000.000/0001-00" className={CAMPO} /></Field>
+                  <Field label="Inscrição municipal"><input value={config.inscricaoMunicipal || ''} onChange={e => salvarConfig({ inscricaoMunicipal: e.target.value })} placeholder="Opcional" className={CAMPO} /></Field>
+                  <Field label="Telefone"><input value={config.telefone || ''} onChange={e => salvarConfig({ telefone: e.target.value })} placeholder="(73) 9 9118-9164" className={CAMPO} /></Field>
+                  <Field label="E-mail"><input value={config.email || ''} onChange={e => salvarConfig({ email: e.target.value })} placeholder="contato@hbs.eng.br" className={CAMPO} /></Field>
+                  <div className="col-span-full"><Field label="Endereço"><input value={config.endereco || ''} onChange={e => salvarConfig({ endereco: e.target.value })} placeholder="Rua, número, bairro, cidade - UF" className={CAMPO} /></Field></div>
+                  <Field label="Cidade dos documentos"><input value={config.cidade || ''} onChange={e => salvarConfig({ cidade: e.target.value })} placeholder="Cidade que aparece em procurações e declarações" className={CAMPO} /></Field>
+                  <Field label="Chave Pix"><input value={config.chavePix || ''} onChange={e => salvarConfig({ chavePix: e.target.value })} placeholder="CNPJ, e-mail, telefone ou chave aleatória" className={CAMPO} /></Field>
+                  <Field label="Site"><input value={config.site || ''} onChange={e => salvarConfig({ site: e.target.value })} placeholder="www.suaempresa.com.br" className={CAMPO} /></Field>
+                  <Field label="Instagram"><input value={config.instagram || ''} onChange={e => salvarConfig({ instagram: e.target.value })} placeholder="@suaempresa" className={CAMPO} /></Field>
+                  <Field label="Validade padrão de proposta (dias)"><input type="number" value={config.validadePropostaDias ?? ''} onChange={e => salvarConfig({ validadePropostaDias: parseInt(e.target.value) || undefined })} placeholder="15" className={CAMPO} /></Field>
                 </div>
               </section>
               <section className={cartao}>
@@ -394,26 +394,26 @@ export default function ConfiguracoesPage() {
                 <div className="p-[22px] flex flex-col gap-5">
                   <div className="flex flex-wrap items-center gap-4">
                     <div className="w-[180px] h-[92px] rounded-xl border border-dashed border-border bg-bg-header grid place-items-center overflow-hidden">
-                      {config.logoUrl ? <img src={config.logoUrl} alt="Logo da empresa" className="max-w-[160px] max-h-[76px] object-contain" /> : <div className="flex flex-col items-center gap-1 text-muted-foreground"><ImagePlus className="w-5 h-5" /><span className="text-[11px]">Sem logo</span></div>}
+                      {config.logoUrl ? <img src={config.logoUrl} alt="Logo da empresa" className="max-w-[160px] max-h-[76px] object-contain" /> : <div className="flex flex-col items-center gap-1 text-muted-foreground"><ImagePlus className="w-5 h-5" /><span className="text-[12.5px]">Sem logo</span></div>}
                     </div>
                     <div className="flex flex-col gap-2">
                       <input id="company-logo" type="file" accept="image/png,image/jpeg,image/svg+xml" className="hidden" disabled={enviandoLogo} onChange={e => { handleLogo(e.target.files?.[0]); e.target.value = ''; }} />
-                      <label htmlFor="company-logo" className="h-9 px-3.5 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium inline-flex items-center gap-2 cursor-pointer w-fit"><ImagePlus className="w-4 h-4" /> {enviandoLogo ? 'Enviando…' : 'Enviar logo'}</label>
+                      <label htmlFor="company-logo" className="min-h-10 px-4 rounded-[10px] bg-action text-action-foreground text-[14px] font-semibold inline-flex items-center gap-2 cursor-pointer w-fit"><ImagePlus className="w-4 h-4" /> {enviandoLogo ? 'Enviando…' : 'Enviar logo'}</label>
                       {config.logoUrl && <button type="button" onClick={() => salvarConfig({ logoUrl: undefined })} className="text-left text-[12px] text-destructive hover:underline">Remover logo</button>}
-                      <span className="text-[11px] text-muted-foreground">PNG, JPG ou SVG · até 2 MB</span>
+                      <span className="text-[12.5px] text-muted-foreground">PNG, JPG ou SVG · até 2 MB</span>
                     </div>
                   </div>
                   <div className="grid gap-4" style={{ gridTemplateColumns: 'minmax(180px, 240px) 1fr' }}>
-                    <Field label="Cor principal"><div className="flex items-center gap-2"><input type="color" value={config.corPrimaria || '#1F5EAE'} onChange={e => salvarConfig({ corPrimaria: e.target.value })} className="w-10 h-10 rounded-lg border border-border p-1 bg-white cursor-pointer" /><Input value={config.corPrimaria || '#1F5EAE'} onChange={e => salvarConfig({ corPrimaria: e.target.value })} placeholder="#1F5EAE" /></div></Field>
-                    <Field label="Texto do rodapé / identificação"><Input value={config.numeracaoDocumentos || ''} onChange={e => salvarConfig({ numeracaoDocumentos: e.target.value })} placeholder="Ex.: Documento emitido por Silva Engenharia · CNPJ ..." /></Field>
+                    <Field label="Cor principal"><div className="flex items-center gap-2"><input type="color" value={config.corPrimaria || '#1F5EAE'} onChange={e => salvarConfig({ corPrimaria: e.target.value })} className="w-10 h-10 rounded-lg border border-border p-1 bg-white cursor-pointer" /><input value={config.corPrimaria || '#1F5EAE'} onChange={e => salvarConfig({ corPrimaria: e.target.value })} placeholder="#1F5EAE" className={CAMPO} /></div></Field>
+                    <Field label="Texto do rodapé / identificação"><input value={config.numeracaoDocumentos || ''} onChange={e => salvarConfig({ numeracaoDocumentos: e.target.value })} placeholder="Ex.: Documento emitido por Silva Engenharia · CNPJ ..." className={CAMPO} /></Field>
                   </div>
                   <div className="rounded-xl border border-border bg-white p-5">
-                    <div className="flex items-center gap-2 text-[11px] uppercase tracking-[.07em] text-muted-foreground mb-3"><Palette className="w-3.5 h-3.5" /> Prévia do papel timbrado</div>
+                    <div className="flex items-center gap-2 text-[14px] font-semibold text-foreground mb-3"><Palette className="w-3.5 h-3.5" /> Prévia do papel timbrado</div>
                     <div className="flex items-start gap-4 border-b-2 pb-3" style={{ borderColor: config.corPrimaria || '#1F5EAE' }}>
                       {config.logoUrl && <img src={config.logoUrl} alt="Logo" className="w-20 h-12 object-contain" />}
-                      <div className="min-w-0"><div className="font-bold text-[14px]">{config.nomeFantasia || config.razaoSocial || 'Nome da empresa'}</div><div className="text-[11px] text-muted-foreground">{[config.cnpj && `CNPJ ${config.cnpj}`, config.telefone, config.email].filter(Boolean).join(' · ') || 'Configure os dados da empresa'}</div></div>
+                      <div className="min-w-0"><div className="font-bold text-[14px]">{config.nomeFantasia || config.razaoSocial || 'Nome da empresa'}</div><div className="text-[12.5px] text-muted-foreground">{[config.cnpj && `CNPJ ${config.cnpj}`, config.telefone, config.email].filter(Boolean).join(' · ') || 'Configure os dados da empresa'}</div></div>
                     </div>
-                    <div className="h-14 grid place-items-center text-[11px] text-muted-foreground">Conteúdo do documento técnico</div>
+                    <div className="h-14 grid place-items-center text-[12.5px] text-muted-foreground">Conteúdo do documento técnico</div>
                   </div>
                 </div>
               </section>
@@ -433,9 +433,9 @@ export default function ConfiguracoesPage() {
             <section className={cartao}>
               {cabecalho('Responsável técnico', 'Quem assina os documentos técnicos e como o contrato apresenta a empresa.')}
               <div className="grid gap-4 p-[22px]" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-                <Field label="Nome completo"><Input value={config.responsavelNome || ''} onChange={e => salvarConfig({ responsavelNome: e.target.value })} placeholder="Nome completo" /></Field>
-                <Field label="Registro (CREA ou CAU)"><Input value={config.responsavelCrea || ''} onChange={e => salvarConfig({ responsavelCrea: e.target.value })} placeholder="CREA-BA 000000" /></Field>
-                <Field label="Título profissional"><Input value={config.responsavelTitulo || ''} onChange={e => salvarConfig({ responsavelTitulo: e.target.value })} placeholder="Engenheiro Civil" /></Field>
+                <Field label="Nome completo"><input value={config.responsavelNome || ''} onChange={e => salvarConfig({ responsavelNome: e.target.value })} placeholder="Nome completo" className={CAMPO} /></Field>
+                <Field label="Registro (CREA ou CAU)"><input value={config.responsavelCrea || ''} onChange={e => salvarConfig({ responsavelCrea: e.target.value })} placeholder="CREA-BA 000000" className={CAMPO} /></Field>
+                <Field label="Título profissional"><input value={config.responsavelTitulo || ''} onChange={e => salvarConfig({ responsavelTitulo: e.target.value })} placeholder="Engenheiro Civil" className={CAMPO} /></Field>
                 <div className="col-span-full">
                   <Field label="Quem é o contratado no contrato">
                     <select value={config.contratado || (empresaContratada(config) ? 'empresa' : 'profissional')} onChange={e => salvarConfig({ contratado: e.target.value as CompanyConfig['contratado'] })} className="w-full max-w-[520px] h-10 px-3 rounded-lg border border-input-border bg-card text-[14px]">
@@ -465,23 +465,23 @@ export default function ConfiguracoesPage() {
               {cabecalho('Precificação', 'Custos operacionais, horas produtivas e taxas de protocolo usados no cálculo de toda proposta.')}
               <div className="p-[22px]">
                 <div className="grid gap-3 mb-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
-                  <Field label="Horas disponíveis / mês"><Input type="number" value={preco.horasDisponiveis} onChange={e => salvarPreco({ horasDisponiveis: parseFloat(e.target.value) || 0 })} /></Field>
-                  <Field label="Horas não faturáveis / mês"><Input type="number" value={preco.horasNaoFaturaveis} onChange={e => salvarPreco({ horasNaoFaturaveis: parseFloat(e.target.value) || 0 })} /></Field>
+                  <Field label="Horas disponíveis / mês"><input type="number" value={preco.horasDisponiveis} onChange={e => salvarPreco({ horasDisponiveis: parseFloat(e.target.value) || 0 })} className={CAMPO} /></Field>
+                  <Field label="Horas não faturáveis / mês"><input type="number" value={preco.horasNaoFaturaveis} onChange={e => salvarPreco({ horasNaoFaturaveis: parseFloat(e.target.value) || 0 })} className={CAMPO} /></Field>
                   <Field label="ART / RRT (R$)"><CampoDinheiro value={preco.custosProtocolo.art} onChange={v => salvarPreco({ custosProtocolo: { ...preco.custosProtocolo, art: parseFloat(v) || 0 } })} /></Field>
                   <Field label="Assinatura técnica (R$)"><CampoDinheiro value={preco.custosProtocolo.assinatura} onChange={v => salvarPreco({ custosProtocolo: { ...preco.custosProtocolo, assinatura: parseFloat(v) || 0 } })} /></Field>
                 </div>
         
                 <div className="grid gap-3 mb-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
-                  <Field label="Lucro padrão (%)"><Input type="number" value={preco.lucroPercentPadrao} onChange={e => salvarPreco({ lucroPercentPadrao: parseFloat(e.target.value) || 0 })} /></Field>
-                  <Field label="Impostos padrão (%)"><Input type="number" value={preco.impostosPercentPadrao} onChange={e => salvarPreco({ impostosPercentPadrao: parseFloat(e.target.value) || 0 })} /></Field>
-                  <Field label="Comissão padrão (%)"><Input type="number" value={preco.comissaoPercentPadrao} onChange={e => salvarPreco({ comissaoPercentPadrao: parseFloat(e.target.value) || 0 })} /></Field>
+                  <Field label="Lucro padrão (%)"><input type="number" value={preco.lucroPercentPadrao} onChange={e => salvarPreco({ lucroPercentPadrao: parseFloat(e.target.value) || 0 })} className={CAMPO} /></Field>
+                  <Field label="Impostos padrão (%)"><input type="number" value={preco.impostosPercentPadrao} onChange={e => salvarPreco({ impostosPercentPadrao: parseFloat(e.target.value) || 0 })} className={CAMPO} /></Field>
+                  <Field label="Comissão padrão (%)"><input type="number" value={preco.comissaoPercentPadrao} onChange={e => salvarPreco({ comissaoPercentPadrao: parseFloat(e.target.value) || 0 })} className={CAMPO} /></Field>
                 </div>
         
                 <CustoList titulo="Custos diretos (variáveis por trabalho)" campo="custosDiretos" itens={preco.custosDiretos} onAdd={addCusto} onUpdate={updateCusto} onRemove={removeCusto} />
                 <CustoList titulo="Custos indiretos (fixos mensais)" campo="custosIndiretos" itens={preco.custosIndiretos} onAdd={addCusto} onUpdate={updateCusto} onRemove={removeCusto} />
         
                 <div className="bg-surface-2 rounded-lg px-3.5 py-3 mt-3.5 flex items-center justify-between">
-                  <span className="text-[11.5px] text-mute-2">Custo/hora resultante ({formatBRL(custoOperacional)} ÷ {horasProdutivas}h produtivas)</span>
+                  <span className="text-[12.5px] text-mute-2">Custo/hora resultante ({formatBRL(custoOperacional)} ÷ {horasProdutivas}h produtivas)</span>
                   <span className="font-mono-hbs text-[15px] font-semibold">{formatBRL(custoHora)}</span>
                 </div>
         
@@ -600,11 +600,11 @@ export default function ConfiguracoesPage() {
                   <CloudUpload className="w-4 h-4 text-accent" />
                   <div className="text-[13.5px] font-semibold">Importar dados deste navegador para o Supabase</div>
                 </div>
-                <p className="text-[11.5px] text-muted-foreground">
+                <p className="text-[12.5px] text-muted-foreground">
                   Encontramos dados salvos localmente neste navegador que ainda não existem no Supabase. Importe uma vez aqui
                   (no computador com os dados reais) para que fiquem disponíveis em todos os dispositivos, inclusive no tablet.
                 </p>
-                <button onClick={handleImportacaoUnica} disabled={importando} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium disabled:opacity-60">
+                <button onClick={handleImportacaoUnica} disabled={importando} className="min-h-10 px-4 bg-action text-action-foreground rounded-[10px] text-[14px] font-semibold disabled:opacity-60">
                   {importando ? 'Importando…' : 'Importar agora'}
                 </button>
               </section>
@@ -622,20 +622,20 @@ export default function ConfiguracoesPage() {
                       <Download className="w-4 h-4 text-mute-2 flex-none" />
                       <div>
                         <div className="text-[12px] font-medium">Exportar todos os dados</div>
-                        <div className="text-[10.5px] text-mute-2">Arquivo JSON com tudo da empresa (LGPD)</div>
+                        <div className="text-[12px] text-mute-2">Arquivo JSON com tudo da empresa (LGPD)</div>
                       </div>
                     </button>
                     <button onClick={() => fileRef.current?.click()} className="h-[52px] px-3.5 border-2 rounded-lg text-left hover:border-hover transition-colors flex items-center gap-2.5">
                       <Upload className="w-4 h-4 text-mute-2 flex-none" />
                       <div>
                         <div className="text-[12px] font-medium">Importar backup JSON</div>
-                        <div className="text-[10.5px] text-mute-2">Restaurar dados a partir de arquivo</div>
+                        <div className="text-[12px] text-mute-2">Restaurar dados a partir de arquivo</div>
                       </div>
                     </button>
                     <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={handleImport} />
                   </div>
           
-                  <div className="bg-destructive-soft border border-destructive/30 rounded-lg p-[12px_14px] text-[11px] text-destructive">
+                  <div className="bg-destructive-soft border border-destructive/30 rounded-lg p-[12px_14px] text-[12.5px] text-destructive">
                     Atenção: a importação substitui os dados atuais deste aparelho pelos dados do arquivo de backup.
                   </div>
           
@@ -643,7 +643,7 @@ export default function ConfiguracoesPage() {
                     <Trash2 className="w-4 h-4 flex-none" />
                     <div>
                       <div className="text-[12px] font-medium">Apagar todo o financeiro</div>
-                      <div className="text-[10.5px] opacity-70">Apagar transações, manter clientes</div>
+                      <div className="text-[12px] opacity-70">Apagar transações, manter clientes</div>
                     </div>
                   </button>
           
@@ -693,7 +693,7 @@ export default function ConfiguracoesPage() {
               <div className="space-y-2.5">
                 <p>Isso substitui TODOS os dados atuais deste aparelho (clientes, trabalhos, financeiro, tudo) pelos dados do arquivo de backup selecionado. Esta ação não pode ser desfeita.</p>
                 <p>Para confirmar, digite <strong className="text-foreground font-medium">RESTAURAR</strong> abaixo:</p>
-                <Input value={palavraRestaurar} onChange={e => setPalavraRestaurar(e.target.value)} placeholder="RESTAURAR" autoFocus />
+                <input value={palavraRestaurar} onChange={e => setPalavraRestaurar(e.target.value)} placeholder="RESTAURAR" autoFocus className={CAMPO} />
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -712,7 +712,7 @@ export default function ConfiguracoesPage() {
               <div className="space-y-2.5">
                 <p>Tem certeza que deseja apagar TODAS as cobranças, contas a pagar e repasses? Tudo fica 30 dias na lixeira, de onde dá para trazer de volta. Seus clientes serão mantidos.</p>
                 <p>Para confirmar, digite <strong className="text-foreground font-medium">APAGAR</strong> abaixo:</p>
-                <Input value={palavraLimpar} onChange={e => setPalavraLimpar(e.target.value)} placeholder="APAGAR" autoFocus />
+                <input value={palavraLimpar} onChange={e => setPalavraLimpar(e.target.value)} placeholder="APAGAR" autoFocus className={CAMPO} />
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>

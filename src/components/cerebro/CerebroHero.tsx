@@ -36,17 +36,17 @@ export function CerebroHero({ shell, agentes, saudacaoTexto, dataTexto, statusTi
 
       {/* Faixa compacta de status — "Atenção imediata" / "Próxima atenção" */}
       <div className="relative flex items-center gap-2 flex-none">
-        <span className="flex items-center gap-1.5 text-[9.5px] uppercase tracking-[.1em] text-primary-foreground/65 font-semibold flex-none">
+        <span className="flex items-center gap-1.5 text-[12px] uppercase tracking-[.1em] text-primary-foreground/65 font-semibold flex-none">
           <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" /> {saudacaoTexto}, Jádson
         </span>
         <div className="flex-1" />
         <div className="rounded-lg bg-black/15 border border-white/10 px-2.5 py-1 flex items-center gap-1.5 min-w-0">
           <span className={cn('w-1.5 h-1.5 rounded-full flex-none', statusTom === 'critical' ? 'bg-destructive' : statusTom === 'warning' ? 'bg-warning' : 'bg-success')} />
-          <span className="text-[11px] font-semibold truncate">{statusTitulo}</span>
+          <span className="text-[12.5px] font-semibold truncate">{statusTitulo}</span>
         </div>
         <div className="hidden sm:flex rounded-lg bg-white/10 px-2.5 py-1 items-center gap-1.5 min-w-0 max-w-[180px]">
-          <span className="text-[9px] text-primary-foreground/65 uppercase tracking-wide flex-none">Próx.:</span>
-          <span className="text-[11px] font-medium truncate">{proximaAtencaoLabel}</span>
+          <span className="text-[12px] text-primary-foreground/65 uppercase tracking-wide flex-none">Próx.:</span>
+          <span className="text-[12.5px] font-medium truncate">{proximaAtencaoLabel}</span>
         </div>
       </div>
 
@@ -59,7 +59,7 @@ export function CerebroHero({ shell, agentes, saudacaoTexto, dataTexto, statusTi
             <BrainCircuit className="w-5 h-5" />
           </div>
         </div>
-        <span className="text-[9.5px] font-semibold text-primary-foreground/85 mt-1 tracking-wide uppercase">O Cérebro</span>
+        <span className="text-[12px] font-semibold text-primary-foreground/85 mt-1 tracking-wide uppercase">O Cérebro</span>
 
         <div className="flex justify-center mt-0.5">
           <div className="hbs-connector-line w-px h-2.5 bg-white/40" />
@@ -81,19 +81,19 @@ export function CerebroHero({ shell, agentes, saudacaoTexto, dataTexto, statusTi
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <span className="text-[10.5px] font-semibold truncate max-w-full">{a.nome}</span>
-                    <span className="flex items-center gap-1 text-[8px] font-semibold text-primary-foreground/80 flex-none">
+                    <span className="text-[12px] font-semibold truncate max-w-full">{a.nome}</span>
+                    <span className="flex items-center gap-1 text-[12px] font-semibold text-primary-foreground/80 flex-none">
                       <span className="w-1 h-1 rounded-full bg-success animate-pulse" /> Ativo
                     </span>
                   </span>
-                  <span className="block text-[9px] text-primary-foreground/70 mt-0.5 truncate">{a.atividade}</span>
+                  <span className="block text-[12px] text-primary-foreground/70 mt-0.5 truncate">{a.atividade}</span>
                 </span>
               </div>
               <div className="flex items-center gap-1.5 mt-1 pt-1 border-t border-white/15">
                 <div className="flex-1 h-1 rounded-full bg-white/20 overflow-hidden">
                   <div className={cn('h-full rounded-full transition-all duration-700', TONE[a.cor])} style={{ width: `${a.progresso}%` }} />
                 </div>
-                <span className="font-mono-hbs text-[9px] text-primary-foreground/70 flex-none w-6 text-right">{a.progresso}%</span>
+                <span className="font-mono-hbs text-[12px] text-primary-foreground/70 flex-none w-6 text-right">{a.progresso}%</span>
               </div>
             </div>
           ))}
@@ -106,7 +106,7 @@ export function CerebroHero({ shell, agentes, saudacaoTexto, dataTexto, statusTi
           onClick={() => window.dispatchEvent(new CustomEvent('hbs:assistente'))}
           className="w-full rounded-xl bg-white text-primary px-4 py-3 text-left text-[12px] font-medium shadow-xl hover:bg-white/90 transition-colors"
         >
-          <span className="block text-[10px] uppercase tracking-[.08em] text-primary/60 font-semibold">Assistente</span>
+          <span className="block text-[12px] uppercase tracking-[.08em] text-primary/60 font-semibold">Assistente</span>
           <span className="block mt-1">Diga o que você precisa resolver e o Assistente encontra o caminho.</span>
         </button>
       </div>

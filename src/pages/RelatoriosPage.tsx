@@ -11,11 +11,11 @@ function Bars({ items, max, format }: { items: { label: string; val: number }[];
     <div className="flex flex-col gap-[7px] mt-3.5">
       {items.map(b => (
         <div key={b.label} className="flex items-center gap-2.5">
-          <span className="text-[11.5px] text-muted-foreground w-[108px] flex-none truncate">{b.label}</span>
+          <span className="text-[12.5px] text-muted-foreground w-[108px] flex-none truncate">{b.label}</span>
           <span className="flex-1 h-1.5 bg-bar-track rounded-[3px] overflow-hidden">
             <span className="block h-full bg-accent rounded-[3px]" style={{ width: `${max > 0 ? (b.val / max) * 100 : 0}%` }} />
           </span>
-          <span className="text-[11px] font-mono-hbs text-mute-2 w-[62px] flex-none text-right">{format(b.val)}</span>
+          <span className="text-[12.5px] font-mono-hbs text-mute-2 w-[62px] flex-none text-right">{format(b.val)}</span>
         </div>
       ))}
     </div>
@@ -28,7 +28,7 @@ function ReportCard({ titulo, periodo, valor, leitura, bars, format = fmtMoney }
     <section className="bg-card border border-border rounded-xl p-[17px_18px]">
       <div className="flex items-baseline justify-between gap-2.5">
         <span className="text-[13.5px] font-semibold">{titulo}</span>
-        <span className="text-[11px] font-mono-hbs text-mute-2">{periodo}</span>
+        <span className="text-[12.5px] font-mono-hbs text-mute-2">{periodo}</span>
       </div>
       <div className="font-mono-hbs text-[26px] -tracking-[.03em] mt-3">{valor}</div>
       <div className="text-[12.5px] text-muted-foreground mt-2 leading-[1.5]">{leitura}</div>
@@ -84,7 +84,7 @@ export default function RelatoriosPage() {
         <p className="text-[12.5px] text-muted-foreground mt-0.5">Entenda a saúde da empresa sem precisar montar planilhas.</p>
       </div>
       <section className="bg-sidebar text-white rounded-xl p-[22px]">
-        <div className="text-[11px] tracking-[.09em] uppercase text-white/45 font-mono-hbs">Leitura do período</div>
+        <div className="text-[12.5px] tracking-[.09em] uppercase text-white/45 font-mono-hbs">Leitura do período</div>
         <div className="text-[17px] font-semibold -tracking-[.02em] mt-2.5 max-w-[720px] leading-[1.45]">{leitura}</div>
       </section>
 

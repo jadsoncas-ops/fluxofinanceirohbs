@@ -35,9 +35,9 @@ interface Props {
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <div className="text-[11px] uppercase tracking-[.07em] text-mute-2">{label}</div>
+      <div className="text-[12.5px] uppercase tracking-[.07em] text-mute-2">{label}</div>
       {children}
-      {error && <div className="text-[11px] text-destructive">{error}</div>}
+      {error && <div className="text-[12.5px] text-destructive">{error}</div>}
     </div>
   );
 }
@@ -149,7 +149,7 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
               <h1 className="text-[20px] font-semibold -tracking-[.02em]">Requerimento de Averbação</h1>
               <p className="text-[12.5px] text-muted-foreground mt-1 max-w-[560px]">Requerimento para averbação de construção, ampliação ou regularização da edificação.</p>
             </div>
-            {versaoSalva && <span className="text-[11.5px] text-success font-medium flex-none">✓ Salvo no trabalho · v{versaoSalva}</span>}
+            {versaoSalva && <span className="text-[12.5px] text-success font-medium flex-none">✓ Salvo no trabalho · v{versaoSalva}</span>}
           </div>
 
           {avisoCondominio && (
@@ -166,7 +166,7 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
                 {i < STEPS.length - 1 && <span className={cn('w-6 h-px', i < step ? 'bg-accent' : 'bg-border')} />}
               </button>
             ))}
-            <span className="text-[11px] font-mono-hbs text-mute-2 ml-1.5">{step + 1} de {STEPS.length} · {STEPS[step]}</span>
+            <span className="text-[12.5px] font-mono-hbs text-mute-2 ml-1.5">{step + 1} de {STEPS.length} · {STEPS[step]}</span>
           </div>
         </div>
 
@@ -222,26 +222,26 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div>
                     <div className="text-[13.5px] font-semibold">Outros proprietários</div>
-                    <div className="text-[11.5px] text-mute-2 mt-0.5">Imóvel com mais de um dono (ex.: divorciados que seguem donos juntos, herdeiros)? Todos entram no texto e na assinatura.</div>
+                    <div className="text-[12.5px] text-mute-2 mt-0.5">Imóvel com mais de um dono (ex.: divorciados que seguem donos juntos, herdeiros)? Todos entram no texto e na assinatura.</div>
                   </div>
                   <div className="flex items-center gap-3 flex-none">
                     {paraImportar.length > 0 && (
-                      <button type="button" onClick={importarProprietarios} className="text-[11.5px] font-medium text-accent">
+                      <button type="button" onClick={importarProprietarios} className="text-[12.5px] font-medium text-accent">
                         Importar dos Dados técnicos ({paraImportar.length})
                       </button>
                     )}
-                    <button type="button" onClick={addCoRequerente} className="text-[11.5px] font-medium text-accent flex items-center gap-1">
+                    <button type="button" onClick={addCoRequerente} className="text-[12.5px] font-medium text-accent flex items-center gap-1">
                       <Plus className="w-3.5 h-3.5" /> Proprietário
                     </button>
                   </div>
                 </div>
 
-                {erroDe('coRequerentes') && <div className="text-[11px] text-destructive">{erroDe('coRequerentes')}</div>}
+                {erroDe('coRequerentes') && <div className="text-[12.5px] text-destructive">{erroDe('coRequerentes')}</div>}
 
                 {coRequerentes.map((r, i) => (
                   <div key={i} className="rounded-lg border border-3 bg-surface-2 p-3 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <div className="text-[11px] uppercase tracking-[.07em] text-mute-2">Proprietário {i + 2}</div>
+                      <div className="text-[12.5px] uppercase tracking-[.07em] text-mute-2">Proprietário {i + 2}</div>
                       <button type="button" onClick={() => removeCoRequerente(i)} className="text-mute-3 hover:text-destructive transition-colors" title="Remover">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -355,7 +355,7 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
               </div>
               <Field label="Valor atribuído à construção" error={erroDe('valorConstrucao')}>
                 <CampoDinheiro value={data.valorConstrucao ?? ''} onChange={v => set('valorConstrucao', v ? parseFloat(v) : undefined)} className={inputCls} />
-                <div className="text-[11px] text-mute-2 mt-1">Valor atribuído à construção/obra para fins registrais — não é o valor do terreno nem o valor de mercado do imóvel. Edição manual; sem cálculo automático.</div>
+                <div className="text-[12.5px] text-mute-2 mt-1">Valor atribuído à construção/obra para fins registrais — não é o valor do terreno nem o valor de mercado do imóvel. Edição manual; sem cálculo automático.</div>
               </Field>
             </div>
           )}

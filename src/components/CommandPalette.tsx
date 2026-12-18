@@ -189,7 +189,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
         <CommandGroup heading="Ações rápidas">
           {onNewServico && (
             <CommandItem onSelect={() => { onOpenChange(false); onNewServico(); }} className="gap-3 py-2">
-              <Tile icon={Plus} /><span className="text-[13px] font-medium">Novo trabalho</span><span className="text-[11px] text-mute-2 ml-auto">cliente, trabalho e conferir</span>
+              <Tile icon={Plus} /><span className="text-[13px] font-medium">Novo trabalho</span><span className="text-[12.5px] text-mute-2 ml-auto">cliente, trabalho e conferir</span>
             </CommandItem>
           )}
           <CommandItem onSelect={() => { onOpenChange(false); onNewTransaction('Entrada'); }} className="gap-3 py-2">
@@ -222,7 +222,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
                 <CommandItem key={p.id} value={`trabalho ${p.displayName} ${semAcento(p.displayName)} ${p.id}`} onSelect={() => go(`/trabalhos/${p.id}`)} className="gap-3 py-2">
                   <Tile icon={FolderKanban} />
                   <span className="text-[13px] truncate flex-1">{p.displayName}</span>
-                  <span className="text-[11px] text-mute-3 font-mono-hbs">projeto</span>
+                  <span className="text-[12.5px] text-mute-3 font-mono-hbs">projeto</span>
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -238,9 +238,9 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
                   <Tile icon={FileText} />
                   <span className="flex-1 min-w-0">
                     <span className="block text-[13px] truncate">{d.nome}</span>
-                    {d.clienteNome && <span className="block text-[11px] text-mute-2 truncate">{d.clienteNome}</span>}
+                    {d.clienteNome && <span className="block text-[12.5px] text-mute-2 truncate">{d.clienteNome}</span>}
                   </span>
-                  <span className="text-[11px] text-mute-3 font-mono-hbs">{d.tipoLabel ? d.tipoLabel.toLowerCase() : 'documento'}</span>
+                  <span className="text-[12.5px] text-mute-3 font-mono-hbs">{d.tipoLabel ? d.tipoLabel.toLowerCase() : 'documento'}</span>
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -255,7 +255,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
                 <CommandItem key={t.id} value={`tarefa ${t.titulo} ${semAcento(t.titulo || '')} ${t.id}`} onSelect={() => go('/tarefas')} className="gap-3 py-2">
                   <Tile icon={ListTodo} />
                   <span className="text-[13px] truncate flex-1">{t.titulo}</span>
-                  <span className="text-[11px] text-mute-3 font-mono-hbs">tarefa</span>
+                  <span className="text-[12.5px] text-mute-3 font-mono-hbs">tarefa</span>
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -268,7 +268,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
             <CommandItem key={g.termo} value={`glossário ${g.termo}`} onSelect={() => toast.info(g.termo, { description: g.definicao })} className="gap-3 py-2">
               <Tile icon={HelpCircle} />
               <span className="text-[13px] truncate flex-1">{g.termo}</span>
-              <span className="text-[11px] text-mute-3 font-mono-hbs">o que é isso?</span>
+              <span className="text-[12.5px] text-mute-3 font-mono-hbs">o que é isso?</span>
             </CommandItem>
           ))}
         </CommandGroup>
@@ -281,7 +281,7 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onNewTask, onNe
                 <CommandItem key={c.id} value={`cliente ${c.nome} ${semAcento(c.nome || '')} ${c.id}`} onSelect={() => go(`/clientes/${c.id}`)} className="gap-3 py-2">
                   <Tile icon={Users} />
                   <span className="text-[13px] truncate flex-1">{c.nome}</span>
-                  <span className="text-[11px] text-mute-3 font-mono-hbs">cliente</span>
+                  <span className="text-[12.5px] text-mute-3 font-mono-hbs">cliente</span>
                 </CommandItem>
               ))}
             </CommandGroup>

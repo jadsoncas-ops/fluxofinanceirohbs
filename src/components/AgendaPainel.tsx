@@ -81,7 +81,7 @@ export function AgendaPainel({ open, onOpenChange, refreshKey, onNovaTarefa, onN
 
           {atrasadas.length > 0 && (
             <section>
-              <h3 className="text-[11px] uppercase tracking-[.1em] font-semibold text-destructive mb-2">Atrasadas · {atrasadas.length}</h3>
+              <h3 className="text-[12.5px] uppercase tracking-[.1em] font-semibold text-destructive mb-2">Atrasadas · {atrasadas.length}</h3>
               <ul className="flex flex-col gap-1.5">
                 {atrasadas.map(t => (
                   <LinhaTarefa key={t.id} titulo={t.titulo} sub={rotuloDia(t.prazo!, hoje, amanha)} atrasada onConcluir={() => concluir(t.id)} />
@@ -92,7 +92,7 @@ export function AgendaPainel({ open, onOpenChange, refreshKey, onNovaTarefa, onN
 
           {dias.map(({ dia, itens }) => (
             <section key={dia}>
-              <h3 className={cn('text-[11px] uppercase tracking-[.1em] font-semibold mb-2', dia === hoje ? 'text-primary' : 'text-mute-2')}>{rotuloDia(dia, hoje, amanha)}</h3>
+              <h3 className={cn('text-[12.5px] uppercase tracking-[.1em] font-semibold mb-2', dia === hoje ? 'text-primary' : 'text-mute-2')}>{rotuloDia(dia, hoje, amanha)}</h3>
               <ul className="flex flex-col gap-1.5">
                 {itens.map(i => i.tipo === 'tarefa'
                   ? <LinhaTarefa key={i.id} titulo={i.titulo} onConcluir={() => concluir(i.id)} />
@@ -101,7 +101,7 @@ export function AgendaPainel({ open, onOpenChange, refreshKey, onNovaTarefa, onN
                       <Clock3 className="w-3.5 h-3.5 mt-0.5 text-primary flex-none" />
                       <div className="min-w-0">
                         <div className="text-[12.5px] font-medium leading-tight">{i.hora ? `${i.hora} · ` : ''}{i.titulo}</div>
-                        {i.sub && <div className="text-[11px] text-mute-2 truncate">{i.sub}</div>}
+                        {i.sub && <div className="text-[12.5px] text-mute-2 truncate">{i.sub}</div>}
                       </div>
                     </li>
                   ))}
@@ -127,7 +127,7 @@ function LinhaTarefa({ titulo, sub, atrasada, onConcluir }: { titulo: string; su
       </button>
       <div className="min-w-0">
         <div className="text-[12.5px] leading-tight">{titulo}</div>
-        {sub && <div className="text-[11px] text-destructive">{sub}</div>}
+        {sub && <div className="text-[12.5px] text-destructive">{sub}</div>}
       </div>
     </li>
   );

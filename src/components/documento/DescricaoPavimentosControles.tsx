@@ -83,7 +83,7 @@ type Controle = ReturnType<typeof useDescricaoPavimentos>;
 
 export function BarraCasasDescricao({ controle, semFracao, rotuloRestaurar, nota }: { controle: Controle; semFracao: boolean; rotuloRestaurar: string; nota: string }) {
   return (
-    <div className="no-print flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-3 px-2.5 py-2 rounded-lg bg-surface-2 border border-3 text-[11px] text-mute-2 font-sans">
+    <div className="no-print flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-3 px-2.5 py-2 rounded-lg bg-surface-2 border border-3 text-[12.5px] text-mute-2 font-sans">
       <span className="font-medium text-foreground">Casas decimais no texto:</span>
       {CAMPOS_DESCRICAO.filter(c => !semFracao || c.campo === 'soma').map(({ campo, label }) => {
         const n = controle.casas[campo];
@@ -105,7 +105,7 @@ export function BarraCasasDescricao({ controle, semFracao, rotuloRestaurar, nota
           <RotateCcw className="w-3 h-3" /> {rotuloRestaurar}
         </button>
       )}
-      <span className="basis-full text-[10.5px]">{nota}</span>
+      <span className="basis-full text-[12px]">{nota}</span>
     </div>
   );
 }
@@ -113,7 +113,7 @@ export function BarraCasasDescricao({ controle, semFracao, rotuloRestaurar, nota
 export function BotoesNoTexto({ controle, unidade, campos, ondeFica }: { controle: Controle; unidade: Unidade; campos: CampoDescricaoMemorial[]; ondeFica: string }) {
   if (campos.length === 0) return null;
   return (
-    <div className="no-print flex flex-wrap items-center gap-1 -mt-1.5 mb-3 text-[10.5px] font-sans">
+    <div className="no-print flex flex-wrap items-center gap-1 -mt-1.5 mb-3 text-[12px] font-sans">
       <span className="text-mute-3 mr-0.5">No texto:</span>
       {campos.map(campo => {
         const oculto = controle.ocultos(unidade).includes(campo);
