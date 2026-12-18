@@ -20,6 +20,7 @@ import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDraw
 import { Botao } from '@/components/hbs/Botao';
 import { cn } from '@/lib/utils';
 import { dividirParcelas, hojeIso, lerValor } from '@/lib/novoServico';
+import { formatarTelefone, telefoneDeTexto } from '@/lib/clientes/contato';
 
 function fmt(v: number) {
   return `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -52,7 +53,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
   const [passo, setPasso] = useState(0);
   const [busca, setBusca] = useState('');
   const [clienteId, setClienteId] = useState('');
-  const [novoCliente, setNovoCliente] = useState<{ nome: string; ddd: string; telefone: string } | null>(null);
+  const [novoCliente, setNovoCliente] = useState<{ nome: string; telefone: string } | null>(null);
   const TIPOS_TRABALHO = nomesDeServicos();
   const [tipo, setTipo] = useState(TIPOS_TRABALHO[0]);
   const [objeto, setObjeto] = useState('');
@@ -112,7 +113,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
   function cadastrarNovo() {
     setClienteId('');
     setDonos([]); setFora([]);
-    setNovoCliente({ nome: busca.trim(), ddd: '', telefone: '' });
+    setNovoCliente({ nome: busca.trim(), telefone: '' });
   }
 
   function escolherTipo(t: string) {
@@ -128,7 +129,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
       const c: Client = {
         id: crypto.randomUUID(),
         nome: novoCliente.nome.trim(),
-        telefone: novoCliente.telefone.trim() ? { ddd: novoCliente.ddd.replace(/\D/g, '') || null, numero: novoCliente.telefone.replace(/\D/g, '') } : null,
+        telefone: telefoneDeTexto(novoCliente.telefone),
         createdAt: agora,
       };
       addClient(c);
@@ -210,10 +211,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
           novoCliente ? (
             <BlocoPainel titulo="Cliente novo" descricao="CPF, endereço e o resto você completa depois, na ficha do cliente.">
               <Campo rotulo="Nome" obrigatorio><input autoFocus className={CAMPO} value={novoCliente.nome} onChange={e => setNovoCliente({ ...novoCliente, nome: e.target.value })} /></Campo>
-              <div className="grid grid-cols-[90px_1fr] gap-3">
-                <Campo rotulo="DDD"><input className={CAMPO} inputMode="numeric" value={novoCliente.ddd} onChange={e => setNovoCliente({ ...novoCliente, ddd: e.target.value })} placeholder="73" /></Campo>
-                <Campo rotulo="WhatsApp" dica="Opcional"><input className={CAMPO} inputMode="tel" value={novoCliente.telefone} onChange={e => setNovoCliente({ ...novoCliente, telefone: e.target.value })} placeholder="99999-9999" /></Campo>
-              </div>
+              <Campo rotulo="WhatsApp" dica="Opcional"><input className={CAMPO} inputMode="tel" autoComplete="tel" value={novoCliente.telefone} onChange={e => setNovoCliente({ ...novoCliente, telefone: formatarTelefone(e.target.value) })} placeholder="(73) 99999-9999" /></Campo>
               <div><Botao pequeno onClick={() => setNovoCliente(null)}>Escolher um cliente que já existe</Botao></div>
             </BlocoPainel>
           ) : (

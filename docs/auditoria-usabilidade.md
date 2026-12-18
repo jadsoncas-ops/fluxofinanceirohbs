@@ -16,6 +16,7 @@ Limite: a análise foi feita lendo o código. As telas não foram vistas logadas
 | 7. Conta no recebimento e saldo calculado | Feito em 19/12: ao registrar dinheiro que já entrou ou saiu (pagamento da parcela, formulário único, edição, extrato), o sistema pergunta a conta e sugere a última usada. O saldo da conta = saldo informado + entradas − saídas ligadas a ela. Registros antigos não mudam nenhum saldo |
 | 6. Porta única para dinheiro | Feito em 18/12: um formulário ("Vou receber / Vou pagar", "Já aconteceu?", parcelado) para tudo que é novo; os formulários paralelos da ficha do trabalho e do cliente saíram. Editar continua no formulário de edição |
 | 8. Desfazer e lixeira | Feito em 20/12: toda exclusão feita pela pessoa (lançamento, cliente, trabalho, tarefa, conta, parceiro, documento, proposta, compromisso, avaliação e "Apagar todo o financeiro") mostra "Desfazer" por 8 s e vai para a Lixeira por 30 dias, com o que sumiu junto (parcelas, tarefas). Lixeira no rodapé do menu e em Mais. Excluir contrato continua direto (mexe na proposta e no trabalho) |
+| 9. Cliente em dois níveis | Feito em 20/12: cliente novo abre no cadastro rápido (tipo, CPF/CNPJ, nome e WhatsApp) com "Completar o cadastro agora" para endereço, qualificação e donos; editar abre completo. WhatsApp num campo só com máscara, também no Novo trabalho. CNPJ completo busca nome, telefone e endereço na Receita (BrasilAPI) e só preenche o que está vazio. Falta ainda: o documento pedir na hora o que falta da qualificação (o contrato já avisa) |
 
 ## 1. Notas por área (0 a 10)
 

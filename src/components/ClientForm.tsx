@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Loader2 } from 'lucide-react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
 import { Client, ClientTipo, EstadoCivil, RegimeBens, Participante } from '@/lib/types';
@@ -9,6 +9,7 @@ import { ProprietariosEditor } from '@/components/crm/ProprietariosEditor';
 import { donosEmEdicao, sincronizarDonos, type DonoDraft } from '@/lib/clientes/proprietarios';
 import { ehPapelDeDono, enderecoEmTexto } from '@/lib/producao/proprietarios';
 import { cn } from '@/lib/utils';
+import { buscarEmpresaPorCnpj, formatarTelefone, telefoneDeTexto, telefoneEmTexto } from '@/lib/clientes/contato';
 import { toast } from 'sonner';
 
 // "Participantes e relacionamentos" é a 5ª etapa (acrescentada na Fase 1 do CRM — participantes
@@ -67,8 +68,11 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
   const [nome, setNome] = useState('');
   const [tipo, setTipo] = useState<ClientTipo>('Pessoa física');
   const [documento, setDocumento] = useState('');
-  const [ddd, setDdd] = useState('');
-  const [numero, setNumero] = useState('');
+  const [telefone, setTelefone] = useState('');
+  const [buscandoCnpj, setBuscandoCnpj] = useState(false);
+  // Dois níveis (item 9 da auditoria): cliente novo abre no cadastro rápido (nome, documento e
+  // WhatsApp); "Completar o cadastro" abre os passos com endereço, qualificação e outros donos.
+  const [completo, setCompleto] = useState(false);
   const [cep, setCep] = useState('');
   const [cepLoading, setCepLoading] = useState(false);
   const [rua, setRua] = useState('');
@@ -104,6 +108,7 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
     if (!open) return;
     setStep(0);
     setSalvando(false);
+    setCompleto(!!editItem);
     setDonos(editItem ? donosEmEdicao(editItem.id) : []);
     if (editItem) {
       const originais = getParticipantes('cliente', editItem.id).filter(p => !p.papeis.some(ehPapelDeDono));
@@ -114,8 +119,7 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
       setNome(editItem.nome);
       setTipo(editItem.tipo || 'Pessoa física');
       setDocumento(editItem.documento || '');
-      setDdd(editItem.telefone?.ddd || '');
-      setNumero(editItem.telefone?.numero || '');
+      setTelefone(telefoneEmTexto(editItem.telefone));
       setCep('');
       setRua(editItem.endereco?.rua || '');
       setNumEnd(editItem.endereco?.numero || '');
@@ -138,7 +142,7 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
       // 14 dígitos = CNPJ; qualquer outra coisa continua como pessoa física (o padrão de sempre).
       const tipoInicial: ClientTipo = (inicial?.documento || '').replace(/\D/g, '').length > 11 ? 'Pessoa jurídica' : 'Pessoa física';
       setNome(inicial?.nome || ''); setTipo(tipoInicial); setDocumento(formatDocumento(inicial?.documento || '', tipoInicial));
-      setDdd(inicial?.telefone?.ddd || ''); setNumero(inicial?.telefone?.numero || '');
+      setTelefone(telefoneEmTexto(inicial?.telefone));
       setCep(''); setRua(''); setNumEnd(''); setBairro(inicial?.bairro || ''); setCidade(''); setEstado('BA'); setDescricao('');
       setNacionalidade(''); setEstadoCivil(''); setRegimeBens(''); setProfissao(''); setRg(''); setFiliacao('');
       setConjugeNome(''); setConjugeCpf(''); setConjugeProfissao(''); setConjugeAssina(false);
@@ -170,6 +174,30 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
     }
   }
 
+  // CNPJ completo: busca na Receita (BrasilAPI) e preenche só o que ainda está vazio.
+  async function buscarCnpj() {
+    if (tipo === 'Pessoa física' || documento.replace(/\D/g, '').length !== 14) return;
+    setBuscandoCnpj(true);
+    try {
+      const e = await buscarEmpresaPorCnpj(documento);
+      if (!e) { toast.error('Não achei esse CNPJ na Receita. Confira os números.'); return; }
+      const preenchidos: string[] = [];
+      if (!nome.trim() && (e.razaoSocial || e.nomeFantasia)) { setNome(e.razaoSocial || e.nomeFantasia); preenchidos.push('nome'); }
+      if (!telefone && e.telefone) { setTelefone(e.telefone); preenchidos.push('telefone'); }
+      if (!rua && !cidade && (e.rua || e.cidade)) {
+        setCep(e.cep); setRua(e.rua); setNumEnd(e.numero); setBairro(e.bairro); setCidade(e.cidade); setEstado(e.uf);
+        preenchidos.push('endereço');
+      }
+      toast.success(`Achei: ${e.razaoSocial || e.nomeFantasia}`, {
+        description: preenchidos.length ? `Preenchi ${preenchidos.join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : 'O que você já digitou foi mantido.',
+      });
+    } catch {
+      toast.error('Não deu para buscar o CNPJ agora. Preencha à mão.');
+    } finally {
+      setBuscandoCnpj(false);
+    }
+  }
+
   function donoPorAdicionar() {
     if (donoPendente) toast.error('Falta adicionar o proprietário que você digitou.', { description: 'Toque em "Adicionar proprietário" ou cancele.' });
     return donoPendente;
@@ -182,8 +210,6 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
       return;
     }
 
-    const clearNumber = (str: string) => str.replace(/\D/g, '');
-
     const temQualificacao = nacionalidade || estadoCivil || regimeBens || profissao || rg || filiacao || conjugeNome;
 
     const clientData: Client = {
@@ -191,7 +217,7 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
       nome,
       tipo,
       documento: documento || null,
-      telefone: (ddd || numero) ? { ddd: clearNumber(ddd), numero: clearNumber(numero) } : null,
+      telefone: telefoneDeTexto(telefone),
       endereco: (rua || numEnd || bairro || cidade || estado) ? { rua, numero: numEnd, bairro, cidade, estado } : null,
       descricao: descricao || null,
       qualificacao: temQualificacao ? {
@@ -253,6 +279,69 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
 
   const ultimoPasso = step === PASSOS.length - 1;
 
+  const campoDocumento = (
+    <Campo rotulo={tipo === 'Pessoa física' ? 'CPF' : 'CNPJ'} dica={tipo === 'Pessoa física' ? undefined : 'Com o CNPJ, o nome e o endereço vêm da Receita'}>
+      <div className="relative">
+        <input className={cn(CAMPO, 'pr-9')} inputMode="numeric" value={documento} onChange={e => setDocumento(formatDocumento(e.target.value, tipo))} onBlur={buscarCnpj} placeholder={tipo === 'Pessoa física' ? '000.000.000-00' : '00.000.000/0001-00'} />
+        {buscandoCnpj && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2" />}
+      </div>
+    </Campo>
+  );
+  const blocoQuem = (
+    <BlocoPainel titulo="Quem é o cliente">
+      <div className="grid sm:grid-cols-2 gap-3">
+        <Campo rotulo="Tipo">
+          <select className={CAMPO} value={tipo} onChange={e => handleTipoChange(e.target.value as ClientTipo)}>
+            {TIPOS.map(t => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </Campo>
+        {campoDocumento}
+      </div>
+      <Campo rotulo="Nome ou empresa" obrigatorio>
+        <input className={CAMPO} value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex.: João Silva ou Construtora B" autoFocus />
+      </Campo>
+    </BlocoPainel>
+  );
+  const blocoContato = (
+    <BlocoPainel titulo="Contato" descricao="O WhatsApp é usado nos lembretes de pagamento e de documentos.">
+      <Campo rotulo="Celular / WhatsApp">
+        <input className={CAMPO} inputMode="tel" autoComplete="tel" value={telefone} onChange={e => setTelefone(formatarTelefone(e.target.value))} placeholder="(73) 99999-9999" />
+      </Campo>
+    </BlocoPainel>
+  );
+
+  if (!completo) {
+    return (
+      <SideDrawer
+        open={open}
+        onClose={onClose}
+        rotulo="Clientes"
+        titulo="Novo cliente"
+        descricao="Nome e WhatsApp já bastam. Endereço e dados para documentos podem vir agora ou depois, na ficha do cliente."
+        rodape={<>
+          <Botao onClick={onClose}>Cancelar</Botao>
+          <Botao variante="primario" disabled={salvando || !nome.trim()} onClick={handleSave}>Cadastrar cliente</Botao>
+        </>}
+      >
+        <div className="max-w-[640px] flex flex-col gap-5">
+          {blocoQuem}
+          {blocoContato}
+          <button
+            type="button"
+            onClick={() => { setCompleto(true); setStep(0); }}
+            className="flex items-center gap-3 text-left px-5 py-4 rounded-[14px] border border-dashed border-border bg-card hover:bg-bg-header transition-colors"
+          >
+            <span className="flex-1 min-w-0">
+              <span className="block text-[15px] font-semibold">Completar o cadastro agora</span>
+              <span className="block text-[13px] text-muted-foreground">Endereço, dados para documentos (RG, estado civil, cônjuge), outros donos e participantes</span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-muted-foreground flex-none" />
+          </button>
+        </div>
+      </SideDrawer>
+    );
+  }
+
   return (
     <SideDrawer
       open={open}
@@ -276,27 +365,8 @@ export function ClientForm({ open, onClose, onSave, editItem, inicial }: Props) 
       <div className="max-w-[640px] flex flex-col gap-5">
         {step === 0 && (
           <>
-            <BlocoPainel titulo="Quem é o cliente">
-              <Campo rotulo="Nome ou empresa" obrigatorio>
-                <input className={CAMPO} value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex.: João Silva ou Construtora B" autoFocus />
-              </Campo>
-              <div className="grid sm:grid-cols-2 gap-3">
-                <Campo rotulo="Tipo">
-                  <select className={CAMPO} value={tipo} onChange={e => handleTipoChange(e.target.value as ClientTipo)}>
-                    {TIPOS.map(t => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </Campo>
-                <Campo rotulo={tipo === 'Pessoa física' ? 'CPF' : 'CNPJ'}>
-                  <input className={CAMPO} inputMode="numeric" value={documento} onChange={e => setDocumento(formatDocumento(e.target.value, tipo))} placeholder={tipo === 'Pessoa física' ? '000.000.000-00' : '00.000.000/0001-00'} />
-                </Campo>
-              </div>
-            </BlocoPainel>
-            <BlocoPainel titulo="Contato" descricao="O WhatsApp é usado nos lembretes de pagamento e de documentos.">
-              <div className="grid grid-cols-[90px_1fr] gap-3">
-                <Campo rotulo="DDD"><input className={CAMPO} inputMode="numeric" value={ddd} onChange={e => setDdd(e.target.value)} placeholder="73" maxLength={2} /></Campo>
-                <Campo rotulo="Celular / WhatsApp"><input className={CAMPO} inputMode="tel" value={numero} onChange={e => setNumero(e.target.value)} placeholder="999999999" maxLength={10} /></Campo>
-              </div>
-            </BlocoPainel>
+            {blocoQuem}
+            {blocoContato}
             <BlocoPainel titulo="Outros proprietários" descricao="O imóvel tem mais de um dono? O cliente já conta como o 1º. Se o cônjuge também é dono, adicione aqui.">
               <ProprietariosEditor
                 lista={donos}
