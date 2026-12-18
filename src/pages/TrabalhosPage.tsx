@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { getProcesses, getClients, getTransactions, updateProcess, registrarEvento } from '@/lib/storage';
 import { Process, TrabalhoEtapa } from '@/lib/types';
-import { NovoTrabalhoDiretoDialog } from '@/components/trabalhos/NovoTrabalhoDiretoDialog';
+import { useShell } from '@/hooks/use-shell';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ETAPA_DESCRICAO } from '@/lib/etapas';
@@ -48,10 +48,10 @@ export default function TrabalhosPage() {
   const [view, setView] = useState<'fluxo' | 'kanban' | 'lista'>('fluxo');
   const [selectedEtapa, setSelectedEtapa] = useState<TrabalhoEtapa>('Aguardando cliente');
   const [key, setKey] = useState(0);
-  const [novoOpen, setNovoOpen] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
+  const shell = useShell();
 
   const { trabalhos, clients, ativos, aguardando, proximoPagamentoPorTrabalho } = useMemo(() => {
     void key;
@@ -106,7 +106,7 @@ export default function TrabalhosPage() {
     <div className="space-y-[18px] pb-10 animate-hbs-in">
       <SubTabs items={TRABALHOS_TABS} />
       <Segmentos grupos={[TRABALHOS_VISOES]} />
-      <OperationContextBar eyebrow="Execução" title="Aqui o contrato vira trabalho acompanhado" description="Escolha uma etapa para saber o que está parado e qual cliente precisa de atenção." next="Criar trabalho" onNext={() => setNovoOpen(true)} />
+      <OperationContextBar eyebrow="Execução" title="Aqui o contrato vira trabalho acompanhado" description="Escolha uma etapa para saber o que está parado e qual cliente precisa de atenção." next="Criar trabalho" onNext={() => shell.openNovoServico()} />
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex gap-1 bg-surface-2 p-1 rounded-xl border border-3">
@@ -115,7 +115,7 @@ export default function TrabalhosPage() {
           </div>
           <span className="text-[12px] text-mute-2 font-mono-hbs">{ativos} ativos · {aguardando} aguardando cliente</span>
         </div>
-        <button onClick={() => setNovoOpen(true)} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
+        <button onClick={() => shell.openNovoServico()} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
           <Plus className="w-3.5 h-3.5" /> Novo trabalho
         </button>
       </div>
@@ -136,7 +136,7 @@ export default function TrabalhosPage() {
         <div className="bg-card border border-dash border-2 rounded-xl py-16 text-center px-6">
           <p className="text-sm font-semibold">Você ainda não tem nenhum Trabalho</p>
           <p className="text-xs text-muted-foreground mt-1.5 max-w-[360px] mx-auto">Trabalho é o serviço técnico que você presta para um cliente — regularização, projeto, laudo... Crie o primeiro pra começar a acompanhar etapa, produção e financeiro num só lugar.</p>
-          <button onClick={() => setNovoOpen(true)} className="mt-4 h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors inline-flex items-center gap-1.5">
+          <button onClick={() => shell.openNovoServico()} className="mt-4 h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors inline-flex items-center gap-1.5">
             <Plus className="w-3.5 h-3.5" /> Novo trabalho
           </button>
         </div>
@@ -296,7 +296,6 @@ export default function TrabalhosPage() {
         </div>
       )}
 
-      <NovoTrabalhoDiretoDialog open={novoOpen} onClose={() => setNovoOpen(false)} onCreated={(id) => { setKey(k => k + 1); navigate(`/trabalhos/${id}`); }} />
     </div>
   );
 }

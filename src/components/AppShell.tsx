@@ -4,7 +4,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { TransactionForm } from '@/components/TransactionForm';
 import { PartialPaymentModal } from '@/components/PartialPaymentModal';
 import { NovoRecebimentoDialog, type SentidoDinheiro } from '@/components/NovoRecebimentoDialog';
-import { NovoTrabalhoDiretoDialog } from '@/components/trabalhos/NovoTrabalhoDiretoDialog';
 import { ClientMigrationModal } from '@/components/ClientMigrationModal';
 import { ClientForm } from '@/components/ClientForm';
 import { NovoCompromissoDialog } from '@/components/dashboard/NovoCompromissoDialog';
@@ -103,16 +102,6 @@ export function AppShell() {
   const clienteFormAposCriarRef = useRef<((clienteId: string) => void) | null>(null);
   const [recebimentoOpen, setRecebimentoOpen] = useState(false);
   const [recebimentoSeed, setRecebimentoSeed] = useState<{ clienteId?: string; valor?: number; descricao?: string; tipo?: SentidoDinheiro; categoria?: string; data?: string; jaAconteceu?: boolean }>({});
-  const [novoTrabalhoOpen, setNovoTrabalhoOpen] = useState(false);
-  const [novoTrabalhoClienteId, setNovoTrabalhoClienteId] = useState<string | undefined>(undefined);
-  // Rascunho guiado pelo Cérebro (AssistenteHbs) pro Novo Trabalho — objeto/tipo/prazo já extraídos
-  // do pedido em texto livre, igual ao clienteId que já existia antes disso.
-  const [novoTrabalhoSeed, setNovoTrabalhoSeed] = useState<{ objeto?: string; tipoTrabalho?: string; prazo?: string }>({});
-  // NovoTrabalhoDiretoDialog chama onCreated() e depois onClose() na mesma sequência síncrona ao
-  // salvar — como setState não atualiza a closure na hora, o onClose subsequente pegaria o
-  // clienteId ainda "velho" e navegaria de volta pro cliente, sobrescrevendo a navegação pro
-  // trabalho recém-criado. Uma ref muda na hora, então o onClose sabe que já foi tratado.
-  const trabalhoRecemCriadoRef = useRef(false);
   const [compromissoOpen, setCompromissoOpen] = useState(false);
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [novoServicoOpen, setNovoServicoOpen] = useState(false);
@@ -420,26 +409,6 @@ export function AppShell() {
         categoriaInicial={recebimentoSeed.categoria}
         dataInicial={recebimentoSeed.data}
         jaAconteceuInicial={recebimentoSeed.jaAconteceu}
-      />
-      <NovoTrabalhoDiretoDialog
-        open={novoTrabalhoOpen}
-        clienteIdInicial={novoTrabalhoClienteId}
-        objetoInicial={novoTrabalhoSeed.objeto}
-        tipoTrabalhoInicial={novoTrabalhoSeed.tipoTrabalho}
-        prazoInicial={novoTrabalhoSeed.prazo}
-        onClose={() => {
-          setNovoTrabalhoOpen(false);
-          if (!trabalhoRecemCriadoRef.current && novoTrabalhoClienteId) navigate(`/clientes/${novoTrabalhoClienteId}`);
-          trabalhoRecemCriadoRef.current = false;
-          setNovoTrabalhoClienteId(undefined);
-          setNovoTrabalhoSeed({});
-        }}
-        onCreated={(id) => {
-          trabalhoRecemCriadoRef.current = true;
-          setNovoTrabalhoOpen(false);
-          refresh();
-          navigate(`/trabalhos/${id}`);
-        }}
       />
 
       {migrationOpen && (

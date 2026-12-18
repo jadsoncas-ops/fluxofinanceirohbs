@@ -14,7 +14,7 @@ import { situacaoTrabalho, chipPrazo } from '@/lib/trabalhos/situacao';
 import { resumoTrabalho, avancarEtapa, marcarItem, definirEtapaDoFluxo, CONCLUIDO, type AcaoFluxo } from '@/lib/trabalhos/fluxo';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 import { descreverRegra } from '@/lib/financeiro/repasseRegra';
-import { ArrowLeft, Plus, FileText, Trash2, CheckCircle2, Pencil, Clock3, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, Plus, FileText, Trash2, Pencil, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight, MoreHorizontal } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import {
   getProcesses, getClients, getTasks, getDocuments, getHistorico, getContratos, getCompanyConfig, getPartners,
@@ -23,7 +23,7 @@ import {
 import { computeTrabalhoFinancials, dataEfetiva } from '@/lib/financials';
 import { TrabalhoEtapa, DocumentSituacao, Oficio, Exigencia, ExigenciaStatus, Transaction } from '@/lib/types';
 import { Stepper } from '@/components/ui/Stepper';
-import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
+import { type BadgeTone } from '@/components/StatusBadge';
 import { ETAPA_DESCRICAO } from '@/lib/etapas';
 import { KpiCard, type KpiTone } from '@/components/KpiCard';
 import { computeCartorioProgress, limitePrenotacao, prorrogarPrenotacao, prorrogarExigencia, sugestoesProrrogacao } from '@/lib/cartorio';
@@ -576,60 +576,12 @@ export default function TrabalhoDetailPage() {
     return null;
   }
 
-  const ancoras: Ancora[] = [
-    { id: 'resumo', label: 'Resumo' },
-    { id: 'etapas', label: 'Etapas', contador: concluido ? undefined : `${resumo.indiceAtual + 1}/${resumo.etapas.length}` },
-    { id: 'checklist', label: 'Checklist', contador: concluido ? undefined : `${resumo.obrigatoriosFeitos}/${resumo.obrigatoriosTotal}` },
-    { id: 'documentos', label: 'Documentos', contador: checklist.length ? `${checklistProntos}/${checklist.length}` : undefined },
-    { id: 'tarefas', label: 'Tarefas', contador: tarefasAbertas.length || undefined, alerta: tarefasAtrasadas.length > 0 },
-    { id: 'cartorio', label: 'Cartório', contador: exigenciasAbertas.length || undefined, alerta: exigenciasVencidas.length > 0 },
-    { id: 'valores', label: 'Valores', alerta: fin.atrasado > 0, contador: fin.atrasado > 0 ? 'atraso' : undefined },
-    { id: 'linha-do-tempo', label: 'Linha do tempo' },
-  ];
-
   function handleDeleteTrabalho() {
     excluirComDesfazer('Trabalho', trabalho.objeto || 'Trabalho', l => {
       documentos.forEach(d => deleteDocument(d.id, l));
       deleteProcess(trabalho.id, l);
     });
     navigate('/trabalhos');
-  }
-
-  function linhaLancamento(t: Transaction) {
-    const isIncome = t.tipo === 'Entrada' || t.tipo === 'A Receber';
-    const isPendente = t.status !== 'Concluído';
-    const isAtrasado = isPendente && t.data < new Date().toISOString().slice(0, 10);
-    return (
-      <div key={t.id} className="group flex items-center gap-2.5 py-2 border-t border-3 first:border-t-0">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[12.5px] font-medium truncate">{t.descricao}</span>
-            {t.isRepasse && <span className="text-[9px] px-1.5 py-[1px] rounded-[4px] bg-accent-soft text-accent font-medium uppercase tracking-wide flex-none">🤝 Repasse</span>}
-          </div>
-          <div className="text-[10.5px] text-mute-3 font-mono-hbs">{new Date(dataEfetiva(t) + 'T12:00:00').toLocaleDateString('pt-BR')}</div>
-        </div>
-        <span className={cn('font-mono-hbs text-[12.5px]', isIncome ? 'text-success' : 'text-warning')}>{fmt(t.valor)}</span>
-        <StatusBadge
-          tone={t.status === 'Concluído' ? 'success' : isAtrasado ? 'destructive' : 'warning'}
-          icon={t.status === 'Concluído' ? CheckCircle2 : Clock3}
-        >
-          {t.status === 'Concluído' ? (isIncome ? 'Recebida' : 'Paga') : isAtrasado ? 'Atrasada' : 'Prevista'}
-        </StatusBadge>
-        <div className="flex-none flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          {isPendente && (
-            <button onClick={() => shell.openCompleteTransaction(t)} className="h-6 w-6 grid place-items-center rounded-md hover:bg-success-soft text-mute-2 hover:text-success" title={isIncome ? 'Marcar como recebida' : 'Marcar como paga'}>
-              <CheckCircle2 className="w-3.5 h-3.5" />
-            </button>
-          )}
-          <button onClick={() => shell.openEditTransaction(t)} className="h-6 w-6 grid place-items-center rounded-md hover:bg-surface-3 text-mute-2" title="Editar">
-            <Pencil className="w-3.5 h-3.5" />
-          </button>
-          <button onClick={() => removerLancamento(t.id, t.descricao)} className="h-6 w-6 grid place-items-center rounded-md hover:bg-destructive-soft text-mute-2 hover:text-destructive" title="Excluir">
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
-    );
   }
 
   // ---------- HBS v2: página do trabalho no layout do molde (docs/design/TrabalhoFicha.dc.html)
@@ -1066,7 +1018,7 @@ export default function TrabalhoDetailPage() {
                 ))}
               </div>
             )}
-            {(parcelasReceber.length > 0 || repassesLista.length > 0) && (
+            {(parcelasReceber.length > 0 || repassesLista.length > 0 || outrosLancamentos.length > 0) && (
               <div className="flex flex-col">
                 {parcelasReceber.map((t, i) => {
                   const chip = chipParcela(t);
@@ -1085,6 +1037,21 @@ export default function TrabalhoDetailPage() {
                     <span className="font-semibold font-mono-hbs whitespace-nowrap">− {fmt(t.valor)}</span>
                   </div>
                 ))}
+                {outrosLancamentos.map(t => (
+                  <div key={t.id} className="flex justify-between items-center gap-3 py-[11px] border-t border-divider text-[14px]">
+                    <button onClick={() => shell.openEditTransaction(t)} className="text-left min-w-0 hover:text-blue truncate">Custo · {t.descricao} · {dataCurta(t.status === 'Concluído' ? dataEfetiva(t) : t.data)}{t.status === 'Concluído' ? ' · pago' : ''}</button>
+                    <span className="flex items-center gap-1 flex-none">
+                      <span className="font-semibold font-mono-hbs whitespace-nowrap">− {fmt(t.valor)}</span>
+                      <button onClick={() => removerLancamento(t.id, t.descricao)} aria-label={`Excluir ${t.descricao}`} className="w-9 h-9 grid place-items-center rounded-lg text-muted-foreground hover:text-destructive"><Trash2 className="w-4 h-4" /></button>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {(repassesLista.length > 0 || outrosLancamentos.length > 0) && fin.contratado > 0 && (
+              <div className="flex justify-between gap-3 text-[14px] pt-1">
+                <span className="text-muted-foreground">Fica para você, descontados repasses e custos</span>
+                <span className="font-bold font-mono-hbs">{fmt(fin.resultadoPrevisto)}</span>
               </div>
             )}
             <div className="flex flex-wrap gap-2">
@@ -1092,6 +1059,7 @@ export default function TrabalhoDetailPage() {
                 ? <Botao pequeno onClick={() => shell.openCompleteTransaction(proximaParcela)}>Registrar pagamento</Botao>
                 : <Botao pequeno onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoTipo('receber'); setRecebimentoOpen(true); }}>Criar cobrança</Botao>}
               <Botao pequeno onClick={() => setRepasseOpen(true)}>{(trabalho.repasses ?? []).length ? 'Parceiros' : 'Adicionar parceiro'}</Botao>
+              <Botao pequeno onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoTipo('pagar'); setRecebimentoOpen(true); }}><Plus className="w-4 h-4" /> Custo</Botao>
               <Botao pequeno onClick={() => setMaisValores(v => !v)} aria-expanded={maisValores}>{maisValores ? 'Menos detalhes' : 'Mais detalhes'}</Botao>
             </div>
             {maisValores && (
@@ -1109,17 +1077,7 @@ export default function TrabalhoDetailPage() {
                 </div>
                 <div className="flex justify-between gap-3"><span className="text-muted-foreground">A receber</span><span className="font-mono-hbs">{fmt(fin.aReceber)}</span></div>
                 <div className="flex justify-between gap-3"><span className="text-muted-foreground">Lucro líquido até agora</span><span className="font-mono-hbs">{fmt(fin.resultadoRealizado)}</span></div>
-                <div className="flex justify-between gap-3"><span className="text-muted-foreground">Lucro líquido previsto</span><span className="font-mono-hbs font-semibold">{fmt(fin.resultadoPrevisto)}</span></div>
                 {contrato && <span className="text-[13px] text-muted-foreground">Contrato {contrato.codigo} · gerado em {new Date(contrato.createdAt).toLocaleDateString('pt-BR')}</span>}
-                {outrosLancamentos.length > 0 && (
-                  <div className="flex flex-col">
-                    <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground mb-1">Custos do trabalho</span>
-                    {outrosLancamentos.map(t => linhaLancamento(t))}
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  <Botao pequeno onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoTipo('pagar'); setRecebimentoOpen(true); }}><Plus className="w-4 h-4" /> Custo do trabalho</Botao>
-                </div>
               </div>
             )}
           </section>
