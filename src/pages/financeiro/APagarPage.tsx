@@ -156,7 +156,7 @@ export default function FinanceiroAPagarPage() {
           </PopoverTrigger>
           <PopoverContent align="end" className="w-[240px] space-y-3">
             <div>
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Fornecedor/parceiro</div>
+              <div className="text-[12px] text-mute-2 mb-1.5">Fornecedor/parceiro</div>
               <div className="flex gap-1 flex-wrap max-h-[220px] overflow-y-auto">
                 <button onClick={() => setFiltroBeneficiario(null)} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', !filtroBeneficiario ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>Todos</button>
                 {beneficiariosComPendencia.map(nome => (
@@ -178,7 +178,7 @@ export default function FinanceiroAPagarPage() {
             const subtotal = itens.reduce((s, { grupo }) => s + grupo.valorRestante, 0);
             return (
               <div key={bucket}>
-                <div className="flex items-center gap-1.5 text-[12.5px] font-semibold uppercase tracking-[.06em] text-mute-2 mb-2 px-0.5">
+                <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-mute-2 mb-2 px-0.5">
                   <span className={cn('w-1.5 h-1.5 rounded-full', BUCKET_INFO[bucket].dot)} />
                   {BUCKET_INFO[bucket].titulo}
                   <span className="ml-auto font-mono-hbs text-[12.5px] normal-case tracking-normal text-foreground"><ValorMonetario value={fmt(subtotal)} /></span>

@@ -183,7 +183,7 @@ export default function FinanceiroContasPage() {
                       {!a.ativo && <StatusBadge tone="neutral">Inativa</StatusBadge>}
                       {ehReserva && <StatusBadge tone="accent">Reserva</StatusBadge>}
                     </div>
-                    <div className="text-[12.5px] text-mute-2 uppercase tracking-[.05em] mt-0.5">{a.tipo}</div>
+                    <div className="text-[12.5px] text-mute-2 mt-0.5">{a.tipo}</div>
                   </div>
                   <div className="flex gap-0.5 flex-none">
                     <button onClick={() => openMovimentar(a)} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-surface-3 transition-colors text-mute-2" title="Registrar aporte ou retirada"><ArrowDownUp className="w-3.5 h-3.5" /></button>
@@ -208,7 +208,7 @@ export default function FinanceiroContasPage() {
                 </button>
                 {a.movimentacoes && a.movimentacoes.length > 0 && (
                   <div className="mt-2.5 pt-2.5 border-t border-3">
-                    <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Últimas movimentações</div>
+                    <div className="text-[12px] text-mute-2 mb-1.5">Últimas movimentações</div>
                     <div className="space-y-1.5 max-h-[120px] overflow-y-auto">
                       {[...a.movimentacoes]
                         .sort((x, y) => y.data.localeCompare(x.data) || y.createdAt - x.createdAt)

@@ -33,7 +33,7 @@ export function SideDrawer({ open, onClose, rotulo, titulo, descricao, passos, p
           <header className="bg-card border-b border-border px-6 md:px-8 pt-5 pb-4 flex flex-col gap-3">
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1 min-w-0">
-                {rotulo && <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">{rotulo}</span>}
+                {rotulo && <span className="text-[13px] font-semibold text-muted-foreground">{rotulo}</span>}
                 <DialogPrimitive.Title className="text-[24px] leading-tight font-bold -tracking-[.01em] text-foreground">{titulo}</DialogPrimitive.Title>
                 {descricao
                   ? <DialogPrimitive.Description className="text-[14.5px] text-muted-foreground">{descricao}</DialogPrimitive.Description>

@@ -17,6 +17,7 @@ interface Props {
   tone: BadgeTone;
   children: ReactNode;
   size?: 'sm' | 'md';
+  /** Sem efeito: os rótulos não ficam mais em caixa alta (mantido para quem ainda passa). */
   uppercase?: boolean;
   icon?: LucideIcon;
   className?: string;
@@ -31,13 +32,12 @@ interface Props {
  *  trabalho) e Trabalhos. Consolidado na Fase 2 do redesign HBS 2.0; ainda não adotado nessas
  *  telas — isso é trabalho das fases seguintes, pra não misturar "extrair componente" com
  *  "redesenhar tela". */
-export function StatusBadge({ tone, children, size = 'sm', uppercase, icon: Icon, className, info }: Props) {
+export function StatusBadge({ tone, children, size = 'sm', icon: Icon, className, info }: Props) {
   const pill = (
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-[5px] font-medium flex-none whitespace-nowrap',
         size === 'sm' ? 'text-[12px] px-1.5 py-[1px]' : 'text-[12px] px-2 py-[3px]',
-        uppercase && 'uppercase tracking-wide',
         info && 'cursor-help decoration-dotted underline-offset-2 hover:underline',
         TONE_STYLE[tone],
         className

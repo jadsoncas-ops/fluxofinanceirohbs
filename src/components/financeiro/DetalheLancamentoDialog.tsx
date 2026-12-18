@@ -91,28 +91,28 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
 
           <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[12.5px] pt-1 border-t border-3">
             <div>
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Vencimento</div>
+              <div className="text-[12px] text-mute-2">Vencimento</div>
               <div className="mt-0.5">{fmtData(transaction.data)}</div>
             </div>
             <div>
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Data efetiva</div>
+              <div className="text-[12px] text-mute-2">Data efetiva</div>
               <div className="mt-0.5">{transaction.dataConclusao ? fmtData(dataEfetiva(transaction)) : '—'}</div>
             </div>
             <div>
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Categoria</div>
+              <div className="text-[12px] text-mute-2">Categoria</div>
               <div className="mt-0.5 truncate">{nomeCategoria(transaction.categoria)}</div>
             </div>
             <div>
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Cliente</div>
+              <div className="text-[12px] text-mute-2">Cliente</div>
               <div className="mt-0.5 truncate">{cliente?.nome || 'Sem cliente'}</div>
             </div>
             <div>
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Trabalho</div>
+              <div className="text-[12px] text-mute-2">Trabalho</div>
               <div className="mt-0.5 truncate">{trabalho?.objeto || '—'}</div>
             </div>
             {parceiro && (
               <div>
-                <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Parceiro</div>
+                <div className="text-[12px] text-mute-2">Parceiro</div>
                 <div className="mt-0.5 truncate">{parceiro.nome}</div>
               </div>
             )}

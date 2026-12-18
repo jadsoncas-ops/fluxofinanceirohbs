@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
 import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Botao } from '@/components/hbs/Botao';
+import { SideDrawer, Campo, CAMPO } from '@/components/hbs/SideDrawer';
+import { Opcoes } from '@/components/hbs/Opcoes';
+import { cn } from '@/lib/utils';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Transaction, TransactionType, TransactionStatus } from '@/lib/types';
 import { CampoCategoria } from '@/components/financeiro/CampoCategoria';
@@ -13,7 +12,7 @@ import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 
 import { updateTransaction, addTransaction, deleteTransaction, getClients, getProcesses } from '@/lib/storage';
 import { toast } from 'sonner';
-import { Trash2, ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { excluirComDesfazer } from '@/lib/lixeira';
 
 interface Props {
@@ -66,6 +65,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
   }, [editItem, open]);
 
   const numValor = parseFloat(valor) || 0;
+  const entrada = tipo === 'Entrada' || tipo === 'A Receber';
   const clientes = getClients();
   const trabalhosDoCliente = clienteId ? getProcesses().filter(p => p.clienteId === clienteId && !p.isArchived) : [];
 
@@ -129,106 +129,57 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
 
   return (
     <>
-      <Dialog open={open} onOpenChange={v => !v && onClose()}>
-        <DialogContent className="max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl">
-          <DialogHeader>
-            <div className="flex items-center justify-between">
-              <div><DialogTitle className="text-lg font-semibold">{editItem?.id ? 'Editar movimentação' : 'Nova movimentação'}</DialogTitle><p className="text-[12px] text-muted-foreground mt-1">Registre o essencial agora. Os detalhes podem ser ajustados depois.</p></div>
-              {editItem?.id && (
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive/70 hover:text-destructive" onClick={() => setShowDeleteConfirm(true)}>
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              )}
-            </div>
-          </DialogHeader>
-          <div className="space-y-5 pt-2">
-            <div>
-              <div className="text-[12.5px] uppercase tracking-[.08em] font-semibold text-mute-2 mb-2">O que aconteceu?</div>
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => { setTipo('Entrada'); setCategoria(''); }} className={`rounded-xl border-2 p-3 text-left transition-all ${tipo === 'Entrada' || tipo === 'A Receber' ? 'border-success bg-success-soft' : 'border-border bg-card hover:border-success/50'}`}>
-                  <ArrowDownCircle className="w-5 h-5 text-success mb-2" /><div className="text-[13px] font-semibold">Entrou dinheiro</div><div className="text-[12.5px] text-muted-foreground mt-0.5">Receita ou recebimento</div>
-                </button>
-                <button type="button" onClick={() => { setTipo('Saída'); setCategoria(''); }} className={`rounded-xl border-2 p-3 text-left transition-all ${tipo === 'Saída' || tipo === 'A Pagar' ? 'border-destructive bg-destructive-soft' : 'border-border bg-card hover:border-destructive/50'}`}>
-                  <ArrowUpCircle className="w-5 h-5 text-destructive mb-2" /><div className="text-[13px] font-semibold">Saiu dinheiro</div><div className="text-[12.5px] text-muted-foreground mt-0.5">Despesa ou pagamento</div>
-                </button>
-              </div>
-            </div>
-
-            <div className="rounded-xl bg-surface-2 border border-border p-3.5">
-              <Label className="text-[12.5px] uppercase tracking-[.08em] text-mute-2">Quanto?</Label>
-              <div className="flex items-center gap-2 mt-1"><span className="text-xl font-semibold text-mute-2">R$</span><CampoDinheiro semPrefixo value={valor} onChange={v => setValor(v)} className="h-12 border-0 bg-transparent p-0 text-[28px] font-semibold focus-visible:ring-0" autoFocus /></div>
-            </div>
-
-            <div className="text-[12.5px] uppercase tracking-[.08em] font-semibold text-mute-2 -mb-2">Informações básicas</div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs">Cliente (opcional)</Label>
-                <Select value={clienteId || '__none__'} onValueChange={v => { setClienteId(v === '__none__' ? '' : v); setProcessId(''); }}>
-                  <SelectTrigger><SelectValue placeholder="Nenhum" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">Nenhum</SelectItem>
-                    {clientes.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs">Trabalho (opcional)</Label>
-                <Select value={processId || '__none__'} onValueChange={v => {
-                  setProcessId(v === '__none__' ? '' : v);
-                  // Entrada ligada a um trabalho: categoria = serviço do trabalho, se ainda não escolheu.
-                  const proc = getProcesses().find(p => p.id === v);
-                  if (proc && !categoria && (tipo === 'Entrada' || tipo === 'A Receber')) setCategoria(categoriaDoTrabalho(proc.tipoTrabalho));
-                }} disabled={!clienteId || trabalhosDoCliente.length === 0}>
-                  <SelectTrigger><SelectValue placeholder="Nenhum" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">Nenhum</SelectItem>
-                    {trabalhosDoCliente.map(p => <SelectItem key={p.id} value={p.id}>{p.objeto || 'Trabalho'}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs">Status</Label>
-                <Select value={status} onValueChange={v => setStatus(v as TransactionStatus)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Concluído">{tipo === 'Entrada' || tipo === 'A Receber' ? 'Já recebi' : 'Já paguei'}</SelectItem>
-                    <SelectItem value="Pendente">{tipo === 'Entrada' || tipo === 'A Receber' ? 'A receber' : 'A pagar'}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              {status === 'Concluído' && temContas() && (
-                <div className="space-y-1.5">
-                  <Label className="text-xs">{tipo === 'Entrada' || tipo === 'A Receber' ? 'Entrou em qual conta' : 'Saiu de qual conta'}</Label>
-                  <CampoConta entrada={tipo === 'Entrada' || tipo === 'A Receber'} value={contaId} onChange={setContaId} className="h-10 w-full px-3 rounded-md border border-input bg-background text-sm" />
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs">Categoria</Label>
-                <CampoCategoria key={tipo} tipo={tipo} value={categoria} onChange={setCategoria}
-                  className="h-10 px-3 rounded-md border border-input bg-background text-sm" />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs">Data</Label>
-                <Input type="date" value={data} onChange={e => setData(e.target.value)} />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs">Descrição</Label>
-              <Input value={descricao} onChange={e => setDescricao(e.target.value)} placeholder="Ex: Internet do escritório" />
-            </div>
-
-            <Button onClick={handleSave} className="w-full h-11 rounded-xl text-[13px]">{editItem?.id ? 'Salvar movimentação' : 'Registrar movimentação'}</Button>
+      <SideDrawer open={open} onClose={onClose} rotulo="Financeiro" titulo={editItem?.id ? 'Editar movimentação' : 'Nova movimentação'} descricao="Registre o essencial agora. Os detalhes podem ser ajustados depois." largura={640}
+        rodape={<>
+          {editItem?.id ? <Botao variante="claro" onClick={() => setShowDeleteConfirm(true)} className="text-destructive"><Trash2 className="w-4 h-4" /> Excluir</Botao> : <Botao onClick={onClose}>Cancelar</Botao>}
+          <Botao variante="primario" onClick={handleSave}>{editItem?.id ? 'Salvar movimentação' : 'Registrar movimentação'}</Botao>
+        </>}>
+        <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); handleSave(); }}>
+          <Campo rotulo="O que aconteceu?">
+            <Opcoes rotulo="O que aconteceu?" valor={entrada ? 'entrada' : 'saida'} opcoes={[{ valor: 'entrada', texto: 'Entrou dinheiro' }, { valor: 'saida', texto: 'Saiu dinheiro' }]}
+              onChange={v => { setTipo(v === 'entrada' ? 'Entrada' : 'Saída'); setCategoria(''); }} />
+          </Campo>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Campo rotulo="Valor" obrigatorio><CampoDinheiro nativo value={valor} onChange={v => setValor(v)} className={cn(CAMPO, 'font-mono-hbs')} autoFocus /></Campo>
+            <Campo rotulo="Data" obrigatorio><input type="date" value={data} onChange={e => setData(e.target.value)} className={CAMPO} /></Campo>
           </div>
-        </DialogContent>
-      </Dialog>
+          <Campo rotulo="Descrição" obrigatorio><input value={descricao} onChange={e => setDescricao(e.target.value)} placeholder="Ex.: Internet do escritório" className={CAMPO} /></Campo>
+          <Campo rotulo="Situação">
+            {/* "Parcial" (pago em parte) aparece como em aberto e continua Parcial se não mudar. */}
+            <Opcoes rotulo="Situação" valor={status === 'Concluído' ? 'Concluído' : 'Pendente'} opcoes={[{ valor: 'Concluído', texto: entrada ? 'Já recebi' : 'Já paguei' }, { valor: 'Pendente', texto: entrada ? 'A receber' : 'A pagar' }]}
+              onChange={v => setStatus(v === 'Concluído' ? 'Concluído' : editItem?.status === 'Parcial' ? 'Parcial' : 'Pendente')} />
+          </Campo>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Campo rotulo="Categoria" obrigatorio><CampoCategoria key={tipo} tipo={tipo} value={categoria} onChange={setCategoria} className={CAMPO} /></Campo>
+            {status === 'Concluído' && temContas() && (
+              <Campo rotulo={entrada ? 'Entrou em qual conta' : 'Saiu de qual conta'}>
+                <CampoConta entrada={entrada} value={contaId} onChange={setContaId} className={CAMPO} />
+              </Campo>
+            )}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Campo rotulo="Cliente" dica="Opcional.">
+              <select value={clienteId} onChange={e => { setClienteId(e.target.value); setProcessId(''); }} className={CAMPO}>
+                <option value="">Nenhum</option>
+                {clientes.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
+              </select>
+            </Campo>
+            <Campo rotulo="Trabalho" dica="Opcional.">
+              <select value={processId} disabled={!clienteId || trabalhosDoCliente.length === 0} onChange={e => {
+                const v = e.target.value;
+                setProcessId(v);
+                // Entrada ligada a um trabalho: categoria = serviço do trabalho, se ainda não escolheu.
+                const proc = getProcesses().find(p => p.id === v);
+                if (proc && !categoria && entrada) setCategoria(categoriaDoTrabalho(proc.tipoTrabalho));
+              }} className={CAMPO}>
+                <option value="">Nenhum</option>
+                {trabalhosDoCliente.map(p => <option key={p.id} value={p.id}>{p.objeto || 'Trabalho'}</option>)}
+              </select>
+            </Campo>
+          </div>
+          <button type="submit" className="hidden" />
+        </form>
+      </SideDrawer>
 
       <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <AlertDialogContent>

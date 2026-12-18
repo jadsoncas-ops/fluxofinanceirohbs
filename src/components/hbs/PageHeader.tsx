@@ -56,3 +56,26 @@ export function PageHeader({ trilha, titulo, contexto, chips, meta, acoes, class
     </header>
   );
 }
+
+/** Topo de página padrão (o mesmo do Financeiro e do Início): faixa com grade clara, rótulo pequeno,
+ *  título grande, uma frase de contexto e as ações à direita. Use este em toda página de lista. */
+export function CabecalhoPagina({ rotulo, titulo, contexto, acoes, children }: {
+  rotulo?: ReactNode;
+  titulo: ReactNode;
+  contexto?: ReactNode;
+  acoes?: ReactNode;
+  /** Linha extra abaixo do contexto (resumo em números, por exemplo). */
+  children?: ReactNode;
+}) {
+  return (
+    <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
+      <div className="flex flex-col gap-1.5 min-w-0">
+        {rotulo && <span className={ROTULO_CABECALHO}>{rotulo}</span>}
+        <h1 className={TITULO_CABECALHO}>{titulo}</h1>
+        {contexto && <p className="text-[15px] text-muted-foreground">{contexto}</p>}
+        {children}
+      </div>
+      {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
+    </header>
+  );
+}

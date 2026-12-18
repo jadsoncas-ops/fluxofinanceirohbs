@@ -155,7 +155,7 @@ export default function DocumentoGeradorPage() {
       <div className="no-print bg-card border border-border rounded-t-[14px] px-7 pt-[22px] pb-4 flex flex-col gap-3.5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5 min-w-0">
-            <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground truncate">
+            <span className="text-[12px] font-semibold text-muted-foreground truncate">
               Dentro do trabalho <button onClick={() => navigate(`/trabalhos/${trabalho.id}`)} className="uppercase hover:text-foreground">{trabalho.objeto}</button>{cliente ? ` · ${cliente.nome}` : ''}
             </span>
             <div className="flex flex-wrap items-center gap-2.5">

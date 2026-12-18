@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react';
 import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Botao } from '@/components/hbs/Botao';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 import { Client, Contrato, EstadoCivil, RequerenteAdicional } from '@/lib/types';
 import { getClients, getProcesses, getPropostas, getTransactions, updateContrato, updateProcess, registrarEvento } from '@/lib/storage';
 import { cobrancasAParte, impedimentoDasParcelas, sincronizarParcelas } from '@/lib/comercial/fluxo';
 import { lerValor } from '@/lib/novoServico';
-import { CAMPO } from '@/components/hbs/SideDrawer';
+import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
 import { faltaNasParcelas, linhaDaParcela, parcelaDaLinha, ParcelasEditor, redividir, type LinhaParcela } from './ParcelasEditor';
 import { donosForaDoContrato } from '@/lib/clientes/proprietarios';
 import { donoComoContratante, juntarNomes, mesmoDono } from '@/lib/producao/proprietarios';
@@ -132,91 +129,83 @@ export function EditarContratoDialog({ open, onClose, onSaved, contrato }: Props
   }
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Editar contrato {contrato.codigo}</DialogTitle></DialogHeader>
-
-        <div className="space-y-4">
-          <label className="flex flex-col gap-1.5 sm:max-w-[220px]">
-            <span className="text-[14px] font-semibold">Valor do contrato</span>
-            <CampoDinheiro nativo className={CAMPO} value={valor} onChange={v => mudarValor(v)} />
-          </label>
-          <ParcelasEditor linhas={linhas} onChange={setLinhas} total={total} trocarForma={!temRecebida} />
-          {contrato.trabalhoId && (
-            <p className="text-[13px] text-muted-foreground">
-              {cobrancasAParte(contrato)
-                ? 'Este trabalho tem cobranças criadas à parte. Elas não mudam por aqui: ajuste em Valores e pagamentos.'
-                : 'As cobranças no Financeiro acompanham: mudam de valor e data, e são criadas ou retiradas junto com as parcelas.'}
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-2.5 pt-3 border-t border-3">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <Label>Outros contratantes</Label>
-              <p className="text-[12.5px] text-muted-foreground mt-0.5">Mais de uma pessoa assina este contrato? Todas entram no texto e respondem solidariamente. Cobrança e financeiro continuam em {principal?.nome || 'o cliente principal'}.</p>
-            </div>
-            <button type="button" onClick={() => setAdicionais(prev => [...prev, { nome: '' }])} className="text-[12.5px] font-medium text-accent flex items-center gap-1 flex-none">
-              <Plus className="w-3.5 h-3.5" /> Pessoa
-            </button>
+    <SideDrawer open={open} onClose={onClose} rotulo="Contrato" titulo={`Editar contrato ${contrato.codigo}`} descricao="Valor, forma de pagamento e quem assina." largura={720}
+      rodape={<><Botao onClick={onClose}>Cancelar</Botao><Botao variante="primario" onClick={handleSave}>Salvar contrato</Botao></>}>
+      <div className="flex flex-col gap-5">
+        <BlocoPainel titulo="Valor e parcelas">
+          <div className="flex flex-col gap-4">
+            <Campo rotulo="Valor do contrato">
+              <CampoDinheiro nativo className={cn(CAMPO, 'sm:max-w-[240px]')} value={valor} onChange={v => mudarValor(v)} />
+            </Campo>
+            <ParcelasEditor linhas={linhas} onChange={setLinhas} total={total} trocarForma={!temRecebida} />
+            {contrato.trabalhoId && (
+              <p className="text-[13.5px] text-muted-foreground">
+                {cobrancasAParte(contrato)
+                  ? 'Este trabalho tem cobranças criadas à parte. Elas não mudam por aqui: ajuste em Valores e pagamentos.'
+                  : 'As cobranças no Financeiro acompanham: mudam de valor e data, e são criadas ou retiradas junto com as parcelas.'}
+              </p>
+            )}
           </div>
+        </BlocoPainel>
 
-          {donosSugeridos.length > 0 && (
-            <div className="rounded-lg bg-surface-2 p-3 space-y-2 text-[13px]">
-              <p>{juntarNomes(donosSugeridos.map(d => d.nome))} também {donosSugeridos.length > 1 ? 'são donos' : 'consta como dono(a)'} do imóvel. Inclua só quem contrata e responde pelo pagamento.</p>
-              <div className="flex flex-wrap gap-2">
-                {donosSugeridos.map(d => (
-                  <Button key={d.cpf || d.nome} type="button" variant="outline" size="sm" onClick={() => setAdicionais(prev => [...prev, donoComoContratante(d)])}>
-                    <Plus className="w-3.5 h-3.5 mr-1" /> Incluir {d.nome}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          )}
+        <BlocoPainel titulo="Outros contratantes">
+          <div className="flex flex-col gap-3">
+            <p className="text-[13.5px] text-muted-foreground">Mais de uma pessoa assina este contrato? Todas entram no texto e respondem juntas. Cobrança e financeiro continuam em {principal?.nome || 'o cliente principal'}.</p>
 
-          {clientesDisponiveis.length > 0 && (
-            <Select value={clienteParaAdicionar} onValueChange={adicionarClienteCadastrado}>
-              <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Adicionar um cliente já cadastrado…" /></SelectTrigger>
-              <SelectContent>{clientesDisponiveis.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}</SelectContent>
-            </Select>
-          )}
+            {donosSugeridos.length > 0 && (
+              <div className="rounded-lg bg-surface-2 p-3 flex flex-col gap-2 text-[14px]">
+                <p>{juntarNomes(donosSugeridos.map(d => d.nome))} também {donosSugeridos.length > 1 ? 'são donos' : 'consta como dono(a)'} do imóvel. Inclua só quem contrata e responde pelo pagamento.</p>
+                <div className="flex flex-wrap gap-2">
+                  {donosSugeridos.map(d => (
+                    <Botao key={d.cpf || d.nome} pequeno onClick={() => setAdicionais(prev => [...prev, donoComoContratante(d)])}>
+                      <Plus className="w-4 h-4" /> Incluir {d.nome}
+                    </Botao>
+                  ))}
+                </div>
+              </div>
+            )}
 
-          {adicionais.map((a, i) => (
-            <div key={i} className="rounded-lg border border-3 bg-surface-2 p-3 space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="text-[12.5px] uppercase tracking-[.07em] text-mute-2">Contratante {i + 2}</div>
-                <button type="button" onClick={() => setAdicionais(prev => prev.filter((_, idx) => idx !== i))} className="text-mute-3 hover:text-destructive transition-colors" title="Remover">
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+            {adicionais.map((a, i) => (
+              <div key={i} className="rounded-lg border border-3 bg-surface-2 p-3 flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="text-[14px] font-semibold">Contratante {i + 2}</div>
+                  <Botao pequeno variante="claro" onClick={() => setAdicionais(prev => prev.filter((_, idx) => idx !== i))} aria-label={`Tirar contratante ${i + 2}`}>
+                    <Trash2 className="w-4 h-4" /> Tirar
+                  </Botao>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr] gap-3">
+                  <Campo rotulo="Nome completo"><input value={a.nome} onChange={e => updateAdicional(i, { nome: e.target.value })} className={CAMPO} /></Campo>
+                  <Campo rotulo="CPF ou CNPJ"><input value={a.documento || ''} onChange={e => updateAdicional(i, { documento: e.target.value })} inputMode="numeric" className={CAMPO} /></Campo>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Campo rotulo="Nacionalidade"><input value={a.nacionalidade || ''} onChange={e => updateAdicional(i, { nacionalidade: e.target.value })} placeholder="Ex.: brasileiro" className={CAMPO} /></Campo>
+                  <Campo rotulo="RG" dica="Opcional."><input value={a.rg || ''} onChange={e => updateAdicional(i, { rg: e.target.value })} className={CAMPO} /></Campo>
+                  <Campo rotulo="Estado civil">
+                    <select value={a.estadoCivil || ''} onChange={e => updateAdicional(i, { estadoCivil: (e.target.value || undefined) as EstadoCivil | undefined })} className={CAMPO}>
+                      <option value="">Escolha</option>
+                      {ESTADOS_CIVIS.map(e => <option key={e} value={e}>{e}</option>)}
+                    </select>
+                  </Campo>
+                  <Campo rotulo="Profissão"><input value={a.profissao || ''} onChange={e => updateAdicional(i, { profissao: e.target.value })} className={CAMPO} /></Campo>
+                </div>
+                {precisaQualificarConjuge(a.estadoCivil) && (
+                  <Campo rotulo="Nome do cônjuge"><input value={a.conjugeNome || ''} onChange={e => updateAdicional(i, { conjugeNome: e.target.value })} className={CAMPO} /></Campo>
+                )}
               </div>
-              <div className="grid gap-2" style={{ gridTemplateColumns: '2fr 1fr' }}>
-                <Input value={a.nome} onChange={e => updateAdicional(i, { nome: e.target.value })} placeholder="Nome completo" className="h-8 text-xs" />
-                <Input value={a.documento || ''} onChange={e => updateAdicional(i, { documento: e.target.value })} placeholder="CPF/CNPJ" className="h-8 text-xs" />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <Input value={a.nacionalidade || ''} onChange={e => updateAdicional(i, { nacionalidade: e.target.value })} placeholder="Nacionalidade (ex.: brasileiro)" className="h-8 text-xs" />
-                <Input value={a.rg || ''} onChange={e => updateAdicional(i, { rg: e.target.value })} placeholder="RG (opcional)" className="h-8 text-xs" />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <Select value={a.estadoCivil || ''} onValueChange={v => updateAdicional(i, { estadoCivil: v as EstadoCivil })}>
-                  <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Estado civil" /></SelectTrigger>
-                  <SelectContent>{ESTADOS_CIVIS.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}</SelectContent>
-                </Select>
-                <Input value={a.profissao || ''} onChange={e => updateAdicional(i, { profissao: e.target.value })} placeholder="Profissão" className="h-8 text-xs" />
-              </div>
-              {precisaQualificarConjuge(a.estadoCivil) && (
-                <Input value={a.conjugeNome || ''} onChange={e => updateAdicional(i, { conjugeNome: e.target.value })} placeholder="Nome do cônjuge" className="h-8 text-xs" />
+            ))}
+
+            <div className="flex flex-wrap gap-2">
+              <Botao pequeno onClick={() => setAdicionais(prev => [...prev, { nome: '' }])}><Plus className="w-4 h-4" /> Outra pessoa</Botao>
+              {clientesDisponiveis.length > 0 && (
+                <select value={clienteParaAdicionar} onChange={e => adicionarClienteCadastrado(e.target.value)} aria-label="Adicionar um cliente já cadastrado" className={cn(CAMPO, 'w-auto flex-[1_1_240px]')}>
+                  <option value="">Ou escolha um cliente já cadastrado…</option>
+                  {clientesDisponiveis.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                </select>
               )}
             </div>
-          ))}
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleSave}>Salvar</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </div>
+        </BlocoPainel>
+      </div>
+    </SideDrawer>
   );
 }

@@ -117,7 +117,7 @@ export default function FinanceiroParceirosPage() {
         </div>
       ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] tracking-[.07em] uppercase text-mute-2">
+          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] text-mute-2">
             <span className="flex-[2] min-w-0">Parceiro</span>
             <span className="flex-1 min-w-0">Contato</span>
             <span className="flex-1 min-w-0 text-right">Repassado / Previsto no período</span>

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { SubTabs } from '@/components/SubTabs';
 import { FINANCEIRO_TABS } from '@/lib/navigation';
-import { MessageCircle, Plus, Search } from 'lucide-react';
+import { FileUp, MessageCircle, Plus, Search } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import { getClients, getProcesses } from '@/lib/storage';
 import { montarCobrancas, type AbaCobranca, type LinhaCobranca } from '@/lib/financeiro/cobrancas';
@@ -11,7 +11,8 @@ import { CobrarAtrasadosPainel } from '@/components/financeiro/CobrarAtrasadosPa
 import { StatusChip } from '@/components/ui/StatusChip';
 import { Botao } from '@/components/hbs/Botao';
 import { EmptyState } from '@/components/hbs/EmptyState';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SideDrawer, CAMPO } from '@/components/hbs/SideDrawer';
+import { ImportarExtratoDialog } from '@/components/financeiro/ImportarExtratoDialog';
 import { cn } from '@/lib/utils';
 import { FAIXA_CABECALHO, ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
 
@@ -19,12 +20,18 @@ const reais = (v: number, casas = 0) => `R$ ${v.toLocaleString('pt-BR', { minimu
 const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const MOSTRAR = 30;
 
-/** Tela principal do Financeiro no HBS v2 (molde docs/design/Financeiro.dc.html). As telas
- *  antigas (visão geral, movimentações, a pagar, contas, parceiros, relatórios) continuam nas
- *  rotas /caixa/*, abertas pelo link "Abrir Relatórios". */
+/** Tela principal do Financeiro: as cobranças em atraso, as próximas, tudo o que está a receber
+ *  e o que entrou no mês. É o único "A receber" do app (/caixa/cobranca redireciona para cá).
+ *  ?aba=receber abre direto numa aba; ?importar=1 abre a importação do extrato. */
 export default function FinanceiroPage() {
   const shell = useShell();
-  const [aba, setAba] = useState<AbaCobranca>('atraso');
+  const [params] = useSearchParams();
+  const [aba, setAba] = useState<AbaCobranca>(() => {
+    const a = params.get('aba');
+    return a === 'prox' || a === 'receber' || a === 'pago' ? a : 'atraso';
+  });
+  const [importando, setImportando] = useState(() => params.get('importar') === '1');
+  const [busca, setBusca] = useState('');
   const [limite, setLimite] = useState(MOSTRAR);
   const [key, setKey] = useState(0);
   const [filaAberta, setFilaAberta] = useState<ClienteNaFila[] | null>(null);
@@ -47,7 +54,9 @@ export default function FinanceiroPage() {
   ];
   const atual = abas[aba];
   const def = defs.find(d => d.id === aba)!;
-  const visiveis = atual.linhas.slice(0, limite);
+  const q = semAcento(busca.trim());
+  const filtradas = q ? atual.linhas.filter(l => [l.cliente?.nome, l.detalhe, l.t.descricao].some(v => semAcento(v || '').includes(q))) : atual.linhas;
+  const visiveis = filtradas.slice(0, limite);
 
   // "Cobrar os atrasados": um cliente por vez, com todas as parcelas vencidas dele.
   const filaAtraso = useMemo(() => filaDeCobranca(abas.atraso.linhas, hoje), [abas, hoje]);
@@ -66,6 +75,7 @@ export default function FinanceiroPage() {
           <p className="text-[15px] text-muted-foreground">Cada cobrança nasce do contrato de um trabalho. Aqui você cobra, recebe e acompanha.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Botao onClick={() => setImportando(true)}><FileUp className="w-4 h-4" /> Importar extrato</Botao>
           <Botao onClick={() => { setBuscaPagamento(''); setPagamentoOpen(true); }} disabled={abas.receber.quantidade === 0}>Registrar pagamento</Botao>
           <Botao variante="primario" onClick={() => shell.openNovoRecebimento()}><Plus className="w-4 h-4" /> Criar cobrança</Botao>
         </div>
@@ -87,12 +97,17 @@ export default function FinanceiroPage() {
           })}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-bg-header">
-          <span className="text-[14px] font-medium">{def.legenda}{atual.quantidade > visiveis.length && ` Mostrando ${visiveis.length} de ${atual.quantidade}.`}</span>
+          <span className="text-[14px] font-medium flex-[1_1_260px]">{q ? `${plural(filtradas.length, 'cobrança encontrada', 'cobranças encontradas')}.` : def.legenda}{filtradas.length > visiveis.length && ` Mostrando ${visiveis.length} de ${filtradas.length}.`}</span>
+          <label className="relative flex-[1_1_220px] max-w-[320px]">
+            <span className="sr-only">Buscar cliente ou trabalho</span>
+            <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input type="search" value={busca} onChange={e => { setBusca(e.target.value); setLimite(MOSTRAR); }} placeholder="Buscar cliente ou trabalho" className={cn(CAMPO, 'pl-9')} />
+          </label>
           {aba === 'atraso' && filaAtraso.fila.length > 0 && <Botao pequeno variante="primario" onClick={() => setFilaAberta(filaAtraso.fila)}><MessageCircle className="w-4 h-4" /> Cobrar os atrasados ({plural(filaAtraso.fila.length, 'cliente', 'clientes')})</Botao>}
         </div>
         {visiveis.length === 0 ? (
           <div className="border-t border-divider">
-            <EmptyState texto={aba === 'pago' ? 'Nenhum pagamento recebido neste mês ainda.' : 'Nada por aqui.'} acao={aba !== 'pago' && <Botao pequeno onClick={() => shell.openNovoRecebimento()}>Criar cobrança</Botao>} />
+            <EmptyState texto={q ? 'Nenhuma cobrança com essa busca.' : aba === 'pago' ? 'Nenhum pagamento recebido neste mês ainda.' : 'Nada por aqui.'} acao={aba !== 'pago' && <Botao pequeno onClick={() => shell.openNovoRecebimento()}>Criar cobrança</Botao>} />
           </div>
         ) : visiveis.map(l => (
           <div key={l.t.id} className="flex flex-wrap items-center gap-x-[18px] gap-y-2.5 px-5 py-3.5 border-t border-divider">
@@ -118,7 +133,7 @@ export default function FinanceiroPage() {
             </div>
           </div>
         ))}
-        {atual.quantidade > visiveis.length && (
+        {filtradas.length > visiveis.length && (
           <div className="px-5 py-3 border-t border-divider"><Botao pequeno onClick={() => setLimite(n => n + MOSTRAR)}>Mostrar mais</Botao></div>
         )}
       </section>
@@ -126,10 +141,8 @@ export default function FinanceiroPage() {
       <CobrarAtrasadosPainel open={!!filaAberta} onClose={() => setFilaAberta(null)} fila={filaAberta || []} onMudou={() => setKey(k => k + 1)}
         titulo={filaAberta && filaAberta.length === 1 && filaAberta !== filaAtraso.fila ? 'Enviar lembrete' : 'Cobrar os atrasados'} />
 
-      <Dialog open={pagamentoOpen} onOpenChange={setPagamentoOpen}>
-        <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Registrar pagamento</DialogTitle></DialogHeader>
-          <p className="text-[13.5px] text-muted-foreground -mt-2">Escolha a cobrança que foi paga.</p>
+      <SideDrawer open={pagamentoOpen} onClose={() => setPagamentoOpen(false)} rotulo="Financeiro" titulo="Registrar pagamento" descricao="Escolha a cobrança que foi paga." largura={640}>
+        <div className="flex flex-col gap-3">
           <label className="flex items-center gap-2.5 min-h-11 px-3.5 border border-input-border rounded-[10px] bg-card text-muted-foreground focus-within:ring-2 focus-within:ring-blue">
             <Search className="w-[18px] h-[18px] flex-none" />
             <span className="sr-only">Buscar cobrança</span>
@@ -148,8 +161,10 @@ export default function FinanceiroPage() {
               </button>
             ))}
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </SideDrawer>
+
+      <ImportarExtratoDialog open={importando} onClose={() => setImportando(false)} onConcluir={() => setKey(k => k + 1)} />
     </div>
   );
 }

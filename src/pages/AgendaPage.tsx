@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CalendarDays, CheckCircle2, Clock3 } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
+import { Botao } from '@/components/hbs/Botao';
 import { useShell } from '@/hooks/use-shell';
 import { getCompromissos, getClients, getTasks } from '@/lib/storage';
 import { Compromisso, Task } from '@/lib/types';
@@ -43,23 +45,18 @@ export default function AgendaPage() {
   return (
     <div className="animate-hbs-in">
       <SubTabs items={EQUIPE_TABS} />
-      <div className="rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground p-5 mb-4 shadow-lg shadow-primary/10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-primary-foreground/70 text-[12px] uppercase tracking-[.14em] font-semibold"><CalendarDays className="w-3.5 h-3.5" /> Centro do dia</div>
-            <h1 className="text-[24px] font-semibold tracking-tight mt-2">Sua agenda de trabalho</h1>
-            <p className="text-[12.5px] text-primary-foreground/75 mt-1">Veja prazos, compromissos e cobranças em uma única linha do tempo.</p>
-          </div>
-          <button onClick={() => abrirNovoCompromisso(hoje)} className="h-9 px-3.5 rounded-xl bg-white text-primary text-[12px] font-semibold hover:bg-white/90 transition-colors">+ Novo compromisso</button>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">
-          <div className="rounded-xl bg-white/10 p-2.5"><div className="flex items-center gap-1.5 text-[12px] text-primary-foreground/70"><Clock3 className="w-3.5 h-3.5" /> Hoje</div><div className="text-[18px] font-semibold mt-1">{tarefasHoje}</div><div className="text-[12px] text-primary-foreground/65">tarefas</div></div>
-          <div className="rounded-xl bg-white/10 p-2.5"><div className="flex items-center gap-1.5 text-[12px] text-primary-foreground/70"><CalendarDays className="w-3.5 h-3.5" /> Agenda</div><div className="text-[18px] font-semibold mt-1">{compromissosHoje}</div><div className="text-[12px] text-primary-foreground/65">compromissos</div></div>
-          <div className="rounded-xl bg-white/10 p-2.5"><div className="flex items-center gap-1.5 text-[12px] text-primary-foreground/70"><AlertTriangle className="w-3.5 h-3.5" /> Atenção</div><div className="text-[18px] font-semibold mt-1">{atrasadas}</div><div className="text-[12px] text-primary-foreground/65">atrasadas</div></div>
-          <div className="rounded-xl bg-white/10 p-2.5"><div className="flex items-center gap-1.5 text-[12px] text-primary-foreground/70"><CheckCircle2 className="w-3.5 h-3.5" /> Visão</div><div className="text-[18px] font-semibold mt-1">{clients.length}</div><div className="text-[12px] text-primary-foreground/65">clientes ativos</div></div>
-        </div>
-      </div>
+      <CabecalhoPagina
+        rotulo="Agenda"
+        titulo="Calendário"
+        contexto="Prazos, compromissos e cobranças numa linha do tempo só."
+        acoes={<Botao variante="primario" onClick={() => abrirNovoCompromisso(hoje)}><Plus className="w-4 h-4" /> Novo compromisso</Botao>}
+      >
+        <p className="text-[14px] text-muted-foreground mt-1">
+          Hoje: <strong className="text-foreground font-semibold">{compromissosHoje}</strong> compromisso{compromissosHoje === 1 ? '' : 's'} · <strong className="text-foreground font-semibold">{tarefasHoje}</strong> tarefa{tarefasHoje === 1 ? '' : 's'}{atrasadas > 0 && <> · <strong className="text-destructive font-semibold">{atrasadas}</strong> atrasada{atrasadas === 1 ? '' : 's'}</>}
+        </p>
+      </CabecalhoPagina>
 
+      <div className="mt-5" />
       <CalendarioAgenda
         compromissos={compromissos}
         tasks={tasks}

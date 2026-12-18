@@ -14,7 +14,7 @@ import { situacaoTrabalho, chipPrazo } from '@/lib/trabalhos/situacao';
 import { resumoTrabalho, avancarEtapa, marcarItem, definirEtapaDoFluxo, CONCLUIDO, type AcaoFluxo } from '@/lib/trabalhos/fluxo';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 import { descreverRegra } from '@/lib/financeiro/repasseRegra';
-import { ArrowLeft, Plus, FileText, Trash2, Pencil, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, Plus, FileText, Trash2, Pencil, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight, MoreHorizontal, ChevronRight } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import {
   getProcesses, getClients, getTasks, getDocuments, getHistorico, getContratos, getCompanyConfig, getPartners,
@@ -37,11 +37,9 @@ import { NovoTrabalhoDiretoDialog } from '@/components/trabalhos/NovoTrabalhoDir
 import { NovoRecebimentoDialog } from '@/components/NovoRecebimentoDialog';
 import { PropostaContratoSecao } from '@/components/trabalhos/PropostaContratoSecao';
 import { toast } from 'sonner';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SideDrawer, Campo, CAMPO } from '@/components/hbs/SideDrawer';
+import { Opcoes } from '@/components/hbs/Opcoes';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from '@/components/ui/dropdown-menu';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { FAIXA_CABECALHO, ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
@@ -577,6 +575,16 @@ export default function TrabalhoDetailPage() {
     return null;
   }
 
+  // O que depende do cliente vira um pedido só no WhatsApp, em vez de um "Enviar lembrete" por item.
+  const pedidosAoCliente = resumo.pendentes.flatMap(p => p.acao.tipo === 'lembrete' ? [p.acao.assunto] : []);
+  const outrasPendencias = resumo.pendentes.filter(p => p.acao.tipo !== 'lembrete');
+  const juntarPedidos = (l: string[]) => l.length <= 1 ? (l[0] || '') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
+  function pedirAoCliente() { enviarLembrete(juntarPedidos(pedidosAoCliente).toLowerCase()); }
+  function executarProximo() {
+    if (resumo.proximo?.acao.tipo === 'lembrete' && pedidosAoCliente.length > 1) pedirAoCliente();
+    else if (resumo.proximo) executar(resumo.proximo.acao, resumo.proximo.texto);
+  }
+
   function handleDeleteTrabalho() {
     excluirComDesfazer('Trabalho', trabalho.objeto || 'Trabalho', l => {
       documentos.forEach(d => deleteDocument(d.id, l));
@@ -702,16 +710,25 @@ export default function TrabalhoDetailPage() {
       {/* Feito · Pendente · Próximo passo */}
       <section id="resumo" className={cn(cartao, 'flex flex-wrap overflow-hidden scroll-mt-20')}>
         <div className="flex-[1_1_260px] flex flex-col gap-2.5 px-5 py-[18px] border-r border-divider max-md:border-r-0 max-md:border-b">
-          <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-tone-green-fg">Feito</span>
+          <span className="text-[12px] font-semibold text-tone-green-fg">Feito</span>
           {resumo.feito.length === 0 ? <p className="text-[14px] text-muted-foreground">Nada concluído ainda.</p> : resumo.feito.map((m, i) => (
             <div key={i} className="flex gap-2.5 items-start text-[14px] leading-snug"><Ok /><span>{m.texto}{m.data && <span className="text-muted-foreground"> · {dataCurta(m.data)}</span>}</span></div>
           ))}
         </div>
         <div className="flex-[1_1_260px] flex flex-col gap-2.5 px-5 py-[18px] border-r border-divider max-md:border-r-0 max-md:border-b">
-          <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-tone-yellow-fg">Pendente{resumo.pendentes.length > 0 && ` · ${resumo.pendentes.length}`}</span>
+          <span className="text-[12px] font-semibold text-tone-yellow-fg">Pendente{resumo.pendentes.length > 0 && ` · ${resumo.pendentes.length}`}</span>
           {resumo.pendentes.length === 0 ? <p className="text-[14px] text-muted-foreground">Nada travando o trabalho.</p> : (
             <>
-              {resumo.pendentes.slice(0, 4).map(p => (
+              {pedidosAoCliente.length > 0 && (
+                <div className="flex gap-2.5 items-start text-[14px] leading-snug">
+                  <Pd />
+                  <div className="flex flex-col gap-1.5 items-start min-w-0">
+                    <span>Do cliente: {juntarPedidos(pedidosAoCliente).toLowerCase()}</span>
+                    {resumo.proximo?.acao.tipo !== 'lembrete' && <Botao pequeno onClick={pedirAoCliente}>{pedidosAoCliente.length > 1 ? 'Pedir tudo ao cliente' : 'Pedir ao cliente'}</Botao>}
+                  </div>
+                </div>
+              )}
+              {outrasPendencias.slice(0, 4).map(p => (
                 <div key={p.id} className="flex gap-2.5 items-start text-[14px] leading-snug">
                   {p.tom === 'red' ? <span className="block w-[22px] h-[22px] flex-none rounded-full border-2 border-late bg-white" /> : <Pd />}
                   <div className="flex flex-col gap-1.5 items-start min-w-0">
@@ -720,12 +737,12 @@ export default function TrabalhoDetailPage() {
                   </div>
                 </div>
               ))}
-              {resumo.pendentes.length > 4 && <span className="text-[13px] text-muted-foreground">e mais {resumo.pendentes.length - 4}</span>}
+              {outrasPendencias.length > 4 && <span className="text-[13px] text-muted-foreground">e mais {outrasPendencias.length - 4}</span>}
             </>
           )}
         </div>
         <div className="flex-[1.2_1_300px] flex flex-col gap-2.5 px-5 py-[18px] grade-escura text-white">
-          <span className="font-mono-hbs text-[12px] font-semibold uppercase tracking-[.1em] text-brand">Próximo passo</span>
+          <span className="font-mono-hbs text-[12px] font-semibold text-brand">Próximo passo</span>
           <span className="text-[17px] font-semibold leading-snug">{resumo.proximo?.texto || (concluido ? 'Trabalho concluído' : 'Sem próximo passo definido')}</span>
           <span className="text-[14px] text-menu-text">
             {resumo.proximo
@@ -734,7 +751,7 @@ export default function TrabalhoDetailPage() {
           </span>
           {resumo.proximo && (
             <div className="flex flex-wrap gap-2 mt-1">
-              <Botao pequeno variante="claro" onClick={() => executar(resumo.proximo!.acao, resumo.proximo!.texto)}>{rotuloAcao(resumo.proximo.acao)}</Botao>
+              <Botao pequeno variante="claro" onClick={executarProximo}>{resumo.proximo.acao.tipo === 'lembrete' ? (pedidosAoCliente.length > 1 ? 'Pedir tudo ao cliente' : 'Pedir ao cliente') : rotuloAcao(resumo.proximo.acao)}</Botao>
             </div>
           )}
         </div>
@@ -788,9 +805,9 @@ export default function TrabalhoDetailPage() {
                       </span>
                       {i.feito
                         ? <span className="text-[13px] text-muted-foreground">{i.data ? dataCurta(i.data) : 'Feito'}</span>
-                        : acao
+                        : acao && acao.tipo !== 'lembrete'
                           ? <Botao pequeno onClick={() => executar(acao, i.item.label)}>{rotuloAcao(acao)}</Botao>
-                          : <Botao pequeno onClick={() => marcar(i.chave, i.item.label, true)}>Marcar feito</Botao>}
+                          : <Botao pequeno onClick={() => marcar(i.chave, i.item.label, true)}>{acao ? 'Recebido' : 'Marcar feito'}</Botao>}
                     </div>
                   );
                 })}
@@ -849,9 +866,9 @@ export default function TrabalhoDetailPage() {
                       <X className="w-4 h-4" />
                     </button>
                   )}
-                  <Botao pequeno onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)}>
-                    {item.situacao === 'pronto' ? 'Abrir' : item.situacao === 'em_andamento' || doc ? 'Continuar' : 'Gerar'}
-                  </Botao>
+                  <button onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)} aria-label={`Abrir ${item.template.label}`} className="alvo-toque w-10 h-10 grid place-items-center rounded-[8px] text-muted-foreground hover:bg-muted hover:text-foreground">
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
                 </div>
               );
             })}
@@ -895,8 +912,8 @@ export default function TrabalhoDetailPage() {
               const chip = chipTarefa(t);
               return editandoTarefaId === t.id ? (
                 <div key={t.id} className="flex flex-wrap items-center gap-2 px-5 py-3 border-t border-divider bg-bg-header">
-                  <Input value={tituloTarefaEdit} onChange={e => setTituloTarefaEdit(e.target.value)} onKeyDown={e => e.key === 'Enter' && salvarTarefa(t.id)} className="flex-[1_1_220px]" autoFocus aria-label="Título da tarefa" />
-                  <Input type="date" value={prazoTarefaEdit} onChange={e => setPrazoTarefaEdit(e.target.value)} className="w-[160px]" aria-label="Prazo da tarefa" />
+                  <input value={tituloTarefaEdit} onChange={e => setTituloTarefaEdit(e.target.value)} onKeyDown={e => e.key === 'Enter' && salvarTarefa(t.id)} autoFocus aria-label="Título da tarefa" className={cn(CAMPO, 'flex-[1_1_220px]')} />
+                  <input type="date" value={prazoTarefaEdit} onChange={e => setPrazoTarefaEdit(e.target.value)} aria-label="Prazo da tarefa" className={cn(CAMPO, 'w-[160px]')} />
                   <Botao pequeno variante="primario" onClick={() => salvarTarefa(t.id)}>Salvar</Botao>
                   <Botao pequeno onClick={() => setEditandoTarefaId(null)}>Cancelar</Botao>
                 </div>
@@ -915,8 +932,8 @@ export default function TrabalhoDetailPage() {
               );
             })}
             <div className="flex flex-wrap gap-2 px-5 py-3 border-t border-divider bg-bg-header">
-              <Input id="nova-tarefa-input" value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa" className="flex-[1_1_220px]" aria-label="Nova tarefa" />
-              <Input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className="w-[160px]" aria-label="Prazo da nova tarefa" />
+              <input id="nova-tarefa-input" value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa" aria-label="Nova tarefa" className={cn(CAMPO, 'flex-[1_1_220px]')} />
+              <input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} aria-label="Prazo da nova tarefa" className={cn(CAMPO, 'w-[160px]')} />
               <Botao pequeno onClick={adicionarTarefa} disabled={!novaTarefa.trim()}>Adicionar</Botao>
             </div>
           </section>
@@ -1104,208 +1121,92 @@ export default function TrabalhoDetailPage() {
         </aside>
       </div>
 
-      <Dialog open={anotacoesOpen} onOpenChange={o => { if (!o) salvarObservacoes(); setAnotacoesOpen(o); }}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>Anotações do trabalho</DialogTitle></DialogHeader>
-          <Textarea value={observacoesDraft} onChange={e => setObservacoesDraft(e.target.value)} placeholder="Anotações livres sobre este trabalho" className="min-h-[160px]" autoFocus />
-          <div className="flex justify-end gap-2">
-            <Botao variante="primario" onClick={() => { salvarObservacoes(); setAnotacoesOpen(false); }}>Salvar anotações</Botao>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer open={anotacoesOpen} onClose={() => { salvarObservacoes(); setAnotacoesOpen(false); }} rotulo="Trabalho" titulo="Anotações do trabalho" descricao="Só você vê. Ficam guardadas ao fechar." largura={640}
+        rodape={<><span /><Botao variante="primario" onClick={() => { salvarObservacoes(); setAnotacoesOpen(false); }}>Salvar anotações</Botao></>}>
+        <textarea value={observacoesDraft} onChange={e => setObservacoesDraft(e.target.value)} placeholder="Anotações livres sobre este trabalho" rows={10} className={cn(CAMPO, 'py-3 leading-relaxed')} autoFocus />
+      </SideDrawer>
 
-      <Dialog open={protPrefOpen} onOpenChange={setProtPrefOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Registrar protocolo na prefeitura</DialogTitle></DialogHeader>
-          <div className="grid gap-3">
-            <label className="grid gap-1 text-[13px] font-medium">Número do protocolo<Input value={protPrefNumero} onChange={e => setProtPrefNumero(e.target.value)} autoFocus /></label>
-            <label className="grid gap-1 text-[13px] font-medium">Data<Input type="date" value={protPrefData} onChange={e => setProtPrefData(e.target.value)} /></label>
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Botao onClick={() => setProtPrefOpen(false)}>Cancelar</Botao>
-            <Botao variante="primario" onClick={registrarProtocoloPrefeitura}>Registrar protocolo</Botao>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer open={protPrefOpen} onClose={() => setProtPrefOpen(false)} rotulo="Prefeitura" titulo="Registrar protocolo na prefeitura" descricao="O trabalho passa a acompanhar o prazo da prefeitura." largura={560}
+        rodape={<><Botao onClick={() => setProtPrefOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={registrarProtocoloPrefeitura}>Registrar protocolo</Botao></>}>
+        <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); registrarProtocoloPrefeitura(); }}>
+          <Campo rotulo="Número do protocolo" obrigatorio><input value={protPrefNumero} onChange={e => setProtPrefNumero(e.target.value)} className={CAMPO} autoFocus /></Campo>
+          <Campo rotulo="Data"><input type="date" value={protPrefData} onChange={e => setProtPrefData(e.target.value)} className={CAMPO} /></Campo>
+          <button type="submit" className="hidden" />
+        </form>
+      </SideDrawer>
 
-      <Dialog open={boasVindasOpen} onOpenChange={setBoasVindasOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Boas-vindas para {cliente?.nome}</DialogTitle>
-          </DialogHeader>
-          <p className="text-[12px] text-muted-foreground -mt-2">Revise ou ajuste o texto antes de enviar.</p>
-          <Textarea value={mensagemBoasVindas} onChange={e => setMensagemBoasVindas(e.target.value)} className="min-h-[220px] text-[13px]" />
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={() => setBoasVindasOpen(false)} className="h-9 px-3.5 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Cancelar</button>
-            <button
-              onClick={() => {
-                if (!cliente?.telefone?.ddd || !cliente?.telefone?.numero) return;
-                window.open(linkWhatsApp(cliente.telefone.ddd, cliente.telefone.numero, mensagemBoasVindas), '_blank', 'noreferrer');
-                setBoasVindasOpen(false);
-              }}
-              className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-opacity flex items-center gap-1.5"
-            >
-              <MessageCircle className="w-3.5 h-3.5" /> Abrir no WhatsApp
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer open={boasVindasOpen} onClose={() => setBoasVindasOpen(false)} rotulo="WhatsApp" titulo={`Boas-vindas para ${cliente?.nome || 'o cliente'}`} descricao="Revise ou ajuste o texto antes de enviar." largura={640}
+        rodape={<><Botao onClick={() => setBoasVindasOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={() => {
+          if (!cliente?.telefone?.ddd || !cliente?.telefone?.numero) return;
+          window.open(linkWhatsApp(cliente.telefone.ddd, cliente.telefone.numero, mensagemBoasVindas), '_blank', 'noreferrer');
+          setBoasVindasOpen(false);
+        }}><MessageCircle className="w-4 h-4" /> Abrir no WhatsApp</Botao></>}>
+        <textarea value={mensagemBoasVindas} onChange={e => setMensagemBoasVindas(e.target.value)} rows={14} className={cn(CAMPO, 'py-3 leading-relaxed text-[14px]')} />
+      </SideDrawer>
 
-      <Dialog open={anexarOpen} onOpenChange={setAnexarOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Anexar documento externo</DialogTitle>
-          </DialogHeader>
-          <p className="text-[12px] text-muted-foreground -mt-2">Vincula um link (Drive, etc.) a este trabalho — sem passar pelo gerador técnico.</p>
-          <div className="space-y-2.5">
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Nome do documento</label>
-              <Input value={anexarNome} onChange={e => setAnexarNome(e.target.value)} placeholder="Ex: Contrato assinado" className="h-9 text-[12.5px] mt-1" autoFocus />
-            </div>
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Link</label>
-              <Input value={anexarLink} onChange={e => setAnexarLink(e.target.value)} placeholder="https://drive.google.com/…" className="h-9 text-[12.5px] mt-1" />
-            </div>
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Situação</label>
-              <Select value={anexarSituacao} onValueChange={v => setAnexarSituacao(v as DocumentSituacao)}>
-                <SelectTrigger className="h-9 text-[12.5px] mt-1"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Vigente">Vigente</SelectItem>
-                  <SelectItem value="Pendente">Pendente</SelectItem>
-                  <SelectItem value="Entregue">Entregue</SelectItem>
-                  <SelectItem value="Modelo">Modelo</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={() => setAnexarOpen(false)} className="h-9 px-3.5 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Cancelar</button>
-            <button onClick={anexarDocumentoExterno} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
-              <Link2 className="w-3.5 h-3.5" /> Anexar
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer open={anexarOpen} onClose={() => setAnexarOpen(false)} rotulo="Documentos" titulo="Anexar documento externo" descricao="Liga um link (Drive e outros) a este trabalho, sem passar pelo gerador." largura={560}
+        rodape={<><Botao onClick={() => setAnexarOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={anexarDocumentoExterno}><Link2 className="w-4 h-4" /> Anexar</Botao></>}>
+        <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); anexarDocumentoExterno(); }}>
+          <Campo rotulo="Nome do documento" obrigatorio><input value={anexarNome} onChange={e => setAnexarNome(e.target.value)} placeholder="Ex.: Contrato assinado" className={CAMPO} autoFocus /></Campo>
+          <Campo rotulo="Link" obrigatorio><input value={anexarLink} onChange={e => setAnexarLink(e.target.value)} placeholder="https://drive.google.com/…" inputMode="url" className={CAMPO} /></Campo>
+          <Campo rotulo="Situação">
+            <Opcoes rotulo="Situação" valor={anexarSituacao} opcoes={[{ valor: 'Vigente', texto: 'Vigente' }, { valor: 'Pendente', texto: 'Pendente' }, { valor: 'Entregue', texto: 'Entregue' }, { valor: 'Modelo', texto: 'Modelo' }]} onChange={v => setAnexarSituacao(v as DocumentSituacao)} />
+          </Campo>
+          <button type="submit" className="hidden" />
+        </form>
+      </SideDrawer>
 
-      <Dialog open={protocoloOpen} onOpenChange={setProtocoloOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Registrar protocolo em cartório</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-2.5">
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Ofício</label>
-              <Select value={protocoloOficio} onValueChange={v => setProtocoloOficio(v as Oficio)}>
-                <SelectTrigger className="h-9 text-[12.5px] mt-1"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1º Ofício">1º Ofício</SelectItem>
-                  <SelectItem value="2º Ofício">2º Ofício</SelectItem>
-                  <SelectItem value="3º Ofício">3º Ofício</SelectItem>
-                  <SelectItem value="Outro">Outro</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Número do protocolo</label>
-              <Input value={protocoloNumero} onChange={e => setProtocoloNumero(e.target.value)} placeholder="Ex: 123456" className="h-9 text-[12.5px] mt-1" autoFocus />
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Data do protocolo</label>
-                <Input type="date" value={protocoloData} onChange={e => setProtocoloData(e.target.value)} className="h-9 text-[12.5px] mt-1 font-mono-hbs" />
-              </div>
-              <div>
-                <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Prazo da prenotação (dias)</label>
-                <Input type="number" value={protocoloPrazoDias} onChange={e => setProtocoloPrazoDias(e.target.value)} className="h-9 text-[12.5px] mt-1 font-mono-hbs" />
-              </div>
-            </div>
+      <SideDrawer open={protocoloOpen} onClose={() => setProtocoloOpen(false)} rotulo="Cartório" titulo="Registrar protocolo em cartório" descricao="A prenotação começa a contar da data do protocolo." largura={560}
+        rodape={<><Botao onClick={() => setProtocoloOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={registrarProtocolo}>Registrar protocolo</Botao></>}>
+        <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); registrarProtocolo(); }}>
+          <Campo rotulo="Ofício">
+            <Opcoes rotulo="Ofício" valor={protocoloOficio} opcoes={[{ valor: '1º Ofício', texto: '1º Ofício' }, { valor: '2º Ofício', texto: '2º Ofício' }, { valor: '3º Ofício', texto: '3º Ofício' }, { valor: 'Outro', texto: 'Outro' }]} onChange={v => setProtocoloOficio(v as Oficio)} />
+          </Campo>
+          <Campo rotulo="Número do protocolo" obrigatorio><input value={protocoloNumero} onChange={e => setProtocoloNumero(e.target.value)} placeholder="Ex.: 123456" className={CAMPO} autoFocus /></Campo>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Campo rotulo="Data do protocolo"><input type="date" value={protocoloData} onChange={e => setProtocoloData(e.target.value)} className={CAMPO} /></Campo>
+            <Campo rotulo="Prazo da prenotação (dias)"><input type="number" inputMode="numeric" value={protocoloPrazoDias} onChange={e => setProtocoloPrazoDias(e.target.value)} className={CAMPO} /></Campo>
           </div>
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={() => setProtocoloOpen(false)} className="h-9 px-3.5 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Cancelar</button>
-            <button onClick={registrarProtocolo} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors">Registrar</button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          <button type="submit" className="hidden" />
+        </form>
+      </SideDrawer>
 
-      <Dialog open={exigenciaOpen} onOpenChange={setExigenciaOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Registrar exigência de cartório</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-2.5">
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Descrição</label>
-              <Textarea value={exigenciaDescricao} onChange={e => setExigenciaDescricao(e.target.value)} placeholder="O que o ofício exigiu?" className="min-h-[80px] text-[12.5px] mt-1" autoFocus />
-            </div>
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Prazo (opcional)</label>
-              <Input type="date" value={exigenciaPrazo} onChange={e => setExigenciaPrazo(e.target.value)} className="h-9 text-[12.5px] mt-1 font-mono-hbs" />
-            </div>
-          </div>
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={() => setExigenciaOpen(false)} className="h-9 px-3.5 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Cancelar</button>
-            <button onClick={adicionarExigencia} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors">Registrar</button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer open={exigenciaOpen} onClose={() => setExigenciaOpen(false)} rotulo="Cartório" titulo="Registrar exigência de cartório" descricao="O que o ofício pediu e até quando." largura={560}
+        rodape={<><Botao onClick={() => setExigenciaOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={adicionarExigencia}>Registrar exigência</Botao></>}>
+        <div className="flex flex-col gap-4">
+          <Campo rotulo="O que foi exigido" obrigatorio><textarea value={exigenciaDescricao} onChange={e => setExigenciaDescricao(e.target.value)} placeholder="Ex.: apresentar certidão negativa de débitos do imóvel" rows={5} className={cn(CAMPO, 'py-3 leading-relaxed')} autoFocus /></Campo>
+          <Campo rotulo="Prazo" dica="Opcional."><input type="date" value={exigenciaPrazo} onChange={e => setExigenciaPrazo(e.target.value)} className={CAMPO} /></Campo>
+        </div>
+      </SideDrawer>
 
-      <Dialog open={!!prorrogar} onOpenChange={v => !v && setProrrogar(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{prorrogar?.tipo === 'exigencia' ? 'Prorrogar prazo da exigência' : 'Prorrogar prenotação'}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-2.5">
-            <div className="text-[12px] text-muted-foreground">
-              {limiteProrrogacao
-                ? <>Prazo atual: <strong className="text-foreground font-medium font-mono-hbs">{dataBR(limiteProrrogacao)}</strong>{limiteProrrogacao < hoje && <span className="text-destructive"> · já vencido</span>}</>
-                : 'Esta exigência está sem prazo definido.'}
+      <SideDrawer open={!!prorrogar} onClose={() => setProrrogar(null)} rotulo="Cartório" titulo={prorrogar?.tipo === 'exigencia' ? 'Prorrogar prazo da exigência' : 'Prorrogar prenotação'}
+        descricao={limiteProrrogacao
+          ? <>Prazo atual: <strong className="text-foreground font-semibold">{dataBR(limiteProrrogacao)}</strong>{limiteProrrogacao < hoje && <span className="text-destructive"> · já vencido</span>}</>
+          : 'Esta exigência está sem prazo definido.'}
+        largura={560}
+        rodape={<><Botao onClick={() => setProrrogar(null)}>Cancelar</Botao><Botao variante="primario" onClick={confirmarProrrogacao}>Prorrogar</Botao></>}>
+        <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); confirmarProrrogacao(); }}>
+          <Campo rotulo="Novo prazo" dica={limiteProrrogacao && limiteProrrogacao > hoje ? 'Os atalhos contam a partir do prazo atual.' : 'Os atalhos contam a partir de hoje.'}>
+            <div className="flex flex-wrap items-center gap-2">
+              <input type="date" value={prorrogarData} onChange={e => setProrrogarData(e.target.value)} className={cn(CAMPO, 'w-auto flex-[1_1_180px]')} />
+              {sugestoesProrrogacao(limiteProrrogacao, hoje).map(s => (
+                <Botao key={s.dias} pequeno onClick={() => setProrrogarData(s.data)} className={cn(prorrogarData === s.data && 'border-blue text-blue')}>+{s.dias} dias</Botao>
+              ))}
             </div>
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Novo prazo</label>
-              <div className="flex flex-wrap items-center gap-2 mt-1">
-                <Input type="date" value={prorrogarData} onChange={e => setProrrogarData(e.target.value)} className="h-9 text-[12.5px] w-[160px] font-mono-hbs" />
-                {sugestoesProrrogacao(limiteProrrogacao, hoje).map(s => (
-                  <button key={s.dias} type="button" onClick={() => setProrrogarData(s.data)} className={cn('h-8 px-2.5 rounded-lg border-2 text-[12.5px] font-medium transition-colors', prorrogarData === s.data ? 'border-primary text-primary' : 'hover:border-hover')}>
-                    +{s.dias} dias
-                  </button>
-                ))}
-              </div>
-              <div className="text-[12px] text-mute-2 mt-1">{limiteProrrogacao && limiteProrrogacao > hoje ? 'Os atalhos contam a partir do prazo atual.' : 'Os atalhos contam a partir de hoje.'}</div>
-            </div>
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Motivo / observação (opcional)</label>
-              <Input value={prorrogarMotivo} onChange={e => setProrrogarMotivo(e.target.value)} placeholder="Ex: prorrogação concedida pelo Oficial" className="h-9 text-[12.5px] mt-1" />
-            </div>
-          </div>
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={() => setProrrogar(null)} className="h-9 px-3.5 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Cancelar</button>
-            <button onClick={confirmarProrrogacao} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors">Prorrogar</button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </Campo>
+          <Campo rotulo="Motivo ou observação" dica="Opcional."><input value={prorrogarMotivo} onChange={e => setProrrogarMotivo(e.target.value)} placeholder="Ex.: prorrogação concedida pelo Oficial" className={CAMPO} /></Campo>
+          <button type="submit" className="hidden" />
+        </form>
+      </SideDrawer>
 
-      <Dialog open={matriculaOpen} onOpenChange={setMatriculaOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Registrar matrícula</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-2.5">
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Número da matrícula</label>
-              <Input value={matriculaNumero} onChange={e => setMatriculaNumero(e.target.value)} placeholder="Ex: 12.345" className="h-9 text-[12.5px] mt-1" autoFocus />
-            </div>
-            <div>
-              <label className="text-[12.5px] text-mute-2 uppercase tracking-[.06em]">Data de emissão</label>
-              <Input type="date" value={matriculaData} onChange={e => setMatriculaData(e.target.value)} className="h-9 text-[12.5px] mt-1 font-mono-hbs" />
-            </div>
-          </div>
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={() => setMatriculaOpen(false)} className="h-9 px-3.5 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Cancelar</button>
-            <button onClick={registrarMatricula} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors">Registrar</button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer open={matriculaOpen} onClose={() => setMatriculaOpen(false)} rotulo="Cartório" titulo="Registrar matrícula" descricao="A matrícula aberta fecha a etapa de cartório." largura={560}
+        rodape={<><Botao onClick={() => setMatriculaOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={registrarMatricula}>Registrar matrícula</Botao></>}>
+        <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); registrarMatricula(); }}>
+          <Campo rotulo="Número da matrícula" obrigatorio><input value={matriculaNumero} onChange={e => setMatriculaNumero(e.target.value)} placeholder="Ex.: 12.345" className={CAMPO} autoFocus /></Campo>
+          <Campo rotulo="Data de emissão"><input type="date" value={matriculaData} onChange={e => setMatriculaData(e.target.value)} className={CAMPO} /></Campo>
+          <button type="submit" className="hidden" />
+        </form>
+      </SideDrawer>
 
       <NovoRepasseDialog open={repasseOpen} onClose={() => setRepasseOpen(false)} clienteId={trabalho.clienteId} processId={trabalho.id} onCreated={() => shell.refresh()} />
       <NovoRecebimentoDialog

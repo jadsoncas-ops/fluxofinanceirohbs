@@ -164,7 +164,7 @@ export default function ClientesListaPage() {
             <thead>
               <tr>
                 {[['Cliente', '19%'], ['Tipo', '10%'], ['Cidade', '9%'], ['Trabalho atual', '17%'], ['Status', '13%'], ['Próxima ação', '17%'], ['Financeiro', '15%']].map(([t, w]) => (
-                  <th key={t} scope="col" style={{ width: w }} className="text-left text-[12px] font-semibold tracking-[.04em] uppercase text-muted-foreground px-4 py-3 bg-bg-header border-b border-border">{t}</th>
+                  <th key={t} scope="col" style={{ width: w }} className="text-left text-[12px] font-semibold text-muted-foreground px-4 py-3 bg-bg-header border-b border-border">{t}</th>
                 ))}
               </tr>
             </thead>

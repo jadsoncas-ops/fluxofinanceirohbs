@@ -183,7 +183,7 @@ export default function FinanceiroMovimentacoesPage() {
           </PopoverTrigger>
           <PopoverContent align="end" className="w-[240px] space-y-3">
             <div>
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Tipo</div>
+              <div className="text-[12px] text-mute-2 mb-1.5">Tipo</div>
               <div className="flex gap-1">
                 {([['todos', 'Todos'], ['entradas', 'Entradas'], ['saidas', 'Saídas']] as [FiltroTipo, string][]).map(([v, l]) => (
                   <button key={v} onClick={() => setFiltroTipo(v)} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', filtroTipo === v ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{l}</button>
@@ -191,7 +191,7 @@ export default function FinanceiroMovimentacoesPage() {
               </div>
             </div>
             <div>
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 mb-1.5">Status</div>
+              <div className="text-[12px] text-mute-2 mb-1.5">Status</div>
               <div className="flex gap-1 flex-wrap">
                 {([['todos', 'Todos'], ['concluidos', 'Recebidos/Pagos'], ['pendentes', 'Pendentes']] as [FiltroStatus, string][]).map(([v, l]) => (
                   <button key={v} onClick={() => setFiltroStatus(v)} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', filtroStatus === v ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{l}</button>
@@ -218,7 +218,7 @@ export default function FinanceiroMovimentacoesPage() {
         <div className="space-y-[18px]">
           {blocos.map(([rotulo, gruposDoDia]) => (
             <div key={rotulo}>
-              <div className="text-[12.5px] font-semibold uppercase tracking-[.06em] text-mute-2 mb-2 px-0.5">{rotulo}</div>
+              <div className="text-[12.5px] font-semibold text-mute-2 mb-2 px-0.5">{rotulo}</div>
               <div className="bg-card border border-border rounded-xl overflow-hidden">
                 {gruposDoDia.map((g, i) => (
                   <div key={g.chave} className={cn(i > 0 && 'border-t border-3')}>

@@ -143,7 +143,7 @@ export default function TrabalhosListaPage() {
             <thead>
               <tr>
                 {[['Trabalho', '26%'], ['Cliente', '18%'], ['Status', '14%'], ['Etapa', '17%'], ['Prazo', '8%'], ['Próximo passo', '17%']].map(([t, w]) => (
-                  <th key={t} scope="col" style={{ width: w }} className="text-left text-[12px] font-semibold tracking-[.04em] uppercase text-muted-foreground px-4 py-3 bg-bg-header border-b border-border">{t}</th>
+                  <th key={t} scope="col" style={{ width: w }} className="text-left text-[12px] font-semibold text-muted-foreground px-4 py-3 bg-bg-header border-b border-border">{t}</th>
                 ))}
               </tr>
             </thead>

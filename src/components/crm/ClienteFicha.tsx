@@ -333,7 +333,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
       {fraseProximo && (
         <section className="rounded-[14px] grade-escura text-white px-5 py-[18px] flex flex-wrap items-center gap-4">
           <div className="flex-[1_1_360px] flex flex-col gap-1.5">
-            <span className="font-mono-hbs text-[12.5px] uppercase tracking-[.12em] text-brand">Próximo passo com este cliente</span>
+            <span className="font-mono-hbs text-[12.5px] text-brand">Próximo passo com este cliente</span>
             <span className="font-display text-[18px] font-bold leading-snug">{fraseProximo}</span>
           </div>
           {urgente
@@ -518,7 +518,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
             )}
             {aPagar.length > 0 && (
               <div className="flex flex-col">
-                <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground pt-1 pb-1">A pagar</span>
+                <span className="text-[12px] font-semibold text-muted-foreground pt-1 pb-1">A pagar</span>
                 {aPagar.slice(0, 6).map(t => {
                   const vencida = t.data < hoje;
                   const trabalho = processes.find(p => p.id === t.processId);

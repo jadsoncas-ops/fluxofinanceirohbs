@@ -150,7 +150,7 @@ function EditorTrecho({ slug, trecho, texto, exemplo, so, onChange }: {
           )}
         </div>
         <div className={cn('rounded-lg border border-border bg-white p-4 text-papel-tinta documento-previa', 'font-serif')}>
-          <span className="block mb-2 font-sans text-[12.5px] font-semibold tracking-[.06em] uppercase text-muted-foreground">Prévia</span>
+          <span className="block mb-2 font-sans text-[12.5px] font-semibold text-muted-foreground">Prévia</span>
           <TextoModelo slug={slug} trecho={trecho.id} texto={texto} valores={exemplo} />
         </div>
       </div>

@@ -201,7 +201,7 @@ export function CalendarioAgenda({ compromissos, tasks, transactions, clients, o
                 onDrop={() => { if (dragId) moverCompromisso(dragId, key); setDragId(null); }}
               >
                 <button onClick={() => setDiaDetalhe(key)} className="px-2 py-1.5 text-center border-b border-3 hover:bg-surface-3 transition-colors flex-none">
-                  <div className="text-[12px] uppercase tracking-[.05em] text-mute-2">{DIAS[d.getDay()]}</div>
+                  <div className="text-[12px] text-mute-2">{DIAS[d.getDay()]}</div>
                   <div className={cn('text-[12.5px] font-semibold', isHoje && 'text-accent')}>{d.getDate()}</div>
                 </button>
                 <div className={cn('flex-1 min-h-0 overflow-hidden', todosItens.length === 0 ? 'flex' : 'p-1 space-y-1')}>
@@ -311,7 +311,7 @@ export function CalendarioAgenda({ compromissos, tasks, transactions, clients, o
 
           {detalhe && detalhe.comp.length > 0 && (
             <div className="space-y-1.5">
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Compromissos</div>
+              <div className="text-[12px] text-mute-2">Compromissos</div>
               {detalhe.comp.map(c => {
                 const hsl = CORES_COMPROMISSO[c.cor] || CORES_COMPROMISSO.roxo;
                 return (
@@ -335,7 +335,7 @@ export function CalendarioAgenda({ compromissos, tasks, transactions, clients, o
 
           {detalhe && detalhe.tarefasDia.length > 0 && (
             <div className="space-y-1.5">
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Tarefas</div>
+              <div className="text-[12px] text-mute-2">Tarefas</div>
               {detalhe.tarefasDia.map(t => (
                 <div key={t.id} onClick={() => { if (onEditarTarefa) { setDiaDetalhe(null); onEditarTarefa(t); } else navigate('/tarefas'); }} className="flex items-center gap-2 px-1 text-[12.5px] cursor-pointer hover:text-accent transition-colors">
                   <span className={cn('w-1.5 h-1.5 rounded-full flex-none', diaDetalhe! < todayStr ? 'bg-destructive' : 'bg-warning')} />
@@ -347,7 +347,7 @@ export function CalendarioAgenda({ compromissos, tasks, transactions, clients, o
 
           {detalhe && detalhe.cobrancasDia.length > 0 && (
             <div className="space-y-1.5">
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Cobranças</div>
+              <div className="text-[12px] text-mute-2">Cobranças</div>
               {detalhe.cobrancasDia.map((c, i) => (
                 <div key={i} className="px-1 text-[12.5px] text-destructive">💰 {c.titulo}</div>
               ))}
@@ -356,7 +356,7 @@ export function CalendarioAgenda({ compromissos, tasks, transactions, clients, o
 
           {detalhe && detalhe.lembretesDia.length > 0 && (
             <div className="space-y-1.5">
-              <div className="text-[12px] uppercase tracking-[.06em] text-mute-2">Lembretes enviados</div>
+              <div className="text-[12px] text-mute-2">Lembretes enviados</div>
               {detalhe.lembretesDia.map((l, i) => (
                 <div key={i} className="px-1 text-[12.5px] text-success">✓ Lembrete — {l.clienteNome}</div>
               ))}

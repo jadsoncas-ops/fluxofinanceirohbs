@@ -163,7 +163,7 @@ export type ProximaAcao = { rota: string; label: string } | null;
 
 /** A engine de conversa do Cérebro HBS: entende o pedido em texto livre, cruza com clientes reais e
  *  monta um rascunho pronto pra revisar — reaproveitada tanto pelo diálogo do header (`AssistenteHbs`)
- *  quanto pelo hero da Início (`CerebroHero`), cada um com sua própria instância/estado. */
+ *  quanto por outras telas, cada uma com sua própria instância/estado. */
 export function useCerebroChat(shell: ShellContext) {
   const [pedido, setPedido] = useState('');
   const [resposta, setResposta] = useState('');

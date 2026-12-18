@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react';
 import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Botao } from '@/components/hbs/Botao';
+import { SideDrawer, Campo, CAMPO, BlocoPainel } from '@/components/hbs/SideDrawer';
+import { cn } from '@/lib/utils';
 import { Trash2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Contrato, Proposta } from '@/lib/types';
@@ -112,85 +110,66 @@ export function NovoTrabalhoDialog({ open, onClose, onCreated, contrato, propost
     onClose();
   }
 
+  const reais = (n: number) => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="sm:max-w-lg max-h-[88vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Criar trabalho a partir do contrato {contrato.codigo}</DialogTitle></DialogHeader>
-
-        <div className="space-y-4 py-1">
-          <div className="rounded-lg bg-surface-2 border border-3 p-3 text-[12.5px]">
-            <div className="font-medium">{proposta.titulo}</div>
-            <div className="text-mute-2 mt-0.5">Valor do contrato: <span className="font-mono-hbs">R$ {contrato.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>Tipo do trabalho</Label>
-              <Select value={tipoTrabalho} onValueChange={setTipoTrabalho}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{TIPOS_TRABALHO.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
-              </Select>
+    <SideDrawer open={open} onClose={onClose} rotulo={`Contrato ${contrato.codigo}`} titulo="Criar o trabalho" descricao={<>{proposta.titulo} · <strong className="text-foreground font-semibold">{reais(contrato.valor)}</strong></>} largura={720}
+      rodape={<><Botao onClick={onClose}>Cancelar</Botao><Botao variante="primario" onClick={handleCreate}>Criar trabalho</Botao></>}>
+      <div className="flex flex-col gap-5">
+        <BlocoPainel titulo="O trabalho">
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Campo rotulo="Tipo do trabalho">
+                <select value={tipoTrabalho} onChange={e => setTipoTrabalho(e.target.value)} className={CAMPO}>
+                  {TIPOS_TRABALHO.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </Campo>
+              <Campo rotulo="Prazo de entrega"><input type="date" value={prazo} onChange={e => setPrazo(e.target.value)} className={CAMPO} /></Campo>
             </div>
-            <div className="space-y-1.5">
-              <Label>Prazo de entrega</Label>
-              <Input type="date" value={prazo} onChange={e => setPrazo(e.target.value)} />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>Endereço (opcional)</Label>
-            <Input value={endereco} onChange={e => setEndereco(e.target.value)} placeholder="Rua, número, bairro, cidade" />
+            <Campo rotulo="Endereço do imóvel" dica="Opcional.">
+              <input value={endereco} onChange={e => setEndereco(e.target.value)} placeholder="Rua, número, bairro, cidade" className={CAMPO} />
+            </Campo>
             {enderecoCliente && (
-              <label className="flex items-center gap-2 text-[12.5px] text-muted-foreground bg-surface-2 border border-3 rounded-lg px-2.5 py-2 cursor-pointer">
-                <input type="checkbox" checked={usarEnderecoCliente} onChange={e => setUsarEnderecoCliente(e.target.checked)} className="w-3.5 h-3.5 accent-primary" />
-                Usar o endereço já cadastrado do cliente ({enderecoCliente})
+              <label className="flex items-center gap-2.5 min-h-11 text-[14px] text-muted-foreground bg-surface-2 border border-3 rounded-lg px-3 py-2 cursor-pointer">
+                <input type="checkbox" checked={usarEnderecoCliente} onChange={e => setUsarEnderecoCliente(e.target.checked)} className="w-5 h-5 accent-action flex-none" />
+                Usar o endereço do cliente ({enderecoCliente})
               </label>
             )}
+            {outros.length > 0 && (
+              <fieldset className="flex flex-col gap-1">
+                <legend className="text-[14px] font-semibold mb-1">Quem são os donos deste imóvel?</legend>
+                {donos.map((d, i) => (
+                  <label key={i} className="flex items-center gap-2.5 min-h-10 text-[14px] cursor-pointer">
+                    <input type="checkbox" checked={!fora.includes(i)} onChange={e => setFora(f => e.target.checked ? f.filter(x => x !== i) : [...f, i])} className="w-5 h-5 accent-action" />
+                    {d.nome}
+                  </label>
+                ))}
+              </fieldset>
+            )}
           </div>
+        </BlocoPainel>
 
-          {outros.length > 0 && (
-            <fieldset className="space-y-1.5">
-              <legend className="text-sm font-medium">Quem são os donos deste imóvel?</legend>
-              {donos.map((d, i) => (
-                <label key={i} className="flex items-center gap-2.5 min-h-9 text-[14px] cursor-pointer">
-                  <input type="checkbox" checked={!fora.includes(i)} onChange={e => setFora(f => e.target.checked ? f.filter(x => x !== i) : [...f, i])} className="w-5 h-5 accent-action" />
-                  {d.nome}
-                </label>
-              ))}
-            </fieldset>
-          )}
-
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <Label>Condições de pagamento</Label>
-              <div className="flex gap-2">
-                {parcelas.length > 1 && <button onClick={preencherIgualmente} className="text-[12.5px] text-accent font-medium">Dividir igualmente</button>}
-                <button onClick={addParcela} className="text-[12.5px] text-accent font-medium flex items-center gap-1"><Plus className="w-3 h-3" /> Parcela</button>
+        <BlocoPainel titulo="Condições de pagamento" descricao="Cada parcela vira uma cobrança no Financeiro.">
+          <div className="flex flex-col gap-3">
+            {parcelas.map((p, i) => (
+              <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_150px_160px_auto] gap-2 items-end rounded-lg sm:rounded-none border sm:border-0 border-3 p-3 sm:p-0">
+                <Campo rotulo={`Parcela ${i + 1}`}><input value={p.descricao} onChange={e => updateParcela(i, { descricao: e.target.value })} placeholder="Descrição" className={CAMPO} /></Campo>
+                <Campo rotulo="Valor"><CampoDinheiro nativo value={p.valor || ''} onChange={v => updateParcela(i, { valor: Number(v) || 0 })} className={cn(CAMPO, 'font-mono-hbs')} /></Campo>
+                <Campo rotulo="Vencimento"><input type="date" value={p.vencimento} onChange={e => updateParcela(i, { vencimento: e.target.value })} className={CAMPO} /></Campo>
+                <Botao pequeno variante="claro" onClick={() => removeParcela(i)} aria-label={`Tirar parcela ${i + 1}`} className="min-h-11"><Trash2 className="w-4 h-4" /></Botao>
               </div>
-            </div>
-            <div className="space-y-2">
-              {parcelas.map((p, i) => (
-                <div key={i} className="flex gap-2 items-center">
-                  <Input value={p.descricao} onChange={e => updateParcela(i, { descricao: e.target.value })} placeholder="Descrição" className="flex-1 h-8 text-xs" />
-                  <CampoDinheiro value={p.valor || ''} onChange={v => updateParcela(i, { valor: Number(v) || 0 })} placeholder="Valor" className="w-24 h-8 text-xs" />
-                  <Input type="date" value={p.vencimento} onChange={e => updateParcela(i, { vencimento: e.target.value })} className="w-36 h-8 text-xs" />
-                  <button onClick={() => removeParcela(i)} className="text-destructive p-1"><Trash2 className="w-3.5 h-3.5" /></button>
-                </div>
-              ))}
-              {parcelas.some(p => p.marco) && <p className="text-xs text-muted-foreground">Nas parcelas que vencem por etapa (assinatura, protocolo…), a data é só uma previsão.</p>}
-              {parcelas.length === 0 && <p className="text-xs text-muted-foreground">Nenhuma parcela definida ainda.</p>}
-            </div>
-            <div className={`text-xs mt-2 font-mono-hbs ${Math.abs(diferenca) > 0.01 ? 'text-destructive' : 'text-success'}`}>
-              Total: R$ {totalParcelas.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {Math.abs(diferenca) > 0.01 && `(faltam R$ ${diferenca.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`}
+            ))}
+            {parcelas.some(p => p.marco) && <p className="text-[13.5px] text-muted-foreground">Nas parcelas que vencem por etapa (assinatura, protocolo…), a data é só uma previsão.</p>}
+            {parcelas.length === 0 && <p className="text-[13.5px] text-muted-foreground">Nenhuma parcela definida ainda.</p>}
+            <div className="flex flex-wrap items-center gap-2">
+              <Botao pequeno onClick={addParcela}><Plus className="w-4 h-4" /> Parcela</Botao>
+              {parcelas.length > 1 && <Botao pequeno variante="claro" onClick={preencherIgualmente}>Dividir igualmente</Botao>}
+              <span className={cn('ml-auto text-[14px] font-mono-hbs', Math.abs(diferenca) > 0.01 ? 'text-destructive' : 'text-success')}>
+                Total {reais(totalParcelas)}{Math.abs(diferenca) > 0.01 && ` · faltam ${reais(diferenca)}`}
+              </span>
             </div>
           </div>
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleCreate}>Criar trabalho</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </BlocoPainel>
+      </div>
+    </SideDrawer>
   );
 }

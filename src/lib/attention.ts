@@ -45,7 +45,7 @@ function daysSince(dateStr: string, today: string) {
 
 /** Um lançamento é "a receber de cliente" quando é Entrada/A Receber e tem cliente vinculado —
  *  mesmo critério usado pela regra de cobrança abaixo e pela Central de Cobrança
- *  (src/pages/financeiro/CobrancaPage.tsx). Único lugar que define isso, pra nunca haver dois
+ *  (src/pages/financeiro/FinanceiroPage.tsx). Único lugar que define isso, pra nunca haver dois
  *  números diferentes de "quanto tem a receber de clientes" no app. */
 export function isReceivableFromClient(t: Transaction): boolean {
   return (t.tipo === 'Entrada' || t.tipo === 'A Receber') && !!t.clienteId;

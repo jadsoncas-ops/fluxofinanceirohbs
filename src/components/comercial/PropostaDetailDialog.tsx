@@ -173,7 +173,7 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
           )}
 
           <div className="rounded-xl border border-border bg-surface-2 p-3">
-            <div className="text-[12px] uppercase tracking-[.1em] text-accent font-semibold mb-2">Caminho deste negócio</div>
+            <div className="text-[12px] text-accent font-semibold mb-2">Caminho deste negócio</div>
             <div className="grid grid-cols-4 gap-1.5">
               {[['Proposta', true], ['Contrato', !!contrato], ['Trabalho', !!contrato?.trabalhoId], ['Financeiro', !!contrato?.trabalhoId && contrato.parcelas.length > 0]].map(([label, done]) => <div key={String(label)} className="flex items-center gap-1.5 min-w-0"><span className={done ? 'w-5 h-5 rounded-full bg-success text-success-foreground grid place-items-center text-[12px]' : 'w-5 h-5 rounded-full border border-border text-mute-2 grid place-items-center text-[12px]'}>{done ? '✓' : '·'}</span><span className={done ? 'text-[12px] font-semibold truncate' : 'text-[12px] text-mute-2 truncate'}>{label}</span></div>)}
             </div>
@@ -216,7 +216,7 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
 
             {proposta.parcelasPagamento && proposta.parcelasPagamento.length > 0 && (
               <div className="rounded-xl border border-border p-4 space-y-1.5">
-                <div className="text-[12.5px] uppercase tracking-[.07em] text-mute-2 mb-1">Condições de pagamento</div>
+                <div className="text-[12.5px] text-mute-2 mb-1">Condições de pagamento</div>
                 {proposta.parcelasPagamento.map((p, i) => (
                   <div key={i} className="flex justify-between text-[12.5px]">
                     <span>{p.descricao}</span>

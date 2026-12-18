@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserPlus, Upload, LayoutGrid, Rows3, Search, ChevronUp, ChevronDown, MessageCircle, ExternalLink, Briefcase, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
+import { Botao } from '@/components/hbs/Botao';
+import { CAMPO } from '@/components/hbs/SideDrawer';
+import { Segmentos } from '@/components/SubTabs';
+import { CLIENTES_VISOES } from '@/lib/navigation';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { getClients, getProcesses, getTransactions, getPropostas, getHistorico } from '@/lib/storage';
 import { computeClientesResumo, relativeTime, type ClienteResumo, type ClienteSituacao } from '@/lib/clientes/metrics';
@@ -135,42 +139,27 @@ export function ClientesHub({ refreshSignal = 0 }: Props = {}) {
 
   return (
     <div className="flex flex-col gap-4 pb-10">
-      {/* Cabeçalho */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-[19px] font-semibold -tracking-[.02em]">Clientes e Relacionamento</h1>
-          <p className="text-[12.5px] text-muted-foreground mt-0.5">Sua carteira de clientes, oportunidades e pendências — num só lugar.</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-mute-3 absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <Input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Buscar por nome, cidade, documento ou telefone"
-              className="h-9 text-[13px] border-2 pl-8 w-[260px]"
-            />
-          </div>
-          <button
-            onClick={() => toast.info('Importar clientes por planilha chega em breve.')}
-            className="h-9 px-3 bg-card border-2 rounded-lg text-[12.5px] font-medium hover:border-hover transition-colors flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <Upload className="w-3.5 h-3.5" /> Importar Clientes
-          </button>
-          <button
-            onClick={() => shell.openNovoCliente()}
-            className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <UserPlus className="w-3.5 h-3.5" /> Novo Cliente
-          </button>
-        </div>
-      </div>
+      <CabecalhoPagina
+        rotulo="Clientes · Painel"
+        titulo="Clientes"
+        contexto="Carteira, oportunidades e pendências num só lugar."
+        acoes={<>
+          <Segmentos grupos={[CLIENTES_VISOES]} />
+          <Botao variante="primario" onClick={() => shell.openNovoCliente()}><UserPlus className="w-4 h-4" /> Novo cliente</Botao>
+        </>}
+      />
+
+      <label className="relative max-w-[440px]">
+        <span className="sr-only">Buscar cliente</span>
+        <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Nome, cidade, documento ou telefone" className={cn(CAMPO, 'pl-9')} />
+      </label>
 
       {/* Indicadores reais */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-border border border-border rounded-xl overflow-hidden">
         {indicadores.map(i => (
           <div key={i.label} className="bg-card px-3.5 py-3">
-            <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 truncate">{i.label}</div>
+            <div className="text-[12px] text-mute-2 truncate">{i.label}</div>
             <div className={cn('font-mono-hbs text-[20px] mt-1', i.tone ? INDICADOR_TEXT[i.tone] : 'text-foreground')}>{i.value}</div>
           </div>
         ))}
@@ -239,7 +228,7 @@ export function ClientesHub({ refreshSignal = 0 }: Props = {}) {
         </div>
       ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] tracking-[.07em] uppercase text-mute-2">
+          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] text-mute-2">
             <button onClick={() => toggleSort('nome')} className="flex-[2] min-w-0 flex items-center gap-1 hover:text-foreground">Cliente <SortIcon active={sortKey === 'nome'} dir={sortDir} /></button>
             <button onClick={() => toggleSort('trabalhos')} className="flex-1 min-w-0 flex items-center gap-1 hover:text-foreground">Trabalhos <SortIcon active={sortKey === 'trabalhos'} dir={sortDir} /></button>
             <span className="flex-1 min-w-0 text-right">Situação</span>

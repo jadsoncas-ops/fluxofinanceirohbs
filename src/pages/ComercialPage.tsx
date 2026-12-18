@@ -2,11 +2,13 @@ import { CLIENTES_TABS } from '@/lib/navigation';
 import { SubTabs } from '@/components/SubTabs';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Plus, ArrowRight, Pencil, Printer, Trash2, Search, LayoutGrid, Rows3, SlidersHorizontal, MoreVertical, AlertTriangle, X, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, CheckCircle2, FileSignature, BriefcaseBusiness, WalletCards, BrainCircuit } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { Plus, ArrowRight, Pencil, Printer, Trash2, Search, SlidersHorizontal, MoreVertical, AlertTriangle, X, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, BrainCircuit } from 'lucide-react';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
+import { Botao } from '@/components/hbs/Botao';
+import { Campo, CAMPO } from '@/components/hbs/SideDrawer';
+import { Opcoes } from '@/components/hbs/Opcoes';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { getPropostas, getContratos, getClients } from '@/lib/storage';
 import { formatBRL } from '@/lib/comercial/precificacao';
 import { nomeDaProposta, moverStatusProposta } from '@/lib/comercial/fluxo';
@@ -71,7 +73,6 @@ export default function ComercialPage() {
   const [valorMax, setValorMax] = useState('');
   const [somenteAtrasadas, setSomenteAtrasadas] = useState(false);
   const [somenteAguardando, setSomenteAguardando] = useState(false);
-  const [somenteCerebro, setSomenteCerebro] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>('data');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
@@ -123,14 +124,13 @@ export default function ComercialPage() {
     if (!isNaN(max)) list = list.filter(p => p.resultado.precoVenda <= max);
     if (somenteAguardando) list = list.filter(p => p.status === 'Enviada');
     if (somenteAtrasadas) list = list.filter(p => p.status === 'Enviada' && !!p.enviadaEm && !!p.prazoDias && (Date.now() - p.enviadaEm) > p.prazoDias * 86400000);
-    if (somenteCerebro) list = list.filter(p => p.origem === 'cerebro');
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [propostas, periodo, filtroStatus, search, valorMin, valorMax, somenteAguardando, somenteAtrasadas, somenteCerebro, clients]);
+  }, [propostas, periodo, filtroStatus, search, valorMin, valorMax, somenteAguardando, somenteAtrasadas, clients]);
 
-  const filtrosAtivos = periodo !== 'todos' || filtroStatus !== 'todos' || !!search.trim() || !!valorMin || !!valorMax || somenteAguardando || somenteAtrasadas || somenteCerebro;
+  const filtrosAtivos = periodo !== 'todos' || filtroStatus !== 'todos' || !!search.trim() || !!valorMin || !!valorMax || somenteAguardando || somenteAtrasadas;
   function limparFiltros() {
-    setPeriodo('todos'); setFiltroStatus('todos'); setSearch(''); setValorMin(''); setValorMax(''); setSomenteAguardando(false); setSomenteAtrasadas(false); setSomenteCerebro(false);
+    setPeriodo('todos'); setFiltroStatus('todos'); setSearch(''); setValorMin(''); setValorMax(''); setSomenteAguardando(false); setSomenteAtrasadas(false);
   }
 
   // Indicadores — todos derivados do conjunto já filtrado (respeitam período/status/busca/valor
@@ -152,7 +152,6 @@ export default function ComercialPage() {
       { label: 'Propostas perdidas', value: String(perdidas), tone: perdidas > 0 ? 'destructive' as const : undefined },
     ];
   }, [filtradas]);
-  const INDICADOR_TEXT: Record<BadgeTone, string> = { success: 'text-success', accent: 'text-accent', destructive: 'text-destructive', warning: 'text-warning', neutral: 'text-foreground' };
 
   const colunasData = useMemo(() => COLUNAS.map(col => {
     const items = filtradas.filter(p => p.status === col.status);
@@ -201,113 +200,54 @@ export default function ComercialPage() {
   return (
     <div className="space-y-4 pb-10 animate-hbs-in">
       <SubTabs items={CLIENTES_TABS} />
-      {/* Cabeçalho */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-[19px] font-semibold -tracking-[.02em]">Propostas e contratos</h1>
-          <p className="text-[12.5px] text-muted-foreground mt-0.5">Acompanhe suas propostas e oportunidades de negócio.</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-mute-3 absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar proposta ou cliente" className="h-9 text-[13px] border-2 pl-8 w-[230px]" />
-          </div>
-          <Popover>
-            <PopoverTrigger asChild>
-              <button className={cn('h-9 px-3 rounded-lg text-[12.5px] font-medium flex items-center gap-1.5 border-2 transition-colors', filtrosAtivos ? 'border-accent text-accent' : 'hover:border-hover')}>
-                <SlidersHorizontal className="w-3.5 h-3.5" /> Filtros{filtrosAtivos && <span className="w-1.5 h-1.5 rounded-full bg-accent" />}
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-[300px] space-y-3">
-              <div className="space-y-1.5">
-                <label className="text-[12px] font-semibold text-mute-2 uppercase tracking-wide">Período</label>
-                <Select value={periodo} onValueChange={v => setPeriodo(v as Periodo)}>
-                  <SelectTrigger className="h-8 text-[12.5px]"><SelectValue /></SelectTrigger>
-                  <SelectContent>{(Object.keys(PERIODO_LABEL) as Periodo[]).map(p => <SelectItem key={p} value={p}>{PERIODO_LABEL[p]}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-[12px] font-semibold text-mute-2 uppercase tracking-wide">Status</label>
-                <Select value={filtroStatus} onValueChange={v => setFiltroStatus(v as 'todos' | PropostaStatus)}>
-                  <SelectTrigger className="h-8 text-[12.5px]"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="todos">Todos</SelectItem>
-                    {COLUNAS.map(c => <SelectItem key={c.status} value={c.status}>{c.label}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="space-y-1.5">
-                  <label className="text-[12px] font-semibold text-mute-2 uppercase tracking-wide">Valor mín.</label>
-                  <Input value={valorMin} onChange={e => setValorMin(e.target.value)} placeholder="0" className="h-8 text-[12.5px]" />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[12px] font-semibold text-mute-2 uppercase tracking-wide">Valor máx.</label>
-                  <Input value={valorMax} onChange={e => setValorMax(e.target.value)} placeholder="Sem limite" className="h-8 text-[12.5px]" />
-                </div>
-              </div>
-              <label className="flex items-center gap-2 text-[12.5px] cursor-pointer">
-                <input type="checkbox" checked={somenteAguardando} onChange={e => setSomenteAguardando(e.target.checked)} className="w-3.5 h-3.5 accent-primary" /> Aguardando retorno
-              </label>
-              <label className="flex items-center gap-2 text-[12.5px] cursor-pointer">
-                <input type="checkbox" checked={somenteAtrasadas} onChange={e => setSomenteAtrasadas(e.target.checked)} className="w-3.5 h-3.5 accent-primary" /> Só atrasadas
-              </label>
-              <label className="flex items-center gap-2 text-[12.5px] cursor-pointer">
-                <input type="checkbox" checked={somenteCerebro} onChange={e => setSomenteCerebro(e.target.checked)} className="w-3.5 h-3.5 accent-primary" /> Só geradas via Cérebro
-              </label>
-              {filtrosAtivos && <button onClick={limparFiltros} className="text-[12.5px] font-medium text-accent flex items-center gap-1"><X className="w-3 h-3" /> Limpar filtros</button>}
-            </PopoverContent>
-          </Popover>
-          {/* Filtro rápido — quem veio do Cérebro HBS costuma precisar de revisão antes de enviar,
-              então fica visível direto na barra, sem precisar abrir o popover de filtros. */}
-          <button
-            onClick={() => setSomenteCerebro(v => !v)}
-            className={cn('h-9 px-3 rounded-lg text-[12.5px] font-medium flex items-center gap-1.5 border-2 transition-colors flex-none', somenteCerebro ? 'border-accent bg-accent-soft text-accent' : 'hover:border-hover text-muted-foreground')}
-          >
-            <BrainCircuit className="w-3.5 h-3.5" /> Via Cérebro
-          </button>
-          <div className="flex gap-0.5 bg-surface-2 p-0.5 rounded-lg border border-3 flex-none">
-            <button onClick={() => setViewMode('fluxo')} className={cn('h-8 px-2.5 rounded-md text-[12.5px] font-medium transition-colors', viewMode === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Fluxo</button>
-            <button onClick={() => setViewMode('kanban')} className={cn('h-8 px-2.5 rounded-md text-[12.5px] font-medium transition-colors', viewMode === 'kanban' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Kanban</button>
-            <button onClick={() => setViewMode('tabela')} className={cn('h-8 px-2.5 rounded-md text-[12.5px] font-medium transition-colors', viewMode === 'tabela' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Lista</button>
-          </div>
-          <button onClick={() => setNovaPropostaOpen(true)} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5 whitespace-nowrap">
-            <Plus className="w-3.5 h-3.5" /> Nova proposta
-          </button>
-        </div>
-      </div>
+      <CabecalhoPagina
+        rotulo="Clientes · Comercial"
+        titulo="Propostas e contratos"
+        contexto="Proposta aprovada vira contrato, e o contrato vira trabalho e cobrança."
+        acoes={<Botao variante="primario" onClick={() => setNovaPropostaOpen(true)}><Plus className="w-4 h-4" /> Nova proposta</Botao>}
+      >
+        <p className="text-[14px] text-muted-foreground mt-1">
+          <strong className="text-foreground font-semibold">{indicadores[0].value}</strong> em aberto · <strong className="text-foreground font-semibold">{indicadores[1].value}</strong> em negociação · <strong className="text-foreground font-semibold">{indicadores[3].value}</strong> fechadas · conversão {indicadores[4].value}
+        </p>
+      </CabecalhoPagina>
 
-      {/* A proposta não termina no Comercial: este trilho deixa explícito o próximo passo do negócio. */}
-      <section className="rounded-2xl border border-border bg-card p-3.5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div>
-            <div className="text-[12px] uppercase tracking-[.12em] text-accent font-semibold">Trilho do negócio</div>
-            <h2 className="text-[14px] font-semibold mt-0.5">Do primeiro contato ao recebimento</h2>
-          </div>
-          <span className="text-[12.5px] text-mute-2">Cada etapa mantém o cliente e os dados conectados</span>
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="relative flex-[1_1_240px] max-w-[360px]">
+          <Search className="w-4 h-4 text-mute-3 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar proposta ou cliente" aria-label="Buscar proposta ou cliente" className={cn(CAMPO, 'pl-9')} />
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
-          {[
-            { label: 'Cliente', desc: 'Pessoa e proprietários', icon: CheckCircle2, tone: 'text-success bg-success-soft' },
-            { label: 'Proposta', desc: `${indicadores[0].value} em andamento`, icon: FileSignature, tone: 'text-accent bg-accent-soft' },
-            { label: 'Contrato', desc: `${indicadores[3].value} formalizados`, icon: BriefcaseBusiness, tone: 'text-warning bg-warning-soft' },
-            { label: 'Trabalho', desc: 'Execução do serviço', icon: ArrowRight, tone: 'text-primary bg-primary/10' },
-            { label: 'Financeiro', desc: 'Parcelas e recebimentos', icon: WalletCards, tone: 'text-success bg-success-soft' },
-          ].map((step, index) => <div key={step.label} className="relative flex items-center gap-2 rounded-xl border border-border bg-surface-2 px-2.5 py-2">
-            <span className={cn('w-8 h-8 rounded-lg grid place-items-center flex-none', step.tone)}><step.icon className="w-4 h-4" /></span>
-            <span className="min-w-0"><span className="block text-[12.5px] font-semibold truncate">{index + 1}. {step.label}</span><span className="block text-[12px] text-mute-2 truncate mt-0.5">{step.desc}</span></span>
-          </div>)}
-        </div>
-      </section>
-
-      {/* Indicadores */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-border border border-border rounded-xl overflow-hidden">
-        {indicadores.map(i => (
-          <div key={i.label} className="bg-card px-3.5 py-3">
-            <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 truncate">{i.label}</div>
-            <div className={cn('font-mono-hbs text-[18px] mt-1 truncate', i.tone ? INDICADOR_TEXT[i.tone] : 'text-foreground')}>{i.value}</div>
-          </div>
-        ))}
+        <Popover>
+          <PopoverTrigger asChild>
+            <Botao className={cn(filtrosAtivos && 'border-accent text-accent')}>
+              <SlidersHorizontal className="w-4 h-4" /> Filtros{filtrosAtivos && <span className="w-1.5 h-1.5 rounded-full bg-accent" />}
+            </Botao>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-[320px] flex flex-col gap-4">
+            <Campo rotulo="Período">
+              <select value={periodo} onChange={e => setPeriodo(e.target.value as Periodo)} className={CAMPO}>
+                {(Object.keys(PERIODO_LABEL) as Periodo[]).map(p => <option key={p} value={p}>{PERIODO_LABEL[p]}</option>)}
+              </select>
+            </Campo>
+            <Campo rotulo="Etapa">
+              <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value as 'todos' | PropostaStatus)} className={CAMPO}>
+                <option value="todos">Todas</option>
+                {COLUNAS.map(c => <option key={c.status} value={c.status}>{c.label}</option>)}
+              </select>
+            </Campo>
+            <div className="grid grid-cols-2 gap-3">
+              <Campo rotulo="Valor mínimo"><input value={valorMin} onChange={e => setValorMin(e.target.value)} placeholder="0" inputMode="decimal" className={CAMPO} /></Campo>
+              <Campo rotulo="Valor máximo"><input value={valorMax} onChange={e => setValorMax(e.target.value)} placeholder="Sem limite" inputMode="decimal" className={CAMPO} /></Campo>
+            </div>
+            <label className="flex items-center gap-2.5 text-[14px] cursor-pointer min-h-9">
+              <input type="checkbox" checked={somenteAguardando} onChange={e => setSomenteAguardando(e.target.checked)} className="w-4 h-4 accent-primary" /> Aguardando retorno
+            </label>
+            <label className="flex items-center gap-2.5 text-[14px] cursor-pointer min-h-9">
+              <input type="checkbox" checked={somenteAtrasadas} onChange={e => setSomenteAtrasadas(e.target.checked)} className="w-4 h-4 accent-primary" /> Só atrasadas
+            </label>
+            {filtrosAtivos && <Botao pequeno variante="claro" onClick={limparFiltros}><X className="w-4 h-4" /> Limpar filtros</Botao>}
+          </PopoverContent>
+        </Popover>
+        <Opcoes rotulo="Jeito de ver" valor={viewMode} opcoes={[{ valor: 'fluxo', texto: 'Por etapa' }, { valor: 'kanban', texto: 'Quadro' }, { valor: 'tabela', texto: 'Lista' }]} onChange={v => setViewMode(v as ViewMode)} />
       </div>
 
       {/* Kanban ou Tabela */}
@@ -418,7 +358,7 @@ export default function ComercialPage() {
       ) : (
         <>
           <div className="bg-card border border-border rounded-xl overflow-hidden">
-            <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] tracking-[.07em] uppercase text-mute-2">
+            <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] text-mute-2">
               <button onClick={() => toggleSort('cliente')} className="flex-[1.6] min-w-0 flex items-center gap-1 hover:text-foreground">Cliente <SortIcon active={sortKey === 'cliente'} dir={sortDir} /></button>
               <span className="flex-[1.6] min-w-0">Proposta</span>
               <span className="w-[130px] flex-none">Status</span>
@@ -481,8 +421,8 @@ export default function ComercialPage() {
                   ) : (
                     <button onClick={() => setPropostaAberta(c.propostaId)} className="text-[12.5px] font-medium text-accent">Criar trabalho</button>
                   )}
-                  <button onClick={() => setContratoExcluindo(c)} className="text-mute-3 hover:text-destructive transition-colors" title="Excluir contrato">
-                    <Trash2 className="w-3.5 h-3.5" />
+                  <button onClick={() => setContratoExcluindo(c)} className="min-h-10 px-1 text-[12.5px] font-medium text-muted-foreground hover:text-destructive transition-colors flex items-center gap-1" aria-label="Excluir contrato">
+                    <Trash2 className="w-3.5 h-3.5" /> Excluir
                   </button>
                 </div>
               </div>
@@ -507,7 +447,7 @@ function OrigemBadges({ item }: { item: { origem?: 'manual' | 'cerebro'; status?
   if (item.origem !== 'cerebro') return null;
   return (
     <>
-      <StatusBadge tone="accent" icon={BrainCircuit} className="flex-none">Via Cérebro</StatusBadge>
+      <StatusBadge tone="accent" icon={BrainCircuit} className="flex-none">Feita pela IA</StatusBadge>
       {item.status === 'Rascunho' && <StatusBadge tone="warning" className="flex-none">Pendente de revisão</StatusBadge>}
     </>
   );

@@ -9,6 +9,8 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { KpiCard } from '@/components/KpiCard';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
+import { Botao } from '@/components/hbs/Botao';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
 import { SubTabs } from '@/components/SubTabs';
 import { TRABALHOS_TABS } from '@/lib/navigation';
 import { excluirComDesfazer } from '@/lib/lixeira';
@@ -51,17 +53,12 @@ export default function AvaliacoesPage() {
   return (
     <div className="space-y-[22px] pb-10 animate-hbs-in">
       <SubTabs items={TRABALHOS_TABS} />
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-semibold -tracking-[.02em]">Avaliações de aluguel</h1>
-          <p className="text-[13px] text-muted-foreground mt-1 max-w-[560px]">
-            Laudos técnicos de avaliação de aluguel de imóvel urbano — trabalho independente como avaliador da CIUB junto à Prefeitura de Itabuna, fora dos trabalhos/clientes da HBS.
-          </p>
-        </div>
-        <button onClick={novaAvaliacao} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5 flex-none">
-          <Plus className="w-3.5 h-3.5" /> Nova avaliação
-        </button>
-      </div>
+      <CabecalhoPagina
+        rotulo="Trabalhos · Avaliações"
+        titulo="Avaliações de aluguel"
+        contexto="Laudos de avaliação de aluguel de imóvel urbano, feitos à parte dos trabalhos e clientes."
+        acoes={<Botao variante="primario" onClick={novaAvaliacao}><Plus className="w-4 h-4" /> Nova avaliação</Botao>}
+      />
 
       <section className="bg-card border border-border rounded-xl overflow-hidden">
         <div className="p-3 border-b border-border">
@@ -136,7 +133,7 @@ export default function AvaliacoesPage() {
               <div>
                 <div className="text-[12.5px] font-semibold mb-2">Por secretaria solicitante</div>
                 <div className="border border-border rounded-lg overflow-hidden">
-                  <div className="grid text-[12px] uppercase tracking-[.04em] text-mute-2 px-3 py-2 bg-surface-3" style={{ gridTemplateColumns: '2fr 1fr 1fr' }}>
+                  <div className="grid text-[12px] text-mute-2 px-3 py-2 bg-surface-3" style={{ gridTemplateColumns: '2fr 1fr 1fr' }}>
                     <div>Secretaria</div>
                     <div>Avaliações</div>
                     <div>Valor médio</div>

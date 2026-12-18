@@ -163,7 +163,7 @@ function EditorServico({ inicial, catalogo, salvando, podeEditar, onCancelar, on
 
       {/* Prévia: como o trabalho deste serviço aparece para quem usa (barra de etapas do trabalho). */}
       <div className="flex flex-col gap-2 rounded-[12px] bg-muted p-3.5">
-        <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Como o trabalho vai aparecer</span>
+        <span className="text-[12px] font-semibold text-muted-foreground">Como o trabalho vai aparecer</span>
         <div className="flex gap-3 overflow-x-auto">
           {s.etapas.map((e, i) => (
             <div key={e.id} className="flex-[1_1_0] min-w-[96px] flex flex-col gap-1.5">

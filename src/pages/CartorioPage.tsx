@@ -7,6 +7,7 @@ import { computeAttentionItems } from '@/lib/attention';
 import { computeCartorioProgress } from '@/lib/cartorio';
 import { Stepper } from '@/components/ui/Stepper';
 import { cn } from '@/lib/utils';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
 import { SubTabs } from '@/components/SubTabs';
 import { TRABALHOS_TABS } from '@/lib/navigation';
 
@@ -43,10 +44,11 @@ export default function CartorioPage() {
   return (
     <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
       <SubTabs items={TRABALHOS_TABS} />
-      <div>
-        <h1 className="text-[19px] font-semibold -tracking-[.02em] leading-tight">Cartório</h1>
-        <p className="text-[12.5px] text-mute-2 font-mono-hbs mt-0.5">Visão cross-projeto do trâmite em cartório — {trabalhos.length} trabalho{trabalhos.length !== 1 ? 's' : ''} com registro em andamento.</p>
-      </div>
+      <CabecalhoPagina
+        rotulo="Trabalhos · Cartório"
+        titulo="Cartório"
+        contexto={`${trabalhos.length} trabalho${trabalhos.length !== 1 ? 's' : ''} com registro em andamento, com prazos de prenotação e exigências.`}
+      />
 
       {itensAtencao.length > 0 && (
         <section className="bg-card border border-border rounded-xl overflow-hidden">

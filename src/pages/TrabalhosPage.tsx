@@ -233,7 +233,7 @@ export default function TrabalhosPage() {
                         aria-label={`Abrir trabalho ${t.objeto}`}
                         className="bg-card border border-border rounded-[9px] p-3 cursor-grab active:cursor-grabbing hover:shadow-card-hover hover:-translate-y-px transition-all"
                       >
-                        {t.tipoTrabalho && <div className="text-[12px] uppercase tracking-[.06em] text-mute-2 mb-1">{t.tipoTrabalho}</div>}
+                        {t.tipoTrabalho && <div className="text-[12px] text-mute-2 mb-1">{t.tipoTrabalho}</div>}
                         <div className="text-[12.5px] font-medium leading-[1.35] line-clamp-2">{t.objeto}</div>
                         <div className="text-[12.5px] text-mute-2 mt-1 truncate">{clienteNome(t.clienteId)}</div>
                         <div className="flex items-center justify-between mt-2.5">
@@ -242,7 +242,7 @@ export default function TrabalhosPage() {
                         </div>
                         {proximo && (
                           <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-border/60">
-                            <span className="text-[12px] uppercase tracking-[.04em] text-mute-2">Próx. recebimento</span>
+                            <span className="text-[12px] text-mute-2">Próx. recebimento</span>
                             <span className="text-[12px] font-mono-hbs text-accent">
                               {new Date(proximo.data + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} · {fmt(proximo.valor)}
                             </span>
@@ -261,7 +261,7 @@ export default function TrabalhosPage() {
         </div>
       ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] tracking-[.07em] uppercase text-mute-2">
+          <div className="hidden sm:flex gap-3.5 px-[18px] py-[11px] border-b border-border bg-surface-2 text-[12px] text-mute-2">
             <span className="flex-[2.4] min-w-0">Trabalho</span>
             <span className="flex-[1.3] min-w-0">Cliente</span>
             <span className="w-[112px] flex-none">Etapa</span>
@@ -275,7 +275,7 @@ export default function TrabalhosPage() {
                 <div key={t.id} onClick={() => navigate(`/trabalhos/${t.id}`)} className="flex flex-col sm:flex-row gap-1.5 sm:gap-3.5 sm:items-center px-[18px] py-3 border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
                   <div className="flex-[2.4] min-w-0">
                     <div className="text-[12.5px] font-medium sm:truncate">{t.objeto}</div>
-                    {t.tipoTrabalho && <div className="text-[12px] uppercase tracking-[.05em] text-mute-2">{t.tipoTrabalho}</div>}
+                    {t.tipoTrabalho && <div className="text-[12px] text-mute-2">{t.tipoTrabalho}</div>}
                   </div>
                   <span className="hidden sm:block flex-[1.3] min-w-0 text-[12.5px] text-muted-foreground truncate">{clienteNome(t.clienteId)}</span>
 

@@ -306,7 +306,7 @@ export default function AvaliacaoDetailPage() {
           <div className="overflow-x-auto -mx-[18px] px-[18px]">
             <table className="w-full text-[12px]" style={{ borderCollapse: 'collapse' }}>
               <thead>
-                <tr className="text-left text-[12px] uppercase tracking-[.04em] text-mute-2">
+                <tr className="text-left text-[12px] text-mute-2">
                   <th className="pb-2 pr-2">Endereço</th>
                   <th className="pb-2 pr-2">Est. conservação</th>
                   <th className="pb-2 pr-2 w-24">Área (m²)</th>

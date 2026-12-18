@@ -76,7 +76,7 @@ export default function FinanceiroVisaoGeralPage() {
 
     // Próximos recebimentos/pagamentos — mesmo agrupamento de parcelamento já usado em A Receber/
     // A Pagar (agruparLancamentos), só os 3 mais urgentes de cada lado, sem duplicar a lista
-    // completa que já vive em /caixa/cobranca e /caixa/apagar.
+    // completa que já vive em /caixa (aba A receber) e /caixa/apagar.
     const gruposPendentes = agruparLancamentos(allTransactions).filter(g => g.valorRestante > 0);
     const porVencimento = (a: LancamentoGrupo, b: LancamentoGrupo) => (a.proximoVencimento || '9999').localeCompare(b.proximoVencimento || '9999');
     const proximosRecebimentos = gruposPendentes.filter(g => isIncome(g.itens[0])).sort(porVencimento).slice(0, 3);
@@ -172,7 +172,7 @@ export default function FinanceiroVisaoGeralPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <button onClick={() => openNovoRecebimento()} className="rounded-xl bg-success-soft border border-success/25 px-3.5 py-3 text-left hover:border-success transition-colors"><ArrowDownCircle className="w-4 h-4 text-success mb-2" /><div className="text-[12px] font-semibold">Registrar entrada</div><div className="text-[12px] text-muted-foreground mt-0.5">Recebimento ou receita</div></button>
         <button onClick={() => openNewTransaction({ tipo: 'Saída' })} className="rounded-xl bg-destructive-soft border border-destructive/25 px-3.5 py-3 text-left hover:border-destructive transition-colors"><ArrowUpCircle className="w-4 h-4 text-destructive mb-2" /><div className="text-[12px] font-semibold">Registrar saída</div><div className="text-[12px] text-muted-foreground mt-0.5">Despesa ou pagamento</div></button>
-        <button onClick={() => navigate('/caixa/cobranca')} className="rounded-xl bg-accent-soft border border-accent/25 px-3.5 py-3 text-left hover:border-accent transition-colors"><ArrowRight className="w-4 h-4 text-accent mb-2" /><div className="text-[12px] font-semibold">Cobrar clientes</div><div className="text-[12px] text-muted-foreground mt-0.5">Ver recebimentos pendentes</div></button>
+        <button onClick={() => navigate('/caixa?aba=receber')} className="rounded-xl bg-accent-soft border border-accent/25 px-3.5 py-3 text-left hover:border-accent transition-colors"><ArrowRight className="w-4 h-4 text-accent mb-2" /><div className="text-[12px] font-semibold">Cobrar clientes</div><div className="text-[12px] text-muted-foreground mt-0.5">Ver recebimentos pendentes</div></button>
         <button onClick={() => navigate('/caixa/apagar')} className="rounded-xl bg-warning-soft border border-warning/25 px-3.5 py-3 text-left hover:border-warning transition-colors"><ArrowRight className="w-4 h-4 text-warning mb-2" /><div className="text-[12px] font-semibold">Contas a pagar</div><div className="text-[12px] text-muted-foreground mt-0.5">Ver compromissos de saída</div></button>
       </div>
 
@@ -186,7 +186,7 @@ export default function FinanceiroVisaoGeralPage() {
 
       {/* KPIs secundários — visualmente subordinados aos 4 de cima */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-border border border-border rounded-xl overflow-hidden">
-        <KpiCard label="A receber" value={fmt(kpis.aReceber)} size="compact" tone="accent" active onClick={() => navigate('/caixa/cobranca')} />
+        <KpiCard label="A receber" value={fmt(kpis.aReceber)} size="compact" tone="accent" active onClick={() => navigate('/caixa?aba=receber')} />
         <KpiCard label="A pagar" value={fmt(kpis.aPagar)} size="compact" tone="warning" active onClick={() => navigate('/caixa/apagar')} />
         <KpiCard label="Saldo projetado" value={fmt(kpis.saldoProjetado)} size="compact" tone={kpis.saldoProjetado < 0 ? 'destructive' : 'default'} active />
       </div>
@@ -205,7 +205,7 @@ export default function FinanceiroVisaoGeralPage() {
           grupos={proximosRecebimentos}
           nomeLinha={g => clientesMap.get(g.itens[0].clienteId || '')?.nome || 'Cliente'}
           verTodosLabel="Ver A Receber"
-          onVerTodos={() => navigate('/caixa/cobranca')}
+          onVerTodos={() => navigate('/caixa?aba=receber')}
           onAbrirDetalhe={g => setDetalhe(g.itens.find(t => t.status !== 'Concluído') || g.itens[0])}
         />
         <BlocoProximos
@@ -242,7 +242,7 @@ export default function FinanceiroVisaoGeralPage() {
                 key={h.key}
                 onClick={() => setHorizon(h)}
                 className={cn(
-                  'px-2.5 py-[6px] rounded-lg text-[12px] font-medium uppercase tracking-wide transition-colors whitespace-nowrap',
+                  'px-2.5 py-[6px] rounded-lg text-[12px] font-medium transition-colors whitespace-nowrap',
                   horizon.key === h.key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                 )}
               >
@@ -304,7 +304,7 @@ export default function FinanceiroVisaoGeralPage() {
               <div className="text-[12.5px] text-mute-2 mt-0.5">a receber − repasse pendente, por trabalho</div>
             </div>
             <div className="text-right">
-              <div className="text-[12px] uppercase tracking-[.07em] text-mute-2">até agora</div>
+              <div className="text-[12px] text-mute-2">até agora</div>
               <div className="font-mono-hbs text-[15px]"><ValorMonetario value={fmt(lucroLiquidoRealizadoTotal)} /></div>
             </div>
           </div>

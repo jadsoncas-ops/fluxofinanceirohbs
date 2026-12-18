@@ -1,7 +1,7 @@
 import {
   Home, Users, Layers, FileStack, Handshake, ScrollText, CalendarDays, ListTodo,
   LayoutDashboard, ArrowLeftRight, ArrowDownCircle, ArrowUpCircle, Wallet, UserCog,
-  BarChart3, Scale, Settings as SettingsIcon, List, Columns3, Sun, type LucideIcon,
+  BarChart3, Scale, Settings as SettingsIcon, List, Columns3, type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -101,9 +101,8 @@ export const PROJETOS_TABS = TRABALHOS_TABS;
 /** Abas do Financeiro num nível só (item 13 da auditoria): cada tela é uma aba, sem seletor
  *  dentro da aba. Relatórios mora só no rodapé do menu (/relatorios). */
 export const FINANCEIRO_TABS: NavItem[] = [
-  { to: '/caixa', label: 'Hoje', icon: Sun, exact: true },
+  { to: '/caixa', label: 'Cobranças', icon: ArrowDownCircle, exact: true },
   { to: '/caixa/visao-geral', label: 'Resumo', icon: LayoutDashboard },
-  { to: '/caixa/cobranca', label: 'A receber', icon: ArrowDownCircle },
   { to: '/caixa/apagar', label: 'A pagar', icon: ArrowUpCircle },
   { to: '/caixa/receitas', label: 'Movimentações', icon: ArrowLeftRight },
   { to: '/caixa/contas', label: 'Contas', icon: Wallet },

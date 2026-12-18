@@ -60,7 +60,7 @@ export function KpiCard({ label, value, size = 'default', tone = 'default', subt
       )}
     >
       <div className="flex items-center gap-1 min-w-0">
-        <div className={cn('uppercase tracking-[.07em] truncate', s.label, highlight ? 'text-gold-foreground/75' : 'text-mute-2')}>{label}</div>
+        <div className={cn(' truncate', s.label, highlight ? 'text-gold-foreground/75' : 'text-mute-2')}>{label}</div>
         {info && (
           <Tooltip delayDuration={200}>
             <TooltipTrigger asChild><Info className={cn('w-3 h-3 flex-none cursor-help', highlight ? 'text-gold-foreground/60' : 'text-mute-3')} /></TooltipTrigger>

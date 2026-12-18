@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { carregarTela } from "@/lib/carregarTela";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,7 +9,6 @@ import { AppShell } from "@/components/AppShell";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AuthProvider } from "@/hooks/useAuth";
 import LoginPage from "./pages/LoginPage";
-// O Início anterior (src/pages/DashboardPage.tsx) continua no código, sem rota.
 import InicioPage from "./pages/InicioPage";
 import CaixaLayout from "./pages/financeiro/FinanceiroLayout";
 import NotFound from "./pages/NotFound.tsx";
@@ -47,7 +46,6 @@ const FinanceiroPage = carregarTela(() => import("./pages/financeiro/FinanceiroP
 const CaixaMovimentacoesPage = carregarTela(() => import("./pages/financeiro/MovimentacoesPage"));
 const CaixaContasPage = carregarTela(() => import("./pages/financeiro/ContasPage"));
 const CaixaParceirosPage = carregarTela(() => import("./pages/financeiro/ParceirosPage"));
-const CaixaCobrancaPage = carregarTela(() => import("./pages/financeiro/CobrancaPage"));
 const CaixaAPagarPage = carregarTela(() => import("./pages/financeiro/APagarPage"));
 
 const queryClient = new QueryClient();
@@ -102,7 +100,7 @@ const App = () => (
             <Route path="/caixa" element={<CaixaLayout />}>
               <Route index element={<FinanceiroPage />} />
               <Route path="visao-geral" element={<CaixaVisaoGeralPage />} />
-              <Route path="cobranca" element={<CaixaCobrancaPage />} />
+              <Route path="cobranca" element={<CobrancaAntiga />} />
               <Route path="apagar" element={<CaixaAPagarPage />} />
               <Route path="fluxo-de-caixa" element={<Navigate to="/caixa/visao-geral" replace />} />
               <Route path="receitas" element={<CaixaMovimentacoesPage />} />
@@ -125,3 +123,11 @@ const App = () => (
 );
 
 export default App;
+
+/** /caixa/cobranca era um segundo "A receber". Agora tudo mora no Financeiro, na aba A receber
+ *  (?importar=1 segue abrindo a importação do extrato). */
+function CobrancaAntiga() {
+  const p = new URLSearchParams(useLocation().search);
+  if (!p.get('aba')) p.set('aba', 'receber');
+  return <Navigate to={`/caixa?${p}`} replace />;
+}

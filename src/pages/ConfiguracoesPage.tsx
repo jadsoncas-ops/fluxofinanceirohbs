@@ -359,7 +359,7 @@ export default function ConfiguracoesPage() {
         <nav aria-label="Seções das configurações" className="flex-[0_1_250px] min-w-[200px] flex flex-col gap-0.5">
           {SECOES.map((x, i) => (
             <div key={x.id} className="contents">
-            {(i === 0 || SECOES[i - 1].grupo !== x.grupo) && <span className={'px-3.5 text-[12.5px] font-semibold uppercase tracking-[.08em] text-muted-foreground ' + (i === 0 ? 'pb-1' : 'pt-4 pb-1')}>{x.grupo}</span>}
+            {(i === 0 || SECOES[i - 1].grupo !== x.grupo) && <span className={'px-3.5 text-[12.5px] font-semibold text-muted-foreground ' + (i === 0 ? 'pb-1' : 'pt-4 pb-1')}>{x.grupo}</span>}
             <button onClick={() => setSecao(x.id)} aria-current={secao === x.id ? 'page' : undefined}
               className={'flex flex-col items-start gap-0.5 px-3.5 py-2.5 rounded-[10px] text-left transition-colors ' + (secao === x.id ? 'bg-card border border-border shadow-sm' : 'border border-transparent hover:bg-white/70')}>
               <span className="font-semibold text-[15px]">{x.titulo}</span>

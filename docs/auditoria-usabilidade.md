@@ -24,6 +24,52 @@ Limite: a análise foi feita lendo o código. As telas não foram vistas logadas
 | 14. Telas sob demanda | Feito em 20/12: 33 telas carregam só quando abertas; no primeiro acesso vêm o login e o Início. O arquivo principal caiu de 2,1 MB para 0,9 MB. Enquanto uma tela chega aparece "Carregando…" dentro do app, sem sumir o menu |
 | 15. Passada no celular | Feito em 20/12 com o sistema aberto em 375 px: 22 telas conferidas, nenhuma passa da largura. A lista de Clientes (tabela de 7 colunas) ganhou cartões no celular, como a de Trabalhos. As abas dos módulos rolam até a aba atual e têm 44 px de altura para o dedo |
 
+## Rodada 3 (18/12/2026): depois dos 9 itens da rodada 2
+
+Base: código em `main` (commit ac6246c). Telas vistas abertas, com o tamanho de um celular grande: Início, Clientes, Trabalhos, ficha de um trabalho, Propostas e contratos, Financeiro, Tarefas, Agenda, Documentos técnicos, Avaliações, Cartório e Mais. O primeiro acesso foi avaliado só pelo código.
+
+### Notas novas
+
+| Área | Rodada 2 | Agora | O que mudou ou ainda pesa |
+|------|------:|------:|---------------------------|
+| Cobrança pelo WhatsApp | 7,0 | **9,0** | "Cobrar os atrasados" passa cliente por cliente, com a mensagem conferida e o contato registrado. Avisa quem já foi cobrado. |
+| Documentos técnicos | 8,0 | **8,5** | Pede na hora o que falta de quem assina, e os dados técnicos estão no padrão novo. Pesa: o requerimento de averbação ainda tem 29 campos no formulário antigo. |
+| Repasse a parceiro | 7,0 | **8,5** | Repasses antigos viram regra do trabalho. |
+| Lançar no financeiro | 7,5 | **8,5** | Vocabulário acertado. Pesa: "Editar movimentação" (clicar num valor) ainda abre o formulário antigo. |
+| Ficha do trabalho | 8,0 | **8,5** | Ações à vista no celular, parceiros e proposta no mesmo painel. Pesa: as janelas do cartório (protocolo, exigência, prorrogação, matrícula, anexar) estão no formulário antigo; "Enviar lembrete" aparece 4 vezes e "Gerar" 5; a página tem 3.700 px. |
+| Navegação geral | 8,5 | **8,5** | Sem mudança. Pesa: "A receber" existe duas vezes (aba do Financeiro e a tela antiga /caixa/cobranca). |
+| Novo trabalho | 8,5 | **8,5** | Sem mudança. |
+| Cadastro de cliente | 8,5 | **8,5** | Sem mudança. |
+| Registrar pagamento | 8,5 | **8,5** | Sem mudança. |
+| Segurança das ações | 8,5 | **8,5** | Desfazer e lixeira. Pesa: "Excluir contrato" no Comercial é um ícone de 14 px, fácil de tocar sem querer. |
+| Propostas | 6,0 | **8,0** | Um painel só, valor primeiro e cálculo como opção. Pesa: antes da lista há o "Trilho do negócio", 6 números, 3 jeitos de ver e o botão "Via Cérebro"; editar contrato e "virar trabalho" ainda usam o formulário antigo. |
+| Configurações | 7,0 | **8,0** | Campos no padrão novo. Pesa: continua uma página longa. |
+| Agenda e tarefas | 6,0 | **7,5** | Formulários no painel lateral, clique na tarefa abre ela. Pesa: o topo das duas páginas é do estilo antigo (faixa colorida "Centro do dia", frase "Uma fila simples…"), e Tarefas tem filtro duas vezes (números e etiquetas). |
+| Consistência visual | 6,5 | **7,5** | Letra mínima de 12 px e os formulários do dia a dia no padrão novo. Pesa: há 3 estilos de topo de página (Financeiro novo; Comercial, Tarefas e Agenda antigos), 41 arquivos com rótulo em caixa alta miúda, 20 janelas centradas e cerca de 30 arquivos com campo antigo, quase todos em telas secundárias. |
+| Início | 7,5 | **7,5** | Sem mudança. Responde "o que fazer hoje", mas tem 3.400 px de altura. |
+| Desempenho percebido | 7,5 | **7,5** | Não medido nesta rodada. Há código sem uso (o Início antigo, sem rota, e as telas de rascunho do redesenho). |
+| **Primeiro acesso** (nova) | — | **6,5** | É a primeira tela de quem compra, e está no formulário antigo (12 campos). Avaliado pelo código. |
+
+**Média: 7,5 → 8,2** nas 16 áreas da rodada 2 (8,1 contando o primeiro acesso). O dia a dia está bom. O que segura a nota agora são as telas secundárias que ficaram no padrão antigo e o excesso de coisa antes do conteúdo em Comercial, Início e ficha do trabalho.
+
+### O que vale a pena melhorar, em ordem
+
+| # | Melhoria | Por que | Esforço |
+|---|----------|---------|---------|
+| 1 | **Cartório no padrão novo.** Protocolo, exigência, prorrogação, matrícula e anexar documento passam para o painel lateral. | É uso semanal na fase que mais trava o trabalho, e são as últimas janelas antigas da ficha. | 1 dia |
+| 2 | **Comercial direto ao ponto.** A lista de propostas vem primeiro; "Trilho do negócio" e os 6 números viram uma linha; sai "Via Cérebro" (a IA central não é usada); "Excluir contrato" vai para o menu da proposta. | Hoje é preciso rolar uma tela inteira para chegar na primeira proposta. | 1 dia |
+| 3 | **Editar movimentação, editar contrato e "virar trabalho" no padrão novo.** | São os três formulários antigos que ainda aparecem no caminho do dinheiro. | 1 dia |
+| 4 | **Primeiro acesso no padrão novo.** Ver a tela aberta e passar os 12 campos para o padrão novo. | É a primeira impressão de quem compra. | meio dia a 1 dia |
+| 5 | **Um "A receber" só.** A tela antiga /caixa/cobranca some; "Importar extrato" vai para a aba A receber do Financeiro. | Tira a segunda porta para a mesma coisa. | meio dia |
+| 6 | **Topo de página único.** Comercial, Tarefas, Agenda, Trabalhos, Clientes e Documentos com o mesmo cabeçalho do Financeiro; saem a faixa "Centro do dia", a frase "Uma fila simples…" e o filtro repetido de Tarefas; rótulos em caixa alta miúda viram rótulos normais. | Fecha a consistência visual. | 1 dia |
+| 7 | **Ficha do trabalho mais curta.** Juntar os "Enviar lembrete" do que falta num só, e os "Gerar" dos documentos numa lista com uma ação por linha. | Menos rolagem e menos botões iguais. | 1 dia |
+| 8 | **Requerimento de averbação no padrão novo.** | É o maior formulário antigo que sobrou (29 campos). | 1 dia |
+| 9 | **Limpeza.** Apagar o Início antigo (sem rota) e as telas de rascunho do redesenho. | Código menor, build mais rápido, menos confusão. | meio dia |
+
+Sugestão de ordem: 1, 2 e 5 dão o maior ganho no uso diário. Depois 3 e 4, que fecham o padrão antigo no que importa. Os itens 6 a 9 entram quando houver folga.
+
+**Feito em 18/12/2026 (os 9 itens):** cartório, anotações, boas-vindas e anexar no painel lateral; Comercial com a lista logo abaixo do topo (trilho, 6 números e "Via Cérebro" saíram; "Excluir" com texto e área de toque); editar movimentação, editar contrato e criar trabalho no painel lateral; primeiro acesso com os campos novos; /caixa/cobranca redireciona para a aba A receber do Financeiro, que ganhou busca e "Importar extrato" (a primeira aba passou a se chamar Cobranças); topo único (`CabecalhoPagina`) em Comercial, Tarefas, Calendário, Documentos, Avaliações, Cartório, Relatórios e painel de Clientes, sem rótulos em caixa alta miúda; na ficha do trabalho, o que depende do cliente vira um pedido só ("Pedir tudo ao cliente") e a lista de documentos abre pela linha; requerimento de averbação nos campos novos e empilhando no celular; 16 arquivos sem uso apagados (Início antigo, rascunhos do redesenho e componentes soltos).
+
 ## Rodada 2 (18/12/2026): depois dos 15 itens
 
 Base: código em `main` (commit eee8d38) e as telas vistas abertas nesta semana (clientes, trabalho, financeiro, pagamento, 22 telas no celular). Proposta, documentos técnicos, agenda e configurações foram avaliados pelo código.

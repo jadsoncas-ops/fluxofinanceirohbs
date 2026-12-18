@@ -24,7 +24,7 @@ export default function PlataformaPage() {
   return (
     <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pt-2 pb-14">
       <header className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-semibold uppercase tracking-[.06em] text-muted-foreground">Plataforma</span>
+        <span className="text-[12px] font-semibold text-muted-foreground">Plataforma</span>
         <h1 className="text-[30px] font-bold -tracking-[.015em]">Empresas e assinaturas</h1>
         <p className="text-[15px] text-muted-foreground">Recebeu o Pix de uma assinatura? Ajuste o plano e o "pago até" e salve. Só números aparecem aqui, nunca dados de clientes.</p>
       </header>

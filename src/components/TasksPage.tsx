@@ -1,15 +1,15 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { Input } from '@/components/ui/input';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
+import { Opcoes } from '@/components/hbs/Opcoes';
+import { CAMPO } from '@/components/hbs/SideDrawer';
 import { TarefaPainel } from '@/components/agenda/TarefaPainel';
 import { Botao } from '@/components/hbs/Botao';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Task, TaskStatus, TaskPriority, Client, Process } from '@/lib/types';
 import { getTasks, updateTask, deleteTask, getClients, getProcesses } from '@/lib/storage';
 import { Plus, CheckCircle2, Clock3, AlertTriangle, Trash2, Pencil, CalendarDays, Briefcase, Circle, PlayCircle } from 'lucide-react';
-import { KpiCard, type KpiTone } from '@/components/KpiCard';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { cn } from '@/lib/utils';
-import { OperationContextBar } from '@/components/OperationContextBar';
 import { excluirComDesfazer } from '@/lib/lixeira';
 
 type FilterTab = 'todas' | 'hoje' | 'atrasadas' | 'semana' | 'concluidas';
@@ -162,47 +162,21 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
 
   return (
     <div className="flex flex-col gap-[18px] pb-10 animate-hbs-in">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-[19px] font-semibold -tracking-[.02em] leading-tight">Tarefas</h1>
-          <p className="text-[12.5px] text-mute-2 font-mono-hbs mt-0.5">Tudo que precisa acontecer hoje, nos próximos dias e em cada trabalho</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="flex gap-0.5 bg-surface-2 p-0.5 rounded-lg border border-3">
-            <button onClick={() => setViewMode('fluxo')} className={cn('h-8 px-2.5 rounded-md text-[12.5px] font-medium', viewMode === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>Fluxo</button>
-            <button onClick={() => setViewMode('lista')} className={cn('h-8 px-2.5 rounded-md text-[12.5px] font-medium', viewMode === 'lista' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>Lista</button>
-          </div>
-          <Botao variante="primario" onClick={() => openCreate()}><Plus className="w-4 h-4" /> Nova tarefa</Botao>
-        </div>
-      </div>
-
-      <OperationContextBar eyebrow="Hoje" title="Uma fila simples para saber o que fazer agora" description="Priorize atrasadas, execute o que vence hoje e deixe o sistema organizar o restante." next="Criar tarefa" onNext={() => openCreate()} />
-
-      {/* Stats — também funcionam como filtro, mesmo padrão da KPI strip do Início */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border border border-border rounded-xl overflow-hidden">
-        {[
-          { key: 'hoje' as const, label: 'Hoje', value: counts.hoje, tone: 'default' as KpiTone },
-          { key: 'atrasadas' as const, label: 'Atrasadas', value: counts.atrasadas, tone: (counts.atrasadas > 0 ? 'destructive' : 'default') as KpiTone },
-          { key: 'semana' as const, label: 'Semana', value: counts.semana, tone: (counts.semana > 0 ? 'warning' : 'default') as KpiTone },
-          { key: 'todas' as const, label: 'Abertas', value: counts.todas, tone: 'default' as KpiTone },
-        ].map(s => (
-          <KpiCard key={s.key} label={s.label} value={String(s.value)} tone={s.tone} onClick={() => setFilter(s.key)} active={filter === s.key} />
-        ))}
-      </div>
+      <CabecalhoPagina
+        rotulo="Agenda"
+        titulo="Tarefas"
+        contexto="Tudo o que precisa acontecer hoje, nos próximos dias e em cada trabalho."
+        acoes={<Botao variante="primario" onClick={() => openCreate()}><Plus className="w-4 h-4" /> Nova tarefa</Botao>}
+      >
+        <p className="text-[14px] text-muted-foreground mt-1">
+          <strong className={cn('font-semibold', counts.atrasadas > 0 ? 'text-destructive' : 'text-foreground')}>{counts.atrasadas}</strong> atrasada{counts.atrasadas === 1 ? '' : 's'} · <strong className="text-foreground font-semibold">{counts.hoje}</strong> para hoje · <strong className="text-foreground font-semibold">{counts.semana}</strong> na semana · <strong className="text-foreground font-semibold">{counts.todas}</strong> abertas
+        </p>
+      </CabecalhoPagina>
 
       <div className="flex items-center gap-2 flex-wrap">
-        <div className="flex gap-1 flex-1 min-w-0 flex-wrap">
-          {FILTROS.map(f => (
-            <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
-              className={cn('px-2.5 h-7 rounded-full text-[12.5px] font-medium border', filter === f.key ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-        <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar…" className="h-8 text-xs w-44" />
+        <Opcoes rotulo="Quais tarefas" valor={filter} opcoes={FILTROS.map(f => ({ valor: f.key, texto: `${f.label} (${counts[f.key]})` }))} onChange={v => setFilter(v as FilterTab)} />
+        <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar tarefa" aria-label="Buscar tarefa" className={cn(CAMPO, 'w-auto flex-[1_1_200px] max-w-[320px]')} />
+        <div className="ml-auto"><Opcoes rotulo="Jeito de ver" valor={viewMode} opcoes={[{ valor: 'fluxo', texto: 'Por situação' }, { valor: 'lista', texto: 'Lista' }]} onChange={v => setViewMode(v as typeof viewMode)} /></div>
       </div>
 
       {filtered.length === 0 ? (

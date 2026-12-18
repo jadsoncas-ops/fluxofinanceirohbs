@@ -11,7 +11,7 @@ import "./styles/documento-base.css";
 import "./styles/print-fix.css";
 
 // Aplica o tema antes do render pra evitar flash — o claro (azul institucional + dourado) é o
-// padrão do HBS Portal 2.0; o escuro é opt-in (ThemeToggle.tsx guarda a escolha em 'theme').
+// padrão do HBS Portal 2.0; o escuro é opt-in (a escolha fica em localStorage 'theme').
 if (localStorage.getItem('theme') === 'dark') {
   document.documentElement.classList.add('dark');
 }

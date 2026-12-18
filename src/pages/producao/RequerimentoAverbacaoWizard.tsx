@@ -17,9 +17,7 @@ import {
 import { precisaQualificarConjuge } from '@/lib/producao/documentoShared';
 import { DocumentoRequerimentoAverbacao } from '@/components/documento/DocumentoRequerimentoAverbacao';
 import { IdentificacaoDocumento } from '@/components/documento/FolhaPadrao';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { CAMPO } from '@/components/hbs/SideDrawer';
 import { cn } from '@/lib/utils';
 import { usePrintTitle } from '@/hooks/use-print-title';
 import { toast } from 'sonner';
@@ -34,10 +32,10 @@ interface Props {
 
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1.5">
-      <div className="text-[12.5px] uppercase tracking-[.07em] text-mute-2">{label}</div>
+    <div className="flex flex-col gap-1.5">
+      <div className="text-[14px] font-semibold text-foreground">{label}</div>
       {children}
-      {error && <div className="text-[12.5px] text-destructive">{error}</div>}
+      {error && <div className="text-[13px] text-destructive">{error}</div>}
     </div>
   );
 }
@@ -134,7 +132,7 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
     }
   }
 
-  const inputCls = 'h-9 text-[13px]';
+  const inputCls = CAMPO;
 
   return (
     <div className="flex flex-col gap-[18px] pb-10 print:pb-0 animate-hbs-in">
@@ -175,47 +173,47 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
             <div className="space-y-4">
               <div className="text-[13.5px] font-semibold">Requerente</div>
               <Field label="Nome completo / razão social" error={erroDe('requerenteNome')}>
-                <Input value={data.requerenteNome || ''} onChange={e => set('requerenteNome', e.target.value)} className={inputCls} placeholder="Nome do requerente" />
+                <input value={data.requerenteNome || ''} onChange={e => set('requerenteNome', e.target.value)} className={inputCls} placeholder="Nome do requerente" />
               </Field>
-              <div className="grid gap-3" style={{ gridTemplateColumns: '1fr 1fr' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label={isPJ ? 'CNPJ' : 'CPF'} error={erroDe('requerenteDocumento')}>
-                  <Input value={data.requerenteDocumento || ''} onChange={e => set('requerenteDocumento', e.target.value)} className={inputCls} placeholder={isPJ ? '00.000.000/0001-00' : '000.000.000-00'} />
+                  <input value={data.requerenteDocumento || ''} onChange={e => set('requerenteDocumento', e.target.value)} className={inputCls} placeholder={isPJ ? '00.000.000/0001-00' : '000.000.000-00'} />
                 </Field>
                 {!isPJ && (
                   <Field label="Estado civil">
-                    <Select value={data.requerenteEstadoCivil || ''} onValueChange={v => set('requerenteEstadoCivil', v as EstadoCivil)}>
-                      <SelectTrigger className={inputCls}><SelectValue placeholder="Selecione" /></SelectTrigger>
-                      <SelectContent>{ESTADOS_CIVIS.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}</SelectContent>
-                    </Select>
+                    <select value={data.requerenteEstadoCivil || ''} onChange={e => set('requerenteEstadoCivil', (e.target.value || undefined) as EstadoCivil)} className={inputCls}>
+                      <option value="">Escolha</option>
+                      {ESTADOS_CIVIS.map(e => <option key={e} value={e}>{e}</option>)}
+                    </select>
                   </Field>
                 )}
               </div>
 
               {!isPJ ? (
-                <div className="grid gap-3" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Profissão">
-                    <Input value={data.requerenteProfissao || ''} onChange={e => set('requerenteProfissao', e.target.value)} className={inputCls} placeholder="Ex: Engenheiro civil" />
+                    <input value={data.requerenteProfissao || ''} onChange={e => set('requerenteProfissao', e.target.value)} className={inputCls} placeholder="Ex: Engenheiro civil" />
                   </Field>
                   <Field label="Cônjuge (quando aplicável)">
-                    <Input value={data.requerenteConjugeNome || ''} onChange={e => set('requerenteConjugeNome', e.target.value)} className={inputCls} placeholder="Nome do cônjuge" />
+                    <input value={data.requerenteConjugeNome || ''} onChange={e => set('requerenteConjugeNome', e.target.value)} className={inputCls} placeholder="Nome do cônjuge" />
                   </Field>
                 </div>
               ) : (
-                <div className="grid gap-3" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Representante legal">
-                    <Input value={data.representanteNome || ''} onChange={e => set('representanteNome', e.target.value)} className={inputCls} placeholder="Nome do representante" />
+                    <input value={data.representanteNome || ''} onChange={e => set('representanteNome', e.target.value)} className={inputCls} placeholder="Nome do representante" />
                   </Field>
                   <Field label="CPF do representante">
-                    <Input value={data.representanteCpf || ''} onChange={e => set('representanteCpf', e.target.value)} className={inputCls} placeholder="000.000.000-00" />
+                    <input value={data.representanteCpf || ''} onChange={e => set('representanteCpf', e.target.value)} className={inputCls} placeholder="000.000.000-00" />
                   </Field>
                   <Field label="Qualificação do representante">
-                    <Input value={data.representanteQualificacao || ''} onChange={e => set('representanteQualificacao', e.target.value)} className={inputCls} placeholder="Ex: sócio-administrador" />
+                    <input value={data.representanteQualificacao || ''} onChange={e => set('representanteQualificacao', e.target.value)} className={inputCls} placeholder="Ex: sócio-administrador" />
                   </Field>
                 </div>
               )}
 
               <Field label="Endereço">
-                <Input value={data.requerenteEndereco || ''} onChange={e => set('requerenteEndereco', e.target.value)} className={inputCls} placeholder="Endereço completo do requerente" />
+                <input value={data.requerenteEndereco || ''} onChange={e => set('requerenteEndereco', e.target.value)} className={inputCls} placeholder="Endereço completo do requerente" />
               </Field>
 
               <div className="pt-4 mt-1 border-t border-3 space-y-3">
@@ -241,37 +239,37 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
                 {coRequerentes.map((r, i) => (
                   <div key={i} className="rounded-lg border border-3 bg-surface-2 p-3 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <div className="text-[12.5px] uppercase tracking-[.07em] text-mute-2">Proprietário {i + 2}</div>
+                      <div className="text-[12.5px] text-mute-2">Proprietário {i + 2}</div>
                       <button type="button" onClick={() => removeCoRequerente(i)} className="text-mute-3 hover:text-destructive transition-colors" title="Remover">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    <div className="grid gap-3" style={{ gridTemplateColumns: '2fr 1fr' }}>
+                    <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr] gap-3">
                       <Field label="Nome completo">
-                        <Input value={r.nome} onChange={e => updateCoRequerente(i, { nome: e.target.value })} className={inputCls} placeholder="Nome do proprietário" />
+                        <input value={r.nome} onChange={e => updateCoRequerente(i, { nome: e.target.value })} className={inputCls} placeholder="Nome do proprietário" />
                       </Field>
                       <Field label="CPF">
-                        <Input value={r.documento || ''} onChange={e => updateCoRequerente(i, { documento: e.target.value })} className={inputCls} placeholder="000.000.000-00" />
+                        <input value={r.documento || ''} onChange={e => updateCoRequerente(i, { documento: e.target.value })} className={inputCls} placeholder="000.000.000-00" />
                       </Field>
                     </div>
-                    <div className="grid gap-3" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <Field label="Estado civil">
-                        <Select value={r.estadoCivil || ''} onValueChange={v => updateCoRequerente(i, { estadoCivil: v as EstadoCivil })}>
-                          <SelectTrigger className={inputCls}><SelectValue placeholder="Selecione" /></SelectTrigger>
-                          <SelectContent>{ESTADOS_CIVIS.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}</SelectContent>
-                        </Select>
+                        <select value={r.estadoCivil || ''} onChange={e => updateCoRequerente(i, { estadoCivil: (e.target.value || undefined) as EstadoCivil | undefined })} className={inputCls}>
+                          <option value="">Escolha</option>
+                          {ESTADOS_CIVIS.map(e => <option key={e} value={e}>{e}</option>)}
+                        </select>
                       </Field>
                       <Field label="Profissão">
-                        <Input value={r.profissao || ''} onChange={e => updateCoRequerente(i, { profissao: e.target.value })} className={inputCls} placeholder="Ex: Do lar" />
+                        <input value={r.profissao || ''} onChange={e => updateCoRequerente(i, { profissao: e.target.value })} className={inputCls} placeholder="Ex: Do lar" />
                       </Field>
                     </div>
                     {precisaQualificarConjuge(r.estadoCivil) && (
                       <Field label="Cônjuge">
-                        <Input value={r.conjugeNome || ''} onChange={e => updateCoRequerente(i, { conjugeNome: e.target.value })} className={inputCls} placeholder="Nome do cônjuge" />
+                        <input value={r.conjugeNome || ''} onChange={e => updateCoRequerente(i, { conjugeNome: e.target.value })} className={inputCls} placeholder="Nome do cônjuge" />
                       </Field>
                     )}
                     <Field label="Endereço">
-                      <Input value={r.endereco || ''} onChange={e => updateCoRequerente(i, { endereco: e.target.value })} className={inputCls} placeholder="Endereço completo deste proprietário" />
+                      <input value={r.endereco || ''} onChange={e => updateCoRequerente(i, { endereco: e.target.value })} className={inputCls} placeholder="Endereço completo deste proprietário" />
                     </Field>
                   </div>
                 ))}
@@ -282,38 +280,38 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
           {step === 1 && (
             <div className="space-y-4">
               <div className="text-[13.5px] font-semibold">Imóvel</div>
-              <div className="grid gap-3" style={{ gridTemplateColumns: '1fr 1fr' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Matrícula" error={erroDe('matricula')}>
-                  <Input value={data.matricula || ''} onChange={e => set('matricula', e.target.value)} className={inputCls} placeholder="Nº da matrícula" />
+                  <input value={data.matricula || ''} onChange={e => set('matricula', e.target.value)} className={inputCls} placeholder="Nº da matrícula" />
                 </Field>
                 <Field label="Cartório de Registro de Imóveis">
-                  <Input value={data.cartorio || ''} onChange={e => set('cartorio', e.target.value)} className={inputCls} placeholder="Ex: 1º Ofício de Registro de Imóveis" />
+                  <input value={data.cartorio || ''} onChange={e => set('cartorio', e.target.value)} className={inputCls} placeholder="Ex: 1º Ofício de Registro de Imóveis" />
                 </Field>
               </div>
               <Field label="Endereço do imóvel" error={erroDe('imovelEndereco')}>
-                <Input value={data.imovelEndereco || ''} onChange={e => set('imovelEndereco', e.target.value)} className={inputCls} placeholder="Rua/Avenida" />
+                <input value={data.imovelEndereco || ''} onChange={e => set('imovelEndereco', e.target.value)} className={inputCls} placeholder="Rua/Avenida" />
               </Field>
-              <div className="grid gap-3" style={{ gridTemplateColumns: '1fr 2fr' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] gap-3">
                 <Field label="Número">
-                  <Input value={data.imovelNumero || ''} onChange={e => set('imovelNumero', e.target.value)} className={inputCls} />
+                  <input value={data.imovelNumero || ''} onChange={e => set('imovelNumero', e.target.value)} className={inputCls} />
                 </Field>
                 <Field label="Complemento">
-                  <Input value={data.imovelComplemento || ''} onChange={e => set('imovelComplemento', e.target.value)} className={inputCls} />
+                  <input value={data.imovelComplemento || ''} onChange={e => set('imovelComplemento', e.target.value)} className={inputCls} />
                 </Field>
               </div>
-              <div className="grid gap-3" style={{ gridTemplateColumns: '2fr 2fr 1fr' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-[2fr_2fr_1fr] gap-3">
                 <Field label="Bairro">
-                  <Input value={data.imovelBairro || ''} onChange={e => set('imovelBairro', e.target.value)} className={inputCls} />
+                  <input value={data.imovelBairro || ''} onChange={e => set('imovelBairro', e.target.value)} className={inputCls} />
                 </Field>
                 <Field label="Cidade">
-                  <Input value={data.imovelCidade || ''} onChange={e => set('imovelCidade', e.target.value)} className={inputCls} />
+                  <input value={data.imovelCidade || ''} onChange={e => set('imovelCidade', e.target.value)} className={inputCls} />
                 </Field>
                 <Field label="UF">
-                  <Input value={data.imovelEstado || ''} onChange={e => set('imovelEstado', e.target.value.toUpperCase())} maxLength={2} className={cn(inputCls, 'uppercase')} />
+                  <input value={data.imovelEstado || ''} onChange={e => set('imovelEstado', e.target.value.toUpperCase())} maxLength={2} className={cn(inputCls, 'uppercase')} />
                 </Field>
               </div>
               <Field label="Inscrição municipal">
-                <Input value={data.inscricaoMunicipal || ''} onChange={e => set('inscricaoMunicipal', e.target.value)} className={inputCls} placeholder="Se disponível" />
+                <input value={data.inscricaoMunicipal || ''} onChange={e => set('inscricaoMunicipal', e.target.value)} className={inputCls} placeholder="Se disponível" />
               </Field>
             </div>
           )}
@@ -322,7 +320,7 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
             <div className="space-y-4">
               <div className="text-[13.5px] font-semibold">Construção</div>
               <Field label="Tipo de ato" error={erroDe('tipoAto')}>
-                <div className="grid gap-2" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {TIPOS_ATO.map(t => (
                     <button
                       key={t.key}
@@ -337,20 +335,20 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
                   ))}
                 </div>
               </Field>
-              <div className="grid gap-3" style={{ gridTemplateColumns: '1fr 1fr' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Área construída (m²)" error={erroDe('areaConstruida')}>
-                  <Input type="number" value={data.areaConstruida ?? ''} onChange={e => set('areaConstruida', e.target.value ? parseFloat(e.target.value) : undefined)} className={inputCls} placeholder="0,00" />
+                  <input type="number" value={data.areaConstruida ?? ''} onChange={e => set('areaConstruida', e.target.value ? parseFloat(e.target.value) : undefined)} className={inputCls} placeholder="0,00" />
                 </Field>
                 <Field label="Número de pavimentos">
-                  <Input type="number" value={data.pavimentos ?? ''} onChange={e => set('pavimentos', e.target.value ? parseInt(e.target.value, 10) : undefined)} className={inputCls} placeholder="1" />
+                  <input type="number" value={data.pavimentos ?? ''} onChange={e => set('pavimentos', e.target.value ? parseInt(e.target.value, 10) : undefined)} className={inputCls} placeholder="1" />
                 </Field>
               </div>
-              <div className="grid gap-3" style={{ gridTemplateColumns: '2fr 1fr' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr] gap-3">
                 <Field label="Finalidade">
-                  <Input value={data.finalidade || ''} onChange={e => set('finalidade', e.target.value)} className={inputCls} placeholder="Ex: residencial unifamiliar" />
+                  <input value={data.finalidade || ''} onChange={e => set('finalidade', e.target.value)} className={inputCls} placeholder="Ex: residencial unifamiliar" />
                 </Field>
                 <Field label="Data/ano da construção">
-                  <Input value={data.anoConstrucao || ''} onChange={e => set('anoConstrucao', e.target.value)} className={inputCls} placeholder="Se conhecida" />
+                  <input value={data.anoConstrucao || ''} onChange={e => set('anoConstrucao', e.target.value)} className={inputCls} placeholder="Se conhecida" />
                 </Field>
               </div>
               <Field label="Valor atribuído à construção" error={erroDe('valorConstrucao')}>
@@ -363,7 +361,7 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
           {step === 3 && (
             <div className="space-y-4">
               <div className="text-[13.5px] font-semibold">Documentação</div>
-              <div className="grid gap-2.5" style={{ gridTemplateColumns: '1fr 1fr' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {([
                   ['temAlvara', 'Alvará'],
                   ['temHabiteSe', 'Habite-se / documento municipal equivalente'],
@@ -373,14 +371,14 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
                   ['temCertidao', 'Certidão'],
                   ['temPlantasAprovadas', 'Plantas Aprovadas pela Prefeitura'],
                 ] as const).map(([key, label]) => (
-                  <label key={key} className="flex items-center gap-2 text-[12.5px] cursor-pointer">
-                    <input type="checkbox" checked={!!data[key]} onChange={e => set(key, e.target.checked)} className="w-3.5 h-3.5 accent-primary" />
+                  <label key={key} className="flex items-center gap-2.5 min-h-10 text-[14px] cursor-pointer">
+                    <input type="checkbox" checked={!!data[key]} onChange={e => set(key, e.target.checked)} className="w-5 h-5 accent-action" />
                     {label}
                   </label>
                 ))}
               </div>
               <Field label="Outros documentos">
-                <Textarea value={data.outrosDocumentos || ''} onChange={e => set('outrosDocumentos', e.target.value)} placeholder="Descreva outros documentos apresentados" className="text-[13px] min-h-[70px]" />
+                <textarea value={data.outrosDocumentos || ''} onChange={e => set('outrosDocumentos', e.target.value)} placeholder="Descreva outros documentos apresentados" rows={3} className={cn(CAMPO, 'py-3')} />
               </Field>
             </div>
           )}
@@ -393,7 +391,7 @@ export function RequerimentoAverbacaoWizard({ trabalho, cliente }: Props) {
                   {erros.map(e => <div key={e.campo}>{e.mensagem}</div>)}
                 </div>
               )}
-              <div className="grid gap-x-6 gap-y-2.5 text-[12.5px]" style={{ gridTemplateColumns: '1fr 1fr' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[12.5px]">
                 <div><span className="text-mute-2">Requerente:</span> {data.requerenteNome || '—'}</div>
                 <div><span className="text-mute-2">CPF/CNPJ:</span> {data.requerenteDocumento || '—'}</div>
                 {coRequerentes.some(r => r.nome.trim()) && (

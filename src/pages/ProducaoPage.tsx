@@ -1,4 +1,5 @@
 import { TRABALHOS_TABS } from '@/lib/navigation';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
 import { SubTabs } from '@/components/SubTabs';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -11,7 +12,6 @@ import { Input } from '@/components/ui/input';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
-import { OperationContextBar } from '@/components/OperationContextBar';
 import { excluirComDesfazer } from '@/lib/lixeira';
 
 type Aba = 'Em produção' | 'Recentes' | 'Concluídos' | 'Modelos';
@@ -122,31 +122,13 @@ export default function ProducaoPage() {
   return (
     <div className="space-y-[22px] pb-10 animate-hbs-in">
       <SubTabs items={TRABALHOS_TABS} />
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <div className="text-[12px] uppercase tracking-[.12em] text-accent font-semibold mb-1">Biblioteca de documentos</div>
-          <h1 className="text-[24px] font-semibold -tracking-[.03em]">Documentos técnicos</h1>
-          <p className="text-[13px] text-muted-foreground mt-1 max-w-[680px]">Crie documentos padronizados a partir dos dados que já estão no cliente e no trabalho. Você revisa, gera e o sistema organiza tudo automaticamente.</p>
-        </div>
-        <div className="hidden sm:flex items-center gap-2 text-[12.5px] text-mute-2 bg-card border border-border rounded-xl px-3 py-2.5">
-          <span className="w-2 h-2 rounded-full bg-success" /> {DOCUMENT_REGISTRY.filter(f => f.disponivel).length} modelos disponíveis
-        </div>
-      </div>
-
-      <OperationContextBar eyebrow="Documentos" title="Gere a peça certa a partir do trabalho" description="Os dados do cliente, proprietários e serviço entram no documento para você revisar antes de gerar." next="Escolher modelo" onNext={() => document.getElementById('modelos-hbs')?.scrollIntoView({ behavior: 'smooth' })} />
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        {[
-          ['1', 'Escolha o modelo', 'Memorial, requerimento, laudo e outros'],
-          ['2', 'Selecione o trabalho', 'Os dados do cliente entram automaticamente'],
-          ['3', 'Revise e gere', 'Salve uma versão organizada no sistema'],
-        ].map(([n, title, text]) => (
-          <div key={n} className="bg-card border border-border rounded-xl px-3.5 py-3 flex items-start gap-3">
-            <span className="w-7 h-7 rounded-lg bg-accent-soft text-accent grid place-items-center text-[12px] font-semibold flex-none">{n}</span>
-            <div><div className="text-[12px] font-semibold">{title}</div><div className="text-[12.5px] text-mute-2 mt-0.5 leading-[1.35]">{text}</div></div>
-          </div>
-        ))}
-      </div>
+      <CabecalhoPagina
+        rotulo="Trabalhos · Documentos"
+        titulo="Documentos técnicos"
+        contexto="Escolha o modelo e o trabalho: os dados do cliente e do imóvel entram sozinhos. Você revisa e gera."
+      >
+        <p className="text-[14px] text-muted-foreground mt-1"><strong className="text-foreground font-semibold">{DOCUMENT_REGISTRY.filter(f => f.disponivel).length}</strong> modelos disponíveis</p>
+      </CabecalhoPagina>
 
       <section id="modelos-hbs">
         <div className="flex items-center justify-between gap-3 mb-3">
@@ -156,7 +138,7 @@ export default function ProducaoPage() {
         <div className="space-y-5">
           {grupos.map(grupo => (
             <div key={grupo}>
-              <div className="flex items-center gap-2 mb-2"><span className="text-[12px] uppercase tracking-[.1em] font-semibold text-mute-2">{grupo}</span><span className="h-px bg-border flex-1" /></div>
+              <div className="flex items-center gap-2 mb-2"><span className="text-[12px] font-semibold text-mute-2">{grupo}</span><span className="h-px bg-border flex-1" /></div>
               <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))' }}>
                 {DOCUMENT_REGISTRY.filter(f => f.grupo === grupo).map(f => (
                   <div key={f.slug} className={cn('group bg-card border border-border rounded-xl p-4 flex flex-col hover:border-accent/50 hover:shadow-card-hover transition-all', !f.disponivel && 'opacity-60')}>

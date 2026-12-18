@@ -63,7 +63,6 @@ function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: nu
     const CAIXA_TITLES: Record<string, string> = {
       '/caixa/visao-geral': 'Visão geral',
       '/caixa/receitas': 'Movimentações',
-      '/caixa/cobranca': 'A receber',
       '/caixa/apagar': 'A pagar',
       '/caixa/contas': 'Contas',
       '/caixa/parceiros': 'Parceiros',
@@ -302,7 +301,7 @@ export function AppShell() {
       <div className="app-shell-column flex-1 min-w-0 flex flex-col overflow-hidden">
       {showInstallBanner && (
         <div className="no-print bg-primary p-2 text-primary-foreground flex justify-between items-center px-4">
-          <span className="text-[12px] font-semibold uppercase tracking-widest">Instale o Croquio no seu celular</span>
+          <span className="text-[12px] font-semiboldst">Instale o Croquio no seu celular</span>
           <div className="flex gap-2">
             <button onClick={handleInstallClick} className="h-7 px-2.5 rounded-md bg-white/15 text-[12.5px] font-medium">Instalar</button>
             <button onClick={() => setShowInstallBanner(false)} className="h-7 w-7 grid place-items-center"><X className="w-4 h-4" /></button>
@@ -354,7 +353,7 @@ export function AppShell() {
       )}
 
       {/* Início (Dashboard) é um cockpit de tela única em telas `lg+` — zero rolagem vertical,
-          tudo cabe na altura exata da janela (ver DashboardPage.tsx). As demais páginas continuam
+          tudo cabe na altura exata da janela. As demais páginas continuam
           com rolagem normal. Em telas menores que `lg`, todas as rotas rolam normalmente. */}
       <main className={cn(
         'app-shell-main flex-1 w-full px-4 lg:px-8 2xl:px-10 pt-3 lg:pt-4',

@@ -53,7 +53,7 @@ export function CerebroConversationPanel({ chat, onAntesDeAbrir, placeholder = '
           {perguntaGuia && <div className="mt-3 rounded-lg bg-card border border-border p-2.5 text-[12px] font-medium">{perguntaGuia}</div>}
           {rascunhoPronto && (
             <div className="mt-3 rounded-lg bg-card border border-accent/30 p-3 space-y-1">
-              <div className="text-[12px] uppercase tracking-wide font-semibold text-accent">{TITULO_RASCUNHO[rascunhoPronto.tipo]}</div>
+              <div className="text-[12px] font-semibold text-accent">{TITULO_RASCUNHO[rascunhoPronto.tipo]}</div>
               {rascunhoPronto.tipo === 'proposta' && <>
                 <div className="text-[12px]"><strong>Cliente:</strong> {rascunhoPronto.clienteNome}{!rascunhoPronto.clienteExistente && ' (cadastro novo)'}</div>
                 <div className="text-[12px]"><strong>Serviço:</strong> {rascunhoPronto.tipoProcessoLabel}</div>

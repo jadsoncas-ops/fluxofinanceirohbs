@@ -43,7 +43,7 @@ export function TelaAcesso({ children }: { children: ReactNode }) {
               {ETAPAS_COTA.map((e, i) => (
                 <div key={e} className="relative flex-1 flex flex-col items-center gap-2.5">
                   <i className={i === ETAPAS_COTA.length - 1 ? 'block w-3 h-3 rounded-full border-2 border-brand bg-brand' : 'block w-3 h-3 rounded-full border-2 border-brand bg-navy-950'} />
-                  <span className={i === ETAPAS_COTA.length - 1 ? 'font-mono-hbs text-[12px] tracking-[.06em] uppercase text-white' : 'font-mono-hbs text-[12px] tracking-[.06em] uppercase text-on-dark-3'}>{e}</span>
+                  <span className={i === ETAPAS_COTA.length - 1 ? 'font-mono-hbs text-[12px] text-white' : 'font-mono-hbs text-[12px] text-on-dark-3'}>{e}</span>
                 </div>
               ))}
             </div>

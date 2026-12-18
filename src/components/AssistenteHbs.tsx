@@ -38,7 +38,7 @@ export function AssistenteHbs({ shell }: { shell: ShellContext }) {
         </DialogHeader>
         <div className="space-y-3">
           <CerebroConversationPanel chat={chat} onAntesDeAbrir={() => setOpen(false)} compact />
-          <div className="text-[12px] uppercase tracking-[.08em] font-semibold text-mute-2">Sugestões rápidas</div>
+          <div className="text-[12px] font-semibold text-mute-2">Sugestões rápidas</div>
           <div className="flex flex-wrap gap-2">
             {['O que está atrasado?', 'Gerar cobranças vencidas', 'Criar uma proposta', 'Priorizar minha semana'].map(sugestao => (
               <button key={sugestao} onClick={() => { chat.resetConversa(); void chat.enviarPedido(sugestao, { reiniciar: true }); }} className="rounded-lg border border-border bg-card px-3 py-2 text-[12.5px] text-muted-foreground hover:border-accent hover:text-accent transition-colors">

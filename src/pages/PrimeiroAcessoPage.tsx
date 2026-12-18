@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ImagePlus } from 'lucide-react';
 import { toast } from 'sonner';
-import { Input } from '@/components/ui/input';
+import { CAMPO as ENTRADA } from '@/components/hbs/SideDrawer';
 import { cn } from '@/lib/utils';
 import { getCompanyConfig, saveCompanyConfig, enviarLogoEmpresa } from '@/lib/storage';
 import { concluirPrimeiroAcesso, convidarPorEmail, minhaEmpresa, renomearEmpresa } from '@/lib/auth';
@@ -29,7 +29,7 @@ const PASSOS = [
   { titulo: 'Cobrança e equipe', sub: 'Pix e convites' },
 ];
 
-const CAMPO = 'flex flex-col gap-1.5 text-[13px] font-semibold text-neutral';
+const CAMPO = 'flex flex-col gap-1.5 text-[14px] font-semibold text-foreground';
 
 function Campo({ rotulo, children, className }: { rotulo: string; children: ReactNode; className?: string }) {
   return <label className={cn(CAMPO, className)}>{rotulo}{children}</label>;
@@ -119,7 +119,7 @@ export default function PrimeiroAcessoPage() {
     <div className="fixed inset-0 overflow-y-auto bg-muted text-foreground">
       <header className="flex items-center justify-between gap-3 px-6 md:px-10 py-4 bg-white border-b border-border">
         <span className="text-[15px] font-bold">Configurar sua empresa <span className="font-normal text-muted-foreground">· cerca de 5 minutos</span></span>
-        {passo < 5 && <button onClick={terminarDepois} className="text-[14px] font-semibold text-blue hover:text-blue-hover">Terminar depois</button>}
+        {passo < 5 && <button onClick={terminarDepois} className="min-h-10 px-1 text-[14px] font-semibold text-blue hover:text-blue-hover">Terminar depois</button>}
       </header>
 
       {passo === 5 ? (
@@ -144,7 +144,7 @@ export default function PrimeiroAcessoPage() {
       ) : (
         <div className="max-w-[1180px] mx-auto px-6 md:px-10 py-8 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)_320px]">
           <nav className="flex flex-col gap-1">
-            <span className="text-[12px] font-semibold tracking-[.06em] uppercase text-muted-foreground mb-2">Passo {passo} de 4</span>
+            <span className="text-[12px] font-semibold text-muted-foreground mb-2">Passo {passo} de 4</span>
             {PASSOS.map((p, i) => {
               const n = i + 1;
               const feito = n < passo;
@@ -171,13 +171,13 @@ export default function PrimeiroAcessoPage() {
                   <label htmlFor="pa-logo" className="min-h-9 px-3 rounded-lg border border-input-border text-[13px] font-semibold grid place-items-center cursor-pointer">{enviandoLogo ? 'Enviando…' : 'Escolher arquivo'}</label>
                 </div>
                 <div className="grid gap-3.5 sm:grid-cols-2">
-                  <Campo rotulo="Nome da empresa"><Input value={cfg.nomeFantasia ?? ''} onChange={e => mudar({ nomeFantasia: e.target.value })} /></Campo>
-                  <Campo rotulo="Razão social"><Input value={cfg.razaoSocial ?? ''} onChange={e => mudar({ razaoSocial: e.target.value })} /></Campo>
-                  <Campo rotulo="CNPJ"><Input value={cfg.cnpj ?? ''} onChange={e => mudar({ cnpj: e.target.value })} inputMode="numeric" /></Campo>
-                  <Campo rotulo="WhatsApp comercial"><Input value={cfg.telefone ?? ''} onChange={e => mudar({ telefone: e.target.value })} inputMode="tel" /></Campo>
-                  <Campo rotulo="E-mail comercial"><Input type="email" value={cfg.email ?? ''} onChange={e => mudar({ email: e.target.value })} /></Campo>
-                  <Campo rotulo="Endereço, cidade e UF"><Input value={cfg.endereco ?? ''} onChange={e => mudar({ endereco: e.target.value })} /></Campo>
-                  <Campo rotulo="Cidade dos documentos"><Input value={cfg.cidade ?? ''} onChange={e => mudar({ cidade: e.target.value })} placeholder="Ex.: Itabuna" /></Campo>
+                  <Campo rotulo="Nome da empresa"><input value={cfg.nomeFantasia ?? ''} onChange={e => mudar({ nomeFantasia: e.target.value })} className={ENTRADA} /></Campo>
+                  <Campo rotulo="Razão social"><input value={cfg.razaoSocial ?? ''} onChange={e => mudar({ razaoSocial: e.target.value })} className={ENTRADA} /></Campo>
+                  <Campo rotulo="CNPJ"><input value={cfg.cnpj ?? ''} onChange={e => mudar({ cnpj: e.target.value })} inputMode="numeric" className={ENTRADA} /></Campo>
+                  <Campo rotulo="WhatsApp comercial"><input value={cfg.telefone ?? ''} onChange={e => mudar({ telefone: e.target.value })} inputMode="tel" className={ENTRADA} /></Campo>
+                  <Campo rotulo="E-mail comercial"><input type="email" value={cfg.email ?? ''} onChange={e => mudar({ email: e.target.value })} className={ENTRADA} /></Campo>
+                  <Campo rotulo="Endereço, cidade e UF"><input value={cfg.endereco ?? ''} onChange={e => mudar({ endereco: e.target.value })} className={ENTRADA} /></Campo>
+                  <Campo rotulo="Cidade dos documentos"><input value={cfg.cidade ?? ''} onChange={e => mudar({ cidade: e.target.value })} placeholder="Ex.: Itabuna" className={ENTRADA} /></Campo>
                 </div>
                 <div className="flex flex-col gap-2.5">
                   <span className="text-[13px] font-semibold text-neutral">Cor da marca nos documentos</span>
@@ -195,9 +195,9 @@ export default function PrimeiroAcessoPage() {
               <>
                 <div><h2 className="text-[22px] font-bold">Responsável técnico</h2><p className="text-[14px] text-muted-foreground">Quem assina e aprova os laudos e documentos.</p></div>
                 <div className="grid gap-3.5 sm:grid-cols-2">
-                  <Campo rotulo="Nome completo" className="sm:col-span-2"><Input value={cfg.responsavelNome ?? ''} onChange={e => mudar({ responsavelNome: e.target.value })} /></Campo>
-                  <Campo rotulo="Formação"><Input value={cfg.responsavelTitulo ?? ''} onChange={e => mudar({ responsavelTitulo: e.target.value })} placeholder="Engenheiro civil" /></Campo>
-                  <Campo rotulo="Registro profissional"><Input value={cfg.responsavelCrea ?? ''} onChange={e => mudar({ responsavelCrea: e.target.value })} placeholder="CREA-UF 000000000" /></Campo>
+                  <Campo rotulo="Nome completo" className="sm:col-span-2"><input value={cfg.responsavelNome ?? ''} onChange={e => mudar({ responsavelNome: e.target.value })} className={ENTRADA} /></Campo>
+                  <Campo rotulo="Formação"><input value={cfg.responsavelTitulo ?? ''} onChange={e => mudar({ responsavelTitulo: e.target.value })} placeholder="Engenheiro civil" className={ENTRADA} /></Campo>
+                  <Campo rotulo="Registro profissional"><input value={cfg.responsavelCrea ?? ''} onChange={e => mudar({ responsavelCrea: e.target.value })} placeholder="CREA-UF 000000000" className={ENTRADA} /></Campo>
                 </div>
                 <p className="text-[13px] text-muted-foreground">Quem pode aprovar documentos no sistema você define em Configurações › Equipe. O administrador que criou a conta já aprova.</p>
               </>
@@ -220,20 +220,20 @@ export default function PrimeiroAcessoPage() {
             {passo === 4 && (
               <>
                 <div><h2 className="text-[22px] font-bold">Cobrança e equipe</h2><p className="text-[14px] text-muted-foreground">Como seus clientes pagam e quem mais usa o sistema.</p></div>
-                <Campo rotulo="Chave Pix"><Input value={cfg.chavePix ?? ''} onChange={e => mudar({ chavePix: e.target.value })} placeholder="CNPJ, e-mail, telefone ou chave aleatória" /></Campo>
+                <Campo rotulo="Chave Pix"><input value={cfg.chavePix ?? ''} onChange={e => mudar({ chavePix: e.target.value })} placeholder="CNPJ, e-mail, telefone ou chave aleatória" className={ENTRADA} /></Campo>
                 <div className="flex flex-col gap-2.5">
                   <span className="text-[13px] font-semibold text-neutral">Convidar equipe</span>
                   {convites.map((c, i) => (
                     <div key={i} className="grid grid-cols-[minmax(0,1fr)_160px] gap-2">
-                      <Input type="email" value={c.email} placeholder="E-mail" onChange={e => setConvites(l => l.map((x, j) => j === i ? { ...x, email: e.target.value } : x))} />
+                      <input type="email" value={c.email} placeholder="E-mail" onChange={e => setConvites(l => l.map((x, j) => j === i ? { ...x, email: e.target.value } : x))} className={ENTRADA} />
                       <select value={c.papel} onChange={e => setConvites(l => l.map((x, j) => j === i ? { ...x, papel: e.target.value as 'membro' | 'admin' } : x))}
-                        className="min-h-10 px-3 rounded-md border border-input bg-background text-[14px]">
+                        className={ENTRADA}>
                         <option value="membro">Membro</option>
                         <option value="admin">Administrador</option>
                       </select>
                     </div>
                   ))}
-                  <button type="button" onClick={() => setConvites(l => [...l, { email: '', papel: 'membro' }])} className="self-start text-[14px] font-semibold text-blue">+ Outro e-mail</button>
+                  <button type="button" onClick={() => setConvites(l => [...l, { email: '', papel: 'membro' }])} className="self-start min-h-10 text-[14px] font-semibold text-blue">+ Outro e-mail</button>
                   <span className="text-[13px] text-muted-foreground">Cada pessoa recebe um e-mail com o link para criar a senha. Membro usa o dia a dia; administrador também mexe em Configurações e na equipe.</span>
                 </div>
               </>
@@ -249,7 +249,7 @@ export default function PrimeiroAcessoPage() {
           </main>
 
           <aside className="hidden lg:flex flex-col gap-3">
-            <span className="text-[12px] font-semibold tracking-[.06em] uppercase text-muted-foreground">Prévia · como seus clientes vão ver</span>
+            <span className="text-[12px] font-semibold text-muted-foreground">Prévia · como seus clientes vão ver</span>
             <div className="bg-white rounded-[12px] border border-border p-5 flex flex-col gap-4 font-serif text-[12px] leading-[1.55] text-papel-tinta">
               <div className="flex items-center gap-3 pb-3" style={{ borderBottom: `3px solid ${cor}` }}>
                 {cfg.logoUrl ? <img src={cfg.logoUrl} alt="" className="h-9 w-auto max-w-[90px] object-contain" /> : <span className="w-9 h-9 rounded-lg grid place-items-center text-white font-sans font-bold text-[13px]" style={{ background: cor }}>{nomeEmpresa.slice(0, 2).toUpperCase()}</span>}

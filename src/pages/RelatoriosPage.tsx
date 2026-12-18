@@ -1,4 +1,5 @@
 import { somarPorCategoria } from '@/lib/financeiro/categorias';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
 import { useMemo } from 'react';
 import { getTransactions, getClients, getProcesses, getTasks } from '@/lib/storage';
 
@@ -79,12 +80,9 @@ export default function RelatoriosPage() {
 
   return (
     <div className="space-y-[18px] pb-8">
-      <div>
-        <h1 className="text-[19px] font-semibold -tracking-[.02em]">Relatórios</h1>
-        <p className="text-[12.5px] text-muted-foreground mt-0.5">Entenda a saúde da empresa sem precisar montar planilhas.</p>
-      </div>
+      <CabecalhoPagina rotulo="Empresa" titulo="Relatórios" contexto="A saúde da empresa sem precisar montar planilha." />
       <section className="bg-sidebar text-white rounded-xl p-[22px]">
-        <div className="text-[12.5px] tracking-[.09em] uppercase text-white/45 font-mono-hbs">Leitura do período</div>
+        <div className="text-[12.5px] text-white/45 font-mono-hbs">Leitura do período</div>
         <div className="text-[17px] font-semibold -tracking-[.02em] mt-2.5 max-w-[720px] leading-[1.45]">{leitura}</div>
       </section>
 
