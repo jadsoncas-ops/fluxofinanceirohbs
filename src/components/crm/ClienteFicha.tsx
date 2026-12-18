@@ -595,7 +595,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                 {!novoLancamentoAberto ? (
                   <div className="flex flex-wrap gap-2">
                     <Botao pequeno onClick={() => { setNovoTrabalhoId(trabalhosDoCliente.length === 1 ? trabalhosDoCliente[0].id : ''); setNovoLancamentoAberto(true); }}><Plus className="w-4 h-4" /> Outro valor</Botao>
-                    {trabalhosDoCliente.length > 0 && <Botao pequeno onClick={() => setRepasseOpen(true)}>Repasse a parceiro</Botao>}
+                    {trabalhosDoCliente.length > 0 && <Botao pequeno onClick={() => setRepasseOpen(true)}>Parceiros do trabalho</Botao>}
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-bg-header p-3">

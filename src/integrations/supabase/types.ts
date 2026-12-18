@@ -739,6 +739,7 @@ export type Database = {
           procuracao: Json | null
           protocolo: string | null
           registro: Json | null
+          repasses: Json | null
           status: string
           tecnico: Json | null
           tipo_trabalho: string | null
@@ -769,6 +770,7 @@ export type Database = {
           procuracao?: Json | null
           protocolo?: string | null
           registro?: Json | null
+          repasses?: Json | null
           status: string
           tecnico?: Json | null
           tipo_trabalho?: string | null
@@ -798,6 +800,7 @@ export type Database = {
           procuracao?: Json | null
           protocolo?: string | null
           registro?: Json | null
+          repasses?: Json | null
           status?: string
           tecnico?: Json | null
           tipo_trabalho?: string | null

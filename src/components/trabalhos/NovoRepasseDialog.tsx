@@ -1,180 +1,85 @@
-import { useEffect, useMemo, useState } from 'react';
-import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Trash2, Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { getPartners, addTransaction, registrarEvento } from '@/lib/storage';
-import { Link } from 'react-router-dom';
-
-interface ParcelaRepasse {
-  descricao: string;
-  valor: number;
-  data: string;
-}
+import type { RegraRepasse } from '@/lib/types';
+import { getPartners, getProcesses, getTransactions, registrarEvento, updateProcess } from '@/lib/storage';
+import { sincronizarRepasses } from '@/lib/financeiro/repasseSync';
+import { descreverRegra, ehParcelaDoTrabalho } from '@/lib/financeiro/repasseRegra';
+import { EditorRegrasRepasse } from './EditorRegrasRepasse';
+import { CAMPO, Campo } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
 
 interface Props {
   open: boolean;
   onClose: () => void;
   clienteId: string;
-  /** Presente quando o repasse é lançado a partir de um Trabalho — ausente quando lançado direto do Cliente (sem trabalho vinculado). */
+  /** Presente quando aberto de dentro de um trabalho. */
   processId?: string;
-  /** Lançado da ficha do Cliente (sem processId fixo): trabalhos do cliente pra escolher a qual o repasse pertence. */
+  /** Aberto pela ficha do cliente: trabalhos do cliente para escolher. */
   trabalhos?: { id: string; objeto?: string }[];
   onCreated: () => void;
 }
 
-function todayPlus(days: number) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
-function fmt(v: number) {
-  return `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-/** Registra um repasse (parcelado ou único) a um Parceiro, vinculado ao Cliente e, quando houver, a um Trabalho.
- *  Reaproveita o modelo de Transaction existente (isRepasse) — apenas com partnerId. */
-export function NovoRepasseDialog({ open, onClose, clienteId, processId, trabalhos, onCreated }: Props) {
-  const partners = useMemo(() => getPartners(), [open]);
-  const [partnerId, setPartnerId] = useState('');
+/**
+ * Parceiros do trabalho: quem recebe parte dele e quanto. Cada mudança já vale: a conta a pagar
+ * de cada parcela é criada (ou ajustada) e fica presa à parcela, para ser paga junto com ela.
+ */
+export function NovoRepasseDialog({ open, onClose, processId, trabalhos, onCreated }: Props) {
   const escolheTrabalho = !processId && !!trabalhos && trabalhos.length > 0;
   const [trabalhoEscolhido, setTrabalhoEscolhido] = useState('');
-  // Ao abrir pela ficha do cliente: com um trabalho só, ele já vem escolhido.
   useEffect(() => {
     if (open && escolheTrabalho) setTrabalhoEscolhido(trabalhos!.length === 1 ? trabalhos![0].id : '');
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  const processIdFinal = processId || trabalhoEscolhido || undefined;
-  const [valorTotal, setValorTotal] = useState('');
-  const [parcelas, setParcelas] = useState<ParcelaRepasse[]>([{ descricao: 'Repasse único', valor: 0, data: todayPlus(0) }]);
+  const trabalhoId = processId || trabalhoEscolhido;
+  const [versao, setVersao] = useState(0);
+  const trabalho = trabalhoId ? getProcesses().find(p => p.id === trabalhoId) : undefined;
+  const regras = trabalho?.repasses ?? [];
+  const parcelas = trabalho ? getTransactions().filter(t => ehParcelaDoTrabalho(t, trabalho.id)) : [];
+  const total = trabalho ? (trabalho.valorContrato || parcelas.reduce((s, p) => s + p.valor, 0)) : 0;
 
-  const totalParcelas = parcelas.reduce((s, p) => s + p.valor, 0);
-
-  function addParcela() {
-    const n = parcelas.length + 1;
-    setParcelas(prev => [...prev, { descricao: `Parcela ${n}`, valor: 0, data: todayPlus(30 * n) }]);
-  }
-
-  function updateParcela(i: number, patch: Partial<ParcelaRepasse>) {
-    setParcelas(prev => prev.map((p, idx) => (idx === i ? { ...p, ...patch } : p)));
-  }
-
-  function removeParcela(i: number) {
-    setParcelas(prev => prev.filter((_, idx) => idx !== i));
-  }
-
-  function dividirIgualmente() {
-    const total = parseFloat(valorTotal.replace(',', '.')) || 0;
-    if (!total || parcelas.length === 0) return;
-    const cada = Math.round((total / parcelas.length) * 100) / 100;
-    setParcelas(prev => prev.map((p, i) => ({ ...p, valor: i === prev.length - 1 ? Math.round((total - cada * (prev.length - 1)) * 100) / 100 : cada })));
-  }
-
-  function handleCreate() {
-    if (!partnerId) { toast.error('Selecione o parceiro.'); return; }
-    if (escolheTrabalho && !trabalhoEscolhido) { toast.error('Escolha de qual trabalho é o repasse.'); return; }
-    if (parcelas.length === 0 || totalParcelas <= 0) { toast.error('Defina ao menos uma parcela com valor.'); return; }
-    const partner = partners.find(p => p.id === partnerId)!;
-
-    parcelas.forEach(p => {
-      addTransaction({
-        id: crypto.randomUUID(),
-        data: p.data,
-        tipo: 'A Pagar',
-        categoria: 'Comissão',
-        descricao: `Repasse — ${partner.nome} — ${p.descricao}`,
-        valor: p.valor,
-        status: 'Pendente',
-        isRepasse: true,
-        partnerId: partner.id,
-        clienteId,
-        processId: processIdFinal,
-      });
-    });
-
-    registrarEvento({ modulo: 'Financeiro', texto: `${parcelas.length} repasse${parcelas.length > 1 ? 's' : ''} previsto${parcelas.length > 1 ? 's' : ''} para ${partner.nome} — total de ${fmt(totalParcelas)}`, clienteId, trabalhoId: processIdFinal });
-    toast.success('Repasse registrado.');
+  function salvar(novas: RegraRepasse[]) {
+    if (!trabalho) return;
+    const nome = (id: string) => getPartners().find(p => p.id === id)?.nome ?? 'Parceiro';
+    const entrou = novas.find(n => !regras.some(r => r.id === n.id));
+    const saiu = regras.find(r => !novas.some(n => n.id === r.id));
+    updateProcess({ ...trabalho, repasses: novas, updatedAt: Date.now() });
+    sincronizarRepasses(trabalho.id);
+    if (entrou) registrarEvento({ modulo: 'Financeiro', texto: `Repasse: ${nome(entrou.partnerId)} recebe ${descreverRegra(entrou)}`, clienteId: trabalho.clienteId, trabalhoId: trabalho.id });
+    if (saiu) registrarEvento({ modulo: 'Financeiro', texto: `Repasse para ${nome(saiu.partnerId)} retirado do trabalho`, clienteId: trabalho.clienteId, trabalhoId: trabalho.id });
+    toast.success(entrou ? 'Parceiro adicionado. O repasse de cada parcela já está nas contas a pagar.' : 'Parceiro retirado.');
+    setVersao(v => v + 1);
     onCreated();
-    onClose();
   }
 
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className="sm:max-w-lg max-h-[88vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Novo repasse a parceiro</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>Parceiros neste trabalho</DialogTitle>
+          <DialogDescription>Quem recebe parte deste trabalho. Quando o cliente pagar uma parcela, o repasse dela aparece para você pagar junto.</DialogDescription>
+        </DialogHeader>
 
-        <div className="space-y-4 py-1">
-          {partners.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Nenhum parceiro cadastrado ainda. <Link to="/caixa/parceiros" className="text-accent underline">Cadastre um parceiro</Link> antes de registrar um repasse.
-            </p>
-          ) : (
-            <div className="space-y-1.5">
-              <Label>Parceiro</Label>
-              <Select value={partnerId} onValueChange={setPartnerId}>
-                <SelectTrigger><SelectValue placeholder="Selecione o parceiro" /></SelectTrigger>
-                <SelectContent>{partners.map(p => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-          )}
-
+        <div className="flex flex-col gap-4 py-1">
           {escolheTrabalho && (
-            <div className="space-y-1.5">
-              <Label>Trabalho</Label>
-              <Select value={trabalhoEscolhido} onValueChange={setTrabalhoEscolhido}>
-                <SelectTrigger><SelectValue placeholder="De qual trabalho é o repasse?" /></SelectTrigger>
-                <SelectContent>{trabalhos!.map(t => <SelectItem key={t.id} value={t.id}>{t.objeto || 'Trabalho'}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
+            <Campo rotulo="Trabalho">
+              <select className={CAMPO} value={trabalhoEscolhido} onChange={e => setTrabalhoEscolhido(e.target.value)}>
+                <option value="" disabled>De qual trabalho?</option>
+                {trabalhos!.map(t => <option key={t.id} value={t.id}>{t.objeto || 'Trabalho'}</option>)}
+              </select>
+            </Campo>
           )}
-
-          <div className="space-y-1.5">
-            <Label>Valor total do repasse (ajuda a dividir igualmente)</Label>
-            <CampoDinheiro value={valorTotal} onChange={v => setValorTotal(v)} />
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <Label>Parcelas</Label>
-              <div className="flex gap-2">
-                {parcelas.length > 1 && <button onClick={dividirIgualmente} className="text-[11px] text-accent font-medium">Dividir igualmente</button>}
-                <button onClick={addParcela} className="text-[11px] text-accent font-medium flex items-center gap-1"><Plus className="w-3 h-3" /> Parcela</button>
-              </div>
-            </div>
-            <div className="space-y-2">
-              {parcelas.map((p, i) => {
-                const totalRef = parseFloat(valorTotal.replace(',', '.')) || 0;
-                return (
-                  <div key={i} className="flex gap-2 items-center">
-                    <Input value={p.descricao} onChange={e => updateParcela(i, { descricao: e.target.value })} placeholder="Descrição" className="flex-1 h-8 text-xs" />
-                    <div className="relative w-16">
-                      <Input
-                        type="number"
-                        value={totalRef > 0 ? Math.round((p.valor / totalRef) * 1000) / 10 || '' : ''}
-                        onChange={e => { const pct = Number(e.target.value) || 0; updateParcela(i, { valor: Math.round(totalRef * (pct / 100) * 100) / 100 }); }}
-                        placeholder="%"
-                        className="h-8 text-xs pr-4"
-                      />
-                      <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-mute-3 pointer-events-none">%</span>
-                    </div>
-                    <CampoDinheiro value={p.valor || ''} onChange={v => updateParcela(i, { valor: Number(v) || 0 })} placeholder="Valor" className="w-24 h-8 text-xs" />
-                    <Input type="date" value={p.data} onChange={e => updateParcela(i, { data: e.target.value })} className="w-36 h-8 text-xs" />
-                    {parcelas.length > 1 && <button onClick={() => removeParcela(i)} className="text-destructive p-1"><Trash2 className="w-3.5 h-3.5" /></button>}
-                  </div>
-                );
-              })}
-            </div>
-            <div className="text-xs mt-2 font-mono-hbs text-muted-foreground">Total das parcelas: {fmt(totalParcelas)}</div>
-          </div>
+          {trabalho && (
+            <>
+              <EditorRegrasRepasse key={`${trabalho.id}-${versao}`} regras={regras} onRegras={salvar} totalTrabalho={total || undefined} />
+              {parcelas.length === 0 && (
+                <p className="text-[13px] text-muted-foreground">Este trabalho ainda não tem parcelas. Quando você criar as cobranças, o repasse de cada uma aparece sozinho.</p>
+              )}
+            </>
+          )}
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleCreate} disabled={partners.length === 0}>Registrar repasse</Button>
+          <Botao variante="primario" onClick={onClose}>Pronto</Botao>
         </DialogFooter>
       </DialogContent>
     </Dialog>

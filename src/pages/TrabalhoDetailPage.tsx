@@ -13,6 +13,7 @@ import { toneDe, tonePrazo, type StatusTone } from '@/lib/statusTone';
 import { situacaoTrabalho, chipPrazo } from '@/lib/trabalhos/situacao';
 import { resumoTrabalho, avancarEtapa, marcarItem, definirEtapaDoFluxo, CONCLUIDO, type AcaoFluxo } from '@/lib/trabalhos/fluxo';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
+import { descreverRegra } from '@/lib/financeiro/repasseRegra';
 import { ArrowLeft, Plus, FileText, Trash2, CheckCircle2, Pencil, Clock3, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight, MoreHorizontal } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import {
@@ -1088,6 +1089,13 @@ export default function TrabalhoDetailPage() {
                 <div><Botao pequeno onClick={() => { setRecebimentoValorInicial(fin.semParcelaRegistrada); setRecebimentoOpen(true); }}>Criar cobrança</Botao></div>
               </div>
             )}
+            {(trabalho.repasses ?? []).length > 0 && (
+              <div className="flex flex-col gap-1 text-[13.5px]">
+                {(trabalho.repasses ?? []).map(r => (
+                  <span key={r.id}><span className="text-muted-foreground">Parceiro:</span> <strong className="font-semibold">{getPartners().find(p => p.id === r.partnerId)?.nome ?? 'Parceiro'}</strong> recebe {descreverRegra(r)}</span>
+                ))}
+              </div>
+            )}
             {(parcelasReceber.length > 0 || repassesLista.length > 0) && (
               <div className="flex flex-col">
                 {parcelasReceber.map((t, i) => {
@@ -1103,7 +1111,7 @@ export default function TrabalhoDetailPage() {
                 })}
                 {repassesLista.map(({ t, nome }) => (
                   <div key={t.id} className="flex justify-between items-center gap-3 py-[11px] border-t border-divider text-[14px]">
-                    <button onClick={() => shell.openEditTransaction(t)} className="text-left min-w-0 hover:text-blue truncate">Repasse · {nome} · {dataCurta(t.data)}</button>
+                    <button onClick={() => shell.openEditTransaction(t)} className="text-left min-w-0 hover:text-blue truncate">Repasse · {nome} · {dataCurta(t.data)}{t.status === 'Concluído' ? ' · pago' : ''}</button>
                     <span className="font-semibold font-mono-hbs whitespace-nowrap">− {fmt(t.valor)}</span>
                   </div>
                 ))}
@@ -1113,6 +1121,7 @@ export default function TrabalhoDetailPage() {
               {proximaParcela
                 ? <Botao pequeno onClick={() => shell.openCompleteTransaction(proximaParcela)}>Registrar pagamento</Botao>
                 : <Botao pequeno onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoOpen(true); }}>Criar cobrança</Botao>}
+              <Botao pequeno onClick={() => setRepasseOpen(true)}>{(trabalho.repasses ?? []).length ? 'Parceiros' : 'Adicionar parceiro'}</Botao>
               <Botao pequeno onClick={() => setMaisValores(v => !v)} aria-expanded={maisValores}>{maisValores ? 'Menos detalhes' : 'Mais detalhes'}</Botao>
             </div>
             {maisValores && (
@@ -1141,7 +1150,6 @@ export default function TrabalhoDetailPage() {
                 {!novoLancamentoAberto ? (
                   <div className="flex flex-wrap gap-2">
                     <Botao pequeno onClick={() => setNovoLancamentoAberto(true)}><Plus className="w-4 h-4" /> Outro valor</Botao>
-                    <Botao pequeno onClick={() => setRepasseOpen(true)}>Repasse a parceiro</Botao>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-bg-header p-3">
@@ -1156,7 +1164,7 @@ export default function TrabalhoDetailPage() {
                       <Input type="date" value={novaData} onChange={e => setNovaData(e.target.value)} aria-label="Data" />
                     </div>
                     {novoTipo === 'Despesa' && /repasse/i.test(novaDescricao) && (
-                      <span className="text-[13px] text-tone-yellow-fg">Parece um repasse a parceiro. Use "Repasse a parceiro" para ele ser descontado do lucro.</span>
+                      <span className="text-[13px] text-tone-yellow-fg">Parece um repasse a parceiro. Use o botão "Parceiros" acima: o repasse fica preso a cada parcela e é pago junto com ela.</span>
                     )}
                     <label className="flex items-center gap-2 text-[13px] text-muted-foreground cursor-pointer">
                       <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-4 h-4 accent-action" />

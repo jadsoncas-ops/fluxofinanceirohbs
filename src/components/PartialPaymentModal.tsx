@@ -6,7 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Transaction } from '@/lib/types';
-import { updateTransaction, addTransaction, getTransactions, getProcesses, updateProcess, registrarEvento } from '@/lib/storage';
+import { updateTransaction, addTransaction, getTransactions, getProcesses, getPartners, updateProcess, registrarEvento } from '@/lib/storage';
+
+const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 import { toast } from 'sonner';
 import { restanteDe } from '@/lib/financeiro/restante';
 
@@ -63,6 +65,8 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
   // Primeiro a pergunta simples: recebeu tudo? Só quem diz "não" vê valor e restante.
   const [recebeuTudo, setRecebeuTudo] = useState(true);
   const [repasseInputs, setRepasseInputs] = useState<Record<string, string>>({});
+  // Repasses que a pessoa desmarcou (vai pagar depois).
+  const [pagarDepois, setPagarDepois] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (transaction) {
@@ -73,6 +77,7 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
       setDataRestante(transaction.data);
       
       const reps = getTransactions().filter(t => t.parentId === transaction.id && t.isRepasse && t.status === 'Pendente');
+      setPagarDepois(new Set());
       setPendingRepasses(reps);
       
       const initInputs: Record<string, string> = {};
@@ -90,6 +95,17 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
   }, 0);
 
   const monthOptions = transaction ? getNext3MonthsOptions(transaction.data) : [];
+
+  // Recebeu só uma parte: o repasse sugerido é a mesma fração da parcela.
+  const proporcional = (valorRepasse: number) =>
+    transaction && transaction.valor > 0 ? Math.round(valorRepasse * Math.min(1, recebido / transaction.valor) * 100) / 100 : valorRepasse;
+
+  useEffect(() => {
+    if (!transaction) return;
+    const next: Record<string, string> = {};
+    for (const r of pendingRepasses) next[r.id] = pagarDepois.has(r.id) ? '0' : String(recebeuTudo ? r.valor : proporcional(r.valor));
+    setRepasseInputs(next);
+  }, [recebido, recebeuTudo, pendingRepasses, pagarDepois]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
      if (!transaction) return;
@@ -126,7 +142,7 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
       return;
     }
     if (sumRepasses > recebido) {
-      toast.error('O montante de repasses listados superou seu total recebido em tela.');
+      toast.error('O repasse passa do valor que entrou.');
       return;
     }
     for (const r of pendingRepasses) {
@@ -331,29 +347,31 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
           )}
 
           {pendingRepasses.length > 0 && (
-            <div className="border border-border/80 rounded-xl p-3.5 space-y-3 shadow-[0_1px_3px_rgba(0,0,0,0.02)] bg-background">
-               <div className="flex items-center justify-between pb-2 border-b border-border/40">
-                  <Label className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Repasses Vinculados</Label>
-               </div>
-               
-               <div className="space-y-3">
-                  {pendingRepasses.map(rep => (
-                    <div key={rep.id} className="flex flex-col gap-2">
-                       <div className="flex justify-between items-center text-xs">
-                         <span className="font-semibold text-foreground/80 truncate w-[65%]">{rep.descricao}</span>
-                         <span className="font-bold tabular-nums text-muted-foreground">Max: R$ {rep.valor.toFixed(2)}</span>
-                       </div>
-                       <div className="flex items-center gap-3">
-                          <span className="text-[10px] uppercase font-bold text-muted-foreground/60 tracking-wider">Pagar:</span>
-                          <CampoDinheiro 
-                            className="h-8 text-xs font-bold tabular-nums bg-accent/20" 
-                            value={repasseInputs[rep.id] ?? ''} 
-                            onChange={v => handleRepasseChange(rep.id, v)} 
-                          />
-                       </div>
-                    </div>
-                  ))}
-               </div>
+            <div className="rounded-xl border border-border p-3.5 space-y-3 bg-background">
+              <div>
+                <p className="text-[13px] font-semibold">Repasse desta parcela</p>
+                <p className="text-[11.5px] text-muted-foreground">Desmarque se vai pagar depois: fica nas contas a pagar.</p>
+              </div>
+              {pendingRepasses.map(rep => {
+                const nome = getPartners().find(p => p.id === rep.partnerId)?.nome ?? rep.descricao.replace(/^Repasse — /, '').split(' — ')[0];
+                const pagando = !pagarDepois.has(rep.id);
+                return (
+                  <div key={rep.id} className="flex flex-col gap-2">
+                    <label className="flex items-center gap-2.5 text-[13.5px] cursor-pointer">
+                      <input type="checkbox" className="w-4 h-4 accent-action" checked={pagando}
+                        onChange={e => setPagarDepois(prev => { const n = new Set(prev); if (e.target.checked) n.delete(rep.id); else n.add(rep.id); return n; })} />
+                      <span>Paguei <strong className="font-semibold">{nome}</strong>{recebeuTudo ? <> · <span className="font-mono-hbs">{reais(rep.valor)}</span></> : null}</span>
+                    </label>
+                    {pagando && !recebeuTudo && (
+                      <div className="flex items-center gap-2 pl-6">
+                        <span className="text-[12px] text-muted-foreground">Quanto:</span>
+                        <CampoDinheiro className="h-9 text-sm font-semibold w-40" value={repasseInputs[rep.id] ?? ''} onChange={v => handleRepasseChange(rep.id, v)} />
+                        <span className="text-[11.5px] text-muted-foreground">de {reais(rep.valor)}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
 

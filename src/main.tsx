@@ -3,6 +3,8 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { iniciarMonitoramento, registrarErro } from "./lib/monitoramento";
+// Mantém o repasse de cada parcela igual à regra do trabalho (escuta as mudanças de parcela).
+import "./lib/financeiro/repasseSync";
 import "./index.css";
 import "./styles/documento-print.css";
 import "./styles/documento-base.css";

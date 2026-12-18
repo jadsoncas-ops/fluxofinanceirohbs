@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { Check, FileText, Search, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
-import { addClient, addTransactions, getClients, registrarEvento, updateProcess } from '@/lib/storage';
-import { Client, Process, Transaction } from '@/lib/types';
+import { addClient, addTransactions, getClients, getPartners, registrarEvento, updateProcess } from '@/lib/storage';
+import { Client, Process, RegraRepasse, Transaction } from '@/lib/types';
+import { EditorRegrasRepasse } from '@/components/trabalhos/EditorRegrasRepasse';
+import { descreverRegra } from '@/lib/financeiro/repasseRegra';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 
 import { documentosPadraoDoServico } from '@/lib/producao/checklist';
@@ -64,6 +66,8 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
   const [donos, setDonos] = useState<DonoDraft[]>([]);
   const [fora, setFora] = useState<string[]>([]);
   const [donoPendente, setDonoPendente] = useState(false);
+  const [regras, setRegras] = useState<RegraRepasse[]>([]);
+  const [comParceiro, setComParceiro] = useState(false);
 
   const clientes = useMemo(() => (open ? getClients() : []), [open]);
 
@@ -75,6 +79,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
     setTipo(t); setObjeto(inicial?.objeto || ''); setEndereco(enderecoDoCliente(c)); setPrazo(inicial?.prazo || '');
     setValor(''); setNParcelas(1); setPrimeira(hojeIso());
     setDonos(c ? donosEmEdicao(c.id) : []); setFora([]);
+    setRegras([]); setComParceiro(false);
   }, [open, inicial]);
 
   const encontrados = useMemo(() => {
@@ -145,6 +150,8 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
       endereco: endereco.trim() || undefined,
       valorContrato: valorNum > 0 ? valorNum : undefined,
       prazo: prazo || undefined,
+      // Com parceiro, a regra vai junto: as parcelas criadas logo abaixo já ganham o repasse delas.
+      ...(regras.length ? { repasses: regras } : {}),
       ...(doImovel ? { tecnico: { units: [], proprietariosGerais: doImovel } } : {}),
     } as Process, hojeIso());
     updateProcess(trabalho);
@@ -266,6 +273,11 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
                 </div>
               )}
             </BlocoPainel>
+            <BlocoPainel titulo="Parceiro neste trabalho" descricao="Indicador, despachante ou outro profissional que recebe parte do valor. Opcional.">
+              {comParceiro || regras.length > 0
+                ? <EditorRegrasRepasse regras={regras} onRegras={setRegras} totalTrabalho={valorNum > 0 ? valorNum : undefined} />
+                : <div><Botao pequeno onClick={() => setComParceiro(true)}><UserPlus className="w-4 h-4" /> Tem parceiro neste trabalho</Botao></div>}
+            </BlocoPainel>
           </>
         )}
 
@@ -280,6 +292,7 @@ export function NovoServicoWizard({ open, onClose, onCreated, inicial }: {
                 {prazo && <Linha rotulo="Prazo final" valor={dataBR(prazo)} />}
                 <Linha rotulo="A receber" valor={parcelas.length === 0 ? 'Sem valor (você lança depois)' : parcelas.length === 1 ? `${fmt(valorNum)} em ${dataBR(primeira)}` : `${parcelas.length}x · total ${fmt(valorNum)}`} />
                 {parcelas.length > 1 && parcelas.map((p, i) => <Linha key={i} rotulo={`${i + 1} de ${parcelas.length}`} valor={`${dataBR(p.data)} · ${fmt(p.valor)}`} sutil />)}
+                {regras.map(r => <Linha key={r.id} rotulo="Repasse" valor={`${getPartners().find(p => p.id === r.partnerId)?.nome ?? 'Parceiro'}: ${descreverRegra(r)}`} />)}
               </dl>
             </BlocoPainel>
             <BlocoPainel titulo="O que já fica pronto">

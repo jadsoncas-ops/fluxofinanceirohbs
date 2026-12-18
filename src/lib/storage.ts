@@ -181,6 +181,7 @@ function rowToProcess(r: Row<'hbs_processes'>): Process {
     abnt: r.abnt as Process['abnt'],
     registro: (r.registro as Process['registro']) ?? undefined,
     observacoes: r.observacoes ?? undefined,
+    repasses: Array.isArray(r.repasses) ? (r.repasses as unknown as Process['repasses']) : undefined,
     createdAt: new Date(r.created_at).getTime(), updatedAt: new Date(r.updated_at).getTime(),
   };
 }
@@ -201,6 +202,8 @@ function processToRow(p: Process): Database['public']['Tables']['hbs_processes']
     abnt: (p.abnt ?? null) as Database['public']['Tables']['hbs_processes']['Insert']['abnt'],
     registro: (p.registro ?? null) as Database['public']['Tables']['hbs_processes']['Insert']['registro'],
     observacoes: p.observacoes ?? null,
+    // Só manda a coluna quando o trabalho já teve regra de repasse: os demais continuam salvando igual.
+    ...(p.repasses !== undefined ? { repasses: (p.repasses.length ? p.repasses : null) as unknown as Database['public']['Tables']['hbs_processes']['Insert']['repasses'] } : {}),
     created_at: p.createdAt ? new Date(p.createdAt).toISOString() : undefined,
     updated_at: p.updatedAt ? new Date(p.updatedAt).toISOString() : undefined,
   };
@@ -623,6 +626,22 @@ function reportError(err: unknown, msg: string) {
 // Transactions
 // ----------------------------------------------------------------------------
 
+// Avisa quem cuida das regras de repasse (lib/financeiro/repasseSync.ts) quando uma parcela de
+// trabalho nasce, muda ou some. Fica aqui, e não nas telas, para valer de qualquer lugar que mexa
+// em parcela (novo trabalho, nova cobrança, recebimento, edição, proposta aprovada).
+let ouvinteParcelas: ((trabalhoIds: string[]) => void) | null = null;
+const trabalhosComParcelaAlterada = new Set<string>();
+export function aoMudarParcelas(fn: (trabalhoIds: string[]) => void): void { ouvinteParcelas = fn; }
+function avisarParcelas(txs: (Transaction | undefined)[]): void {
+  for (const t of txs) if (t && !t.isRepasse && t.processId) trabalhosComParcelaAlterada.add(t.processId);
+  if (!ouvinteParcelas || trabalhosComParcelaAlterada.size === 0) return;
+  queueMicrotask(() => {
+    const ids = [...trabalhosComParcelaAlterada];
+    trabalhosComParcelaAlterada.clear();
+    if (ids.length) ouvinteParcelas?.(ids);
+  });
+}
+
 export function getTransactions(): Transaction[] {
   return cache.transactions;
 }
@@ -630,6 +649,7 @@ export function getTransactions(): Transaction[] {
 export function addTransaction(tx: Transaction): void {
   cache.transactions = [...cache.transactions, tx];
   notify();
+  avisarParcelas([tx]);
   void (async () => {
     const { error } = await supabase.from('hbs_transactions').insert(transactionToRow(tx));
     if (error) { reportError(error, 'Não foi possível salvar. Sincronizando novamente…'); await resyncTable('hbs_transactions', rowToTransaction, v => cache.transactions = v); }
@@ -639,6 +659,7 @@ export function addTransaction(tx: Transaction): void {
 export function addTransactions(newTxs: Transaction[]): void {
   cache.transactions = [...cache.transactions, ...newTxs];
   notify();
+  avisarParcelas(newTxs);
   void (async () => {
     const { error } = await supabase.from('hbs_transactions').insert(newTxs.map(transactionToRow));
     if (error) { reportError(error, 'Não foi possível salvar alguns valores do financeiro. Sincronizando novamente…'); await resyncTable('hbs_transactions', rowToTransaction, v => cache.transactions = v); }
@@ -656,7 +677,9 @@ export function clearAllTransactions(): void {
 
 export function updateTransaction(updated: Transaction): void {
   const idx = cache.transactions.findIndex(t => t.id === updated.id);
+  const antes = idx >= 0 ? cache.transactions[idx] : undefined;
   if (idx >= 0) { const copy = [...cache.transactions]; copy[idx] = updated; cache.transactions = copy; notify(); }
+  avisarParcelas([antes, updated]);
   void (async () => {
     const { error } = await supabase.from('hbs_transactions').update(transactionToRow(updated)).eq('id', updated.id);
     if (error) { reportError(error, 'Não foi possível salvar. Sincronizando novamente…'); await resyncTable('hbs_transactions', rowToTransaction, v => cache.transactions = v); }
@@ -669,6 +692,7 @@ export function bulkUpdateTransactions(updates: (Partial<Transaction> & { id: st
     return u ? { ...t, ...u } : t;
   });
   notify();
+  avisarParcelas(cache.transactions.filter(t => updates.some(u => u.id === t.id)));
   void (async () => {
     let failed = false;
     for (const u of updates) {
@@ -693,6 +717,7 @@ export function deleteTransaction(id: string): void {
   }
   cache.transactions = all.filter(t => !toDelete.has(t.id));
   notify();
+  avisarParcelas(all.filter(t => toDelete.has(t.id)));
   void (async () => {
     const { error } = await supabase.from('hbs_transactions').delete().in('id', Array.from(toDelete));
     if (error) { reportError(error, 'Não foi possível excluir. Sincronizando novamente…'); await resyncTable('hbs_transactions', rowToTransaction, v => cache.transactions = v); }

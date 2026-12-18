@@ -337,8 +337,20 @@ export interface Process {
   registro?: RegistroImobiliario;
   /** Anotações livres sobre o trabalho — não é histórico de eventos nem tarefa. */
   observacoes?: string;
+  /** Parceiros que recebem parte deste trabalho. A conta a pagar de cada parcela sai daqui
+   *  (lib/financeiro/repasseRegra.ts) e fica presa à parcela, para ser paga junto com ela. */
+  repasses?: RegraRepasse[];
   createdAt: number;
   updatedAt: number;
+}
+
+/** "Fulano recebe 10% de cada parcela" (modo percentual, valor = 10) ou "R$ 500 no total"
+ *  (modo valor, valor = 500, dividido entre as parcelas na proporção de cada uma). */
+export interface RegraRepasse {
+  id: string;
+  partnerId: string;
+  modo: 'percentual' | 'valor';
+  valor: number;
 }
 
 /** Parceiro que recebe repasses da HBS (comissionado, indicador, prestador terceirizado). */

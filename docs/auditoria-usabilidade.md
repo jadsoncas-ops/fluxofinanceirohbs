@@ -12,6 +12,7 @@ Limite: a análise foi feita lendo o código. As telas não foram vistas logadas
 | 2. "HBS" fora da interface | Feito em 17/12 |
 | 3. `CampoDinheiro` | Feito em 17/12: 24 campos de valor (áreas, dias e % continuam numéricos) |
 | 4. Vocabulário do financeiro | Feito em 17/12: telas de fluxo; Categorias e importação ainda dizem "lançamento" |
+| 5. Repasse como regra do trabalho | Feito em 18/12: regra no Novo trabalho e na ficha, repasse preso a cada parcela, "Paguei Fulano" no recebimento. Repasses antigos lançados à mão continuam como estavam |
 
 ## 1. Notas por área (0 a 10)
 
