@@ -109,3 +109,49 @@ export function descreverRegra(regra: Pick<RegraRepasse, 'modo' | 'valor'>): str
   if (regra.modo === 'percentual') return `${regra.valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% de cada parcela`;
   return `${regra.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} no total`;
 }
+
+export interface RepasseAvulso {
+  partnerId: string;
+  /** Tudo o que foi lançado para o parceiro neste trabalho (pago ou não). */
+  total: number;
+  pago: number;
+  quantidade: number;
+}
+
+/** Repasses lançados à mão (antes da regra) de parceiros que ainda não têm regra no trabalho. */
+export function repassesSemRegra(trabalho: Process, transacoes: Transaction[]): RepasseAvulso[] {
+  const comRegra = new Set((trabalho.repasses ?? []).map(r => r.partnerId));
+  const idsParcelas = new Set(transacoes.filter(t => ehParcelaDoTrabalho(t, trabalho.id)).map(t => t.id));
+  const grupos = new Map<string, RepasseAvulso>();
+  for (const t of transacoes) {
+    if (!t.isRepasse || !t.partnerId || comRegra.has(t.partnerId)) continue;
+    if (t.processId !== trabalho.id && !(t.parentId && idsParcelas.has(t.parentId))) continue;
+    const g = grupos.get(t.partnerId) ?? { partnerId: t.partnerId, total: 0, pago: 0, quantidade: 0 };
+    g.total = centavos(g.total + t.valor);
+    if (t.status === 'Concluído') g.pago = centavos(g.pago + t.valor);
+    g.quantidade += 1;
+    grupos.set(t.partnerId, g);
+  }
+  return Array.from(grupos.values());
+}
+
+/**
+ * Transforma os repasses lançados à mão em regra do trabalho: "R$ (o total lançado) no total" por
+ * parceiro. O que já foi pago fica, e o que está preso a uma parcela também (a regra ajusta os das
+ * parcelas a receber). O que falta pagar e foi lançado solto, sem parcela, é apagado, e a regra recria esse mesmo valor dividido pelas parcelas a receber, para pagar junto com
+ * cada uma. O total do parceiro não muda. Sem parcela a receber, nada é apagado (não haveria onde
+ * prender) e a regra só registra o combinado.
+ */
+export function converterAvulsosEmRegra(trabalho: Process, transacoes: Transaction[], novoId: () => string = () => crypto.randomUUID()): { regras: RegraRepasse[]; remover: string[] } {
+  const avulsos = repassesSemRegra(trabalho, transacoes);
+  const parcelas = transacoes.filter(t => ehParcelaDoTrabalho(t, trabalho.id));
+  const idsPendentes = new Set(parcelas.filter(parcelaPendente).map(p => p.id));
+  const idsParcelas = new Set(parcelas.map(p => p.id));
+  const parceiros = new Set(avulsos.map(a => a.partnerId));
+  const remover = idsPendentes.size === 0 ? [] : transacoes.filter(t =>
+    t.isRepasse && t.partnerId && parceiros.has(t.partnerId) && t.status !== 'Concluído' &&
+    t.processId === trabalho.id && !(t.parentId && idsParcelas.has(t.parentId)),
+  ).map(t => t.id);
+  const regras: RegraRepasse[] = avulsos.map(a => ({ id: novoId(), partnerId: a.partnerId, modo: 'valor', valor: a.total }));
+  return { regras: [...(trabalho.repasses ?? []), ...regras], remover };
+}

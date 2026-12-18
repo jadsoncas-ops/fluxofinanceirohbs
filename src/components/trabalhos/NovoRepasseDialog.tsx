@@ -4,8 +4,9 @@ import { toast } from 'sonner';
 import type { RegraRepasse } from '@/lib/types';
 import { getPartners, getProcesses, getTransactions, registrarEvento, updateProcess } from '@/lib/storage';
 import { sincronizarRepasses } from '@/lib/financeiro/repasseSync';
-import { descreverRegra, ehParcelaDoTrabalho } from '@/lib/financeiro/repasseRegra';
+import { descreverRegra, ehParcelaDoTrabalho, repassesSemRegra } from '@/lib/financeiro/repasseRegra';
 import { EditorRegrasRepasse } from './EditorRegrasRepasse';
+import { RepassesAvulsos } from './RepassesAvulsos';
 import { CAMPO, Campo } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
 
@@ -70,7 +71,15 @@ export function NovoRepasseDialog({ open, onClose, processId, trabalhos, onCreat
           )}
           {trabalho && (
             <>
-              <EditorRegrasRepasse key={`${trabalho.id}-${versao}`} regras={regras} onRegras={salvar} totalTrabalho={total || undefined} />
+              {repassesSemRegra(trabalho, getTransactions()).length > 0 ? (
+                // Regra nova num trabalho com repasse lançado à mão apagaria os antigos: primeiro vira regra.
+                <>
+                  <p className="text-[14px]">Este trabalho tem repasse lançado à mão. Transforme em regra para poder adicionar ou mudar parceiros.</p>
+                  <RepassesAvulsos trabalho={trabalho} onConvertido={() => { setVersao(v => v + 1); onCreated(); }} />
+                </>
+              ) : (
+                <EditorRegrasRepasse key={`${trabalho.id}-${versao}`} regras={regras} onRegras={salvar} totalTrabalho={total || undefined} />
+              )}
               {parcelas.length === 0 && (
                 <p className="text-[13px] text-muted-foreground">Este trabalho ainda não tem parcelas. Quando você criar as cobranças, o repasse de cada uma aparece sozinho.</p>
               )}

@@ -32,6 +32,7 @@ import { montarChecklist, ajustarChecklist, documentosPadraoDoServico } from '@/
 import { TipoDocumentoTecnico } from '@/lib/types';
 import { montarMensagemBoasVindas, linkWhatsApp } from '@/lib/mensagens';
 import { NovoRepasseDialog } from '@/components/trabalhos/NovoRepasseDialog';
+import { RepassesAvulsos } from '@/components/trabalhos/RepassesAvulsos';
 import { NovoTrabalhoDiretoDialog } from '@/components/trabalhos/NovoTrabalhoDiretoDialog';
 import { NovoRecebimentoDialog } from '@/components/NovoRecebimentoDialog';
 import { PropostaContratoSecao } from '@/components/trabalhos/PropostaContratoSecao';
@@ -1018,6 +1019,7 @@ export default function TrabalhoDetailPage() {
                 ))}
               </div>
             )}
+            <RepassesAvulsos trabalho={trabalho} onConvertido={() => shell.refresh()} />
             {(parcelasReceber.length > 0 || repassesLista.length > 0 || outrosLancamentos.length > 0) && (
               <div className="flex flex-col">
                 {parcelasReceber.map((t, i) => {
@@ -1058,7 +1060,7 @@ export default function TrabalhoDetailPage() {
               {proximaParcela
                 ? <Botao pequeno onClick={() => shell.openCompleteTransaction(proximaParcela)}>Registrar pagamento</Botao>
                 : <Botao pequeno onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoTipo('receber'); setRecebimentoOpen(true); }}>Criar cobrança</Botao>}
-              <Botao pequeno onClick={() => setRepasseOpen(true)}>{(trabalho.repasses ?? []).length ? 'Parceiros' : 'Adicionar parceiro'}</Botao>
+              <Botao pequeno onClick={() => setRepasseOpen(true)}>{(trabalho.repasses ?? []).length || repassesLista.length ? 'Parceiros' : 'Adicionar parceiro'}</Botao>
               <Botao pequeno onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoTipo('pagar'); setRecebimentoOpen(true); }}><Plus className="w-4 h-4" /> Custo</Botao>
               <Botao pequeno onClick={() => setMaisValores(v => !v)} aria-expanded={maisValores}>{maisValores ? 'Menos detalhes' : 'Mais detalhes'}</Botao>
             </div>
