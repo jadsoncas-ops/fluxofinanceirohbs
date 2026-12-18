@@ -1,0 +1,148 @@
+# Croquio: auditoria de facilidade de uso
+
+Data: 17/12/2026. Base: código em `main` (commit b2d0dc2). Complementa a `auditoria-saas.md` (15/12), que trata de segurança, multiempresa e planos. Esta trata de **quão fácil é preencher e entender**.
+
+Limite: a análise foi feita lendo o código. As telas não foram vistas logadas (o login pede a sua senha). Os pontos de celular e de visual precisam de uma passada com o sistema aberto.
+
+## 1. Notas por área (0 a 10)
+
+| # | Área | Nota | Em uma frase |
+|---|------|------|--------------|
+| 1 | Documentos técnicos | **8,0** | O ponto mais forte: Dados → Revisar → Aprovar → Enviar, preenchimento a partir de arquivo, numeração. |
+| 2 | Início | **7,5** | Responde "o que fazer hoje", com cartões numerados e links. |
+| 3 | Novo trabalho (assistente de 3 passos) | **7,5** | Bom fluxo; perde força porque existem outros caminhos paralelos para a mesma coisa. |
+| 4 | Navegação geral | **7,0** | 4 módulos claros; dentro do Financeiro há dois níveis (abas + seletor) e Relatórios aparece em dois lugares. |
+| 5 | Cobrança pelo WhatsApp | **7,0** | Mensagem pronta com Pix; uma pessoa por vez. |
+| 6 | Configurações e primeiro acesso | **7,0** | Organizado em grupos; ainda há exemplos com "HBS Engenharia" e "Limpar tudo" muito à mão. |
+| 7 | Ficha do trabalho | **6,5** | Completa, mas longa (8 seções), e o dinheiro de verdade fica escondido em "Mais detalhes". |
+| 8 | Cadastro de cliente | **6,5** | O CEP preenche o endereço. Mas DDD separado, sem busca por CNPJ e a qualificação jurídica no mesmo formulário do cadastro rápido. |
+| 9 | Registrar pagamento | **6,5** | "Recebeu o valor todo?" é ótimo. O restante só pode ir para os próximos 3 meses, e há um bug (item 2.5). |
+| 10 | Consistência visual dos formulários | **6,0** | Dois sistemas de formulário convivendo (o novo `Campo`/`Botao` e o antigo `Label`/`Input`), com rótulos em estilos diferentes. |
+| 11 | Desempenho percebido | **6,0** | 5,2 MB de arquivos, nenhuma tela carregada sob demanda. |
+| 12 | Segurança das ações (desfazer, excluir) | **5,0** | Só 3 ações em todo o app têm "Desfazer". |
+| 13 | **Lançar no financeiro** | **4,5** | Muitas portas, muitas palavras, e o saldo das contas não conversa com os recebimentos. |
+| 14 | **Repasse a parceiro** | **3,5** | Dois modelos diferentes por baixo, escondido, formulário pesado, e o novo repasse não é pago junto com a parcela. |
+
+**Média: 6,4.** O que puxa para baixo é exatamente o que você sentiu: dinheiro e repasse.
+
+## 2. Financeiro e repasse (o que mais pesa)
+
+### 2.1 Há pelo menos 7 portas para registrar dinheiro, cada uma com um formulário diferente
+
+| Por onde | Componente | Palavras que a tela usa |
+|----------|-----------|-------------------------|
+| + Novo › Nova cobrança | `NovoRecebimentoDialog` | Cobrança, Valor total, Forma, Vencimento |
+| + Novo › Conta a pagar / Movimentações | `TransactionForm` | Entrada, Saída, Já recebi, A receber, Status |
+| Trabalho › Mais detalhes › + Lançamento | formulário dentro da página | Receita, Despesa, Já recebi |
+| Trabalho › Mais detalhes › Repasse a parceiro | `NovoRepasseDialog` | Repasse, Parcelas, % |
+| Novo trabalho, passo 2 | `NovoServicoWizard` | Valor do trabalho, Parcelas |
+| Financeiro › Importar extrato | `ImportarExtratoDialog` | — |
+| Contas › Aporte/Retirada | `ContasPage` | Aporte, Retirada, Saldo |
+
+Quem usa não sabe qual escolher, e cada uma pede os campos numa ordem diferente.
+
+### 2.2 Nove palavras para dois conceitos
+
+Na tela aparecem: Entrada, Saída, Receita, Despesa, A Receber, A Pagar, Cobrança, Lançamento, Movimentação. No banco, o "tipo" e a "situação" se repetem (`tipo: 'A Receber'` + `status: 'Pendente'`), e o código precisa de `statusParaTipo` para manter os dois em acordo.
+
+**Regra proposta:** na tela só existem **A receber → Recebido** e **A pagar → Pago**. O que se cria é uma **Cobrança** ou uma **Conta a pagar**. "Lançamento", "Entrada/Saída" e "Receita/Despesa" saem da interface.
+
+### 2.3 O saldo das contas é digitado à mão
+
+`ContasPage` diz, no próprio código: "saldo mantido manualmente, sem vínculo com lançamentos". Ao registrar um recebimento, o saldo do banco não muda. O usuário tem que lançar duas vezes, e o número nunca bate. Para quem compra o sistema, "meu saldo está errado" é a primeira reclamação.
+
+**Proposta:** ao marcar como recebido ou pago, perguntar "Em qual conta?" (já vem a conta principal). O saldo passa a ser calculado: saldo inicial + recebidos − pagos ± aportes e retiradas. Precisa de migração (`conta_id` no lançamento).
+
+### 2.4 Repasse: dois modelos que não se falam
+
+1. **Modelo antigo, amarrado à parcela** (`parentId`): quando o cliente paga, o modal de recebimento mostra "Repasses vinculados" e paga junto. É o comportamento certo.
+2. **Modelo novo, amarrado ao parceiro** (`partnerId`, criado pelo `NovoRepasseDialog`): nunca grava `parentId`. Resultado: o repasse novo **não aparece** no recebimento da parcela e precisa ser lembrado e pago à parte, com datas próprias digitadas.
+
+Além disso:
+- fica escondido em Trabalho › Valores › **Mais detalhes**;
+- se o parceiro não existe, o link manda para outra tela e **perde o que já foi preenchido**;
+- cada parcela pede 4 campos (descrição, %, valor, data), mais um "valor total (ajuda a dividir)";
+- a categoria é sempre "Comissão", mesmo quando é despachante ou ART.
+
+**Como deveria ser:** o repasse é uma **regra do trabalho**, não uma lista de lançamentos.
+- No Novo trabalho (passo 2, opcional) ou na ficha: "Tem parceiro neste trabalho?" → nome do parceiro (cria ali mesmo, só nome e Pix) → "10% de cada parcela" ou "R$ 500 no total".
+- O sistema cria a conta a pagar de cada parcela, já amarrada a ela.
+- Quando o cliente paga, o modal mostra uma linha: "Pagar R$ 150 ao Fulano agora? ☑". Um toque.
+- No Financeiro › Parceiros: "quanto devo a cada um", com o botão Pix.
+
+### 2.5 Bug: no recebimento parcial, o restante some da ficha do cliente
+
+Em `PartialPaymentModal.tsx` (linhas ~160–170), a cobrança "(Restante)" é criada **sem `clienteId`**, e o restante dos repasses é criado sem `clienteId`, `processId` e `partnerId`. A ficha do cliente e a lista de clientes filtram por `clienteId` (`ClienteFicha.tsx:95`, `lista.ts:50`). O dinheiro que falta receber deixa de aparecer no cliente, e o restante do repasse sai do extrato do parceiro.
+
+Correção: copiar `clienteId`, `processId` e `partnerId` ao criar o restante, e rodar uma correção única nos registros que já existem (preencher `clienteId` a partir do trabalho).
+
+### 2.6 Campo de dinheiro
+
+Há 54 campos `type="number"` para valores. Não mostram R$ nem separador de milhar ("12500" em vez de "12.500,00"), e dependendo do navegador "1.500" vira 1,5. Um componente único `CampoDinheiro` (máscara R$, teclado numérico no celular, aceita vírgula) resolve tudo de uma vez.
+
+## 3. Outros pontos
+
+### 3.1 Marca de outra empresa na tela (bloqueia a venda)
+
+Textos visíveis ainda com "HBS": "Cérebro HBS", "Comando HBS", "Assistente HBS", "Biblioteca HBS", "Instale o app HBS", "serviço técnico que a HBS presta" (estado vazio de Trabalhos, Novo trabalho e Ctrl+K), "Quem recebe repasses da HBS" (Parceiros) e os exemplos "HBS Engenharia" em Configurações. Um engenheiro testando o Croquio vê o nome de outro escritório. Trocar pelo nome da empresa configurada, ou por textos neutros.
+
+### 3.2 Cadastro de cliente
+
+- **DDD num campo e número em outro.** Um campo só, com máscara "(71) 99999-9999".
+- **Sem busca por CNPJ.** A BrasilAPI preenche razão social e endereço a partir do CNPJ, como o CEP já faz.
+- **Qualificação jurídica no cadastro.** Nacionalidade, RG, estado civil, regime de bens e cônjuge só servem para documentos. Proposta: cadastro rápido (nome e WhatsApp); o documento, quando precisar, mostra "faltam RG e estado civil do Fulano" com o campo ali mesmo.
+- **Três ideias para "pessoas do imóvel":** "Outros proprietários", "Participantes" e "Donos do imóvel" (`DonosDoImovel`, `ParticipantesEditor`, `ProprietariosEditor`). Unificar como "Pessoas envolvidas", cada uma com um papel (proprietário, cônjuge, procurador, síndico).
+
+### 3.3 Trabalho
+
+- Ainda há dois jeitos de criar um trabalho: o assistente (`NovoServicoWizard`) e o diálogo antigo (`NovoTrabalhoDiretoDialog`), que ainda é aberto pela tela de quadro (`TrabalhosPage`). Deixar o antigo só para editar.
+- Ficha com 8 seções na navegação por âncoras (Resumo, Etapas, Checklist, Documentos, Tarefas, Cartório, Valores, Linha do tempo), e existe também um componente de abas (`AbasDoTrabalho`) com outra divisão. Escolher um modelo só.
+- Em Valores, "Lançamento" e "Repasse" ficam atrás de "Mais detalhes". A despesa do trabalho e o repasse precisam estar visíveis.
+
+### 3.4 Registrar pagamento
+
+- "Para quando fica o restante?" só oferece os próximos 3 meses. Melhor: a mesma data, uma data livre, ou "sem data".
+- Rótulos misturam maiúsculas de 10 px ("O RESTANTE SERÁ PAGO EM:") com texto normal. É o formulário mais antigo e o mais usado: vale passar para o padrão novo.
+
+### 3.5 Ações que não têm volta
+
+- Só 3 ações no app inteiro oferecem "Desfazer". Excluir cliente, trabalho, cobrança ou tarefa é definitivo.
+- "Limpar lançamentos" (apaga todos) fica em Configurações › Dados e backup. Para um SaaS: zona de perigo, só para o dono, digitando o nome da empresa para confirmar.
+- Proposta: toda exclusão some com aviso "Excluído. Desfazer" por 6 segundos, e vai para uma lixeira de 30 dias.
+
+### 3.6 Navegação
+
+- Relatórios aparece no rodapé do menu e dentro do Financeiro (Visão geral › Relatórios). Um lugar só.
+- Financeiro com abas + seletor dentro da aba ("A receber e a pagar" › A receber | A pagar). Para quem chega, dois níveis para achar "a pagar" é um a mais. Alternativa: uma lista só com filtro "Receber | Pagar | Tudo".
+
+### 3.7 Desempenho
+
+- Todas as telas entram no primeiro carregamento (nenhum `lazy()` no `App.tsx`), 5,2 MB em `dist/assets`. Carregar sob demanda as telas pesadas (documentos, avaliações, leitor de PDF) melhora a primeira abertura no 4G.
+
+## 4. Ordem de ataque
+
+Cada bloco pode ser entregue sozinho. Os primeiros dão mais resultado com menos risco.
+
+| Ordem | Item | Impacto | Esforço | Migração |
+|-------|------|---------|---------|----------|
+| **1** | Corrigir o restante sem cliente (2.5) + correção dos registros antigos | Alto (dado errado) | 2 h | só dados |
+| **2** | Tirar "HBS" da interface (3.1) | Alto (venda) | 2 h | não |
+| **3** | `CampoDinheiro` único no lugar dos 54 campos (2.6) | Alto | 1 dia | não |
+| **4** | Um vocabulário: A receber / Recebido / A pagar / Pago (2.2) | Alto | 1 dia | não |
+| **5** | Repasse como regra do trabalho, pago junto com a parcela (2.4) | **Muito alto** | 3 a 4 dias | pequena |
+| **6** | Uma porta só para dinheiro: "Vou receber" / "Vou pagar" / "Já aconteceu?", o mesmo formulário em todo lugar, preenchido pelo contexto (2.1) | **Muito alto** | 3 dias | não |
+| **7** | Conta no recebimento e saldo calculado (2.3) | Alto | 2 a 3 dias | sim |
+| **8** | Desfazer em toda exclusão + lixeira; "Limpar tudo" protegido (3.5) | Médio-alto | 2 dias | sim (lixeira) |
+| **9** | Cliente em dois níveis + CNPJ automático + telefone num campo (3.2) | Médio-alto | 2 dias | não |
+| **10** | Pessoas do imóvel num conceito só (3.2) | Médio | 2 a 3 dias | talvez |
+| **11** | Ficha do trabalho: Valores visível, um modelo de navegação, diálogo antigo só para editar (3.3) | Médio | 2 dias | não |
+| **12** | Registrar pagamento no padrão novo, data livre para o restante (3.4) | Médio | 1 dia | não |
+| **13** | Relatórios num lugar; Financeiro em um nível (3.6) | Médio | 1 dia | não |
+| **14** | Telas sob demanda (3.7) | Médio | 1 dia | não |
+| **15** | Passada visual no celular, com o sistema aberto | Médio | 1 dia | não |
+
+Sugestão de agrupamento:
+- **Semana 1:** itens 1 a 4 (limpeza e confiança, sem mudar o fluxo).
+- **Semanas 2 e 3:** itens 5 a 7 (o financeiro novo: repasse, porta única, saldo). É o que resolve a sua queixa.
+- **Semana 4:** itens 8 a 12.
+- **Depois:** 13 a 15.

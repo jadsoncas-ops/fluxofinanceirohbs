@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Transaction } from '@/lib/types';
 import { updateTransaction, addTransaction, getTransactions, getProcesses, updateProcess, registrarEvento } from '@/lib/storage';
 import { toast } from 'sonner';
+import { restanteDe } from '@/lib/financeiro/restante';
 
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -154,19 +155,8 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
       if (diferenca > 0) {
         targetPendingId = crypto.randomUUID();
         addTransaction({
-          id: targetPendingId,
-          data: dataRestante,
+          ...restanteDe(transaction!, { id: targetPendingId, valor: diferenca, data: dataRestante, parentId: transaction!.parentId }),
           tipo: tipoRestante,
-          categoria: transaction!.categoria,
-          descricao: transaction!.descricao.includes('(Restante') 
-              ? transaction!.descricao 
-              : `${transaction!.descricao} (Restante)`,
-          valor: diferenca,
-          status: 'Parcial',
-          isRepasse: transaction!.isRepasse,
-          parentId: transaction!.parentId,
-          processId: transaction!.processId,
-          originalTotal: transaction!.originalTotal || transaction!.valor,
         });
       }
     } else {
@@ -196,18 +186,7 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
             });
             
             if (rpDiff > 0) {
-               addTransaction({
-                 id: crypto.randomUUID(),
-                 data: dataRestante,
-                 tipo: r.tipo,
-                 categoria: r.categoria,
-                 descricao: r.descricao.includes('(Restante') ? r.descricao : `${r.descricao} (Restante)`,
-                 valor: rpDiff,
-                 status: 'Parcial',
-                 isRepasse: true,
-                 parentId: targetPendingId,
-                 originalTotal: r.originalTotal || r.valor,
-               });
+               addTransaction(restanteDe(r, { id: crypto.randomUUID(), valor: rpDiff, data: dataRestante, parentId: targetPendingId }));
             }
         } else {
             updateTransaction({
