@@ -3,7 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { TransactionForm } from '@/components/TransactionForm';
 import { PartialPaymentModal } from '@/components/PartialPaymentModal';
-import { NovoRecebimentoDialog } from '@/components/NovoRecebimentoDialog';
+import { NovoRecebimentoDialog, type SentidoDinheiro } from '@/components/NovoRecebimentoDialog';
 import { NovoTrabalhoDiretoDialog } from '@/components/trabalhos/NovoTrabalhoDiretoDialog';
 import { ClientMigrationModal } from '@/components/ClientMigrationModal';
 import { ClientForm } from '@/components/ClientForm';
@@ -37,7 +37,7 @@ export interface ShellContext {
   openNewTransaction: (opts?: { tipo?: TransactionType; valor?: number; descricao?: string; categoria?: string; data?: string; clienteId?: string }) => void;
   openEditTransaction: (tx: Transaction) => void;
   openCompleteTransaction: (tx: Transaction) => void;
-  openNovoRecebimento: (seed?: { clienteId?: string; valor?: number; descricao?: string }) => void;
+  openNovoRecebimento: (seed?: { clienteId?: string; valor?: number; descricao?: string; tipo?: SentidoDinheiro; categoria?: string; data?: string; jaAconteceu?: boolean }) => void;
   openNovoTrabalho: (seed?: { clienteId?: string; objeto?: string; tipoTrabalho?: string; prazo?: string }) => void;
   openNovoCliente: (inicial?: { nome?: string; documento?: string; telefone?: { ddd: string; numero: string }; bairro?: string }, aposCriar?: (clienteId: string) => void) => void;
   pendingNewTask: Partial<Task> | null;
@@ -101,7 +101,7 @@ export function AppShell() {
   // (ex.: proposta), este callback decide o que acontece depois em vez do padrão "abre Novo Trabalho".
   const clienteFormAposCriarRef = useRef<((clienteId: string) => void) | null>(null);
   const [recebimentoOpen, setRecebimentoOpen] = useState(false);
-  const [recebimentoSeed, setRecebimentoSeed] = useState<{ clienteId?: string; valor?: number; descricao?: string }>({});
+  const [recebimentoSeed, setRecebimentoSeed] = useState<{ clienteId?: string; valor?: number; descricao?: string; tipo?: SentidoDinheiro; categoria?: string; data?: string; jaAconteceu?: boolean }>({});
   const [novoTrabalhoOpen, setNovoTrabalhoOpen] = useState(false);
   const [novoTrabalhoClienteId, setNovoTrabalhoClienteId] = useState<string | undefined>(undefined);
   // Rascunho guiado pelo Cérebro (AssistenteHbs) pro Novo Trabalho — objeto/tipo/prazo já extraídos
@@ -234,8 +234,10 @@ export function AppShell() {
   }, [attentionItems, documentosEmProducao]);
 
   function openNewTransaction(opts?: { tipo?: TransactionType; valor?: number; descricao?: string; categoria?: string; data?: string; clienteId?: string }) {
-    setEditItem(opts ? ({ tipo: opts.tipo || 'Saída', valor: opts.valor, descricao: opts.descricao, categoria: opts.categoria, data: opts.data, clienteId: opts.clienteId } as any) : null);
-    setFormOpen(true);
+    // Valor novo sempre pela porta única (NovoRecebimentoDialog); o TransactionForm fica só para editar.
+    const tipo = opts?.tipo || 'Saída';
+    setRecebimentoSeed({ tipo: tipo === 'Entrada' || tipo === 'A Receber' ? 'receber' : 'pagar', valor: opts?.valor, descricao: opts?.descricao, categoria: opts?.categoria, data: opts?.data, clienteId: opts?.clienteId });
+    setRecebimentoOpen(true);
   }
 
   function openEditTransaction(tx: Transaction) {
@@ -281,8 +283,8 @@ export function AppShell() {
               onNewServico={() => abrirNovoTrabalho()}
               onNewClient={() => setClientFormOpen(true)}
               onNewProposta={() => navigate('/comercial')}
-              onNewReceita={() => setRecebimentoOpen(true)}
-              onNewDespesa={() => openNewTransaction({ tipo: 'Saída' })}
+              onNewReceita={() => { setRecebimentoSeed({ tipo: 'receber' }); setRecebimentoOpen(true); }}
+              onNewDespesa={() => { setRecebimentoSeed({ tipo: 'pagar' }); setRecebimentoOpen(true); }}
               onNewCompromisso={() => setCompromissoOpen(true)}
               onNewTask={() => { setPendingNewTask({}); navigate('/tarefas'); }}
             />
@@ -405,6 +407,10 @@ export function AppShell() {
         clienteIdInicial={recebimentoSeed.clienteId}
         valorInicial={recebimentoSeed.valor}
         descricaoInicial={recebimentoSeed.descricao}
+        tipoInicial={recebimentoSeed.tipo}
+        categoriaInicial={recebimentoSeed.categoria}
+        dataInicial={recebimentoSeed.data}
+        jaAconteceuInicial={recebimentoSeed.jaAconteceu}
       />
       <NovoTrabalhoDiretoDialog
         open={novoTrabalhoOpen}
@@ -441,7 +447,7 @@ export function AppShell() {
         onOpenChange={setCommandOpen}
         onNavigate={(path) => navigate(path)}
         onNewTask={() => { setPendingNewTask({}); navigate('/tarefas'); }}
-        onNewTransaction={(tipo) => { if (tipo === 'Entrada') setRecebimentoOpen(true); else openNewTransaction({ tipo }); }}
+        onNewTransaction={(tipo) => openNewTransaction({ tipo })}
         onNewClient={() => setClientFormOpen(true)}
         onNewServico={() => abrirNovoTrabalho()}
       />

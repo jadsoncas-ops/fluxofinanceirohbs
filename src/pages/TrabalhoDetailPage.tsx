@@ -18,7 +18,7 @@ import { ArrowLeft, Plus, FileText, Trash2, CheckCircle2, Pencil, Clock3, Check,
 import { useShell } from '@/hooks/use-shell';
 import {
   getProcesses, getClients, getTasks, getDocuments, getHistorico, getContratos, getCompanyConfig, getPartners,
-  updateProcess, addTask, updateTask, deleteTask, deleteProcess, deleteDocument, deleteTransaction, addTransaction, registrarEvento, addDocument,
+  updateProcess, addTask, updateTask, deleteTask, deleteProcess, deleteDocument, deleteTransaction, registrarEvento, addDocument,
 } from '@/lib/storage';
 import { computeTrabalhoFinancials, dataEfetiva } from '@/lib/financials';
 import { TrabalhoEtapa, DocumentSituacao, Oficio, Exigencia, ExigenciaStatus, Transaction } from '@/lib/types';
@@ -102,12 +102,7 @@ export default function TrabalhoDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [editandoContratado, setEditandoContratado] = useState(false);
   const [contratadoInput, setContratadoInput] = useState('');
-  const [novoLancamentoAberto, setNovoLancamentoAberto] = useState(false);
-  const [novoTipo, setNovoTipo] = useState<'Receita' | 'Despesa'>('Receita');
-  const [novaDescricao, setNovaDescricao] = useState('');
-  const [novoValor, setNovoValor] = useState('');
-  const [novaData, setNovaData] = useState(() => new Date().toISOString().slice(0, 10));
-  const [novoJaAconteceu, setNovoJaAconteceu] = useState(false);
+  const [recebimentoTipo, setRecebimentoTipo] = useState<'receber' | 'pagar'>('receber');
   const [boasVindasOpen, setBoasVindasOpen] = useState(false);
   const [mensagemBoasVindas, setMensagemBoasVindas] = useState('');
   const [anexarOpen, setAnexarOpen] = useState(false);
@@ -404,34 +399,6 @@ export default function TrabalhoDetailPage() {
     setKey(k => k + 1);
   }
 
-  function adicionarLancamentoRapido() {
-    if (!novaDescricao.trim()) { toast.error('Escreva uma descrição.'); return; }
-    const valor = parseFloat(novoValor.replace(',', '.')) || 0;
-    if (valor <= 0) { toast.error('Informe um valor.'); return; }
-    const isIncome = novoTipo === 'Receita';
-    addTransaction({
-      id: crypto.randomUUID(),
-      data: novaData,
-      tipo: isIncome ? 'A Receber' : 'A Pagar',
-      categoria: isIncome ? categoriaDoTrabalho(trabalho.tipoTrabalho) : 'Custos operacionais',
-      descricao: novaDescricao.trim(),
-      valor,
-      status: novoJaAconteceu ? 'Concluído' : 'Pendente',
-      isRepasse: false,
-      clienteId: trabalho.clienteId,
-      processId: trabalho.id,
-    });
-    registrarEvento({
-      modulo: 'Financeiro',
-      texto: `${isIncome ? 'Valor a receber' : 'Conta a pagar'} ${novoJaAconteceu ? 'registrada' : 'prevista'} — ${novaDescricao.trim()} — ${fmt(valor)}`,
-      clienteId: trabalho.clienteId,
-      trabalhoId: trabalho.id,
-    });
-    toast.success('Registrado.');
-    setNovaDescricao(''); setNovoValor(''); setNovaData(new Date().toISOString().slice(0, 10)); setNovoJaAconteceu(false);
-    setNovoLancamentoAberto(false);
-    shell.refresh();
-  }
 
   function removerLancamento(id: string, descricao: string) {
     setLancamentoParaExcluir({ id, descricao });
@@ -1086,7 +1053,7 @@ export default function TrabalhoDetailPage() {
             {fin.semParcelaRegistrada > 0 && (
               <div className="flex flex-col gap-2 rounded-[10px] bg-tone-yellow-bg text-tone-yellow-fg px-3.5 py-3 text-[13.5px]">
                 <span>{fmt(fin.semParcelaRegistrada)} do valor contratado ainda não virou cobrança.</span>
-                <div><Botao pequeno onClick={() => { setRecebimentoValorInicial(fin.semParcelaRegistrada); setRecebimentoOpen(true); }}>Criar cobrança</Botao></div>
+                <div><Botao pequeno onClick={() => { setRecebimentoValorInicial(fin.semParcelaRegistrada); setRecebimentoTipo('receber'); setRecebimentoOpen(true); }}>Criar cobrança</Botao></div>
               </div>
             )}
             {(trabalho.repasses ?? []).length > 0 && (
@@ -1120,7 +1087,7 @@ export default function TrabalhoDetailPage() {
             <div className="flex flex-wrap gap-2">
               {proximaParcela
                 ? <Botao pequeno onClick={() => shell.openCompleteTransaction(proximaParcela)}>Registrar pagamento</Botao>
-                : <Botao pequeno onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoOpen(true); }}>Criar cobrança</Botao>}
+                : <Botao pequeno onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoTipo('receber'); setRecebimentoOpen(true); }}>Criar cobrança</Botao>}
               <Botao pequeno onClick={() => setRepasseOpen(true)}>{(trabalho.repasses ?? []).length ? 'Parceiros' : 'Adicionar parceiro'}</Botao>
               <Botao pequeno onClick={() => setMaisValores(v => !v)} aria-expanded={maisValores}>{maisValores ? 'Menos detalhes' : 'Mais detalhes'}</Botao>
             </div>
@@ -1147,35 +1114,9 @@ export default function TrabalhoDetailPage() {
                     {outrosLancamentos.map(t => linhaLancamento(t))}
                   </div>
                 )}
-                {!novoLancamentoAberto ? (
-                  <div className="flex flex-wrap gap-2">
-                    <Botao pequeno onClick={() => setNovoLancamentoAberto(true)}><Plus className="w-4 h-4" /> Outro valor</Botao>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-bg-header p-3">
-                    <div className="flex gap-1 p-1 rounded-[10px] bg-muted w-fit">
-                      {(['Receita', 'Despesa'] as const).map(op => (
-                        <button key={op} onClick={() => setNovoTipo(op)} className={cn('min-h-8 px-3 rounded-[8px] text-[13px]', novoTipo === op ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground font-medium')}>{op === 'Receita' ? 'A receber' : 'A pagar'}</button>
-                      ))}
-                    </div>
-                    <Input value={novaDescricao} onChange={e => setNovaDescricao(e.target.value)} placeholder="Descrição (ex.: Parcela 2)" autoFocus aria-label="Descrição" />
-                    <div className="grid grid-cols-2 gap-2">
-                      <CampoDinheiro value={novoValor} onChange={v => setNovoValor(v)} placeholder="Valor" aria-label="Valor" />
-                      <Input type="date" value={novaData} onChange={e => setNovaData(e.target.value)} aria-label="Data" />
-                    </div>
-                    {novoTipo === 'Despesa' && /repasse/i.test(novaDescricao) && (
-                      <span className="text-[13px] text-tone-yellow-fg">Parece um repasse a parceiro. Use o botão "Parceiros" acima: o repasse fica preso a cada parcela e é pago junto com ela.</span>
-                    )}
-                    <label className="flex items-center gap-2 text-[13px] text-muted-foreground cursor-pointer">
-                      <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-4 h-4 accent-action" />
-                      {novoTipo === 'Receita' ? 'Já recebi' : 'Já paguei'}
-                    </label>
-                    <div className="flex justify-end gap-2">
-                      <Botao pequeno onClick={() => setNovoLancamentoAberto(false)}>Cancelar</Botao>
-                      <Botao pequeno variante="primario" onClick={adicionarLancamentoRapido}>Adicionar</Botao>
-                    </div>
-                  </div>
-                )}
+                <div className="flex flex-wrap gap-2">
+                  <Botao pequeno onClick={() => { setRecebimentoValorInicial(undefined); setRecebimentoTipo('pagar'); setRecebimentoOpen(true); }}><Plus className="w-4 h-4" /> Custo do trabalho</Botao>
+                </div>
               </div>
             )}
           </section>
@@ -1408,6 +1349,7 @@ export default function TrabalhoDetailPage() {
         open={recebimentoOpen}
         onClose={() => setRecebimentoOpen(false)}
         trabalhoFixo={trabalho}
+        tipoInicial={recebimentoTipo}
         valorInicial={recebimentoValorInicial}
         descricaoInicial={recebimentoValorInicial ? 'Saldo restante do contrato' : undefined}
         onCreated={() => shell.refresh()}

@@ -14,7 +14,7 @@ import { toneDe } from '@/lib/statusTone';
 import { linhasTrabalhos } from '@/lib/trabalhos/situacao';
 import {
   getClients, getProcesses, getDocuments, getPropostas, getContratos, getHistorico, deleteClient, getCompanyConfig,
-  getTasks, addTask, updateTask, deleteTask, addTransaction, registrarEvento, updateClient,
+  getTasks, addTask, updateTask, deleteTask, registrarEvento, updateClient,
   getParticipantes, addParticipante, removeParticipante, getPessoa,
 } from '@/lib/storage';
 import { computeClientFinancials, computeTrabalhoFinancials } from '@/lib/financials';
@@ -72,13 +72,6 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
   const [mensagemBoasVindas, setMensagemBoasVindas] = useState('');
   const [novaTarefa, setNovaTarefa] = useState('');
   const [novaTarefaPrazo, setNovaTarefaPrazo] = useState('');
-  const [novoLancamentoAberto, setNovoLancamentoAberto] = useState(false);
-  const [novoTipo, setNovoTipo] = useState<'Receita' | 'Despesa'>('Receita');
-  const [novaDescricao, setNovaDescricao] = useState('');
-  const [novoValor, setNovoValor] = useState('');
-  const [novaData, setNovaData] = useState(() => new Date().toISOString().slice(0, 10));
-  const [novoJaAconteceu, setNovoJaAconteceu] = useState(false);
-  const [novoTrabalhoId, setNovoTrabalhoId] = useState('');
   const [repasseOpen, setRepasseOpen] = useState(false);
   const [fotoEnviando, setFotoEnviando] = useState(false);
   const [contatoOpen, setContatoOpen] = useState(false);
@@ -210,38 +203,6 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
   function removerTarefa(id: string) {
     deleteTask(id);
     setLocalKey(k => k + 1);
-  }
-
-  function adicionarLancamentoRapido() {
-    if (!client) return;
-    if (!novaDescricao.trim()) { toast.error('Escreva uma descrição.'); return; }
-    const valor = parseFloat(novoValor.replace(',', '.')) || 0;
-    if (valor <= 0) { toast.error('Informe um valor.'); return; }
-    const isIncome = novoTipo === 'Receita';
-    const trabalho = processes.find(p => p.id === novoTrabalhoId);
-    const jaAconteceu = novoJaAconteceu;
-    addTransaction({
-      id: crypto.randomUUID(),
-      data: novaData,
-      tipo: isIncome ? 'A Receber' : 'A Pagar',
-      categoria: isIncome ? categoriaDoTrabalho(trabalho?.tipoTrabalho) : 'Custos operacionais',
-      descricao: novaDescricao.trim(),
-      valor,
-      status: jaAconteceu ? 'Concluído' : 'Pendente',
-      isRepasse: false,
-      clienteId: client.id,
-      processId: trabalho?.id,
-    });
-    registrarEvento({
-      modulo: 'Financeiro',
-      texto: `${isIncome ? 'Valor a receber' : 'Conta a pagar'} ${jaAconteceu ? 'registrada' : 'prevista'} — ${novaDescricao.trim()} — ${fmt(valor)}`,
-      clienteId: client.id,
-      trabalhoId: trabalho?.id,
-    });
-    toast.success('Registrado.');
-    setNovaDescricao(''); setNovoValor(''); setNovaData(new Date().toISOString().slice(0, 10)); setNovoJaAconteceu(false);
-    setNovoLancamentoAberto(false);
-    shell.refresh();
   }
 
   // Eventos são a fonte principal (proposta/contrato/trabalho/pagamento já vêm daqui).
@@ -592,40 +553,11 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                     {txsAvulsos.length} {txsAvulsos.length > 1 ? 'valores' : 'valor'} sem trabalho vinculado. Para ligar a um trabalho, clique no valor em aberto acima ou edite no <button onClick={() => irPara('/caixa/receitas')} className="underline font-semibold">Financeiro</button>.
                   </p>
                 )}
-                {!novoLancamentoAberto ? (
-                  <div className="flex flex-wrap gap-2">
-                    <Botao pequeno onClick={() => { setNovoTrabalhoId(trabalhosDoCliente.length === 1 ? trabalhosDoCliente[0].id : ''); setNovoLancamentoAberto(true); }}><Plus className="w-4 h-4" /> Outro valor</Botao>
-                    {trabalhosDoCliente.length > 0 && <Botao pequeno onClick={() => setRepasseOpen(true)}>Parceiros do trabalho</Botao>}
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-2.5 rounded-[10px] border border-border bg-bg-header p-3">
-                    <div className="flex gap-1 p-1 rounded-[10px] bg-muted w-fit">
-                      {(['Receita', 'Despesa'] as const).map(op => (
-                        <button key={op} onClick={() => setNovoTipo(op)} className={cn('min-h-8 px-3 rounded-[8px] text-[13px]', novoTipo === op ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground font-medium')}>{op === 'Receita' ? 'A receber' : 'A pagar'}</button>
-                      ))}
-                    </div>
-                    {trabalhosDoCliente.length > 0 && (
-                      <select value={novoTrabalhoId} onChange={e => setNovoTrabalhoId(e.target.value)} aria-label="Trabalho"
-                        className="h-10 px-3 rounded-md border border-input bg-background text-sm">
-                        <option value="">Sem trabalho (despesa geral do cliente)</option>
-                        {trabalhosDoCliente.map(p => <option key={p.id} value={p.id}>{p.objeto || 'Trabalho'}</option>)}
-                      </select>
-                    )}
-                    <Input value={novaDescricao} onChange={e => setNovaDescricao(e.target.value)} placeholder="Descrição" autoFocus aria-label="Descrição" />
-                    <div className="grid grid-cols-2 gap-2">
-                      <CampoDinheiro value={novoValor} onChange={v => setNovoValor(v)} placeholder="Valor" aria-label="Valor" />
-                      <Input type="date" value={novaData} onChange={e => setNovaData(e.target.value)} aria-label="Data" />
-                    </div>
-                    <label className="flex items-center gap-2 text-[13px] text-muted-foreground cursor-pointer">
-                      <input type="checkbox" checked={novoJaAconteceu} onChange={e => setNovoJaAconteceu(e.target.checked)} className="w-4 h-4 accent-action" />
-                      {novoTipo === 'Receita' ? 'Já recebi' : 'Já paguei'}
-                    </label>
-                    <div className="flex justify-end gap-2">
-                      <Botao pequeno onClick={() => setNovoLancamentoAberto(false)}>Cancelar</Botao>
-                      <Botao pequeno variante="primario" onClick={adicionarLancamentoRapido}>Adicionar</Botao>
-                    </div>
-                  </div>
-                )}
+                <div className="flex flex-wrap gap-2">
+                  <Botao pequeno onClick={() => shell.openNovoRecebimento({ clienteId: client.id, tipo: 'receber' })}><Plus className="w-4 h-4" /> Cobrança</Botao>
+                  <Botao pequeno onClick={() => shell.openNovoRecebimento({ clienteId: client.id, tipo: 'pagar' })}><Plus className="w-4 h-4" /> Conta a pagar</Botao>
+                  {trabalhosDoCliente.length > 0 && <Botao pequeno onClick={() => setRepasseOpen(true)}>Parceiros do trabalho</Botao>}
+                </div>
               </div>
             )}
           </section>
