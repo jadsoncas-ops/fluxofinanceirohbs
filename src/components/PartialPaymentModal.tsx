@@ -1,51 +1,27 @@
 import { useState, useEffect } from 'react';
 import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Campo, CAMPO } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
 import { Transaction } from '@/lib/types';
 import { updateTransaction, addTransaction, getTransactions, getProcesses, getPartners, updateProcess, registrarEvento } from '@/lib/storage';
-
-const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 import { toast } from 'sonner';
 import { restanteDe } from '@/lib/financeiro/restante';
+import { dataBr, dataDoRestante, umMesDepois, type EscolhaRestante } from '@/lib/financeiro/dataRestante';
 import { CampoConta, contaInicial, lembrarConta, temContas } from '@/components/financeiro/CampoConta';
+import { cn } from '@/lib/utils';
 
-const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const hojeIso = () => new Date().toISOString().slice(0, 10);
 
-export function getNext3MonthsOptions(originalDateStr: string) {
-  const [, , dStr] = originalDateStr.split('-');
-  const origDay = parseInt(dStr, 10);
-  
-  const options = [];
-  const baseDate = new Date();
-  const txDate = new Date(originalDateStr + 'T12:00:00');
-  const startRef = txDate > baseDate ? txDate : baseDate;
-  
-  const currentMonth = startRef.getMonth();
-  const currentYear = startRef.getFullYear();
-
-  for (let i = 1; i <= 3; i++) {
-    const targetMonth = (currentMonth + i) % 12;
-    const targetYear = currentYear + Math.floor((currentMonth + i) / 12);
-    
-    // Calcula ultimo dia valido
-    const lastDayOfMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
-    const finalDay = Math.min(origDay, lastDayOfMonth);
-    
-    const mFmt = String(targetMonth + 1).padStart(2, '0');
-    const dFmt = String(finalDay).padStart(2, '0');
-    const newDateStr = `${targetYear}-${mFmt}-${dFmt}`;
-    
-    options.push({
-      label: `${MONTHS[targetMonth]} ${targetYear}`,
-      newDate: newDateStr,
-      displayDate: `${dFmt}/${mFmt}/${targetYear}`,
-    });
-  }
-  return options;
+/** Botão de escolha (uma entre várias), no tamanho de toque do padrão novo. */
+function Opcao({ ativo, onClick, children }: { ativo: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={ativo}
+      className={cn('min-h-11 px-3 rounded-[10px] border text-[14px] font-medium text-left transition-colors', ativo ? 'border-action bg-action/10 text-foreground' : 'border-border text-muted-foreground hover:border-foreground/40')}>
+      {children}
+    </button>
+  );
 }
 
 interface Props {
@@ -58,8 +34,9 @@ interface Props {
 export function PartialPaymentModal({ open, onClose, onSave, transaction }: Props) {
   const [valorRecebido, setValorRecebido] = useState('');
   const [dataConclusao, setDataConclusao] = useState('');
-  const [restanteDecision, setRestanteDecision] = useState<'manter' | 'adiar'>('manter');
-  const [dataRestante, setDataRestante] = useState('');
+  // Para quando fica o restante: a mesma data, daqui a 1 mês ou uma data livre.
+  const [escolhaRestante, setEscolhaRestante] = useState<EscolhaRestante>('mesma');
+  const [dataOutra, setDataOutra] = useState('');
   
   // Repasses pendentes
   const [pendingRepasses, setPendingRepasses] = useState<Transaction[]>([]);
@@ -77,8 +54,8 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
       setRecebeuTudo(true);
       setDataConclusao(new Date().toISOString().slice(0, 10));
       setContaId(transaction.contaId || contaInicial());
-      setRestanteDecision('manter');
-      setDataRestante(transaction.data);
+      setEscolhaRestante('mesma');
+      setDataOutra('');
       
       const reps = getTransactions().filter(t => t.parentId === transaction.id && t.isRepasse && t.status === 'Pendente');
       setPagarDepois(new Set());
@@ -98,7 +75,8 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
      return acc + (parseFloat(repasseInputs[rep.id]) || 0);
   }, 0);
 
-  const monthOptions = transaction ? getNext3MonthsOptions(transaction.data) : [];
+  const dataRestante = transaction ? dataDoRestante(escolhaRestante, transaction.data, dataOutra, hojeIso()) : '';
+  const entrada = transaction ? (transaction.tipo === 'A Receber' || transaction.tipo === 'Entrada') : true;
 
   // Recebeu só uma parte: o repasse sugerido é a mesma fração da parcela.
   const proporcional = (valorRepasse: number) =>
@@ -111,16 +89,6 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
     setRepasseInputs(next);
   }, [recebido, recebeuTudo, pendingRepasses, pagarDepois]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-     if (!transaction) return;
-     if (restanteDecision === 'adiar' && monthOptions.length > 0) {
-        if (!monthOptions.find(o => o.newDate === dataRestante)) {
-           setDataRestante(monthOptions[0].newDate);
-        }
-     } else if (restanteDecision === 'manter' && transaction) {
-        setDataRestante(transaction.data);
-     }
-  }, [restanteDecision, isParcial, transaction]);
 
   if (!transaction) return null;
 
@@ -138,7 +106,7 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
       return;
     }
     if (isParcial && !dataRestante) {
-      toast.error('Verifique a data para o restante.');
+      toast.error('Escolha a data do restante.');
       return;
     }
     if (recebido > 0 && !dataConclusao) {
@@ -246,9 +214,9 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
     if (recebido > 0) lembrarConta(contaId);
 
     if (isParcial) {
-      toast.success(`Baixa registrada. Restante (R$ ${diferenca.toFixed(2)}) listado.`);
+      toast.success(`Registrado. Faltam ${reais(diferenca)} para ${dataBr(dataRestante)}.`);
     } else {
-      toast.success('Pagamento registrado.');
+      toast.success(entrada ? 'Recebimento registrado.' : 'Pagamento registrado.');
     }
 
     onSave();
@@ -257,125 +225,82 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
 
   if (!transaction) return null;
 
+  const mesQueVem = umMesDepois(transaction.data, hojeIso());
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-sm rounded-[1.25rem] p-5">
-        <DialogHeader className="mb-2">
-          <DialogTitle className="text-lg font-bold">Registrar recebimento</DialogTitle>
+      <DialogContent className="max-w-md rounded-[16px] p-5 max-h-[92vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-[19px] font-bold">{entrada ? 'Registrar recebimento' : 'Registrar pagamento'}</DialogTitle>
+          <DialogDescription className="text-[14px] break-words">
+            {transaction.descricao} · <span className="font-mono-hbs font-semibold text-foreground">{reais(transaction.valor)}</span> · vence {dataBr(transaction.data)}
+          </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 pt-1">
-          <div className="bg-primary/5 p-3 rounded-lg border border-primary/10">
-            <p className="text-xs font-semibold text-primary mb-1">Total Previsto</p>
-            <p className="text-sm font-black tabular-nums tracking-tight">R$ {transaction.valor.toFixed(2)}</p>
-            <p className="text-[10px] text-muted-foreground font-medium mt-1 uppercase tracking-widest truncate">{transaction.descricao}</p>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label className="text-xs font-bold ml-1 text-foreground/80">Recebeu o valor todo?</Label>
+        <div className="flex flex-col gap-4 pt-1">
+          <Campo rotulo={entrada ? 'Recebeu o valor todo?' : 'Pagou o valor todo?'}>
             <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant={recebeuTudo ? 'default' : 'outline'} size="sm" className="h-10 text-xs font-semibold"
-                onClick={() => { setRecebeuTudo(true); setValorRecebido(String(transaction.valor)); }}>Sim, tudo</Button>
-              <Button type="button" variant={!recebeuTudo ? 'default' : 'outline'} size="sm" className="h-10 text-xs font-semibold"
-                onClick={() => { setRecebeuTudo(false); setValorRecebido(''); }}>Não, só uma parte</Button>
+              <Opcao ativo={recebeuTudo} onClick={() => { setRecebeuTudo(true); setValorRecebido(String(transaction.valor)); }}>Sim, tudo</Opcao>
+              <Opcao ativo={!recebeuTudo} onClick={() => { setRecebeuTudo(false); setValorRecebido(''); }}>Não, só uma parte</Opcao>
             </div>
-          </div>
+          </Campo>
 
-          <div className={recebeuTudo ? 'hidden' : 'space-y-1.5 pt-1'}>
-             <Label className="text-xs uppercase tracking-wide font-bold ml-1 text-foreground/80">Quanto entrou?</Label>
-             <CampoDinheiro
-               className="h-12 text-lg font-bold px-4"
-               value={valorRecebido}
-               onChange={v => setValorRecebido(v)}
-             />
-          </div>
+          {!recebeuTudo && (
+            <Campo rotulo={entrada ? 'Quanto entrou?' : 'Quanto saiu?'} dica="Deixe em branco se não entrou nada e só quer mudar a data">
+              <CampoDinheiro autoFocus className={cn(CAMPO, 'font-mono-hbs text-[17px] font-semibold')} value={valorRecebido} onChange={v => setValorRecebido(v)} />
+            </Campo>
+          )}
 
           {recebido > 0 && (
-             <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{temContas() ? 'Em que dia e em qual conta?' : 'Em que dia o dinheiro entrou?'}</Label>
-                <Input
-                  type="date"
-                  className="h-9 text-sm font-semibold"
-                  value={dataConclusao}
-                  onChange={e => setDataConclusao(e.target.value)}
-                />
-                <CampoConta entrada={transaction.tipo === 'A Receber' || transaction.tipo === 'Entrada'} value={contaId} onChange={setContaId} className="h-9 w-full px-3 rounded-md border border-input bg-background text-sm" />
-             </div>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3">
+              <Campo rotulo={entrada ? 'Dia em que entrou' : 'Dia em que saiu'}>
+                <input type="date" className={CAMPO} value={dataConclusao} onChange={e => setDataConclusao(e.target.value)} />
+              </Campo>
+              {temContas() && (
+                <Campo rotulo="Conta">
+                  <CampoConta entrada={entrada} value={contaId} onChange={setContaId} className={CAMPO} />
+                </Campo>
+              )}
+            </div>
           )}
 
           {isParcial && (
-             <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-               <p className="text-[11.5px] text-muted-foreground leading-snug px-0.5">
-                 Este pagamento é parcial: o valor recebido acima fica registrado agora, e o restante continua em aberto como um novo lançamento — nenhum pagamento duplicado, é o mesmo valor original dividido em duas partes.
-               </p>
-               <div className="flex justify-between items-center bg-muted/40 p-3 rounded-xl border border-border/60">
-                 <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Valor Restante:</span>
-                 <span className="text-base font-black tabular-nums text-foreground/80">R$ {diferenca.toFixed(2)}</span>
-               </div>
-               
-               <div className="p-1 space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">O Restante Será Pago Em:</Label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button 
-                      type="button" 
-                      variant={restanteDecision === 'manter' ? 'default' : 'outline'} 
-                      size="sm" 
-                      className={`h-9 text-xs font-semibold tracking-wide ${restanteDecision === 'manter' ? 'shadow-sm text-foreground bg-primary/10 hover:bg-primary/20 hover:text-foreground text-primary' : 'text-muted-foreground'}`} 
-                      onClick={() => setRestanteDecision('manter')}
-                    >
-                      Neste Mês
-                    </Button>
-                    <Button 
-                      type="button" 
-                      variant={restanteDecision === 'adiar' ? 'secondary' : 'outline'} 
-                      size="sm" 
-                      className={`h-9 text-xs font-semibold tracking-wide ${restanteDecision === 'adiar' ? 'shadow-sm text-warning/90 bg-warning/20 hover:bg-warning/30 hover:text-warning' : 'text-muted-foreground'}`} 
-                      onClick={() => setRestanteDecision('adiar')}
-                    >
-                      Mês que Vem
-                    </Button>
-                  </div>
-
-                  {restanteDecision === 'adiar' && (
-                    <div className="space-y-1.5 pt-2 animate-in slide-in-from-top-1 duration-200">
-                      <Select value={dataRestante} onValueChange={setDataRestante}>
-                        <SelectTrigger className="h-10 text-xs font-bold bg-muted/20">
-                           <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                           {monthOptions.map(opt => (
-                             <SelectItem key={opt.newDate} value={opt.newDate} className="py-2.5">
-                               {opt.label} <span className="opacity-60 font-medium ml-1.5 tabular-nums">({opt.displayDate})</span>
-                             </SelectItem>
-                           ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+            <div className="flex flex-col gap-3 rounded-[12px] border border-border p-4">
+              <div className="flex justify-between items-baseline gap-3 text-[15px]">
+                <span className="font-semibold">Fica faltando</span>
+                <span className="font-mono-hbs font-bold">{reais(diferenca)}</span>
+              </div>
+              <Campo rotulo="Para quando fica o restante?">
+                <div className="flex flex-col gap-2">
+                  <Opcao ativo={escolhaRestante === 'mesma'} onClick={() => setEscolhaRestante('mesma')}>Mesma data · {dataBr(transaction.data)}</Opcao>
+                  <Opcao ativo={escolhaRestante === 'mes'} onClick={() => setEscolhaRestante('mes')}>Daqui a 1 mês · {dataBr(mesQueVem)}</Opcao>
+                  <Opcao ativo={escolhaRestante === 'outra'} onClick={() => { setEscolhaRestante('outra'); if (!dataOutra) setDataOutra(mesQueVem); }}>Outra data</Opcao>
+                  {escolhaRestante === 'outra' && (
+                    <input type="date" aria-label="Data do restante" className={CAMPO} value={dataOutra} onChange={e => setDataOutra(e.target.value)} />
                   )}
-               </div>
-             </div>
+                </div>
+              </Campo>
+            </div>
           )}
 
           {pendingRepasses.length > 0 && (
-            <div className="rounded-xl border border-border p-3.5 space-y-3 bg-background">
+            <div className="flex flex-col gap-3 rounded-[12px] border border-border p-4">
               <div>
-                <p className="text-[13px] font-semibold">Repasse desta parcela</p>
-                <p className="text-[11.5px] text-muted-foreground">Desmarque se vai pagar depois: fica nas contas a pagar.</p>
+                <p className="text-[15px] font-semibold">Repasse desta parcela</p>
+                <p className="text-[13px] text-muted-foreground">Desmarque se vai pagar depois: fica nas contas a pagar.</p>
               </div>
               {pendingRepasses.map(rep => {
                 const nome = getPartners().find(p => p.id === rep.partnerId)?.nome ?? rep.descricao.replace(/^Repasse — /, '').split(' — ')[0];
                 const pagando = !pagarDepois.has(rep.id);
                 return (
                   <div key={rep.id} className="flex flex-col gap-2">
-                    <label className="flex items-center gap-2.5 text-[13.5px] cursor-pointer">
-                      <input type="checkbox" className="w-4 h-4 accent-action" checked={pagando}
+                    <label className="flex items-center gap-2.5 min-h-11 text-[15px] cursor-pointer">
+                      <input type="checkbox" className="w-5 h-5 accent-action flex-none" checked={pagando}
                         onChange={e => setPagarDepois(prev => { const n = new Set(prev); if (e.target.checked) n.delete(rep.id); else n.add(rep.id); return n; })} />
                       <span>Paguei <strong className="font-semibold">{nome}</strong>{recebeuTudo ? <> · <span className="font-mono-hbs">{reais(rep.valor)}</span></> : null}</span>
                     </label>
                     {pagando && !recebeuTudo && (
-                      <div className="flex items-center gap-2 pl-6">
-                        <span className="text-[12px] text-muted-foreground">Quanto:</span>
-                        <CampoDinheiro className="h-9 text-sm font-semibold w-40" value={repasseInputs[rep.id] ?? ''} onChange={v => handleRepasseChange(rep.id, v)} />
-                        <span className="text-[11.5px] text-muted-foreground">de {reais(rep.valor)}</span>
+                      <div className="flex flex-wrap items-center gap-2 pl-7">
+                        <CampoDinheiro className={cn(CAMPO, 'w-40 font-mono-hbs')} value={repasseInputs[rep.id] ?? ''} onChange={v => handleRepasseChange(rep.id, v)} />
+                        <span className="text-[13px] text-muted-foreground">de {reais(rep.valor)}</span>
                       </div>
                     )}
                   </div>
@@ -384,9 +309,10 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
             </div>
           )}
 
-          <Button onClick={handleConfirm} size="lg" className="w-full mt-2 font-bold tracking-wide shadow-md">
-            Confirmar Recebimento
-          </Button>
+          <div className="flex justify-end gap-2 pt-1">
+            <Botao onClick={onClose}>Cancelar</Botao>
+            <Botao variante="primario" onClick={handleConfirm}>{recebido > 0 ? (entrada ? 'Registrar recebimento' : 'Registrar pagamento') : 'Mudar a data'}</Botao>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
