@@ -29,9 +29,7 @@ import { ehPapelDeDono, enderecoEmTexto } from '@/lib/producao/proprietarios';
 import { PropostaDetailDialog } from '@/components/comercial/PropostaDetailDialog';
 import { NovoRepasseDialog } from '@/components/trabalhos/NovoRepasseDialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
-import { Input } from '@/components/ui/input';
+import { SideDrawer, Campo, CAMPO } from '@/components/hbs/SideDrawer';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
@@ -77,7 +75,10 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
   const [fotoEnviando, setFotoEnviando] = useState(false);
   const [contatoOpen, setContatoOpen] = useState(false);
   const [contatoTexto, setContatoTexto] = useState('');
+  const [historicoCompleto, setHistoricoCompleto] = useState(false);
   const [maisValores, setMaisValores] = useState(false);
+  // No celular, os dados cadastrais e as pessoas ficam recolhidos (a ficha é longa).
+  const [dadosAbertos, setDadosAbertos] = useState(false);
   const [docsCompletos, setDocsCompletos] = useState(false);
 
   const { client, processes, financials, txs, documents, propostas, contratos, eventos, trabalhoPendente, tasks, participantes, linhasDoCliente } = useMemo(() => {
@@ -446,15 +447,15 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                       ? <span className="w-[22px] h-[22px] rounded-full bg-ok text-white grid place-items-center"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
                       : <span className={cn('block w-[22px] h-[22px] rounded-full border-2 bg-white', atrasada ? 'border-late' : 'border-warn-bar')} />}
                   </button>
-                  <span className={cn('flex-[1_1_240px] min-w-0 text-[15px]', feita ? 'line-through text-muted-foreground' : 'font-semibold')}>{t.titulo}</span>
+                  <span className={cn('flex-[1_1_160px] min-w-0 text-[15px]', feita ? 'line-through text-muted-foreground' : 'font-semibold')}>{t.titulo}</span>
                   {t.prazo && <StatusChip tone={feita ? 'green' : atrasada ? 'red' : t.prazo === hoje ? 'yellow' : 'gray'}>{t.prazo === hoje ? 'Hoje' : dataCurta(t.prazo)}</StatusChip>}
-                  <button onClick={() => removerTarefa(t.id)} aria-label={`Excluir ${t.titulo}`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground acao-hover hover:bg-tone-red-bg hover:text-tone-red-fg"><Trash2 className="w-4 h-4" /></button>
+                  <button onClick={() => removerTarefa(t.id)} aria-label={`Excluir ${t.titulo}`} className="w-10 h-10 grid place-items-center rounded-[8px] text-muted-foreground acao-hover hover:bg-tone-red-bg hover:text-tone-red-fg"><Trash2 className="w-4 h-4" /></button>
                 </div>
               );
             })}
             <div className="flex flex-wrap gap-2 px-5 py-3 border-t border-divider bg-bg-header">
-              <Input value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa" className="flex-[1_1_220px]" aria-label="Nova tarefa" />
-              <Input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className="w-[160px]" aria-label="Prazo da nova tarefa" />
+              <input value={novaTarefa} onChange={e => setNovaTarefa(e.target.value)} onKeyDown={e => e.key === 'Enter' && adicionarTarefa()} placeholder="Nova tarefa" className={cn(CAMPO, 'w-auto flex-[1_1_220px]')} aria-label="Nova tarefa" />
+              <input type="date" value={novaTarefaPrazo} onChange={e => setNovaTarefaPrazo(e.target.value)} className={cn(CAMPO, 'w-auto flex-[1_1_150px]')} aria-label="Prazo da nova tarefa" />
               <Botao pequeno onClick={adicionarTarefa} disabled={!novaTarefa.trim()}>Adicionar</Botao>
             </div>
           </section>
@@ -501,7 +502,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
             ) : <p className="text-[14px] text-muted-foreground">Nenhum valor contratado ainda.</p>}
             {abertas.length > 0 && (
               <div className="flex flex-col">
-                {abertas.slice(0, 6).map(t => {
+                {abertas.slice(0, 3).map(t => {
                   const vencida = t.data < hoje;
                   return (
                     <div key={t.id} className="flex justify-between items-center gap-3 py-[11px] border-t border-divider text-[14px]">
@@ -513,13 +514,13 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                     </div>
                   );
                 })}
-                {abertas.length > 6 && <span className="text-[13px] text-muted-foreground pt-1">e mais {abertas.length - 6} em aberto</span>}
+                {abertas.length > 3 && <span className="text-[13px] text-muted-foreground pt-1">e mais {abertas.length - 3} em aberto, no Financeiro</span>}
               </div>
             )}
             {aPagar.length > 0 && (
               <div className="flex flex-col">
                 <span className="text-[12px] font-semibold text-muted-foreground pt-1 pb-1">A pagar</span>
-                {aPagar.slice(0, 6).map(t => {
+                {aPagar.slice(0, 3).map(t => {
                   const vencida = t.data < hoje;
                   const trabalho = processes.find(p => p.id === t.processId);
                   return (
@@ -535,7 +536,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                     </div>
                   );
                 })}
-                {aPagar.length > 6 && <span className="text-[13px] text-muted-foreground pt-1">e mais {aPagar.length - 6} a pagar</span>}
+                {aPagar.length > 3 && <span className="text-[13px] text-muted-foreground pt-1">e mais {aPagar.length - 3} a pagar</span>}
               </div>
             )}
             <div className="flex flex-wrap gap-2">
@@ -578,15 +579,18 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
               ['Profissão', q?.profissao],
               ['Endereço', [[client.endereco?.rua, client.endereco?.numero].filter(Boolean).join(', '), client.endereco?.bairro, client.endereco?.cidade].filter(Boolean).join(' · ')],
               ['Contato', hasWhatsApp ? telefoneEmTexto(client.telefone) : null],
-            ].filter(([, v]) => !!v).map(([k, v]) => (
-              <div key={k as string} className={kv}><span className="text-muted-foreground flex-none">{k}</span><span className="text-right min-w-0 break-words">{v}</span></div>
+            ].filter(([, v]) => !!v).map(([k, v], i) => (
+              <div key={k as string} className={cn(kv, i >= 3 && !dadosAbertos && 'max-md:hidden')}><span className="text-muted-foreground flex-none">{k}</span><span className="text-right min-w-0 break-words">{v}</span></div>
             ))}
+            <button onClick={() => setDadosAbertos(v => !v)} aria-expanded={dadosAbertos} className="md:hidden self-start min-h-10 text-[14px] font-semibold text-action">
+              {dadosAbertos ? 'Mostrar menos' : 'Ver todos os dados e pessoas'}
+            </button>
             {!client.documento && !hasWhatsApp && !client.endereco?.cidade && (
               <div className="py-3 border-t border-divider flex flex-wrap items-center justify-between gap-2 text-[14px] text-muted-foreground">
                 Cadastro incompleto. <Botao pequeno onClick={() => setEditOpen(true)}>Completar cadastro</Botao>
               </div>
             )}
-            <div className="pt-3 mt-1 border-t border-divider flex flex-col gap-2">
+            <div className={cn('pt-3 mt-1 border-t border-divider flex flex-col gap-2', !dadosAbertos && 'max-md:hidden')}>
               <span className="text-[14px] font-semibold">Pessoas envolvidas</span>
               <PessoasEnvolvidas
                 donos={donosEmEdicao(client.id)}
@@ -610,48 +614,34 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
           <h2 className="text-[17px] font-bold">Histórico</h2>
           <span className="text-[13px] text-muted-foreground">Tudo o que aconteceu com este cliente, em um só lugar</span>
         </div>
-        {historico.length === 0 ? <p className="text-[14px] text-muted-foreground">Nenhum evento registrado ainda.</p> : historico.map(h => (
+        {historico.length === 0 ? <p className="text-[14px] text-muted-foreground">Nenhum evento registrado ainda.</p> : (historicoCompleto ? historico : historico.slice(0, 6)).map(h => (
           <div key={h.key} className="flex gap-3.5 text-[14px] py-2.5 border-t border-divider">
-            <span className="flex-[0_0_96px] text-muted-foreground font-mono-hbs">{quando(h.ts)}</span>
+            <span className="flex-[0_0_96px] max-md:flex-[0_0_52px] text-muted-foreground font-mono-hbs">{quando(h.ts)}</span>
             <span className="min-w-0">{h.texto}</span>
           </div>
         ))}
+        {historico.length > 6 && (
+          <button onClick={() => setHistoricoCompleto(v => !v)} aria-expanded={historicoCompleto} className="self-start min-h-10 mt-1 text-[14px] font-semibold text-action hover:text-action-hover">
+            {historicoCompleto ? 'Mostrar menos' : `Ver o histórico todo (${historico.length})`}
+          </button>
+        )}
       </section>
 
-      <Dialog open={contatoOpen} onOpenChange={setContatoOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>Registrar contato</DialogTitle></DialogHeader>
-          <p className="text-[13.5px] text-muted-foreground -mt-2">{client.nome}</p>
-          <Textarea value={contatoTexto} onChange={e => setContatoTexto(e.target.value)} placeholder="O que foi conversado e qual o próximo passo" className="min-h-[110px] text-[14px]" autoFocus />
-          <div className="flex justify-end gap-2">
-            <Botao onClick={() => setContatoOpen(false)}>Cancelar</Botao>
-            <Botao variante="primario" onClick={salvarContato}>Registrar contato</Botao>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer open={contatoOpen} onClose={() => setContatoOpen(false)} rotulo={client.nome} titulo="Registrar contato" largura={560}
+        rodape={<><Botao onClick={() => setContatoOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={salvarContato}>Registrar contato</Botao></>}>
+        <Campo rotulo="O que foi conversado">
+          <textarea value={contatoTexto} onChange={e => setContatoTexto(e.target.value)} placeholder="O que foi conversado e qual o próximo passo" rows={6} className={cn(CAMPO, 'py-3 leading-relaxed')} autoFocus />
+        </Campo>
+      </SideDrawer>
 
-      <Dialog open={boasVindasOpen} onOpenChange={setBoasVindasOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Boas-vindas para {client.nome}</DialogTitle>
-          </DialogHeader>
-          <p className="text-[12px] text-muted-foreground -mt-2">Revise ou ajuste o texto antes de enviar.</p>
-          <Textarea value={mensagemBoasVindas} onChange={e => setMensagemBoasVindas(e.target.value)} className="min-h-[220px] text-[13px]" />
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={() => setBoasVindasOpen(false)} className="h-9 px-3.5 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Cancelar</button>
-            <button
-              onClick={() => {
-                if (!client.telefone?.ddd || !client.telefone?.numero) return;
-                window.open(linkWhatsApp(client.telefone.ddd, client.telefone.numero, mensagemBoasVindas), '_blank', 'noreferrer');
-                setBoasVindasOpen(false);
-              }}
-              className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-opacity flex items-center gap-1.5"
-            >
-              <MessageCircle className="w-3.5 h-3.5" /> Abrir no WhatsApp
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer open={boasVindasOpen} onClose={() => setBoasVindasOpen(false)} rotulo="WhatsApp" titulo={`Boas-vindas para ${client.nome}`} descricao="Revise ou ajuste o texto antes de enviar." largura={640}
+        rodape={<><Botao onClick={() => setBoasVindasOpen(false)}>Cancelar</Botao><Botao variante="primario" onClick={() => {
+          if (!client.telefone?.ddd || !client.telefone?.numero) return;
+          window.open(linkWhatsApp(client.telefone.ddd, client.telefone.numero, mensagemBoasVindas), '_blank', 'noreferrer');
+          setBoasVindasOpen(false);
+        }}><MessageCircle className="w-4 h-4" /> Abrir no WhatsApp</Botao></>}>
+        <textarea value={mensagemBoasVindas} onChange={e => setMensagemBoasVindas(e.target.value)} rows={14} className={cn(CAMPO, 'py-3 leading-relaxed text-[14px]')} />
+      </SideDrawer>
 
       <ClientForm open={editOpen} onClose={() => setEditOpen(false)} onSave={() => { setEditOpen(false); setLocalKey(k => k + 1); shell.refresh(); }} editItem={client} />
       <PropostaDetailDialog propostaId={propostaAberta} onClose={() => setPropostaAberta(null)} onChanged={() => setLocalKey(k => k + 1)} />

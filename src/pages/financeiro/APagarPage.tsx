@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
+import { CAMPO } from '@/components/hbs/SideDrawer';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
@@ -9,7 +11,6 @@ import { ValorMonetario } from '@/components/ValorMonetario';
 import { KpiCard } from '@/components/KpiCard';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Input } from '@/components/ui/input';
 import { Transaction } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -136,10 +137,7 @@ export default function FinanceiroAPagarPage() {
 
   return (
     <div className="space-y-[18px] pb-10 animate-hbs-in">
-      <div>
-        <h1 className="text-[16px] font-semibold">A pagar</h1>
-        <p className="text-[12px] text-mute-2 mt-0.5">Quem você precisa pagar e quanto.</p>
-      </div>
+      <CabecalhoPagina rotulo="Financeiro" titulo="A pagar" contexto="Quem você precisa pagar, quanto e até quando." />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border rounded-xl overflow-hidden">
         <KpiCard label="Total a pagar" value={fmt(totalGeral)} size="hero" />
@@ -147,7 +145,7 @@ export default function FinanceiroAPagarPage() {
       </div>
 
       <div className="flex items-center gap-2">
-        <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar fornecedor ou descrição..." className="flex-1 h-9 text-[13px] border-2" />
+        <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar fornecedor ou descrição" aria-label="Buscar fornecedor ou descrição" className={cn(CAMPO, 'flex-1 w-auto')} />
         <Popover open={filtrosAbertos} onOpenChange={setFiltrosAbertos}>
           <PopoverTrigger asChild>
             <button className={cn('h-9 px-3 rounded-lg border-2 text-[12.5px] font-medium flex items-center gap-1.5 flex-none transition-colors', filtrosAtivos ? 'border-primary text-primary' : 'hover:border-hover')}>
@@ -158,9 +156,9 @@ export default function FinanceiroAPagarPage() {
             <div>
               <div className="text-[12px] text-mute-2 mb-1.5">Fornecedor/parceiro</div>
               <div className="flex gap-1 flex-wrap max-h-[220px] overflow-y-auto">
-                <button onClick={() => setFiltroBeneficiario(null)} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', !filtroBeneficiario ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>Todos</button>
+                <button onClick={() => setFiltroBeneficiario(null)} className={cn('min-h-9 px-3 rounded-md text-[13px] font-medium border', !filtroBeneficiario ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>Todos</button>
                 {beneficiariosComPendencia.map(nome => (
-                  <button key={nome} onClick={() => setFiltroBeneficiario(prev => (prev === nome ? null : nome))} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', filtroBeneficiario === nome ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{nome}</button>
+                  <button key={nome} onClick={() => setFiltroBeneficiario(prev => (prev === nome ? null : nome))} className={cn('min-h-9 px-3 rounded-md text-[13px] font-medium border', filtroBeneficiario === nome ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{nome}</button>
                 ))}
               </div>
             </div>
@@ -243,11 +241,11 @@ function LinhaAPagar({ grupo, status, isFirst, beneficiario, trabalho, onAbrirDe
       <div className="flex items-center gap-2 flex-wrap pl-0 sm:pl-2">
         <span className="font-mono-hbs text-[14px] flex-none"><ValorMonetario value={fmt(grupo.valorRestante)} /></span>
         <div className="flex flex-wrap items-center gap-1">
-          <button onClick={onPagar} className="h-7 px-2.5 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium hover:opacity-90 transition-colors flex items-center gap-1">
+          <button onClick={onPagar} className="min-h-[34px] px-3 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium hover:opacity-90 transition-colors flex items-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" /> Pagar
           </button>
           {trabalho && (
-            <button onClick={onAbrirTrabalho} className="h-7 px-2.5 rounded-lg border-2 text-[12.5px] font-medium hover:border-hover transition-colors flex items-center gap-1">
+            <button onClick={onAbrirTrabalho} className="min-h-[34px] px-3 rounded-lg border-2 text-[12.5px] font-medium hover:border-hover transition-colors flex items-center gap-1">
               Trabalho <ArrowRight className="w-3 h-3" />
             </button>
           )}

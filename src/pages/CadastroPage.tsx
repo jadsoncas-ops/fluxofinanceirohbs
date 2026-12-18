@@ -1,8 +1,8 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Input } from '@/components/ui/input';
+import { CAMPO } from '@/components/hbs/SideDrawer';
 import { TelaAcesso, CAMPO_ACESSO, BOTAO_ACESSO, TITULO_ACESSO } from '@/components/hbs/TelaAcesso';
-import { Button } from '@/components/ui/button';
+import { Botao } from '@/components/hbs/Botao';
 import { signUp } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -78,16 +78,16 @@ export default function CadastroPage() {
           ))}
         </div>
         {modo === 'empresa' && (
-          <label className={CAMPO_ACESSO}>Nome da empresa<Input value={empresa} onChange={e => setEmpresa(e.target.value)} required maxLength={120} autoComplete="organization" placeholder="Como aparece para os clientes" /></label>
+          <label className={CAMPO_ACESSO}>Nome da empresa<input className={CAMPO} value={empresa} onChange={e => setEmpresa(e.target.value)} required maxLength={120} autoComplete="organization" placeholder="Como aparece para os clientes" /></label>
         )}
-        <label className={CAMPO_ACESSO}>Seu nome<Input value={nome} onChange={e => setNome(e.target.value)} required autoComplete="name" /></label>
-        <label className={CAMPO_ACESSO}>E-mail<Input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" placeholder="voce@suaempresa.com.br" /></label>
-        <label className={CAMPO_ACESSO}>Senha<Input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" placeholder="Mínimo de 8 caracteres" /></label>
+        <label className={CAMPO_ACESSO}>Seu nome<input className={CAMPO} value={nome} onChange={e => setNome(e.target.value)} required autoComplete="name" /></label>
+        <label className={CAMPO_ACESSO}>E-mail<input className={CAMPO} type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" placeholder="voce@suaempresa.com.br" /></label>
+        <label className={CAMPO_ACESSO}>Senha<input className={CAMPO} type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" placeholder="Mínimo de 8 caracteres" /></label>
         {modo === 'convite' && (
-          <label className={CAMPO_ACESSO}>Código de convite<Input value={inviteCode} onChange={e => setInviteCode(e.target.value.toUpperCase())} required placeholder="Peça ao administrador da empresa" /></label>
+          <label className={CAMPO_ACESSO}>Código de convite<input className={CAMPO} value={inviteCode} onChange={e => setInviteCode(e.target.value.toUpperCase())} required placeholder="Peça ao administrador da empresa" /></label>
         )}
         <AceiteTermos aceito={aceito} onChange={setAceito} />
-        <Button type="submit" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Criando…' : modo === 'empresa' ? 'Criar conta da empresa' : 'Entrar na equipe'}</Button>
+        <Botao type="submit" variante="primario" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Criando…' : modo === 'empresa' ? 'Criar conta da empresa' : 'Entrar na equipe'}</Botao>
         <p className="text-[14px] text-muted-foreground text-center">Já tem conta? <Link to="/login" className="font-bold text-action hover:text-action-hover">Entrar</Link></p>
       </form>
     </TelaAcesso>

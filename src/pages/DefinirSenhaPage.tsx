@@ -1,8 +1,8 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Input } from '@/components/ui/input';
+import { CAMPO } from '@/components/hbs/SideDrawer';
 import { TelaAcesso, CAMPO_ACESSO, BOTAO_ACESSO, TITULO_ACESSO } from '@/components/hbs/TelaAcesso';
-import { Button } from '@/components/ui/button';
+import { Botao } from '@/components/hbs/Botao';
 import { definirSenha, precisaAceitarTermos } from '@/lib/auth';
 import { AceiteTermos } from '@/components/hbs/AceiteTermos';
 import { useAuth } from '@/hooks/useAuth';
@@ -61,14 +61,14 @@ export default function DefinirSenhaPage() {
         </div>
         <label className={CAMPO_ACESSO}>
           Senha nova
-          <Input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoFocus autoComplete="new-password" placeholder="Mínimo de 8 caracteres" />
+          <input className={CAMPO} type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoFocus autoComplete="new-password" placeholder="Mínimo de 8 caracteres" />
         </label>
         <label className={CAMPO_ACESSO}>
           Repita a senha
-          <Input type="password" value={repetir} onChange={e => setRepetir(e.target.value)} required minLength={8} autoComplete="new-password" />
+          <input className={CAMPO} type="password" value={repetir} onChange={e => setRepetir(e.target.value)} required minLength={8} autoComplete="new-password" />
         </label>
         {precisaAceitarTermos(session.user.user_metadata) && <AceiteTermos aceito={aceito} onChange={setAceito} />}
-        <Button type="submit" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Salvando…' : 'Salvar e entrar'}</Button>
+        <Botao type="submit" variante="primario" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Salvando…' : 'Salvar e entrar'}</Botao>
       </form>
     </TelaAcesso>
   );

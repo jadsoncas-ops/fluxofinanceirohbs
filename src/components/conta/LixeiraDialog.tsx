@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SideDrawer } from '@/components/hbs/SideDrawer';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Botao } from '@/components/hbs/Botao';
 import { apagarDaLixeira, listarLixeira, type ItemLixeira } from '@/lib/storage';
@@ -53,12 +53,8 @@ export function LixeiraDialog({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <>
-      <Dialog open={open} onOpenChange={v => !v && onClose()}>
-        <DialogContent className="sm:max-w-[520px]">
-          <DialogHeader>
-            <DialogTitle>Lixeira</DialogTitle>
-            <DialogDescription>O que foi excluído fica aqui por {DIAS_NA_LIXEIRA} dias. Depois some sozinho.</DialogDescription>
-          </DialogHeader>
+      <SideDrawer open={open} onClose={onClose} rotulo="Sua conta" titulo="Lixeira" largura={560}
+        descricao={`O que foi excluído fica aqui por ${DIAS_NA_LIXEIRA} dias. Depois some sozinho.`}>
           {itens === null && <p className="text-[14px] text-muted-foreground py-6 text-center">Abrindo…</p>}
           {itens?.length === 0 && (
             <div className="py-8 text-center">
@@ -85,7 +81,7 @@ export function LixeiraDialog({ open, onClose }: { open: boolean; onClose: () =>
                       aria-label={`Apagar ${item.rotulo} de vez`}
                       disabled={ocupado === item.id}
                       onClick={() => setApagarDeVez(item)}
-                      className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground hover:text-destructive hover:bg-muted disabled:opacity-50"
+                      className="w-10 h-10 grid place-items-center rounded-[8px] text-muted-foreground hover:text-destructive hover:bg-muted disabled:opacity-50"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -94,8 +90,7 @@ export function LixeiraDialog({ open, onClose }: { open: boolean; onClose: () =>
               })}
             </ul>
           )}
-        </DialogContent>
-      </Dialog>
+      </SideDrawer>
 
       <AlertDialog open={!!apagarDeVez} onOpenChange={v => !v && setApagarDeVez(null)}>
         <AlertDialogContent>

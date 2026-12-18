@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
 import { Plus, Users, Pencil, Trash2, ChevronDown } from 'lucide-react';
 import { getPartners, addPartner, updatePartner, deletePartner, getClients, getProcesses } from '@/lib/storage';
 import { Partner, Transaction } from '@/lib/types';
@@ -96,13 +97,7 @@ export default function FinanceiroParceirosPage() {
 
   return (
     <div className="space-y-[18px] pb-10 animate-hbs-in">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h2 className="text-[16px] font-semibold">Parceiros</h2>
-          <p className="text-[12.5px] text-muted-foreground mt-0.5">Quem recebe repasses da sua empresa: comissionados, indicadores, prestadores terceirizados</p>
-        </div>
-        <Botao variante="primario" onClick={openNew}><Plus className="w-4 h-4" /> Novo parceiro</Botao>
-      </div>
+      <CabecalhoPagina rotulo="Financeiro" titulo="Parceiros" contexto={<>Quem recebe repasses da sua empresa: comissionados, indicadores, prestadores terceirizados</>} acoes={<Botao variante="primario" onClick={openNew}><Plus className="w-4 h-4" /> Novo parceiro</Botao>} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border rounded-xl overflow-hidden">
         <KpiCard label="Repassado no período" value={fmt(totais.pago)} size="hero" tone="success" />
@@ -142,8 +137,8 @@ export default function FinanceiroParceirosPage() {
                       </div>
                     </div>
                     <div className="flex sm:hidden flex-none gap-1 -mt-1">
-                      <button onClick={e => { e.stopPropagation(); openEdit(p); }} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-surface-3 transition-colors text-mute-2"><Pencil className="w-3.5 h-3.5" /></button>
-                      <button onClick={e => { e.stopPropagation(); setDeleteTarget(p); }} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-destructive-soft transition-colors text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
+                      <button onClick={e => { e.stopPropagation(); openEdit(p); }} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-surface-3 transition-colors text-mute-2"><Pencil className="w-3.5 h-3.5" /></button>
+                      <button onClick={e => { e.stopPropagation(); setDeleteTarget(p); }} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-destructive-soft transition-colors text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
                   </div>
                   <div className="flex-1 min-w-0 text-[12px] text-muted-foreground sm:truncate">{p.contato || '—'}</div>
@@ -158,8 +153,8 @@ export default function FinanceiroParceirosPage() {
                     )}
                   </div>
                   <div className="hidden sm:flex w-[70px] flex-none justify-end gap-1">
-                    <button onClick={e => { e.stopPropagation(); openEdit(p); }} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-surface-3 transition-colors text-mute-2"><Pencil className="w-3.5 h-3.5" /></button>
-                    <button onClick={e => { e.stopPropagation(); setDeleteTarget(p); }} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-destructive-soft transition-colors text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
+                    <button onClick={e => { e.stopPropagation(); openEdit(p); }} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-surface-3 transition-colors text-mute-2"><Pencil className="w-3.5 h-3.5" /></button>
+                    <button onClick={e => { e.stopPropagation(); setDeleteTarget(p); }} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-destructive-soft transition-colors text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
 

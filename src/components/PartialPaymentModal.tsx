@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Campo, CAMPO } from '@/components/hbs/SideDrawer';
+import { SideDrawer, Campo, CAMPO } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
 import { Transaction } from '@/lib/types';
 import { updateTransaction, addTransaction, getTransactions, getProcesses, getPartners, updateProcess, registrarEvento } from '@/lib/storage';
@@ -227,15 +226,10 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
 
   const mesQueVem = umMesDepois(transaction.data, hojeIso());
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-md rounded-[16px] p-5 max-h-[92vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-[19px] font-bold">{entrada ? 'Registrar recebimento' : 'Registrar pagamento'}</DialogTitle>
-          <DialogDescription className="text-[14px] break-words">
-            {transaction.descricao} · <span className="font-mono-hbs font-semibold text-foreground">{reais(transaction.valor)}</span> · vence {dataBr(transaction.data)}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-4 pt-1">
+    <SideDrawer open={open} onClose={onClose} rotulo="Financeiro" titulo={entrada ? 'Registrar recebimento' : 'Registrar pagamento'} largura={560}
+      descricao={<span className="break-words">{transaction.descricao} · <span className="font-mono-hbs font-semibold text-foreground">{reais(transaction.valor)}</span> · vence {dataBr(transaction.data)}</span>}
+      rodape={<><Botao onClick={onClose}>Cancelar</Botao><Botao variante="primario" onClick={handleConfirm}>{recebido > 0 ? (entrada ? 'Registrar recebimento' : 'Registrar pagamento') : 'Mudar a data'}</Botao></>}>
+        <div className="flex flex-col gap-4">
           <Campo rotulo={entrada ? 'Recebeu o valor todo?' : 'Pagou o valor todo?'}>
             <div className="grid grid-cols-2 gap-2">
               <Opcao ativo={recebeuTudo} onClick={() => { setRecebeuTudo(true); setValorRecebido(String(transaction.valor)); }}>Sim, tudo</Opcao>
@@ -309,12 +303,7 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-1">
-            <Botao onClick={onClose}>Cancelar</Botao>
-            <Botao variante="primario" onClick={handleConfirm}>{recebido > 0 ? (entrada ? 'Registrar recebimento' : 'Registrar pagamento') : 'Mudar a data'}</Botao>
-          </div>
         </div>
-      </DialogContent>
-    </Dialog>
+    </SideDrawer>
   );
 }

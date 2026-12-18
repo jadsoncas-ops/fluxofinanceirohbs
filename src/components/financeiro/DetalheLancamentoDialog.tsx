@@ -7,7 +7,7 @@ import { getClients, getProcesses, getPartners, deleteTransaction } from '@/lib/
 import { dataEfetiva } from '@/lib/financials';
 import { isIncome, statusLabel, irmaosDoGrupo } from '@/lib/lancamentos';
 import { useShell } from '@/hooks/use-shell';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SideDrawer } from '@/components/hbs/SideDrawer';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { ValorMonetario } from '@/components/ValorMonetario';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
@@ -73,46 +73,44 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
 
   return (
     <>
-      <Dialog open={!!transaction} onOpenChange={v => !v && onClose()}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="sr-only">Detalhe do valor</DialogTitle>
-          </DialogHeader>
+      <SideDrawer open={!!transaction} onClose={onClose} rotulo="Financeiro" titulo="Detalhe do valor" largura={520}>
+        <div className="flex flex-col gap-4">
 
-          <div className={cn('font-mono-hbs text-[26px] font-semibold', income ? 'text-success' : 'text-destructive')}>
+          <div className="text-[15px] font-medium">{transaction.descricao}</div>
+          <div className={cn('font-mono-hbs text-[26px] font-semibold -mt-2', income ? 'text-success' : 'text-destructive')}>
             {income ? '+ ' : '− '}<ValorMonetario value={fmt(transaction.valor)} />
           </div>
-          <div className="text-[14px] font-medium -mt-2">{transaction.descricao}</div>
+
 
           <div className="flex items-center gap-2 flex-wrap">
             <StatusBadge tone={STATUS_TONE[statusLabel(transaction)] || 'neutral'} size="md">{statusLabel(transaction)}</StatusBadge>
             {transaction.isRepasse && <StatusBadge tone="accent" size="md">🤝 Repasse</StatusBadge>}
           </div>
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[12.5px] pt-1 border-t border-3">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[14px] pt-3 border-t border-3">
             <div>
-              <div className="text-[12px] text-mute-2">Vencimento</div>
+              <div className="text-[13px] text-mute-2">Vencimento</div>
               <div className="mt-0.5">{fmtData(transaction.data)}</div>
             </div>
             <div>
-              <div className="text-[12px] text-mute-2">Data efetiva</div>
+              <div className="text-[13px] text-mute-2">Data efetiva</div>
               <div className="mt-0.5">{transaction.dataConclusao ? fmtData(dataEfetiva(transaction)) : '—'}</div>
             </div>
             <div>
-              <div className="text-[12px] text-mute-2">Categoria</div>
+              <div className="text-[13px] text-mute-2">Categoria</div>
               <div className="mt-0.5 truncate">{nomeCategoria(transaction.categoria)}</div>
             </div>
             <div>
-              <div className="text-[12px] text-mute-2">Cliente</div>
+              <div className="text-[13px] text-mute-2">Cliente</div>
               <div className="mt-0.5 truncate">{cliente?.nome || 'Sem cliente'}</div>
             </div>
             <div>
-              <div className="text-[12px] text-mute-2">Trabalho</div>
+              <div className="text-[13px] text-mute-2">Trabalho</div>
               <div className="mt-0.5 truncate">{trabalho?.objeto || '—'}</div>
             </div>
             {parceiro && (
               <div>
-                <div className="text-[12px] text-mute-2">Parceiro</div>
+                <div className="text-[13px] text-mute-2">Parceiro</div>
                 <div className="mt-0.5 truncate">{parceiro.nome}</div>
               </div>
             )}
@@ -121,7 +119,7 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
           {isParcelado && (
             <div className="border-t border-3 pt-3">
               <div className="text-[12.5px] font-semibold mb-2">Histórico financeiro</div>
-              <div className="bg-surface-2 rounded-lg p-3 space-y-1.5 text-[12px]">
+              <div className="bg-surface-2 rounded-lg p-3 space-y-1.5 text-[13px]">
                 <div className="flex items-center justify-between"><span className="text-mute-2">Valor original</span><span className="font-mono-hbs">{fmt(valorOriginal)}</span></div>
                 <div className="flex items-center justify-between"><span className="text-mute-2">{income ? 'Recebido' : 'Pago'}</span><span className="font-mono-hbs text-success">{fmt(recebidoGrupo)}</span></div>
                 {restanteGrupo > 0 && <div className="flex items-center justify-between"><span className="text-mute-2">Restante</span><span className="font-mono-hbs text-warning">{fmt(restanteGrupo)}</span></div>}
@@ -139,30 +137,28 @@ export function DetalheLancamentoDialog({ transaction, onClose }: Props) {
 
           <div className="flex items-center gap-2 pt-2 border-t border-3 flex-wrap">
             {vinculado && (
-              <button onClick={() => { navigate(`/trabalhos/${transaction.processId}`); onClose(); }} className="h-8 px-3 rounded-lg border-2 text-[12px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
+              <button onClick={() => { navigate(`/trabalhos/${transaction.processId}`); onClose(); }} className="min-h-10 px-3.5 rounded-[10px] border text-[14px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
                 Ver trabalho <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
             {pendente && (
-              <button onClick={() => { shell.openCompleteTransaction(transaction); onClose(); }} className="h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5">
+              <button onClick={() => { shell.openCompleteTransaction(transaction); onClose(); }} className="min-h-10 px-3.5 rounded-[10px] bg-primary text-primary-foreground text-[12px] font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5" /> {income ? 'Registrar recebimento' : 'Registrar pagamento'}
               </button>
             )}
             {!vinculado && (
               <>
-                <button onClick={() => { shell.openEditTransaction(transaction); onClose(); }} className="h-8 px-3 rounded-lg border-2 text-[12px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
+                <button onClick={() => { shell.openEditTransaction(transaction); onClose(); }} className="min-h-10 px-3.5 rounded-[10px] border text-[14px] font-medium hover:border-hover transition-colors flex items-center gap-1.5">
                   <Pencil className="w-3.5 h-3.5" /> Editar
                 </button>
-                <button onClick={() => setConfirmarExclusao(true)} className="h-8 px-3 rounded-lg border-2 text-[12px] font-medium text-destructive hover:bg-destructive-soft transition-colors flex items-center gap-1.5">
+                <button onClick={() => setConfirmarExclusao(true)} className="min-h-10 px-3.5 rounded-[10px] border text-[14px] font-medium text-destructive hover:bg-destructive-soft transition-colors flex items-center gap-1.5">
                   <Trash2 className="w-3.5 h-3.5" /> Excluir
                 </button>
               </>
             )}
-            <div className="flex-1" />
-            <button onClick={onClose} className="h-8 px-3 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors">Fechar</button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </SideDrawer>
 
       <AlertDialog open={confirmarExclusao} onOpenChange={setConfirmarExclusao}>
         <AlertDialogContent>

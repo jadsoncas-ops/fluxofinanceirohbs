@@ -278,7 +278,6 @@ export function AppShell() {
     <div className="app-shell-root h-screen bg-background flex overflow-hidden">
       <Sidebar
         badges={sidebarBadges}
-        onComando={() => setCommandOpen(true)}
         valoresOcultos={valoresOcultos}
         onAlternarValores={toggleValoresOcultos}
         novo={
@@ -296,7 +295,7 @@ export function AppShell() {
         }
       />
       {/* O assistente atual continua montado (abre por evento, a partir do painel do Ctrl+K e do
-          Início); o botão dele não aparece mais — a entrada da IA é o item "Comando HBS". */}
+          Início); o botão dele não aparece mais — a IA fica no ponto de uso e no Ctrl+K. */}
       <div className="hidden no-print"><AssistenteHbs shell={ctx} /></div>
       <div className="app-shell-column flex-1 min-w-0 flex flex-col overflow-hidden">
       {showInstallBanner && (

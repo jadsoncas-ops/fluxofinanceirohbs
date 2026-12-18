@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { FileUp } from 'lucide-react';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { SideDrawer } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
 import { getClients, getProcesses, getTransactions, lancamentosConciliados, marcarLancamentosConciliados } from '@/lib/storage';
 import { conciliar, lerOfx, type Conciliacao, type Sugestao } from '@/lib/financeiro/extrato';
 import { darBaixaIntegral } from '@/lib/financeiro/baixa';
@@ -82,9 +82,8 @@ export function ImportarExtratoDialog({ open, onClose, onConcluir }: { open: boo
   }
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && fechar()}>
-      <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto overflow-x-hidden">
-        <DialogHeader><DialogTitle>Importar extrato do banco</DialogTitle></DialogHeader>
+    <SideDrawer open={open} onClose={fechar} rotulo="Financeiro" titulo="Importar extrato do banco" largura={720}
+      rodape={<><Botao onClick={fechar}>Cancelar</Botao>{itens && <Botao variante="primario" onClick={confirmar} disabled={!escolhidos.length || salvando}>{salvando ? 'Baixando…' : escolhidos.length === 1 ? 'Dar baixa em 1 pagamento' : `Dar baixa em ${escolhidos.length} pagamentos`}</Botao>}</>}>
 
         {!itens ? (
           <div className="flex flex-col gap-3">
@@ -140,12 +139,6 @@ export function ImportarExtratoDialog({ open, onClose, onConcluir }: { open: boo
             )}
           </div>
         )}
-
-        <DialogFooter>
-          <Button variant="outline" onClick={fechar}>Cancelar</Button>
-          {itens && <Button onClick={confirmar} disabled={!escolhidos.length || salvando}>{salvando ? 'Baixando…' : escolhidos.length === 1 ? 'Dar baixa em 1 pagamento' : `Dar baixa em ${escolhidos.length} pagamentos`}</Button>}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </SideDrawer>
   );
 }

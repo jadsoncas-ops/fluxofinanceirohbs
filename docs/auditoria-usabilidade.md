@@ -24,6 +24,59 @@ Limite: a análise foi feita lendo o código. As telas não foram vistas logadas
 | 14. Telas sob demanda | Feito em 20/12: 33 telas carregam só quando abertas; no primeiro acesso vêm o login e o Início. O arquivo principal caiu de 2,1 MB para 0,9 MB. Enquanto uma tela chega aparece "Carregando…" dentro do app, sem sumir o menu |
 | 15. Passada no celular | Feito em 20/12 com o sistema aberto em 375 px: 22 telas conferidas, nenhuma passa da largura. A lista de Clientes (tabela de 7 colunas) ganhou cartões no celular, como a de Trabalhos. As abas dos módulos rolam até a aba atual e têm 44 px de altura para o dedo |
 
+## Rodada 4 (18/12/2026): depois dos 9 itens da rodada 3
+
+Base: código em `main` (commit fdb0a94). Telas vistas abertas no computador (15 telas) e no celular (Início, Financeiro, Movimentações, ficha do cliente e ficha do trabalho).
+
+### Notas novas
+
+| Área | Rodada 3 | Agora | O que mudou ou ainda pesa |
+|------|------:|------:|---------------------------|
+| Cobrança pelo WhatsApp | 9,0 | **9,0** | Sem mudança. |
+| Propostas | 8,0 | **9,0** | A lista vem logo abaixo do topo; contrato e "criar trabalho" no painel lateral. |
+| Documentos técnicos | 8,5 | **9,0** | Requerimento de averbação no padrão novo. |
+| Ficha do trabalho | 8,5 | **9,0** | Cartório no painel lateral, um pedido só ao cliente. Pesa: 6,4 telas de rolagem no celular. |
+| Navegação geral | 8,5 | **9,0** | Um "A receber" só. Pesa: o menu ainda tem "Comando Croquio", a IA central que não é usada. |
+| Segurança das ações | 8,5 | **9,0** | "Excluir contrato" com texto e área de toque. |
+| Agenda e tarefas | 7,5 | **8,5** | Topo padrão, filtro único, sem a faixa colorida. Pesa: botões de 28 px no calendário. |
+| Consistência visual | 7,5 | **8,5** | Topo único em 8 páginas, sem rótulos em caixa alta miúda. Pesa: as 5 abas internas do Financeiro (A pagar, Movimentações, Resumo, Contas, Parceiros) seguem com o topo antigo e botões de 28 px; 14 janelas centradas. |
+| Repasse a parceiro | 8,5 | **8,5** | Sem mudança. Pesa: Parceiros com botões de 28 px. |
+| Lançar no financeiro | 8,5 | **8,5** | Editar movimentação no painel lateral. Pesa: Movimentações e A pagar com o topo antigo e ações de 28 px ("Pagar", "Ver trabalho", "Editar", "Excluir"). |
+| Registrar pagamento | 8,5 | **8,5** | Sem mudança. Pesa: é a última janela centrada do uso diário. |
+| Novo trabalho | 8,5 | **8,5** | Sem mudança. |
+| Cadastro de cliente | 8,5 | **8,5** | Sem mudança. Pesa: a ficha do cliente tem 5 telas no celular, 4 campos antigos e ações que só aparecem com o mouse. |
+| Configurações | 8,0 | **8,0** | Sem mudança. |
+| Primeiro acesso | 6,5 | **8,0** | Campos no padrão novo. Pesa: cadastro, login e senha ainda usam o campo antigo (10 campos). |
+| Desempenho percebido | 7,5 | **8,0** | 16 arquivos sem uso a menos; arquivo principal com 0,94 MB. |
+| Início | 7,5 | **7,5** | Sem mudança. Pesa: 5,7 telas de rolagem no celular; cada seção mostra 8 itens. |
+
+**Média: 8,1 → 8,5.** As telas do dia a dia estão no padrão novo. O que segura a nota agora é rolagem no celular (Início, ficha do trabalho, ficha do cliente) e as abas internas do Financeiro que ficaram no estilo antigo.
+
+### O que vale a pena melhorar, em ordem
+
+| # | Melhoria | Por que | Esforço |
+|---|----------|---------|---------|
+| 1 | **Início mais curto.** Cada seção mostra 3 itens e "Ver todos (8)". | No celular são 5,7 telas; o que importa some na rolagem. É a primeira tela do dia. | meio dia |
+| 2 | **Abas do Financeiro no padrão novo.** A pagar, Movimentações, Resumo, Contas e Parceiros com o topo padrão e ações de 34 a 40 px. | Uso semanal, e são os últimos topos antigos. | 1 dia |
+| 3 | **Registrar pagamento no painel lateral.** | Última janela centrada do uso diário; fica igual ao resto. | meio dia |
+| 4 | **Ficha do trabalho no celular.** Linha do tempo e "Feito" recolhidos por padrão; atalhos das seções fixos no topo. | 6,4 telas de rolagem no celular. | 1 dia |
+| 5 | **Ficha do cliente.** Campos novos, ações sempre visíveis, seções recolhidas no celular. | 5 telas no celular e ações que só aparecem com o mouse. | 1 dia |
+| 6 | **Tirar "Comando Croquio" do menu.** O atalho Ctrl+K continua. | A IA central não é usada e ocupa um lugar fixo no menu. | 1 hora |
+| 7 | **Entrada no padrão novo.** Cadastro, login, definir e esqueci a senha. | É o que quem compra vê primeiro. | meio dia |
+| 8 | **Janelas centradas restantes.** Novo repasse, detalhe da movimentação, importar extrato, lixeira e trocar senha passam para o painel lateral. | Fecha a consistência. | 1 dia |
+
+Sugestão de ordem: 1, 3 e 6 são rápidos e de efeito imediato. Depois 2, 4 e 5. Os itens 7 e 8 quando houver folga.
+
+**Feito em 18/12, os 8 itens.** Rolagem no celular (375 px): Início 5,7 → 4,2 telas, ficha do trabalho 6,4 → 5,3, ficha do cliente 5 → 4,4.
+1. Início: cada seção mostra 3 itens e "Mostrar mais N"; "Registrar contato" e "Novo documento" abrem no painel lateral.
+2. Financeiro: A pagar, Movimentações, Resumo, Contas e Parceiros com o topo padrão (rótulo "Financeiro", título e uma frase), busca no campo novo, ações com 34 a 40 px e a mesma largura das outras telas.
+3. Registrar pagamento abre no painel lateral, com Cancelar e Registrar no rodapé fixo.
+4. Ficha do trabalho: no checklist os itens feitos ficam recolhidos ("Mostrar os feitos"), a coluna "Feito" do resumo some no celular, a linha do tempo mostra 4 eventos e documentos ficam numa linha só. Os atalhos das seções já eram fixos no topo. Títulos de página menores no celular (24 px).
+5. Ficha do cliente: campos novos, lixeira das tarefas com 40 px, "Registrar contato" e "Boas-vindas" no painel lateral, valores em aberto e a pagar mostram 3, histórico mostra 6 e no celular os dados cadastrais e as pessoas ficam recolhidos.
+6. "Comando Croquio" saiu do menu; Ctrl+K continua abrindo a busca e os comandos.
+7. Cadastro, login, definir e esqueci a senha com os campos e o botão do padrão novo.
+8. Novo repasse, detalhe da movimentação, importar extrato, lixeira e trocar senha no painel lateral. Ficam centradas só as confirmações (excluir, apagar de vez) e as janelas grandes que não são formulário (assistente, calendário, migração, proposta, preencher de arquivo, produção).
+
 ## Rodada 3 (18/12/2026): depois dos 9 itens da rodada 2
 
 Base: código em `main` (commit ac6246c). Telas vistas abertas, com o tamanho de um celular grande: Início, Clientes, Trabalhos, ficha de um trabalho, Propostas e contratos, Financeiro, Tarefas, Agenda, Documentos técnicos, Avaliações, Cartório e Mais. O primeiro acesso foi avaliado só pelo código.

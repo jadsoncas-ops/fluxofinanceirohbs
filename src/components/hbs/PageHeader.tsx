@@ -11,7 +11,7 @@ export const FAIXA_CABECALHO = 'faixa-cabecalho pt-6 pb-6 lg:pt-8 lg:pb-7 bg-bg-
 /** Rótulo acima do título (seção / trilha), em mono na cor de ação. */
 export const ROTULO_CABECALHO = 'font-mono-hbs text-[12px] uppercase tracking-[.12em] text-action';
 /** Título de página em Plus Jakarta. */
-export const TITULO_CABECALHO = 'font-display text-[28px] md:text-[32px] leading-[1.15] font-extrabold -tracking-[.025em] text-foreground';
+export const TITULO_CABECALHO = 'font-display text-[24px] sm:text-[28px] md:text-[32px] leading-[1.15] font-extrabold -tracking-[.025em] text-foreground';
 
 /** Data do cabeçalho em mono: "TER · 15 DEZ 2026". */
 export function dataCabecalho(d = new Date()): string {

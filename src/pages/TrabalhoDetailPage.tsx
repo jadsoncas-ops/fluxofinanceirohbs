@@ -129,6 +129,7 @@ export default function TrabalhoDetailPage() {
   const [anotacoesOpen, setAnotacoesOpen] = useState(false);
   const [maisValores, setMaisValores] = useState(false);
   const [linhaCompleta, setLinhaCompleta] = useState(false);
+  const [mostrarFeitos, setMostrarFeitos] = useState(false);
 
   const { trabalho, cliente, fin, tasks, documentos, historico, contrato, lancamentosDiretos, repassesPorParceiro } = useMemo(() => {
     void key; void shell.refreshKey;
@@ -604,7 +605,7 @@ export default function TrabalhoDetailPage() {
   const pctRecebido = fin.contratado > 0 ? Math.min(100, Math.round((fin.recebido / fin.contratado) * 100)) : 0;
   const dataCurta = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/');
   const quandoFoi = (ms: number) => { const d = new Date(ms).toISOString().slice(0, 10); return d === hoje ? 'Hoje' : dataCurta(d); };
-  const historicoVisivel = linhaCompleta ? historico : historico.slice(0, 8);
+  const historicoVisivel = linhaCompleta ? historico : historico.slice(0, 4);
 
   function chipParcela(t: Transaction): { tone: StatusTone; texto: string } {
     if (t.status === 'Concluído') return { tone: 'green', texto: 'Recebida' };
@@ -709,7 +710,7 @@ export default function TrabalhoDetailPage() {
 
       {/* Feito · Pendente · Próximo passo */}
       <section id="resumo" className={cn(cartao, 'flex flex-wrap overflow-hidden scroll-mt-20')}>
-        <div className="flex-[1_1_260px] flex flex-col gap-2.5 px-5 py-[18px] border-r border-divider max-md:border-r-0 max-md:border-b">
+        <div className="flex-[1_1_260px] flex flex-col gap-2.5 px-5 py-[18px] border-r border-divider max-md:hidden">
           <span className="text-[12px] font-semibold text-tone-green-fg">Feito</span>
           {resumo.feito.length === 0 ? <p className="text-[14px] text-muted-foreground">Nada concluído ainda.</p> : resumo.feito.map((m, i) => (
             <div key={i} className="flex gap-2.5 items-start text-[14px] leading-snug"><Ok /><span>{m.texto}{m.data && <span className="text-muted-foreground"> · {dataCurta(m.data)}</span>}</span></div>
@@ -784,7 +785,7 @@ export default function TrabalhoDetailPage() {
             </div>
             {concluido ? <div className="border-t border-divider"><EmptyState texto="Todas as etapas deste trabalho foram concluídas." /></div> : (
               <>
-                {resumo.checklist.map(i => {
+                {resumo.checklist.filter(i => mostrarFeitos || !i.feito).map(i => {
                   const acao = executavel(i);
                   const podeMarcar = !(i.feito && i.automatico);
                   return (
@@ -799,7 +800,7 @@ export default function TrabalhoDetailPage() {
                       >
                         {i.feito ? <Ok /> : <Pd />}
                       </button>
-                      <span className={cn('flex-[1_1_260px] text-[15px] min-w-0', !i.feito && 'font-semibold')}>
+                      <span className={cn('flex-[1_1_160px] text-[15px] min-w-0', !i.feito && 'font-semibold')}>
                         {i.item.label}
                         {(i.item.obrigatorio === false || i.item.doCliente) && <span className="text-[13px] font-normal text-muted-foreground"> · {[i.item.obrigatorio === false && 'opcional', i.item.doCliente && 'depende do cliente'].filter(Boolean).join(' · ')}</span>}
                       </span>
@@ -811,6 +812,13 @@ export default function TrabalhoDetailPage() {
                     </div>
                   );
                 })}
+                {resumo.checklist.some(i => i.feito) && (
+                  <div className="px-5 py-1.5 border-t border-divider">
+                    <button onClick={() => setMostrarFeitos(v => !v)} aria-expanded={mostrarFeitos} className="min-h-10 text-[14px] font-semibold text-action hover:text-action-hover">
+                      {mostrarFeitos ? 'Esconder os feitos' : `Mostrar os feitos (${resumo.checklist.filter(i => i.feito).length})`}
+                    </button>
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-divider bg-bg-header">
                   <span className="text-[13px] text-muted-foreground">{resumo.podeAvancar ? 'Tudo pronto nesta etapa.' : 'Conclua os itens obrigatórios para avançar.'}</span>
                   <Botao pequeno disabled={!resumo.podeAvancar} onClick={avancar}>{resumo.etapas[resumo.indiceAtual + 1] ? `Avançar para ${resumo.etapas[resumo.indiceAtual + 1].etapa.nome}` : 'Concluir trabalho'}</Botao>
@@ -853,14 +861,14 @@ export default function TrabalhoDetailPage() {
               const doc = item.documento;
               const tom: StatusTone = doc ? toneDe('documento', doc.situacao) : 'gray';
               return (
-                <div key={item.template.slug} className="group flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
-                  <div className="flex-[1_1_240px] flex flex-col gap-[3px] min-w-0">
+                <div key={item.template.slug} className="group flex items-center gap-x-3 px-5 max-md:px-4 py-[13px] border-t border-divider">
+                  <div className="flex-1 flex flex-col gap-[3px] min-w-0">
                     <button onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)} className="text-left text-[15px] font-semibold text-foreground hover:text-blue truncate">{item.template.label}</button>
                     <span className={cn('text-[13px] truncate', !doc && item.faltando.length > 0 ? 'text-tone-yellow-fg' : 'text-muted-foreground')}>
-                      {doc ? `Versão ${doc.versao || '1'} · atualizado ${new Date(doc.updatedAt).toLocaleDateString('pt-BR')}` : item.faltando.length > 0 ? `Falta: ${item.faltando.join(', ').toLowerCase()}` : 'Ainda não gerado'}
+                      <span className="sm:hidden font-semibold">{doc ? doc.situacao : 'A gerar'} · </span>{doc ? `Versão ${doc.versao || '1'} · atualizado ${new Date(doc.updatedAt).toLocaleDateString('pt-BR')}` : item.faltando.length > 0 ? `Falta: ${item.faltando.join(', ').toLowerCase()}` : 'Ainda não gerado'}
                     </span>
                   </div>
-                  <StatusChip tone={tom}>{doc ? doc.situacao : 'A gerar'}</StatusChip>
+                  <span className="max-sm:hidden"><StatusChip tone={tom}>{doc ? doc.situacao : 'A gerar'}</StatusChip></span>
                   {!doc && (
                     <button onClick={() => alterarChecklist(item.template.slug, 'remover')} title="Este trabalho não precisa deste documento" aria-label={`Tirar ${item.template.label} da lista`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground acao-hover hover:bg-muted">
                       <X className="w-4 h-4" />

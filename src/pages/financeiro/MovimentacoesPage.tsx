@@ -1,4 +1,7 @@
 import { useMemo, useState } from 'react';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
+import { CAMPO } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
 import { Plus, SlidersHorizontal, ChevronDown, ArrowUpCircle, ArrowDownCircle, CalendarClock, CheckCircle2, Pencil, Trash2, ArrowRight } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import { getClients, getProcesses, deleteTransaction, updateTransaction } from '@/lib/storage';
@@ -11,7 +14,6 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Input } from '@/components/ui/input';
 import { Transaction } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -139,16 +141,10 @@ export default function FinanceiroMovimentacoesPage() {
 
   return (
     <div className="space-y-[16px] pb-10">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-[16px] font-semibold">Movimentações</h1>
-          <p className="text-[12px] text-mute-2 mt-0.5">Seu extrato — tudo que entrou e saiu.</p>
-        </div>
+      <CabecalhoPagina rotulo="Financeiro" titulo="Movimentações" contexto="Seu extrato: tudo o que entrou e saiu." acoes={
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-1.5 px-[14px] py-[9px] rounded-xl bg-primary text-primary-foreground text-[12.5px] font-medium hover:opacity-90 transition-opacity">
-              <Plus className="w-4 h-4" /> Nova movimentação
-            </button>
+            <Botao variante="primario"><Plus className="w-4 h-4" /> Nova movimentação</Botao>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => shell.openNovoRecebimento()} className="text-[12.5px] gap-2">
@@ -159,7 +155,7 @@ export default function FinanceiroMovimentacoesPage() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
+      } />
 
       {/* Resumo do período — clicar em Entradas/Saídas filtra a lista abaixo pelo mesmo tipo */}
       <div className="grid grid-cols-3 gap-px bg-border border border-border rounded-xl overflow-hidden">
@@ -174,7 +170,7 @@ export default function FinanceiroMovimentacoesPage() {
 
       {/* Busca + Filtros */}
       <div className="flex items-center gap-2">
-        <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por descrição..." className="flex-1 h-9 text-[13px] border-2" />
+        <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por descrição" aria-label="Buscar por descrição" className={cn(CAMPO, 'flex-1 w-auto')} />
         <Popover open={filtrosAbertos} onOpenChange={setFiltrosAbertos}>
           <PopoverTrigger asChild>
             <button className={cn('h-9 px-3 rounded-lg border-2 text-[12.5px] font-medium flex items-center gap-1.5 flex-none transition-colors', filtrosAtivos ? 'border-primary text-primary' : 'hover:border-hover')}>
@@ -186,7 +182,7 @@ export default function FinanceiroMovimentacoesPage() {
               <div className="text-[12px] text-mute-2 mb-1.5">Tipo</div>
               <div className="flex gap-1">
                 {([['todos', 'Todos'], ['entradas', 'Entradas'], ['saidas', 'Saídas']] as [FiltroTipo, string][]).map(([v, l]) => (
-                  <button key={v} onClick={() => setFiltroTipo(v)} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', filtroTipo === v ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{l}</button>
+                  <button key={v} onClick={() => setFiltroTipo(v)} className={cn('min-h-9 px-3 rounded-md text-[13px] font-medium border', filtroTipo === v ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{l}</button>
                 ))}
               </div>
             </div>
@@ -194,7 +190,7 @@ export default function FinanceiroMovimentacoesPage() {
               <div className="text-[12px] text-mute-2 mb-1.5">Status</div>
               <div className="flex gap-1 flex-wrap">
                 {([['todos', 'Todos'], ['concluidos', 'Recebidos/Pagos'], ['pendentes', 'Pendentes']] as [FiltroStatus, string][]).map(([v, l]) => (
-                  <button key={v} onClick={() => setFiltroStatus(v)} className={cn('px-2.5 py-1 rounded-md text-[12.5px] font-medium border', filtroStatus === v ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{l}</button>
+                  <button key={v} onClick={() => setFiltroStatus(v)} className={cn('min-h-9 px-3 rounded-md text-[13px] font-medium border', filtroStatus === v ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-mute-2 hover:border-hover')}>{l}</button>
                 ))}
               </div>
             </div>
@@ -310,7 +306,7 @@ function LinhaMovimentacao({ tx, clienteNome, trabalho, onAbrirDetalhe, onVerTra
 
       <div className="flex items-center gap-0.5 flex-none" onClick={e => e.stopPropagation()}>
         {vinculado ? (
-          <button onClick={onVerTrabalho} className="h-7 px-2 rounded-lg text-[12px] font-medium text-mute-2 hover:text-foreground hover:bg-surface-3 transition-colors flex items-center gap-1 whitespace-nowrap">
+          <button onClick={onVerTrabalho} className="min-h-[34px] px-3 rounded-lg text-[12px] font-medium text-mute-2 hover:text-foreground hover:bg-surface-3 transition-colors flex items-center gap-1 whitespace-nowrap">
             Ver trabalho <ArrowRight className="w-3 h-3" />
           </button>
         ) : (
@@ -318,7 +314,7 @@ function LinhaMovimentacao({ tx, clienteNome, trabalho, onAbrirDetalhe, onVerTra
             {pendente && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="h-7 w-7 grid place-items-center rounded-lg hover:bg-surface-3 text-mute-3" title="Adiar">
+                  <button className="h-10 w-10 grid place-items-center rounded-lg hover:bg-surface-3 text-mute-3" title="Adiar">
                     <CalendarClock className="w-3.5 h-3.5" />
                   </button>
                 </DropdownMenuTrigger>
@@ -334,14 +330,14 @@ function LinhaMovimentacao({ tx, clienteNome, trabalho, onAbrirDetalhe, onVerTra
               </DropdownMenu>
             )}
             {pendente && (
-              <button onClick={onConcluir} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-success-soft text-mute-3 hover:text-success" title={income ? 'Marcar como recebida' : 'Marcar como paga'}>
+              <button onClick={onConcluir} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-success-soft text-mute-3 hover:text-success" title={income ? 'Marcar como recebida' : 'Marcar como paga'}>
                 <CheckCircle2 className="w-3.5 h-3.5" />
               </button>
             )}
-            <button onClick={onEditar} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-surface-3 text-mute-3" title="Editar">
+            <button onClick={onEditar} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-surface-3 text-mute-3" title="Editar">
               <Pencil className="w-3.5 h-3.5" />
             </button>
-            <button onClick={onExcluir} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-destructive-soft text-mute-3 hover:text-destructive" title="Excluir">
+            <button onClick={onExcluir} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-destructive-soft text-mute-3 hover:text-destructive" title="Excluir">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </>
@@ -393,7 +389,7 @@ function CartaoParcelado({ grupo, expandido, onToggle, onAbrirDetalhe, onRegistr
             </div>
           ))}
           {pendente && (
-            <button onClick={() => onRegistrar(pendente)} className="mt-2 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium hover:opacity-90 transition-opacity">
+            <button onClick={() => onRegistrar(pendente)} className="mt-2 min-h-[34px] px-3 rounded-lg bg-primary text-primary-foreground text-[12.5px] font-medium hover:opacity-90 transition-opacity">
               Registrar {income ? 'recebimento' : 'pagamento'}
             </button>
           )}

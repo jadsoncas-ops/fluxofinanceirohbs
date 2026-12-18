@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
+import { Botao } from '@/components/hbs/Botao';
 import { useNavigate } from 'react-router-dom';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { AlertTriangle, CheckCircle2, Plus, ArrowDownCircle, ArrowUpCircle, ArrowRight } from 'lucide-react';
@@ -13,7 +15,6 @@ import { DetalheLancamentoDialog } from '@/components/financeiro/DetalheLancamen
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Transaction } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { OperationContextBar } from '@/components/OperationContextBar';
 
 const HORIZONS = [
   { key: '7', label: 'Semana', days: 7 },
@@ -146,17 +147,10 @@ export default function FinanceiroVisaoGeralPage() {
 
   return (
     <div className="space-y-[18px] pb-10 animate-hbs-in">
-      <OperationContextBar eyebrow="Financeiro" title="O financeiro responde: o que entra, o que sai e o que exige ação" description="Registre primeiro. Depois cobre, acompanhe vencimentos e veja o impacto de cada trabalho." next="Registrar entrada" onNext={() => openNovoRecebimento()} />
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-[19px] font-semibold">Financeiro</h1>
-          <p className="text-[12.5px] text-mute-2 mt-0.5">Acompanhe seu caixa, recebimentos e pagamentos.</p>
-        </div>
+      <CabecalhoPagina rotulo="Financeiro" titulo="Resumo" contexto="O que entra, o que sai e o que pede ação neste mês." acoes={
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-1.5 px-[14px] py-[9px] rounded-xl bg-primary text-primary-foreground text-[12.5px] font-medium hover:opacity-90 transition-opacity">
-              <Plus className="w-4 h-4" /> Nova movimentação
-            </button>
+            <Botao variante="primario"><Plus className="w-4 h-4" /> Nova movimentação</Botao>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => openNovoRecebimento()} className="text-[12.5px] gap-2">
@@ -167,7 +161,7 @@ export default function FinanceiroVisaoGeralPage() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
+      } />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <button onClick={() => openNovoRecebimento()} className="rounded-xl bg-success-soft border border-success/25 px-3.5 py-3 text-left hover:border-success transition-colors"><ArrowDownCircle className="w-4 h-4 text-success mb-2" /><div className="text-[12px] font-semibold">Registrar entrada</div><div className="text-[12px] text-muted-foreground mt-0.5">Recebimento ou receita</div></button>
@@ -347,7 +341,7 @@ function BlocoProximos({ titulo, grupos, nomeLinha, verTodosLabel, onVerTodos, o
     <section className="bg-card border border-border rounded-xl overflow-hidden">
       <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
         <div className="text-[13.5px] font-semibold">{titulo}</div>
-        <button onClick={onVerTodos} className="flex items-center gap-1 text-[12.5px] text-primary font-semibold">
+        <button onClick={onVerTodos} className="flex items-center gap-1 min-h-10 text-[14px] text-primary font-semibold">
           {verTodosLabel} <ArrowRight className="w-3 h-3" />
         </button>
       </div>

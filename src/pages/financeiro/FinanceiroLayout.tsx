@@ -13,7 +13,7 @@ export default function FinanceiroLayout() {
   if (pathname === '/caixa' || pathname === '/caixa/') return <Outlet context={shell} />;
 
   return (
-    <div className="flex flex-col gap-[18px] animate-hbs-in pb-10">
+    <div className="max-w-[1160px] mx-auto w-full flex flex-col gap-5 animate-hbs-in pb-14">
       <SubTabs items={FINANCEIRO_TABS} />
       <Outlet context={shell} />
     </div>

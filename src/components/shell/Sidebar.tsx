@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, KeyRound, LogOut, Sparkles, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, LogOut, Trash2 } from 'lucide-react';
 import { TrocarSenhaDialog } from '@/components/conta/TrocarSenhaDialog';
 import { LixeiraDialog } from '@/components/conta/LixeiraDialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -40,11 +40,10 @@ function ItemMenu({ item, ativo, badge, discreto }: { item: NavItem; ativo: bool
 }
 
 /** Menu lateral (identidade visual, docs/design/identidade): azul-marinho, 232 px,
- *  5 itens fixos (o 5º, o Comando, abre o painel da IA) e, no rodapé, Relatórios,
+ *  os itens fixos (a IA fica no ponto de uso; Ctrl+K abre a busca e os comandos) e, no rodapé, Relatórios,
  *  Configurações e o usuário logado. */
-export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarValores }: {
+export function Sidebar({ badges, novo, valoresOcultos, onAlternarValores }: {
   badges: Partial<Record<string, number>>;
-  onComando: () => void;
   /** Botão "+ Novo" (Novo trabalho e atalhos) — fica aqui até o Início ganhar os atalhos (Fase 6). */
   novo: ReactNode;
   valoresOcultos: boolean;
@@ -68,14 +67,6 @@ export function Sidebar({ badges, onComando, novo, valoresOcultos, onAlternarVal
         {NAV_GROUPS[0].items.map(item => (
           <ItemMenu key={item.to} item={item} ativo={item === ativo} badge={item.badgeKey ? badges[item.badgeKey] : undefined} />
         ))}
-        <button
-          onClick={onComando}
-          title="Atalho: Ctrl K"
-          className="flex items-center gap-3 h-11 px-3 rounded-[10px] text-[14px] font-medium text-menu-text hover:bg-navy-900 hover:text-white transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70"
-        >
-          <Sparkles className="w-[18px] h-[18px] flex-none" strokeWidth={1.8} />
-          <span className="flex-1 whitespace-nowrap">Comando {BRAND_NAME}</span>
-        </button>
       </nav>
 
       <div className="mt-auto px-3 pb-3 flex flex-col gap-1">

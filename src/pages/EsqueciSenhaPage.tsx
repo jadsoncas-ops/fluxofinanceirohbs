@@ -1,8 +1,8 @@
 import { useState, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Input } from '@/components/ui/input';
+import { CAMPO } from '@/components/hbs/SideDrawer';
 import { TelaAcesso, CAMPO_ACESSO, BOTAO_ACESSO, TITULO_ACESSO } from '@/components/hbs/TelaAcesso';
-import { Button } from '@/components/ui/button';
+import { Botao } from '@/components/hbs/Botao';
 import { pedirNovaSenha } from '@/lib/auth';
 import { toast } from 'sonner';
 
@@ -43,9 +43,9 @@ export default function EsqueciSenhaPage() {
           </div>
           <label className={CAMPO_ACESSO}>
             E-mail
-            <Input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoFocus autoComplete="email" placeholder="voce@suaempresa.com.br" />
+            <input className={CAMPO} type="email" value={email} onChange={e => setEmail(e.target.value)} required autoFocus autoComplete="email" placeholder="voce@suaempresa.com.br" />
           </label>
-          <Button type="submit" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Enviando…' : 'Enviar link'}</Button>
+          <Botao type="submit" variante="primario" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Enviando…' : 'Enviar link'}</Botao>
           <Link to="/login" className="font-bold text-action hover:text-action-hover text-[14px]">← Voltar para Entrar</Link>
         </form>
       )}

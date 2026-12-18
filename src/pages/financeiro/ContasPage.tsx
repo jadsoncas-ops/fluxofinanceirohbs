@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
 import { CampoDinheiro } from '@/components/hbs/CampoDinheiro';
 import { SideDrawer, Campo, CAMPO } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
@@ -146,21 +147,13 @@ export default function FinanceiroContasPage() {
 
   return (
     <div className="space-y-[18px] pb-10 animate-hbs-in">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h2 className="text-[16px] font-semibold">Contas</h2>
-          <p className="text-[12.5px] text-muted-foreground mt-0.5 flex items-center gap-1">
-            Bancos, contas digitais e caixa. O saldo se atualiza sozinho com o que entra e sai por cada conta
+      <CabecalhoPagina rotulo="Financeiro" titulo="Contas" contexto={<>Bancos, contas digitais e caixa. O saldo se atualiza sozinho com o que entra e sai por cada conta
             <Tooltip delayDuration={200}>
               <TooltipTrigger asChild>
-                <Info className="w-3 h-3 text-mute-3 cursor-help flex-none" />
+                <Info className="inline w-4 h-4 ml-1 text-mute-3 cursor-help" />
               </TooltipTrigger>
               <TooltipContent className="max-w-[280px] text-[12.5px]">Marcar uma conta como "reserva" não move dinheiro — é só um rótulo que diz "esse saldo é protegido". A partir daí, o Início mostra separadamente quanto está na reserva e quanto está disponível para retirada (saldo total menos a reserva).</TooltipContent>
-            </Tooltip>
-          </p>
-        </div>
-        <Botao variante="primario" onClick={openNew}><Plus className="w-4 h-4" /> Nova conta</Botao>
-      </div>
+            </Tooltip></>} acoes={<Botao variante="primario" onClick={openNew}><Plus className="w-4 h-4" /> Nova conta</Botao>} />
 
       <KpiCard label="Dinheiro disponível (contas ativas)" value={fmt(total)} size="hero" />
 
@@ -186,9 +179,9 @@ export default function FinanceiroContasPage() {
                     <div className="text-[12.5px] text-mute-2 mt-0.5">{a.tipo}</div>
                   </div>
                   <div className="flex gap-0.5 flex-none">
-                    <button onClick={() => openMovimentar(a)} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-surface-3 transition-colors text-mute-2" title="Registrar aporte ou retirada"><ArrowDownUp className="w-3.5 h-3.5" /></button>
-                    <button onClick={() => openEdit(a)} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-surface-3 transition-colors text-mute-2" title="Editar conta"><Pencil className="w-3.5 h-3.5" /></button>
-                    <button onClick={() => setDeleteTarget(a)} className="h-7 w-7 grid place-items-center rounded-lg hover:bg-destructive-soft transition-colors text-destructive" title="Excluir conta"><Trash2 className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => openMovimentar(a)} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-surface-3 transition-colors text-mute-2" title="Registrar aporte ou retirada"><ArrowDownUp className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => openEdit(a)} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-surface-3 transition-colors text-mute-2" title="Editar conta"><Pencil className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => setDeleteTarget(a)} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-destructive-soft transition-colors text-destructive" title="Excluir conta"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
                 <div className="font-mono-hbs text-[19px] mt-2.5">{fmt(a.saldo)}</div>

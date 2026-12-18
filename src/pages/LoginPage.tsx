@@ -1,9 +1,9 @@
 import { useState, FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { Input } from '@/components/ui/input';
+import { CAMPO } from '@/components/hbs/SideDrawer';
 import { TelaAcesso, CAMPO_ACESSO, BOTAO_ACESSO, TITULO_ACESSO } from '@/components/hbs/TelaAcesso';
-import { Button } from '@/components/ui/button';
+import { Botao } from '@/components/hbs/Botao';
 import { signIn } from '@/lib/auth';
 import { toast } from 'sonner';
 
@@ -42,13 +42,13 @@ export default function LoginPage() {
         </div>
         <label className={CAMPO_ACESSO}>
           E-mail
-          <Input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoFocus autoComplete="email" placeholder="voce@seuescritorio.com.br" />
+          <input className={CAMPO} type="email" value={email} onChange={e => setEmail(e.target.value)} required autoFocus autoComplete="email" placeholder="voce@seuescritorio.com.br" />
         </label>
         <label className={CAMPO_ACESSO}>
           <span className="flex items-center justify-between">Senha<Link to="/esqueci-senha" className="font-semibold text-action hover:text-action-hover">Esqueci a senha</Link></span>
-          <Input type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" placeholder="Sua senha" />
+          <input className={CAMPO} type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" placeholder="Sua senha" />
         </label>
-        <Button type="submit" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Entrando…' : 'Entrar'}</Button>
+        <Botao type="submit" variante="primario" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Entrando…' : 'Entrar'}</Botao>
         <p className="text-[14px] text-muted-foreground text-center">Ainda não usa? <Link to="/cadastro" className="font-bold text-action hover:text-action-hover">Criar conta do escritório</Link></p>
         <p className="text-[13px] text-muted-foreground text-center"><Link to="/termos" className="hover:text-foreground">Termos de uso</Link> · <Link to="/privacidade" className="hover:text-foreground">Privacidade</Link></p>
       </form>

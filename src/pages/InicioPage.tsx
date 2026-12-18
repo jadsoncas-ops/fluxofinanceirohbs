@@ -8,19 +8,19 @@ import {
 } from '@/lib/storage';
 import { montarInicio, type AcaoInicio, type LinhaInicio } from '@/lib/inicio';
 import { montarCobrancas } from '@/lib/financeiro/cobrancas';
-import { FAIXA_CABECALHO, dataCabecalho } from '@/components/hbs/PageHeader';
+import { FAIXA_CABECALHO, TITULO_CABECALHO, dataCabecalho } from '@/components/hbs/PageHeader';
 import { montarMensagemLembreteVencimento, linkWhatsApp } from '@/lib/mensagens';
 import { StatusChip } from '@/components/ui/StatusChip';
 import type { StatusTone } from '@/lib/statusTone';
 import { Botao } from '@/components/hbs/Botao';
 import { EmptyState } from '@/components/hbs/EmptyState';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
-import { Input } from '@/components/ui/input';
+import { SideDrawer, Campo, CAMPO } from '@/components/hbs/SideDrawer';
 import { cn } from '@/lib/utils';
 
-/** Quantas linhas cada cartão mostra antes do "Ver todos". */
-const MAX_LINHAS = 6;
+/** Quantas linhas cada cartão mostra fechado; "Mostrar mais" abre até MAX_ABERTO. Assim o Início
+ *  cabe em poucas telas no celular e o mais urgente (primeiro da lista) fica sempre à vista. */
+const MAX_LINHAS = 3;
+const MAX_ABERTO = 10;
 
 const CONTADOR: Record<StatusTone, string> = {
   blue: 'bg-tone-blue-bg text-tone-blue-fg',
@@ -95,6 +95,7 @@ export default function InicioPage() {
   const [contatoTexto, setContatoTexto] = useState('');
   const [escolherTrabalho, setEscolherTrabalho] = useState(false);
   const [buscaTrabalho, setBuscaTrabalho] = useState('');
+  const [abertos, setAbertos] = useState<string[]>([]);
 
   const hoje = new Date().toISOString().slice(0, 10);
   const dados = useMemo(() => {
@@ -168,11 +169,13 @@ export default function InicioPage() {
 
   function novaTarefa() { shell.requestNewTask({}); navigate('/tarefas'); }
 
-  function Linhas({ linhas, primario, vazio, comMarca }: { linhas: LinhaInicio[]; primario?: number; vazio: ReactNode; comMarca?: boolean }) {
+  function Linhas({ chave, linhas, primario, vazio, comMarca }: { chave: string; linhas: LinhaInicio[]; primario?: number; vazio: ReactNode; comMarca?: boolean }) {
     if (linhas.length === 0) return <div className="border-t border-divider">{vazio}</div>;
+    const aberto = abertos.includes(chave);
+    const limite = aberto ? MAX_ABERTO : MAX_LINHAS;
     return (
       <ul>
-        {linhas.slice(0, MAX_LINHAS).map((l, i) => {
+        {linhas.slice(0, limite).map((l, i) => {
           const abrir = l.abrir || (l.acao.tipo === 'registrar_contato' ? undefined : l.acao);
           return (
             <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 border-t border-divider">
@@ -194,7 +197,13 @@ export default function InicioPage() {
           );
         })}
         {linhas.length > MAX_LINHAS && (
-          <li className="px-5 py-3 border-t border-divider text-[13.5px] text-muted-foreground">e mais {linhas.length - MAX_LINHAS}</li>
+          <li className="px-5 py-2 border-t border-divider">
+            <button onClick={() => setAbertos(a => aberto ? a.filter(x => x !== chave) : [...a, chave])} aria-expanded={aberto}
+              className="min-h-10 text-[14px] font-semibold text-action hover:text-action-hover">
+              {aberto ? 'Mostrar menos' : `Mostrar mais ${Math.min(linhas.length, MAX_ABERTO) - MAX_LINHAS}`}
+            </button>
+            {aberto && linhas.length > MAX_ABERTO && <span className="ml-2 text-[13.5px] text-muted-foreground">e mais {linhas.length - MAX_ABERTO} em "Ver todos"</span>}
+          </li>
         )}
       </ul>
     );
@@ -215,7 +224,7 @@ export default function InicioPage() {
       <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
         <div className="flex flex-col gap-2">
           <span className="font-mono-hbs text-[12px] tracking-[.12em] text-action">{dataCabecalho()}</span>
-          <h1 className="font-display text-[28px] md:text-[32px] leading-[1.15] font-extrabold -tracking-[.025em] text-foreground">O que precisa de você hoje</h1>
+          <h1 className={TITULO_CABECALHO}>O que precisa de você hoje</h1>
           <p className="text-[15px] text-muted-foreground">Só aparece aqui o que pede decisão ou ação. Cada item tem o botão que resolve.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -263,22 +272,22 @@ export default function InicioPage() {
       </section>
 
       <Cartao numero="02" titulo="Pendências de hoje" contador={inicio.pendencias.length} tom="blue" link={{ to: '/tarefas', label: 'Ver agenda' }}>
-        <Linhas linhas={inicio.pendencias} comMarca primario={primeiraUrgente >= 0 ? primeiraUrgente : undefined}
+        <Linhas chave="pendencias" linhas={inicio.pendencias} comMarca primario={primeiraUrgente >= 0 ? primeiraUrgente : undefined}
           vazio={<EmptyState texto="Nada marcado para hoje." acao={<Botao pequeno onClick={novaTarefa}>+ Tarefa</Botao>} />} />
       </Cartao>
 
       <div className="flex flex-wrap gap-6 items-stretch">
         <Cartao className="flex-[1_1_440px]" numero="03" titulo="Trabalhos atrasados ou parados" contador={inicio.trabalhos.length} tom="red" link={{ to: '/trabalhos', label: 'Ver todos' }}>
-          <Linhas linhas={inicio.trabalhos} primario={0} vazio={<EmptyState texto="Nenhum trabalho atrasado ou parado." />} />
+          <Linhas chave="trabalhos" linhas={inicio.trabalhos} primario={0} vazio={<EmptyState texto="Nenhum trabalho atrasado ou parado." />} />
         </Cartao>
         <Cartao className="flex-[1_1_440px]" numero="04" titulo="Documentos aguardando" contador={inicio.documentos.length} tom="yellow" link={{ to: '/producao', label: 'Ver todos' }}>
-          <Linhas linhas={inicio.documentos} primario={0} vazio={<EmptyState texto="Nenhum documento pendente nos trabalhos ativos." />} />
+          <Linhas chave="documentos" linhas={inicio.documentos} primario={0} vazio={<EmptyState texto="Nenhum documento pendente nos trabalhos ativos." />} />
         </Cartao>
       </div>
 
       <div className="flex flex-wrap gap-6 items-stretch">
         <Cartao className="flex-[1_1_440px]" numero="05" titulo="Próximas tarefas" link={{ to: '/agenda', label: 'Ver semana' }}>
-          <Linhas linhas={inicio.proximas} comMarca
+          <Linhas chave="proximas" linhas={inicio.proximas} comMarca
             vazio={<EmptyState texto="Nada marcado para os próximos 7 dias." acao={<Botao pequeno onClick={novaTarefa}>+ Tarefa</Botao>} />} />
         </Cartao>
         <Cartao
@@ -289,7 +298,7 @@ export default function InicioPage() {
           tom={inicio.cobrancasVencidas > 0 ? 'red' : 'blue'}
           link={{ to: '/financeiro', label: 'Abrir Financeiro' }}
         >
-          <Linhas linhas={inicio.cobrancas} primario={0}
+          <Linhas chave="cobrancas" linhas={inicio.cobrancas} primario={0}
             vazio={<EmptyState texto="Nenhuma cobrança vencida ou para esta semana." acao={<Botao pequeno onClick={() => shell.openNovoRecebimento()}>+ Cobrança</Botao>} />} />
           {inicio.cobrancasVencidas > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-t border-divider text-[13px] text-muted-foreground">
@@ -300,35 +309,29 @@ export default function InicioPage() {
         </Cartao>
       </div>
 
-      <Dialog open={!!contato} onOpenChange={o => !o && setContato(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Registrar contato</DialogTitle></DialogHeader>
-          <p className="text-[13.5px] text-muted-foreground -mt-2">{contato?.titulo}</p>
-          <Textarea value={contatoTexto} onChange={e => setContatoTexto(e.target.value)} placeholder="O que foi conversado e qual o próximo passo" className="min-h-[110px] text-[14px]" autoFocus />
-          <div className="flex justify-end gap-2 pt-1">
-            <Botao onClick={() => setContato(null)}>Cancelar</Botao>
-            <Botao variante="primario" onClick={salvarContato}>Registrar contato</Botao>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SideDrawer open={!!contato} onClose={() => setContato(null)} rotulo="Proposta" titulo="Registrar contato" descricao={contato?.titulo} largura={560}
+        rodape={<><Botao onClick={() => setContato(null)}>Cancelar</Botao><Botao variante="primario" onClick={salvarContato}>Registrar contato</Botao></>}>
+        <Campo rotulo="O que foi conversado">
+          <textarea value={contatoTexto} onChange={e => setContatoTexto(e.target.value)} placeholder="O que foi conversado e qual o próximo passo" rows={6} className={cn(CAMPO, 'py-3 leading-relaxed')} autoFocus />
+        </Campo>
+      </SideDrawer>
 
-      <Dialog open={escolherTrabalho} onOpenChange={setEscolherTrabalho}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>Novo documento: escolha o trabalho</DialogTitle></DialogHeader>
-          <Input value={buscaTrabalho} onChange={e => setBuscaTrabalho(e.target.value)} placeholder="Buscar por cliente, objeto ou tipo" autoFocus />
-          <ul className="max-h-[50vh] overflow-y-auto divide-y divide-divider -mx-1">
+      <SideDrawer open={escolherTrabalho} onClose={() => setEscolherTrabalho(false)} rotulo="Documentos" titulo="Novo documento: escolha o trabalho" largura={640}>
+        <div className="flex flex-col gap-3">
+          <input type="search" value={buscaTrabalho} onChange={e => setBuscaTrabalho(e.target.value)} placeholder="Buscar por cliente, objeto ou tipo" aria-label="Buscar trabalho" className={CAMPO} autoFocus />
+          <ul className="divide-y divide-divider">
             {trabalhosAtivos.length === 0 && <li className="px-2 py-6 text-center text-[14px] text-muted-foreground">Nenhum trabalho ativo encontrado.</li>}
             {trabalhosAtivos.map(p => (
               <li key={p.id}>
-                <button onClick={() => { setEscolherTrabalho(false); navigate(`/trabalhos/${p.id}?aba=documentos`); }} className="w-full text-left px-2 py-2.5 rounded-lg hover:bg-muted">
-                  <div className="text-[14.5px] font-semibold">{p.tipoTrabalho || p.objeto}</div>
-                  <div className="text-[13px] text-muted-foreground">{[p.objeto, dados.clients.find(c => c.id === p.clienteId)?.nome].filter(Boolean).join(' · ')}</div>
+                <button onClick={() => { setEscolherTrabalho(false); navigate(`/trabalhos/${p.id}?aba=documentos`); }} className="w-full min-h-12 text-left px-2 py-2.5 rounded-lg hover:bg-muted">
+                  <div className="text-[15px] font-semibold">{p.tipoTrabalho || p.objeto}</div>
+                  <div className="text-[13.5px] text-muted-foreground">{[p.objeto, dados.clients.find(c => c.id === p.clienteId)?.nome].filter(Boolean).join(' · ')}</div>
                 </button>
               </li>
             ))}
           </ul>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </SideDrawer>
     </div>
   );
 }

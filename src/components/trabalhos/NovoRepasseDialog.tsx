@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import type { RegraRepasse } from '@/lib/types';
 import { getPartners, getProcesses, getTransactions, registrarEvento, updateProcess } from '@/lib/storage';
@@ -7,7 +6,7 @@ import { sincronizarRepasses } from '@/lib/financeiro/repasseSync';
 import { descreverRegra, ehParcelaDoTrabalho, repassesSemRegra } from '@/lib/financeiro/repasseRegra';
 import { EditorRegrasRepasse } from './EditorRegrasRepasse';
 import { RepassesAvulsos } from './RepassesAvulsos';
-import { CAMPO, Campo } from '@/components/hbs/SideDrawer';
+import { SideDrawer, CAMPO, Campo } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
 
 interface Props {
@@ -53,14 +52,10 @@ export function NovoRepasseDialog({ open, onClose, processId, trabalhos, onCreat
   }
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="sm:max-w-lg max-h-[88vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Parceiros neste trabalho</DialogTitle>
-          <DialogDescription>Quem recebe parte deste trabalho. Quando o cliente pagar uma parcela, o repasse dela aparece para você pagar junto.</DialogDescription>
-        </DialogHeader>
-
-        <div className="flex flex-col gap-4 py-1">
+    <SideDrawer open={open} onClose={onClose} rotulo="Repasse" titulo="Parceiros neste trabalho" largura={640}
+      descricao="Quem recebe parte deste trabalho. Quando o cliente pagar uma parcela, o repasse dela aparece para você pagar junto."
+      rodape={<Botao variante="primario" onClick={onClose}>Pronto</Botao>}>
+        <div className="flex flex-col gap-4">
           {escolheTrabalho && (
             <Campo rotulo="Trabalho">
               <select className={CAMPO} value={trabalhoEscolhido} onChange={e => setTrabalhoEscolhido(e.target.value)}>
@@ -87,10 +82,6 @@ export function NovoRepasseDialog({ open, onClose, processId, trabalhos, onCreat
           )}
         </div>
 
-        <DialogFooter>
-          <Botao variante="primario" onClick={onClose}>Pronto</Botao>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </SideDrawer>
   );
 }
