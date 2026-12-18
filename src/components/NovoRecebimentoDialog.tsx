@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { Process, Transaction } from '@/lib/types';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 import { CampoCategoria } from '@/components/financeiro/CampoCategoria';
+import { CampoConta, contaInicial, lembrarConta, temContas } from '@/components/financeiro/CampoConta';
 import { getClients, getProcesses, addTransactions, registrarEvento } from '@/lib/storage';
 
 interface ParcelaInput {
@@ -56,6 +57,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
   const clients = useMemo(() => getClients(), [open]);
   const [sentido, setSentido] = useState<SentidoDinheiro>(tipoInicial || 'receber');
   const [jaAconteceu, setJaAconteceu] = useState(!!jaAconteceuInicial);
+  const [contaId, setContaId] = useState('');
   const [clienteId, setClienteId] = useState(trabalhoFixo?.clienteId || clienteIdInicial || '');
   const trabalhosAtivos = useMemo(() => getProcesses().filter(p => !p.isArchived), [open]);
   const trabalhosDoCliente = useMemo(() => trabalhosAtivos.filter(p => p.clienteId === clienteId), [trabalhosAtivos, clienteId]);
@@ -73,6 +75,7 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
     const s = tipoInicial || 'receber';
     setSentido(s);
     setJaAconteceu(!!jaAconteceuInicial);
+    setContaId(contaInicial());
     setClienteId(trabalhoFixo?.clienteId || clienteIdInicial || '');
     setTrabalhoId(trabalhoFixo?.id || '');
     setCategoria(categoriaInicial || categoriaPadrao(s, trabalhoFixo?.id));
@@ -167,12 +170,13 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
       descricao: varias ? `${descricaoBase.trim()} — ${p.descricao || `Parcela ${i + 1}`}` : descricaoBase.trim(),
       valor: p.valor,
       status: jaAconteceu ? 'Concluído' : 'Pendente',
-      ...(jaAconteceu ? { dataConclusao: p.data } : {}),
+      ...(jaAconteceu ? { dataConclusao: p.data, contaId: contaId || undefined } : {}),
       isRepasse: false,
       clienteId: idCliente,
       processId: trabalhoId || undefined,
     }));
     addTransactions(txs);
+    if (jaAconteceu) lembrarConta(contaId);
 
     const total = txs.reduce((s, t) => s + t.valor, 0);
     const nomeCliente = clients.find(c => c.id === idCliente)?.nome;
@@ -283,9 +287,16 @@ export function NovoRecebimentoDialog({ open, onClose, onCreated, trabalhoFixo, 
           </div>
 
           {!parcelado ? (
-            <Campo rotulo={jaAconteceu ? (receber ? 'Em que dia entrou' : 'Em que dia saiu') : 'Vencimento'}>
-              <input className={cn(CAMPO, 'max-w-[220px]')} type="date" value={parcelas[0]?.data || todayPlus(0)} onChange={e => updateParcela(0, { data: e.target.value })} />
-            </Campo>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <Campo rotulo={jaAconteceu ? (receber ? 'Em que dia entrou' : 'Em que dia saiu') : 'Vencimento'}>
+                <input className={CAMPO} type="date" value={parcelas[0]?.data || todayPlus(0)} onChange={e => updateParcela(0, { data: e.target.value })} />
+              </Campo>
+              {jaAconteceu && temContas() && (
+                <Campo rotulo={receber ? 'Entrou em qual conta' : 'Saiu de qual conta'} dica="O saldo da conta se atualiza sozinho.">
+                  <CampoConta entrada={receber} value={contaId} onChange={setContaId} className={CAMPO} />
+                </Campo>
+              )}
+            </div>
           ) : (
             <>
               <div className="flex flex-col gap-1.5">

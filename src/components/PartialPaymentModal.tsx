@@ -11,6 +11,7 @@ import { updateTransaction, addTransaction, getTransactions, getProcesses, getPa
 const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 import { toast } from 'sonner';
 import { restanteDe } from '@/lib/financeiro/restante';
+import { CampoConta, contaInicial, lembrarConta, temContas } from '@/components/financeiro/CampoConta';
 
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -67,12 +68,15 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
   const [repasseInputs, setRepasseInputs] = useState<Record<string, string>>({});
   // Repasses que a pessoa desmarcou (vai pagar depois).
   const [pagarDepois, setPagarDepois] = useState<Set<string>>(new Set());
+  // Conta em que o dinheiro entrou: o saldo dela se atualiza sozinho.
+  const [contaId, setContaId] = useState('');
 
   useEffect(() => {
     if (transaction) {
       setValorRecebido(String(transaction.valor));
       setRecebeuTudo(true);
       setDataConclusao(new Date().toISOString().slice(0, 10));
+      setContaId(transaction.contaId || contaInicial());
       setRestanteDecision('manter');
       setDataRestante(transaction.data);
       
@@ -166,6 +170,7 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
         status: 'Concluído',
         tipo: tipoConcluido,
         dataConclusao,
+        contaId: contaId || undefined,
         updatedAt: Date.now(),
       });
       
@@ -198,6 +203,7 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
                tipo: r.tipo === 'A Pagar' ? 'Saída' : r.tipo,
                data: transaction!.data,
                dataConclusao,
+               contaId: contaId || undefined,
                parentId: transaction!.id,
                updatedAt: Date.now(),
             });
@@ -236,6 +242,8 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
         trabalhoId: transaction!.processId || null,
       });
     }
+
+    if (recebido > 0) lembrarConta(contaId);
 
     if (isParcial) {
       toast.success(`Baixa registrada. Restante (R$ ${diferenca.toFixed(2)}) listado.`);
@@ -283,13 +291,14 @@ export function PartialPaymentModal({ open, onClose, onSave, transaction }: Prop
 
           {recebido > 0 && (
              <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">Em que dia o dinheiro entrou?</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{temContas() ? 'Em que dia e em qual conta?' : 'Em que dia o dinheiro entrou?'}</Label>
                 <Input
                   type="date"
                   className="h-9 text-sm font-semibold"
                   value={dataConclusao}
                   onChange={e => setDataConclusao(e.target.value)}
                 />
+                <CampoConta entrada={transaction.tipo === 'A Receber' || transaction.tipo === 'Entrada'} value={contaId} onChange={setContaId} className="h-9 w-full px-3 rounded-md border border-input bg-background text-sm" />
              </div>
           )}
 

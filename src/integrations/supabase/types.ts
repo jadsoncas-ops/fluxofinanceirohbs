@@ -1012,6 +1012,7 @@ export type Database = {
           id: string
           is_repasse: boolean
           original_total: number | null
+          conta_id: string | null
           parent_id: string | null
           partner_id: string | null
           previsao_data: string | null
@@ -1033,6 +1034,7 @@ export type Database = {
           id?: string
           is_repasse?: boolean
           original_total?: number | null
+          conta_id?: string | null
           parent_id?: string | null
           partner_id?: string | null
           previsao_data?: string | null
@@ -1053,6 +1055,7 @@ export type Database = {
           id?: string
           is_repasse?: boolean
           original_total?: number | null
+          conta_id?: string | null
           parent_id?: string | null
           partner_id?: string | null
           previsao_data?: string | null

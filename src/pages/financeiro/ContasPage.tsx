@@ -7,8 +7,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Pencil, Trash2, Landmark, PiggyBank, ArrowDownUp, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { getAccounts, addAccount, updateAccount, deleteAccount, registrarMovimentacaoConta, editarMovimentacaoConta, getCompanyConfig, saveCompanyConfig } from '@/lib/storage';
+import { getTransactions, getAccounts, addAccount, updateAccount, deleteAccount, registrarMovimentacaoConta, editarMovimentacaoConta, getCompanyConfig, saveCompanyConfig } from '@/lib/storage';
 import { editarMovimentacao } from '@/lib/contaMovimentacao';
+import { efeitoNaConta } from '@/lib/financeiro/saldoConta';
 import { Account, AccountType, AccountMovimentacao, AccountMovimentacaoTipo } from '@/lib/types';
 import { KpiCard } from '@/components/KpiCard';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -21,10 +22,9 @@ function fmt(v: number) {
   return `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-/** Contas — saldo mantido manualmente pelo usuário, sem conciliação/vínculo automático com
- *  lançamentos (Account.saldo em lib/types.ts). Fase 4F: só apresentação — mesmos dados,
- *  mesmas ações (criar/editar/excluir/marcar reserva), agora com KpiCard/StatusBadge/AlertDialog
- *  do design system HBS 2.0 em vez de markup próprio. */
+/** Contas — o saldo é calculado: o saldo informado aqui + recebimentos − pagamentos ligados à conta
+ *  (Transaction.contaId; ver lib/financeiro/saldoConta.ts). Editar o saldo grava a base que leva ao
+ *  número digitado. Aportes e retiradas continuam como movimentações próprias da conta. */
 export default function FinanceiroContasPage() {
   const [key, setKey] = useState(0);
   const [open, setOpen] = useState(false);
@@ -43,6 +43,20 @@ export default function FinanceiroContasPage() {
   const [movObservacao, setMovObservacao] = useState('');
 
   const { accounts, contaReservaId } = useMemo(() => { void key; return { accounts: getAccounts(), contaReservaId: getCompanyConfig().contaReservaId }; }, [key]);
+  // Entradas e saídas do mês por conta, para mostrar no cartão de onde veio o saldo.
+  const movimentoDoMes = useMemo(() => {
+    void key;
+    const mes = new Date().toISOString().slice(0, 7);
+    const porConta = new Map<string, { entrou: number; saiu: number }>();
+    for (const t of getTransactions()) {
+      const efeito = efeitoNaConta(t);
+      if (!efeito || !(t.dataConclusao || t.data).startsWith(mes)) continue;
+      const m = porConta.get(t.contaId!) ?? { entrou: 0, saiu: 0 };
+      if (efeito > 0) m.entrou += efeito; else m.saiu -= efeito;
+      porConta.set(t.contaId!, m);
+    }
+    return porConta;
+  }, [key]);
   const refresh = () => setKey(k => k + 1);
   const total = accounts.filter(a => a.ativo).reduce((s, a) => s + a.saldo, 0);
 
@@ -136,7 +150,7 @@ export default function FinanceiroContasPage() {
         <div>
           <h2 className="text-[16px] font-semibold">Contas</h2>
           <p className="text-[12.5px] text-muted-foreground mt-0.5 flex items-center gap-1">
-            Bancos, contas digitais e caixa — saldo mantido manualmente por você
+            Bancos, contas digitais e caixa. O saldo se atualiza sozinho com o que entra e sai por cada conta
             <Tooltip delayDuration={200}>
               <TooltipTrigger asChild>
                 <Info className="w-3 h-3 text-mute-3 cursor-help flex-none" />
@@ -180,6 +194,11 @@ export default function FinanceiroContasPage() {
                   </div>
                 </div>
                 <div className="font-mono-hbs text-[19px] mt-2.5">{fmt(a.saldo)}</div>
+                {movimentoDoMes.get(a.id) && (
+                  <div className="text-[11px] text-mute-2 mt-1 font-mono-hbs">
+                    Este mês: <span className="text-ok">+{fmt(movimentoDoMes.get(a.id)!.entrou)}</span> · <span className="text-destructive">−{fmt(movimentoDoMes.get(a.id)!.saiu)}</span>
+                  </div>
+                )}
                 <button
                   onClick={() => alternarContaReserva(a)}
                   className={cn(
@@ -230,9 +249,9 @@ export default function FinanceiroContasPage() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Saldo atual</Label>
+              <Label>{editItem ? 'Saldo de hoje' : 'Saldo de hoje (confira no banco)'}</Label>
               <CampoDinheiro value={saldo} onChange={v => setSaldo(v)} />
-              <p className="text-[10.5px] text-mute-3">Corrige o número diretamente, sem data. Para aportes/retiradas do dia a dia, use "Movimentar".</p>
+              <p className="text-[10.5px] text-mute-3">Daqui para frente, o que você receber ou pagar por esta conta soma e subtrai sozinho. Só mexa aqui para acertar com o extrato do banco.</p>
             </div>
             <label className="flex items-center gap-2 text-[12.5px] cursor-pointer pt-1">
               <input type="checkbox" checked={ativo} onChange={e => setAtivo(e.target.checked)} className="w-3.5 h-3.5 accent-primary" /> Conta ativa

@@ -14,6 +14,7 @@ import {
 import { CUSTOS_FIXOS_PADRAO, CUSTOS_VARIAVEIS_PADRAO, INVESTIMENTOS_PADRAO, HORAS_PRODUTIVAS_PADRAO, CUSTOS_PROTOCOLO_PADRAO } from './comercial/precificacao';
 import { marcarEmpresaNoMonitoramento, registrarErro } from '@/lib/monitoramento';
 import { editarMovimentacao } from './contaMovimentacao';
+import { saldoCalculado, baseParaSaldo } from './financeiro/saldoConta';
 
 // ============================================================================
 // Dados de negócio vivem no Supabase (multi-dispositivo, tempo real). Este
@@ -90,6 +91,7 @@ function rowToTransaction(r: Row<'hbs_transactions'>): Transaction {
     previsaoData: r.previsao_data ?? undefined,
     updatedAt: r.updated_at !== r.created_at ? new Date(r.updated_at).getTime() : undefined,
     originalTotal: r.original_total != null ? Number(r.original_total) : undefined,
+    contaId: r.conta_id ?? undefined,
   };
 }
 function transactionToRow(t: Transaction): Database['public']['Tables']['hbs_transactions']['Insert'] {
@@ -98,6 +100,7 @@ function transactionToRow(t: Transaction): Database['public']['Tables']['hbs_tra
     valor: t.valor, status: t.status, data_conclusao: t.dataConclusao ?? null, is_repasse: t.isRepasse, parent_id: t.parentId ?? null,
     partner_id: t.partnerId ?? null, cliente_id: t.clienteId ?? null, process_id: t.processId ?? null,
     previsao_data: t.previsaoData ?? null, original_total: t.originalTotal ?? null,
+    ...(t.contaId !== undefined ? { conta_id: t.contaId || null } : {}),
   };
 }
 
@@ -1053,8 +1056,14 @@ export function deleteTask(id: string): void {
 // Accounts (Contas financeiras)
 // ----------------------------------------------------------------------------
 
+/** Conta com o saldo calculado: o saldo informado (base, guardado no banco) + o que entrou − o que saiu
+ *  pelos registros ligados a ela (Transaction.contaId). Ver lib/financeiro/saldoConta.ts. */
+function comSaldoCalculado(a: Account): Account {
+  return { ...a, saldo: saldoCalculado(a, cache.transactions) };
+}
+
 export function getAccounts(): Account[] {
-  return [...cache.accounts].sort((a, b) => b.createdAt - a.createdAt);
+  return [...cache.accounts].map(comSaldoCalculado).sort((a, b) => b.createdAt - a.createdAt);
 }
 
 export function addAccount(account: Account): void {
@@ -1066,7 +1075,9 @@ export function addAccount(account: Account): void {
   })();
 }
 
+/** Recebe a conta com o saldo como a pessoa vê (calculado) e guarda a base correspondente. */
 export function updateAccount(updated: Account): void {
+  updated = { ...updated, saldo: baseParaSaldo(updated.id, updated.saldo, cache.transactions) };
   cache.accounts = cache.accounts.map(a => a.id === updated.id ? updated : a);
   notify();
   void (async () => {
@@ -1079,8 +1090,9 @@ export function updateAccount(updated: Account): void {
  *  retirada) e guarda a movimentação em Account.movimentacoes. Diferente de updateAccount() chamado
  *  direto pelo diálogo "Editar conta", que só corrige o número sem deixar rastro. */
 export function registrarMovimentacaoConta(accountId: string, tipo: AccountMovimentacaoTipo, valor: number, data: string, observacao?: string): void {
-  const conta = cache.accounts.find(a => a.id === accountId);
-  if (!conta) return;
+  const bruta = cache.accounts.find(a => a.id === accountId);
+  if (!bruta) return;
+  const conta = comSaldoCalculado(bruta);
   const movimentacao: AccountMovimentacao = { id: crypto.randomUUID(), tipo, valor, data, observacao: observacao || undefined, createdAt: Date.now() };
   const saldo = tipo === 'Aporte' ? conta.saldo + valor : conta.saldo - valor;
   updateAccount({ ...conta, saldo, movimentacoes: [movimentacao, ...(conta.movimentacoes || [])] });
@@ -1089,8 +1101,8 @@ export function registrarMovimentacaoConta(accountId: string, tipo: AccountMovim
 /** Corrige uma movimentação já registrada (tipo, valor, data, observação) e ajusta Account.saldo
  *  pela diferença. Devolve false se a conta ou a movimentação não existem mais. */
 export function editarMovimentacaoConta(accountId: string, movId: string, novo: Pick<AccountMovimentacao, 'tipo' | 'valor' | 'data' | 'observacao'>): boolean {
-  const conta = cache.accounts.find(a => a.id === accountId);
-  const atualizada = conta ? editarMovimentacao(conta, movId, novo) : null;
+  const bruta = cache.accounts.find(a => a.id === accountId);
+  const atualizada = bruta ? editarMovimentacao(comSaldoCalculado(bruta), movId, novo) : null;
   if (!atualizada) return false;
   updateAccount(atualizada);
   return true;

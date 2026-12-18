@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { getClients, getProcesses, getTransactions, lancamentosConciliados, marcarLancamentosConciliados } from '@/lib/storage';
 import { conciliar, lerOfx, type Conciliacao, type Sugestao } from '@/lib/financeiro/extrato';
 import { darBaixaIntegral } from '@/lib/financeiro/baixa';
+import { CampoConta, contaInicial, lembrarConta, temContas } from '@/components/financeiro/CampoConta';
 import { cn } from '@/lib/utils';
 
 const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -31,6 +32,8 @@ export function ImportarExtratoDialog({ open, onClose, onConcluir }: { open: boo
   const [itens, setItens] = useState<Conciliacao[] | null>(null);
   const [escolha, setEscolha] = useState<Record<string, number>>({});
   const [salvando, setSalvando] = useState(false);
+  // O extrato é de uma conta: as baixas entram no saldo dela.
+  const [contaId, setContaId] = useState(() => contaInicial());
 
   function fechar() {
     setItens(null);
@@ -62,8 +65,9 @@ export function ImportarExtratoDialog({ open, onClose, onConcluir }: { open: boo
     try {
       for (const c of escolhidos) {
         const s = c.sugestoes[escolha[c.lancamento.id]];
-        for (const p of s.parcelas) darBaixaIntegral(p, c.lancamento.data, 'conciliado pelo extrato');
+        for (const p of s.parcelas) darBaixaIntegral(p, c.lancamento.data, 'conciliado pelo extrato', contaId || undefined);
       }
+      lembrarConta(contaId);
       await marcarLancamentosConciliados(escolhidos.map(c => c.lancamento.id));
       toast.success(escolhidos.length === 1 ? '1 pagamento baixado.' : `${escolhidos.length} pagamentos baixados.`);
       onConcluir();
@@ -95,6 +99,12 @@ export function ImportarExtratoDialog({ open, onClose, onConcluir }: { open: boo
           </div>
         ) : (
           <div className="flex flex-col gap-4 min-w-0">
+            {temContas() && (
+              <label className="flex flex-wrap items-center gap-2 text-[13px]">
+                <span className="font-medium">Este extrato é da conta</span>
+                <CampoConta entrada value={contaId} onChange={setContaId} className="h-9 px-2 rounded-lg border-2 bg-background text-[13px]" />
+              </label>
+            )}
             {comSugestao.length > 0 ? (
               <div className="flex flex-col rounded-xl border border-border overflow-hidden">
                 {comSugestao.map((c, i) => {

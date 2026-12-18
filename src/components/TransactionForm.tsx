@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Transaction, TransactionType, TransactionStatus } from '@/lib/types';
 import { CampoCategoria } from '@/components/financeiro/CampoCategoria';
+import { CampoConta, contaInicial, lembrarConta, temContas } from '@/components/financeiro/CampoConta';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 
 import { updateTransaction, addTransaction, deleteTransaction, getClients, getProcesses } from '@/lib/storage';
@@ -33,6 +34,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [clienteId, setClienteId] = useState('');
   const [processId, setProcessId] = useState('');
+  const [contaId, setContaId] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -45,6 +47,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
       setStatus(editItem.status);
       setClienteId(editItem.clienteId || '');
       setProcessId(editItem.processId || '');
+      setContaId(editItem.contaId || (editItem.status === 'Concluído' ? '' : contaInicial()));
     } else {
       // Sem editItem.id: pode ser um rascunho do Cérebro (AssistenteHbs) com valor/descrição/categoria
       // já extraídos do pedido em texto livre — o usuário ainda revisa e confirma tudo antes de salvar.
@@ -57,6 +60,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
       setStatus('Concluído');
       setClienteId(seed?.clienteId || '');
       setProcessId('');
+      setContaId(contaInicial());
     }
   }, [editItem, open]);
 
@@ -85,8 +89,11 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
     // se já nasce/vira Concluído aqui, a data digitada É a data real, então vira a dataConclusao.
     const dataConclusaoFinal = status === 'Concluído' ? (editItem?.dataConclusao || data) : undefined;
 
+    // Só o que já aconteceu fica numa conta. Vazio numa edição limpa a conta que havia.
+    const contaFinal = status === 'Concluído' && contaId ? contaId : (editItem?.contaId ? '' : undefined);
+    if (status === 'Concluído') lembrarConta(contaId);
     if (editItem?.id) {
-      updateTransaction({ ...editItem, tipo: tipoFinal, categoria, descricao, valor: numValor, data, status, dataConclusao: dataConclusaoFinal, clienteId: clienteId || undefined, processId: processId || undefined, updatedAt: Date.now() });
+      updateTransaction({ ...editItem, tipo: tipoFinal, categoria, descricao, valor: numValor, data, status, dataConclusao: dataConclusaoFinal, clienteId: clienteId || undefined, processId: processId || undefined, contaId: contaFinal, updatedAt: Date.now() });
       toast.success('Alterações salvas.');
     } else {
       addTransaction({
@@ -98,6 +105,7 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
         valor: numValor,
         status,
         dataConclusao: dataConclusaoFinal,
+        contaId: contaFinal,
         isRepasse: false,
         clienteId: clienteId || undefined,
         processId: processId || undefined,
@@ -191,6 +199,12 @@ export function TransactionForm({ open, onClose, onSave, editItem }: Props) {
                   </SelectContent>
                 </Select>
               </div>
+              {status === 'Concluído' && temContas() && (
+                <div className="space-y-1.5">
+                  <Label className="text-xs">{tipo === 'Entrada' || tipo === 'A Receber' ? 'Entrou em qual conta' : 'Saiu de qual conta'}</Label>
+                  <CampoConta entrada={tipo === 'Entrada' || tipo === 'A Receber'} value={contaId} onChange={setContaId} className="h-10 w-full px-3 rounded-md border border-input bg-background text-sm" />
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-3">

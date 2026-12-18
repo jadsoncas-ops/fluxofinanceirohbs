@@ -20,6 +20,7 @@ export function restanteDe(
     parentId,
     originalTotal: origem.originalTotal || origem.valor,
     dataConclusao: undefined,
+    contaId: undefined,
     updatedAt: undefined,
   };
 }

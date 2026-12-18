@@ -13,6 +13,7 @@ Limite: a análise foi feita lendo o código. As telas não foram vistas logadas
 | 3. `CampoDinheiro` | Feito em 17/12: 24 campos de valor (áreas, dias e % continuam numéricos) |
 | 4. Vocabulário do financeiro | Feito em 17/12: telas de fluxo; Categorias e importação ainda dizem "lançamento" |
 | 5. Repasse como regra do trabalho | Feito em 18/12: regra no Novo trabalho e na ficha, repasse preso a cada parcela, "Paguei Fulano" no recebimento. Repasses antigos lançados à mão continuam como estavam |
+| 7. Conta no recebimento e saldo calculado | Feito em 19/12: ao registrar dinheiro que já entrou ou saiu (pagamento da parcela, formulário único, edição, extrato), o sistema pergunta a conta e sugere a última usada. O saldo da conta = saldo informado + entradas − saídas ligadas a ela. Registros antigos não mudam nenhum saldo |
 | 6. Porta única para dinheiro | Feito em 18/12: um formulário ("Vou receber / Vou pagar", "Já aconteceu?", parcelado) para tudo que é novo; os formulários paralelos da ficha do trabalho e do cliente saíram. Editar continua no formulário de edição |
 
 ## 1. Notas por área (0 a 10)

@@ -8,12 +8,12 @@ const reais = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 
  * a parcela vira Entrada concluída na data em que o dinheiro entrou, os repasses pendentes dela
  * são pagos pelo valor cheio, e a baixa vai para o histórico do trabalho e do cliente.
  */
-export function darBaixaIntegral(tx: Transaction, dataConclusao: string, origem: string): void {
-  updateTransaction({ ...tx, status: 'Concluído', tipo: tx.tipo === 'A Receber' ? 'Entrada' : tx.tipo, dataConclusao, updatedAt: Date.now() });
+export function darBaixaIntegral(tx: Transaction, dataConclusao: string, origem: string, contaId?: string): void {
+  updateTransaction({ ...tx, status: 'Concluído', tipo: tx.tipo === 'A Receber' ? 'Entrada' : tx.tipo, dataConclusao, ...(contaId ? { contaId } : {}), updatedAt: Date.now() });
 
   const repasses = getTransactions().filter(t => t.parentId === tx.id && t.isRepasse && t.status === 'Pendente');
   for (const r of repasses) {
-    updateTransaction({ ...r, status: 'Concluído', tipo: r.tipo === 'A Pagar' ? 'Saída' : r.tipo, data: tx.data, dataConclusao, parentId: tx.id, updatedAt: Date.now() });
+    updateTransaction({ ...r, status: 'Concluído', tipo: r.tipo === 'A Pagar' ? 'Saída' : r.tipo, data: tx.data, dataConclusao, ...(contaId ? { contaId } : {}), parentId: tx.id, updatedAt: Date.now() });
   }
 
   if (tx.processId) {

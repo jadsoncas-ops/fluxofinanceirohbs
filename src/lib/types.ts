@@ -23,6 +23,8 @@ export interface Transaction {
   previsaoData?: string; // Data esperada p/ o evento (YYYY-MM-DD)
   updatedAt?: number; // Flag visual de edição
   originalTotal?: number; // Memória do valor total do repasse original
+  /** Conta em que o dinheiro entrou ou de onde saiu. Só vale para o que já aconteceu (Concluído) e entra no saldo calculado da conta. */
+  contaId?: string;
 }
 
 export const CATEGORIAS_ENTRADA = [
@@ -572,6 +574,8 @@ export interface CompanyConfig {
    *  empresa" — o saldo real dessa conta é o que aparece como Reserva no Início. Sem fórmula:
    *  só sobe/desce quando você de fato transfere dinheiro pra ela ou tira dela. */
   contaReservaId?: string;
+  /** Conta sugerida ao registrar um recebimento ou pagamento (a última usada). */
+  contaPadraoId?: string;
 }
 
 /** Configuração da precificação — custos operacionais, horas produtivas e taxas de protocolo usadas no cálculo de toda proposta. */
