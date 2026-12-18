@@ -8,19 +8,19 @@ export type KpiTone = 'default' | 'success' | 'destructive' | 'warning' | 'accen
 
 const TONE_TEXT: Record<KpiTone, string> = {
   default: 'text-foreground',
-  success: 'text-success',
-  destructive: 'text-destructive',
-  warning: 'text-warning',
-  accent: 'text-accent',
+  success: 'text-tone-green-fg',
+  destructive: 'text-tone-red-fg',
+  warning: 'text-tone-yellow-fg',
+  accent: 'text-action',
 };
 
 const SIZE_STYLE = {
-  hero: { pad: 'px-[20px] py-[18px]', label: 'text-[12.5px]', value: 'text-[30px] mt-1.5' },
-  default: { pad: 'px-[16px] py-[18px]', label: 'text-[12px]', value: 'text-[17px] mt-1.5' },
+  hero: { pad: 'px-5 py-[18px]', label: 'text-[13px]', value: 'text-[30px] mt-1.5' },
+  default: { pad: 'px-5 py-[18px]', label: 'text-[13px]', value: 'text-[20px] mt-1.5' },
   // Responsivo: telas que empilham em 1 coluna (grid-cols-1 sm:...) nunca precisariam disso, mas
   // quem usa grid fixo (ex.: grid-cols-3 sem breakpoint) depende do valor encolher em mobile pra
   // não truncar — mesmo ajuste que "default"/"hero" não precisam porque têm mais espaço.
-  compact: { pad: 'px-[8px] sm:px-[14px] py-[11px]', label: 'text-[12px]', value: 'text-[12.5px] sm:text-[14px] mt-1' },
+  compact: { pad: 'px-3 sm:px-5 py-3.5', label: 'text-[13px]', value: 'text-[15px] sm:text-[16px] mt-1' },
 } as const;
 
 interface Props {
@@ -32,6 +32,7 @@ interface Props {
   subtext?: ReactNode;
   info?: string;
   onClick?: () => void;
+  /** Mantido por compatibilidade; o cartão clicável já mostra o realce ao passar o mouse. */
   active?: boolean;
   className?: string;
   /** Destaque sólido terracota (bg-primary, texto branco) — reproduz o card de maior hierarquia
@@ -40,11 +41,10 @@ interface Props {
   highlight?: boolean;
 }
 
-/** Card de KPI (rótulo + valor monetário grande) — mesmo padrão visual reimplementado à mão em
- *  Visão Geral, Dashboard, A Receber e A Pagar (cada um com seu próprio JSX de label/valor/
- *  padding). Consolidado na Fase 2 do redesign HBS 2.0; adoção nessas telas fica pras fases
- *  seguintes (Dashboard / Financeiro), pra não redesenhar página nenhuma nesta fase. */
-export function KpiCard({ label, value, size = 'default', tone = 'default', subtext, info, onClick, active, className, highlight }: Props) {
+/** Cartão de número (rótulo + valor): usado no Resumo, A pagar, Movimentações, Contas, Parceiros,
+ *  Trabalhos e Avaliações. Segue o padrão novo: rótulo em frase de 13 px, valor em negrito e as
+ *  cores de tom da identidade (verde, vermelho, amarelo, azul de ação). */
+export function KpiCard({ label, value, size = 'default', tone = 'default', subtext, info, onClick, className, highlight }: Props) {
   const s = SIZE_STYLE[size];
   const Comp = onClick ? 'button' : 'div';
   return (
@@ -53,25 +53,24 @@ export function KpiCard({ label, value, size = 'default', tone = 'default', subt
       className={cn(
         'min-w-0 text-left',
         highlight ? 'bg-gold' : 'bg-card',
-        onClick && (highlight ? 'hover:bg-gold-hover transition-colors' : 'hover:bg-surface-2 transition-colors'),
-        !highlight && active && 'bg-surface-2',
+        onClick && (highlight ? 'hover:bg-gold-hover transition-colors' : 'hover:bg-bg-header transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action'),
         s.pad,
         className
       )}
     >
       <div className="flex items-center gap-1 min-w-0">
-        <div className={cn(' truncate', s.label, highlight ? 'text-gold-foreground/75' : 'text-mute-2')}>{label}</div>
+        <div className={cn('truncate font-semibold', s.label, highlight ? 'text-gold-foreground/75' : 'text-muted-foreground')}>{label}</div>
         {info && (
           <Tooltip delayDuration={200}>
-            <TooltipTrigger asChild><Info className={cn('w-3 h-3 flex-none cursor-help', highlight ? 'text-gold-foreground/60' : 'text-mute-3')} /></TooltipTrigger>
+            <TooltipTrigger asChild><Info className={cn('w-4 h-4 flex-none cursor-help', highlight ? 'text-gold-foreground/60' : 'text-mute-3')} /></TooltipTrigger>
             <TooltipContent className="max-w-[260px] text-[12.5px]">{info}</TooltipContent>
           </Tooltip>
         )}
       </div>
-      <div className={cn('font-mono-hbs truncate', s.value, highlight ? 'text-gold-foreground' : TONE_TEXT[tone])}>
+      <div className={cn('font-mono-hbs font-bold truncate', s.value, highlight ? 'text-gold-foreground' : TONE_TEXT[tone])}>
         <ValorMonetario value={value} />
       </div>
-      {subtext && <div className={cn('text-[12.5px] mt-0.5', highlight ? 'text-gold-foreground/70' : 'text-muted-foreground')}>{subtext}</div>}
+      {subtext && <div className={cn('text-[13px] mt-0.5', highlight ? 'text-gold-foreground/70' : 'text-muted-foreground')}>{subtext}</div>}
     </Comp>
   );
 }

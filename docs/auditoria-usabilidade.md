@@ -24,6 +24,57 @@ Limite: a análise foi feita lendo o código. As telas não foram vistas logadas
 | 14. Telas sob demanda | Feito em 20/12: 33 telas carregam só quando abertas; no primeiro acesso vêm o login e o Início. O arquivo principal caiu de 2,1 MB para 0,9 MB. Enquanto uma tela chega aparece "Carregando…" dentro do app, sem sumir o menu |
 | 15. Passada no celular | Feito em 20/12 com o sistema aberto em 375 px: 22 telas conferidas, nenhuma passa da largura. A lista de Clientes (tabela de 7 colunas) ganhou cartões no celular, como a de Trabalhos. As abas dos módulos rolam até a aba atual e têm 44 px de altura para o dedo |
 
+## Rodada 5 (18/12/2026): auditoria final
+
+Base: código em `main` (commit 761fb16). 21 telas abertas no computador e 15 no celular (375 px), medindo rolagem, largura, áreas de toque e erros. Nenhuma tela deu erro, e nenhuma passa da largura no computador.
+
+### Notas
+
+| Área | Rodada 4 | Agora | O que ainda pesa |
+|------|------:|------:|------------------|
+| Registrar pagamento | 8,5 | **9,5** | Nada relevante. |
+| Ficha do trabalho | 9,0 | **9,5** | 5,3 telas no celular; é a tela mais completa, aceitável. |
+| Navegação geral | 9,0 | **9,5** | Nada relevante. |
+| Cobrança pelo WhatsApp | 9,0 | **9,0** | Nada relevante. |
+| Propostas | 9,0 | **9,0** | Na lista, Imprimir, Editar, Ver trabalho e Criar trabalho são links de 19 px. O detalhe da proposta ainda abre no meio da tela, com 7 botões antigos. |
+| Documentos técnicos | 9,0 | **9,0** | O diálogo da Produção e o "Preencher de arquivo" ainda abrem no meio da tela. |
+| Segurança das ações | 9,0 | **9,0** | Nada relevante. |
+| Consistência visual | 8,5 | **9,0** | 5 janelas de formulário no meio da tela; cartões de número antigos em 7 telas; 52 textos abaixo de 12 px. |
+| Repasse a parceiro | 8,5 | **9,0** | Nada relevante. |
+| Lançar no financeiro | 8,5 | **9,0** | Em Cobranças e A pagar o nome é um link de 23 px; no celular o dedo erra. |
+| Início | 7,5 | **9,0** | 2,5 telas no computador e 4,2 no celular. |
+| Primeiro acesso | 8,0 | **9,0** | Nada relevante. |
+| Agenda e tarefas | 8,5 | **8,5** | O calendário tem botões de 28 px e o evento abre no meio da tela. |
+| Novo trabalho | 8,5 | **8,5** | Nada novo. |
+| Clientes (lista e ficha) | 8,5 | **8,5** | A ficha melhorou (4,4 telas), mas a lista mostra os 81 clientes de uma vez: 9,5 telas no celular. A ficha passa 10 px da largura no celular. |
+| Configurações | 8,0 | **8,0** | 4,3 telas no celular, tudo aberto. |
+| Desempenho percebido | 8,0 | **8,0** | Arquivo principal com 0,94 MB; o gráfico do Resumo pesa 397 KB e carrega com a tela. |
+
+**Média: 8,5 → 8,9.** O app é útil (resolve o dia: cobrar, lançar, documentar, acompanhar o trabalho), fácil (uma ação principal por tela, formulários iguais no painel lateral, desfazer em toda exclusão) e intuitivo (vocabulário do dia a dia, próximos passos sugeridos). O que resta é acabamento em telas de menor uso, não mais problema de fluxo.
+
+### Lista final (fecha o ciclo)
+
+Esta é a última lista de acabamento. Depois dela, as próximas melhorias vêm do uso real (o que clientes travam, pedem ou não usam), não de nova auditoria de tela.
+
+| # | Melhoria | Esforço |
+|---|----------|---------|
+| 1 | **Listas longas no celular.** Clientes (81 cartões, 9,5 telas) e Trabalhos (5,8 telas): busca no topo, 20 por vez com "Mostrar mais", mais recentes primeiro. | meio dia |
+| 2 | **Áreas de toque que sobraram.** Ações da lista do Comercial (19 px), linhas de Cobranças e A pagar (a linha inteira abre, não só o nome) e botões do calendário (28 px). | meio dia |
+| 3 | **Últimas janelas de formulário no painel lateral.** Detalhe da proposta, diálogo da Produção, Preencher de arquivo, migração de clientes e evento do calendário. Confirmações curtas continuam no meio. | 1 dia |
+| 4 | **Acabamento visual.** Os 52 textos abaixo de 12 px sobem para 12 px. Os cartões de número antigos viram a linha de resumo do topo. A ficha do cliente para de passar da largura no celular. Configurações recolhidas por seção no celular. | meio dia |
+| 5 | **Gráfico do Resumo sob demanda.** Carrega só quando a tela abre o gráfico. | 1 hora |
+
+Nota esperada depois da lista: **9,3 a 9,5**. Acima disso, só com teste de gente usando.
+
+**Feito em 18/12, foco no computador.** Conferido em 20 telas: nenhum alvo de clique menor que 32 px (fora as caixas de marcar, que ganharam área invisível de 34 px), nenhum erro, nenhum formulário no meio da tela.
+1. Áreas de clique: contratos do Comercial com botões de verdade; nomes e trabalho nas linhas de Cobranças com 32 px; links do Início, da ficha do cliente e da ficha do trabalho com 32 px; Lista/Relatório e o seletor do Quadro com 36 px; calendário com botões de 34 px.
+2. Ações de linha (excluir, tirar da lista) sempre à vista no computador, discretas, acendendo ao passar o mouse.
+3. Detalhe da proposta, "Para qual trabalho?" da Produção, "Conferir o que a IA leu", ligar movimentações antigas e o dia do calendário no painel lateral. No meio da tela só ficam confirmações curtas.
+4. Cartões de número no padrão novo (rótulo de 13 px, valor em negrito, cores de tom), o Quadro de Trabalhos com o topo padrão, Clientes e Trabalhos mostrando 20 por vez. Letras abaixo de 12 px só nos documentos de impressão.
+5. O assistente de Novo trabalho foi conferido aberto e já estava no padrão. As telas de entrada não foram vistas abertas (é preciso sair da conta).
+6. O gráfico do Resumo só carrega quando a análise é aberta: a tela caiu de 397 KB para 15 KB. O eixo do gráfico mostra "R$ 30 mil" em vez de números cortados.
+Extra: linhas clicáveis que não eram botão (Comercial, A pagar, Movimentações, Quadro, calendário) agora abrem pelo teclado, com contorno visível.
+
 ## Rodada 4 (18/12/2026): depois dos 9 itens da rodada 3
 
 Base: código em `main` (commit fdb0a94). Telas vistas abertas no computador (15 telas) e no celular (Início, Financeiro, Movimentações, ficha do cliente e ficha do trabalho).

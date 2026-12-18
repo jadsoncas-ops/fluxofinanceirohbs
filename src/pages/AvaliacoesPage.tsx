@@ -68,7 +68,7 @@ export default function AvaliacoesPage() {
                 key={ab}
                 onClick={() => setAba(ab)}
                 className={cn(
-                  'px-3 py-[6px] rounded-lg text-[12px] font-medium transition-colors',
+                  'min-h-9 px-3.5 rounded-lg text-[14px] font-medium transition-colors',
                   aba === ab ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                 )}
               >

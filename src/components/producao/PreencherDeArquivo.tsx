@@ -4,7 +4,8 @@ import { Process } from '@/lib/types';
 import { updateProcess, registrarEvento } from '@/lib/storage';
 import { prepararArquivos, extrairDadosDoDocumento } from '@/lib/producao/lerDocumento';
 import { proporMudancas, aplicarMudancas, DadosExtraidos, MudancaProposta } from '@/lib/producao/extracaoDocumento';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SideDrawer } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -83,7 +84,7 @@ export function PreencherDeArquivo({ trabalho, onApplied }: { trabalho: Process;
           <div className="text-[12.5px] font-semibold">
             {etapa === 'abrindo' ? 'Abrindo o arquivo…' : etapa === 'lendo' ? 'A IA está lendo o documento…' : 'Preencher com IA a partir de um arquivo'}
           </div>
-          <div className="text-[12.5px] text-muted-foreground">
+          <div className="text-[13px] text-muted-foreground">
             {ocupado ? 'Leva alguns segundos.' : 'Solte aqui ou clique: memorial aprovado, matrícula, planta ou foto (PDF, JPG, PNG).'}
           </div>
         </div>
@@ -91,41 +92,30 @@ export function PreencherDeArquivo({ trabalho, onApplied }: { trabalho: Process;
         <input ref={inputRef} type="file" accept="application/pdf,image/*" multiple className="hidden" onChange={e => void processar(e.target.files)} />
       </div>
 
-      <Dialog open={!!resultado} onOpenChange={v => !v && setResultado(null)}>
-        <DialogContent className="sm:max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-          <DialogHeader><DialogTitle>Conferir o que a IA leu</DialogTitle></DialogHeader>
-          <p className="text-[12px] text-muted-foreground -mt-2">
-            De <span className="text-foreground font-medium">{resultado?.arquivo}</span>. Desmarque o que não quiser trocar — nada muda antes de você aplicar.
-            {observacao && <span className="block mt-1 italic">“{observacao}”</span>}
-          </p>
-          <div className="flex-1 min-h-0 overflow-y-auto border border-border rounded-xl">
+      <SideDrawer open={!!resultado} onClose={() => setResultado(null)} rotulo="Preencher com IA" titulo="Conferir o que a IA leu" largura={680}
+        descricao={<>De <span className="text-foreground font-semibold">{resultado?.arquivo}</span>. Desmarque o que não quiser trocar: nada muda antes de você aplicar.{observacao && <span className="block mt-1 italic">“{observacao}”</span>}</>}
+        rodape={<><Botao onClick={() => setResultado(null)}>Cancelar</Botao><Botao variante="primario" onClick={aplicar} disabled={escolhidas.size === 0}>Aplicar {escolhidas.size} {escolhidas.size === 1 ? 'mudança' : 'mudanças'}</Botao></>}>
+        <div className="flex flex-col gap-3">
+          <button onClick={() => setEscolhidas(escolhidas.size === resultado?.mudancas.length ? new Set() : new Set(resultado?.mudancas.map(m => m.chave)))} className="self-start min-h-8 text-[14px] font-semibold text-action hover:text-action-hover">
+            {escolhidas.size === resultado?.mudancas.length ? 'Desmarcar tudo' : 'Marcar tudo'}
+          </button>
+          <div className="border border-border rounded-[12px] overflow-hidden">
             {resultado?.mudancas.map(m => (
-              <label key={m.chave} className="flex items-start gap-3 px-3 py-2.5 border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-2">
-                <input type="checkbox" checked={escolhidas.has(m.chave)} onChange={() => alternar(m.chave)} className="w-4 h-4 mt-0.5 accent-primary flex-none" />
+              <label key={m.chave} className="flex items-start gap-3 px-4 py-3 border-b border-divider last:border-b-0 cursor-pointer hover:bg-bg-header">
+                <input type="checkbox" checked={escolhidas.has(m.chave)} onChange={() => alternar(m.chave)} className="w-5 h-5 mt-0.5 accent-action flex-none" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[12px] font-medium">{m.rotulo}</div>
-                  <div className="text-[12.5px] flex items-center gap-1.5 flex-wrap mt-0.5">
-                    <span className="text-mute-2 line-through decoration-mute-3">{m.atual}</span>
-                    <ArrowRight className="w-3 h-3 text-mute-3 flex-none" />
+                  <div className="text-[14px] font-semibold">{m.rotulo}</div>
+                  <div className="text-[14px] flex items-center gap-1.5 flex-wrap mt-0.5">
+                    <span className="text-muted-foreground line-through">{m.atual}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground flex-none" />
                     <span className="text-foreground font-mono-hbs break-all">{m.novo}</span>
                   </div>
                 </div>
               </label>
             ))}
           </div>
-          <div className="flex items-center justify-between gap-2 pt-1">
-            <button onClick={() => setEscolhidas(escolhidas.size === resultado?.mudancas.length ? new Set() : new Set(resultado?.mudancas.map(m => m.chave)))} className="text-[12px] font-medium text-accent">
-              {escolhidas.size === resultado?.mudancas.length ? 'Desmarcar tudo' : 'Marcar tudo'}
-            </button>
-            <div className="flex gap-2">
-              <button onClick={() => setResultado(null)} className="h-9 px-3.5 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground">Cancelar</button>
-              <button onClick={aplicar} disabled={escolhidas.size === 0} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover disabled:opacity-40 transition-colors">
-                Aplicar {escolhidas.size} {escolhidas.size === 1 ? 'mudança' : 'mudanças'}
-              </button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </SideDrawer>
     </>
   );
 }

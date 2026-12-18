@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SideDrawer, CAMPO } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
+import { cn } from '@/lib/utils';
 import { Client, Transaction } from '@/lib/types';
 import { getClients, bulkUpdateTransactions } from '@/lib/storage';
 import { toast } from 'sonner';
@@ -33,9 +33,8 @@ export function ClientMigrationModal({ open, onClose, transactions, onComplete }
       clienteId: mapping[tx.id] === 'none' || mapping[tx.id] === undefined ? null : mapping[tx.id]
     }));
     
-    // As in typescript hack above, it returns an array of { id: string, clienteId: string | null }
-    // @ts-ignore
-    bulkUpdateTransactions(updates);
+    // clienteId null = "Sem cliente" (o banco grava nulo); o tipo de Transaction só aceita string.
+    bulkUpdateTransactions(updates as unknown as (Partial<Transaction> & { id: string })[]);
     
     toast.success('Movimentações organizadas.');
     onComplete();
@@ -43,45 +42,23 @@ export function ClientMigrationModal({ open, onClose, transactions, onComplete }
   }
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-xl max-h-[90vh] flex flex-col p-6">
-        <DialogHeader className="shrink-0 mb-4">
-          <DialogTitle className="text-lg">Vincular Clientes Antigos</DialogTitle>
-          <DialogDescription className="text-sm">
-            Escolha o cliente das movimentações antigas. Se deixar em branco, será marcado como <strong>"Sem cliente"</strong> automaticamente.
-          </DialogDescription>
-        </DialogHeader>
-        
-        <div className="flex-1 overflow-y-auto pr-2 space-y-3">
+    <SideDrawer open={open} onClose={onClose} rotulo="Financeiro" titulo="Ligar movimentações antigas a clientes" largura={640}
+      descricao={<>Escolha o cliente de cada movimentação antiga. O que ficar em branco fica como "Sem cliente".</>}
+      rodape={<><Botao onClick={onClose}>Agora não</Botao><Botao variante="primario" onClick={handleSave}>Salvar ({unlinked.length})</Botao></>}>
+        <div className="flex flex-col gap-2.5">
           {unlinked.map(tx => (
-            <div key={tx.id} className="flex justify-between items-center gap-4 border border-border/50 p-3 rounded-lg bg-muted/20">
-              <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-bold truncate text-foreground/90 leading-tight">{tx.descricao}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[12px] uppercase font-semibold text-muted-foreground bg-muted px-1.5 py-0.5 rounded-sm">{tx.tipo}</span>
-                  <span className="text-[12.5px] text-muted-foreground">{new Date(tx.data + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
-                  <span className="text-[12.5px] font-medium opacity-80 pl-1 border-l border-border/40 ml-1">R$ {tx.valor.toFixed(2)}</span>
-                </div>
+            <div key={tx.id} className="flex flex-wrap justify-between items-center gap-3 border border-border p-3.5 rounded-[12px]">
+              <div className="flex-[1_1_220px] min-w-0">
+                <p className="text-[15px] font-semibold truncate">{tx.descricao}</p>
+                <p className="text-[13px] text-muted-foreground mt-0.5">{tx.tipo} · {new Date(tx.data + 'T12:00:00').toLocaleDateString('pt-BR')} · <span className="font-mono-hbs">{tx.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span></p>
               </div>
-              <div className="w-[180px] shrink-0">
-                <Select value={mapping[tx.id] || 'none'} onValueChange={v => setMapping(prev => ({...prev, [tx.id]: v}))}>
-                  <SelectTrigger className="h-8 text-xs bg-background">
-                    <SelectValue placeholder="Sem cliente" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none"><span className="italic text-muted-foreground mr-2">Sem cliente</span></SelectItem>
-                    {clientes.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
+              <select aria-label={`Cliente de ${tx.descricao}`} className={cn(CAMPO, 'flex-[1_1_200px] w-auto')} value={mapping[tx.id] || 'none'} onChange={e => setMapping(prev => ({ ...prev, [tx.id]: e.target.value }))}>
+                <option value="none">Sem cliente</option>
+                {clientes.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
+              </select>
             </div>
           ))}
         </div>
-
-        <div className="shrink-0 pt-4 mt-2 border-t border-border/40">
-           <Button onClick={handleSave} className="w-full font-semibold max-w-sm mx-auto block shadow-md">Salvar Organização ({unlinked.length} concluídos)</Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    </SideDrawer>
   );
 }

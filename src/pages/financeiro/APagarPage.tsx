@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { clicavel } from '@/lib/clicavel';
 import { CabecalhoPagina } from '@/components/hbs/PageHeader';
 import { CAMPO } from '@/components/hbs/SideDrawer';
 import { useNavigate } from 'react-router-dom';
@@ -224,7 +225,7 @@ function LinhaAPagar({ grupo, status, isFirst, beneficiario, trabalho, onAbrirDe
 
   return (
     <div className={cn('flex flex-col sm:flex-row sm:items-center gap-2.5 px-[18px] py-[13px]', !isFirst && 'border-t border-3')}>
-      <div className="min-w-0 flex-1 cursor-pointer" onClick={onAbrirDetalhe}>
+      <div className="min-w-0 flex-1 cursor-pointer" {...clicavel(onAbrirDetalhe)}>
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-[13px] font-medium">{beneficiario || 'Sem beneficiário cadastrado'}</span>
           <StatusBadge tone={status.tone}>{status.label}</StatusBadge>

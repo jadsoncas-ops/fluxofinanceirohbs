@@ -44,7 +44,7 @@ function Cartao({ numero, titulo, contador, tom = 'blue', link, children, classN
             <span className={cn('self-center inline-flex items-center justify-center min-w-6 h-6 px-[7px] rounded-[6px] text-[12px] font-bold font-mono-hbs', CONTADOR[tom])}>{contador}</span>
           )}
         </div>
-        <Link to={link.to} className="text-[14px] font-semibold text-action hover:text-action-hover whitespace-nowrap">{link.label}</Link>
+        <Link to={link.to} className="min-h-8 inline-flex items-center text-[14px] font-semibold text-action hover:text-action-hover whitespace-nowrap">{link.label}</Link>
       </div>
       {children}
     </section>
@@ -182,7 +182,7 @@ export default function InicioPage() {
               {comMarca && <span className={cn('flex-[0_0_64px] text-[14px] font-bold font-mono-hbs', l.marcaAlerta && 'text-late')}>{l.marca}</span>}
               <div className="flex-[1_1_240px] min-w-0 flex flex-col gap-1">
                 {abrir
-                  ? <button onClick={() => executar(abrir)} className="text-left text-[15px] font-semibold text-foreground hover:text-action truncate focus-visible:outline-none focus-visible:underline">{l.titulo}</button>
+                  ? <button onClick={() => executar(abrir)} className="min-h-8 max-w-full text-left text-[15px] font-semibold text-foreground hover:text-action truncate focus-visible:outline-none focus-visible:underline">{l.titulo}</button>
                   : <span className="text-[15px] font-semibold text-foreground truncate">{l.titulo}</span>}
                 {(l.chip || l.meta) && (
                   <div className="flex flex-wrap items-center gap-2">

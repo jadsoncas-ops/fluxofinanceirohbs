@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { clicavel } from '@/lib/clicavel';
 import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { getProcesses, getClients, getTransactions, updateProcess, registrarEvento } from '@/lib/storage';
@@ -7,12 +8,14 @@ import { useShell } from '@/hooks/use-shell';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ETAPA_DESCRICAO } from '@/lib/etapas';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { TRABALHOS_TABS, TRABALHOS_VISOES } from '@/lib/navigation';
 import { SubTabs, Segmentos } from '@/components/SubTabs';
-import { OperationContextBar } from '@/components/OperationContextBar';
+import { CabecalhoPagina } from '@/components/hbs/PageHeader';
+import { CAMPO } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
+import { Opcoes } from '@/components/hbs/Opcoes';
 
 const COLUNAS: TrabalhoEtapa[] = ['Aguardando cliente', 'Elaboração', 'Tramitando prefeitura', 'Tramitando cartório', 'Pendência/Exigência', 'Concluído'];
 
@@ -103,29 +106,14 @@ export default function TrabalhosPage() {
   }
 
   return (
-    <div className="space-y-[18px] pb-10 animate-hbs-in">
+    <div className="flex flex-col gap-5 pb-14 animate-hbs-in">
       <SubTabs items={TRABALHOS_TABS} />
-      <Segmentos grupos={[TRABALHOS_VISOES]} />
-      <OperationContextBar eyebrow="Execução" title="Aqui o contrato vira trabalho acompanhado" description="Escolha uma etapa para saber o que está parado e qual cliente precisa de atenção." next="Criar trabalho" onNext={() => shell.openNovoServico()} />
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex gap-1 bg-surface-2 p-1 rounded-xl border border-3">
-            <button onClick={() => setView('fluxo')} className={cn('px-3 py-[6px] rounded-lg text-[12px] font-medium transition-colors', view === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Fluxo</button>
-            <button onClick={() => setView('kanban')} className={cn('px-3 py-[6px] rounded-lg text-[12px] font-medium transition-colors', view === 'kanban' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>Kanban</button>
-          </div>
-          <span className="text-[12px] text-mute-2 font-mono-hbs">{ativos} ativos · {aguardando} aguardando cliente</span>
-        </div>
-        <button onClick={() => shell.openNovoServico()} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors flex items-center gap-1.5">
-          <Plus className="w-3.5 h-3.5" /> Novo trabalho
-        </button>
+      <CabecalhoPagina rotulo="Trabalhos" titulo="Quadro" contexto={`${ativos} em andamento · ${aguardando} aguardando o cliente`}
+        acoes={<><Segmentos grupos={[TRABALHOS_VISOES]} /><Botao variante="primario" onClick={() => shell.openNovoServico()}><Plus className="w-4 h-4" /> Novo trabalho</Botao></>} />
+      <div className="flex items-center flex-wrap gap-3">
+        <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Cliente, objeto ou tipo de trabalho" aria-label="Buscar trabalho" className={cn(CAMPO, 'flex-[1_1_280px] max-w-[380px] w-auto')} />
+        <Opcoes rotulo="Ver como" valor={view} onChange={v => setView(v as typeof view)} opcoes={[{ valor: 'fluxo', texto: 'Por etapa' }, { valor: 'kanban', texto: 'Colunas' }]} />
       </div>
-
-      <Input
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-        placeholder="Buscar por cliente, objeto ou tipo de trabalho..."
-        className="h-9 text-[13px] border-2 max-w-md"
-      />
 
       {semResultado ? (
         <div className="bg-card border border-dash border-2 rounded-xl py-16 text-center">
@@ -272,7 +260,7 @@ export default function TrabalhosPage() {
               const etapa = t.etapa || 'Elaboração';
               const pi = prazoInfo(t.prazo, etapa);
               return (
-                <div key={t.id} onClick={() => navigate(`/trabalhos/${t.id}`)} className="flex flex-col sm:flex-row gap-1.5 sm:gap-3.5 sm:items-center px-[18px] py-3 border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
+                <div key={t.id} {...clicavel(() => navigate(`/trabalhos/${t.id}`))} className="flex flex-col sm:flex-row gap-1.5 sm:gap-3.5 sm:items-center px-[18px] py-3 border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
                   <div className="flex-[2.4] min-w-0">
                     <div className="text-[12.5px] font-medium sm:truncate">{t.objeto}</div>
                     {t.tipoTrabalho && <div className="text-[12px] text-mute-2">{t.tipoTrabalho}</div>}

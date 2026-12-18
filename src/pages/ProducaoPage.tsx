@@ -7,8 +7,7 @@ import { FileText, FileStack, Trash2, Clock, Search, X } from 'lucide-react';
 import { getDocuments, getClients, getProcesses, deleteDocument } from '@/lib/storage';
 import { DocumentRecord, DocumentSituacao, TipoDocumentoTecnico } from '@/lib/types';
 import { DOCUMENT_REGISTRY } from '@/lib/producao/registry';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { SideDrawer, CAMPO } from '@/components/hbs/SideDrawer';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
@@ -167,16 +166,18 @@ export default function ProducaoPage() {
           cada aba procurando. */}
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[220px] max-w-[420px]">
-          <Search className="w-3.5 h-3.5 text-mute-2 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <Input
+          <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
             value={buscaDocumento}
             onChange={e => setBuscaDocumento(e.target.value)}
             placeholder="Buscar documento por cliente, trabalho ou tipo"
-            className="h-8 pl-8 pr-8 text-[12.5px]"
+            aria-label="Buscar documento"
+            className={cn(CAMPO, 'pl-9 pr-10')}
           />
           {buscaDocumento && (
-            <button onClick={() => setBuscaDocumento('')} aria-label="Limpar busca" className="absolute right-2 top-1/2 -translate-y-1/2 text-mute-2 hover:text-foreground">
-              <X className="w-3.5 h-3.5" />
+            <button onClick={() => setBuscaDocumento('')} aria-label="Limpar busca" className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 grid place-items-center rounded-md text-muted-foreground hover:text-foreground">
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -229,39 +230,34 @@ export default function ProducaoPage() {
         )}
       </section>
 
-      <Dialog open={!!escolhendoTipo} onOpenChange={v => { if (!v) { setEscolhendoTipo(null); setBuscaTrabalho(''); } }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Para qual trabalho?</DialogTitle>
-          </DialogHeader>
+      <SideDrawer open={!!escolhendoTipo} onClose={() => { setEscolhendoTipo(null); setBuscaTrabalho(''); }} rotulo="Novo documento" titulo="Para qual trabalho?" largura={520}>
           {processes.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-4">Nenhum trabalho cadastrado ainda. Crie um trabalho primeiro em Trabalhos.</p>
+            <p className="text-[14px] text-muted-foreground py-4">Nenhum trabalho cadastrado ainda. Crie um trabalho primeiro em Trabalhos.</p>
           ) : (
-            <>
-              <Input value={buscaTrabalho} onChange={e => setBuscaTrabalho(e.target.value)} placeholder="Buscar por trabalho ou cliente" className="h-9 text-[13px]" autoFocus />
-              <div className="max-h-[360px] overflow-y-auto -mx-1 px-1 space-y-1.5">
+            <div className="flex flex-col gap-3">
+              <input type="search" value={buscaTrabalho} onChange={e => setBuscaTrabalho(e.target.value)} placeholder="Buscar por trabalho ou cliente" aria-label="Buscar trabalho" className={CAMPO} autoFocus />
+              <div className="flex flex-col gap-2">
                 {processosFiltrados.length === 0 ? (
-                  <p className="text-xs text-muted-foreground py-3 text-center">Nenhum trabalho encontrado.</p>
+                  <p className="text-[14px] text-muted-foreground py-3 text-center">Nenhum trabalho encontrado.</p>
                 ) : (
                   processosFiltrados.map(p => (
                     <button
                       key={p.id}
                       onClick={() => escolhendoTipo && navigate(`/producao/${p.id}/${escolhendoTipo}`)}
-                      className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg border-2 hover:border-hover hover:bg-surface-3 transition-colors"
+                      className="w-full text-left flex items-center gap-3 px-4 py-3 rounded-[10px] border border-border hover:border-foreground/40 hover:bg-bg-header transition-colors"
                     >
-                      <FileText className="w-3.5 h-3.5 text-mute-2 flex-none" />
+                      <FileText className="w-4 h-4 text-muted-foreground flex-none" />
                       <div className="min-w-0 flex-1">
-                        <div className="text-[12.5px] font-medium truncate">{p.objeto}</div>
-                        <div className="text-[12.5px] text-mute-2">{clienteNome(p.clienteId)}</div>
+                        <div className="text-[15px] font-semibold truncate">{p.objeto}</div>
+                        <div className="text-[13px] text-muted-foreground">{clienteNome(p.clienteId)}</div>
                       </div>
                     </button>
                   ))
                 )}
               </div>
-            </>
+            </div>
           )}
-        </DialogContent>
-      </Dialog>
+      </SideDrawer>
 
       <AlertDialog open={!!documentoParaExcluir} onOpenChange={v => !v && setDocumentoParaExcluir(null)}>
         <AlertDialogContent>

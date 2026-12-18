@@ -367,12 +367,17 @@
   .hbs-agent-float, .animate-hbs-route, .hbs-dashboard-card, .hbs-cerebro-pulse, .hbs-connector-line, .hbs-core-ring, .hbs-core-halo { animation: none; transition: none; }
 }
 
-/* Ações de linha (excluir, editar, tirar da lista): só no computador com mouse elas aparecem ao
-   passar por cima. No celular e no tablet, onde não existe "passar o mouse", ficam sempre à vista. */
+/* Ações de linha (excluir, editar, tirar da lista): sempre à vista, para ninguém precisar adivinhar
+   que existem. No computador ficam discretas e acendem ao passar o mouse na linha. */
 @media (hover: hover) and (pointer: fine) {
-  .acao-hover { opacity: 0; transition: opacity .15s; }
+  .acao-hover { opacity: .6; transition: opacity .15s; }
   .group:hover .acao-hover, .group:focus-within .acao-hover, .acao-hover:focus, .acao-hover:focus-within { opacity: 1; }
 }
+
+/* Marcadores pequenos (círculo de concluir, caixinha de feito): no computador a área de clique passa
+   de 22 para 34 px sem mudar o desenho. Em tela de toque cresce mais (regra abaixo). */
+.alvo-toque { position: relative; }
+.alvo-toque::after { content: ""; position: absolute; inset: -6px; }
 
 /* Botões de ícone pequenos (20 a 32 px) são fáceis de errar com o dedo: em tela de toque, pelo menos
    40 px. No computador ficam como estão. */
@@ -382,3 +387,6 @@
   .alvo-toque { position: relative; }
   .alvo-toque::after { content: ""; position: absolute; inset: -10px; }
 }
+
+/* Linhas clicáveis que não são <button> (ver lib/clicavel.ts): contorno visível ao chegar pelo teclado. */
+[role="button"][tabindex="0"]:focus-visible { outline: 2px solid hsl(var(--action)); outline-offset: -2px; border-radius: 8px; }

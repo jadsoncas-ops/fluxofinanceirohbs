@@ -399,7 +399,7 @@ export default function ConfiguracoesPage() {
                     <div className="flex flex-col gap-2">
                       <input id="company-logo" type="file" accept="image/png,image/jpeg,image/svg+xml" className="hidden" disabled={enviandoLogo} onChange={e => { handleLogo(e.target.files?.[0]); e.target.value = ''; }} />
                       <label htmlFor="company-logo" className="min-h-10 px-4 rounded-[10px] bg-action text-action-foreground text-[14px] font-semibold inline-flex items-center gap-2 cursor-pointer w-fit"><ImagePlus className="w-4 h-4" /> {enviandoLogo ? 'Enviando…' : 'Enviar logo'}</label>
-                      {config.logoUrl && <button type="button" onClick={() => salvarConfig({ logoUrl: undefined })} className="text-left text-[12px] text-destructive hover:underline">Remover logo</button>}
+                      {config.logoUrl && <button type="button" onClick={() => salvarConfig({ logoUrl: undefined })} className="self-start min-h-8 text-left text-[13px] text-destructive hover:underline">Remover logo</button>}
                       <span className="text-[12.5px] text-muted-foreground">PNG, JPG ou SVG · até 2 MB</span>
                     </div>
                   </div>

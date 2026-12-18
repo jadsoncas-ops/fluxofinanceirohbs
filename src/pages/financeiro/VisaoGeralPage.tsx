@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { CabecalhoPagina } from '@/components/hbs/PageHeader';
 import { Botao } from '@/components/hbs/Botao';
 import { useNavigate } from 'react-router-dom';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import { Opcoes } from '@/components/hbs/Opcoes';
 import { AlertTriangle, CheckCircle2, Plus, ArrowDownCircle, ArrowUpCircle, ArrowRight } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import { getClients, getAccounts, getProcesses, getPartners } from '@/lib/storage';
@@ -15,6 +15,9 @@ import { DetalheLancamentoDialog } from '@/components/financeiro/DetalheLancamen
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Transaction } from '@/lib/types';
 import { cn } from '@/lib/utils';
+
+// O gráfico só é baixado quando a análise do caixa é aberta.
+const GraficoSaldo = lazy(() => import('@/components/financeiro/GraficoSaldo'));
 
 const HORIZONS = [
   { key: '7', label: 'Semana', days: 7 },
@@ -221,102 +224,76 @@ export default function FinanceiroVisaoGeralPage() {
         </div>
       )}
 
-      <button onClick={() => setMostrarAnalise(v => !v)} className="w-full h-9 rounded-lg border-2 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-hover transition-colors">
+      <button onClick={() => setMostrarAnalise(v => !v)} aria-expanded={mostrarAnalise} className="w-full min-h-11 rounded-[10px] border border-input-border text-[14px] font-semibold text-foreground hover:bg-bg-header transition-colors">
         {mostrarAnalise ? 'Ocultar análise detalhada' : 'Ver análise completa do caixa'}
       </button>
 
       {mostrarAnalise && <>
 
-      <section className="bg-card border border-border rounded-xl p-[17px_18px]">
+      <section className="bg-card border border-border rounded-xl px-5 py-[18px]">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="text-[13.5px] font-semibold">Fluxo de caixa projetado</div>
-          <div className="flex gap-1 bg-surface-2 p-1 rounded-xl border border-3">
-            {HORIZONS.map(h => (
-              <button
-                key={h.key}
-                onClick={() => setHorizon(h)}
-                className={cn(
-                  'px-2.5 py-[6px] rounded-lg text-[12px] font-medium transition-colors whitespace-nowrap',
-                  horizon.key === h.key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {h.label}
-              </button>
-            ))}
-          </div>
+          <h2 className="text-[17px] font-bold">Fluxo de caixa projetado</h2>
+          <Opcoes rotulo="Período" valor={horizon.key} onChange={v => setHorizon(HORIZONS.find(h => h.key === v) || HORIZONS[2])} opcoes={HORIZONS.map(h => ({ valor: h.key, texto: h.label }))} />
         </div>
-        <div className="h-[200px] mt-3">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={points} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <defs>
-                <linearGradient id="saldoFillVG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.22} />
-                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-              <XAxis dataKey="date" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-              <ReferenceLine y={0} stroke="hsl(var(--destructive))" strokeDasharray="4 4" />
-              <Tooltip formatter={(value: number) => [fmt(value), 'Saldo projetado']} contentStyle={{ borderRadius: '8px', border: '1px solid hsl(var(--border))', fontSize: '12px' }} />
-              <Area type="monotone" dataKey="saldo" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#saldoFillVG)" />
-            </AreaChart>
-          </ResponsiveContainer>
+        <div className="h-[220px] mt-3">
+          <Suspense fallback={<div className="h-full grid place-items-center text-[14px] text-muted-foreground">Carregando o gráfico…</div>}>
+            <GraficoSaldo pontos={points} formatar={fmt} />
+          </Suspense>
         </div>
       </section>
 
       {/* Últimas movimentações — resumo curto; extrato completo fica em Movimentações */}
       <section className="bg-card border border-border rounded-xl overflow-hidden">
-        <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
-          <div className="text-[13.5px] font-semibold">Últimas movimentações</div>
-          <button onClick={() => navigate('/caixa/receitas')} className="flex items-center gap-1 text-[12.5px] text-accent hover:underline">
-            Ver todas <ArrowRight className="w-3 h-3" />
+        <div className="px-5 py-3 border-b border-3 flex items-center justify-between">
+          <h2 className="text-[17px] font-bold">Últimas movimentações</h2>
+          <button onClick={() => navigate('/caixa/receitas')} className="min-h-10 flex items-center gap-1 text-[14px] font-semibold text-action hover:text-action-hover">
+            Ver todas <ArrowRight className="w-4 h-4" />
           </button>
         </div>
         {ultimas.length === 0 ? (
-          <div className="px-[18px] py-4 text-xs text-muted-foreground">Nenhuma movimentação concluída ainda.</div>
+          <div className="px-5 py-4 text-[14px] text-muted-foreground">Nenhuma movimentação concluída ainda.</div>
         ) : (
           ultimas.map(t => (
-            <div key={t.id} onClick={() => setDetalhe(t)} className="flex items-center gap-3 px-[18px] py-[10px] border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
+            <button key={t.id} onClick={() => setDetalhe(t)} className="w-full text-left flex items-center gap-3 px-5 py-3 border-b border-3 last:border-b-0 hover:bg-bg-header transition-colors">
               <div className="flex-1 min-w-0">
-                <div className="text-[12.5px] font-medium truncate">{t.descricao}</div>
-                <div className="text-[12.5px] text-mute-2 truncate">{t.clienteNome} · {new Date(t.dataReal + 'T12:00:00').toLocaleDateString('pt-BR')}</div>
+                <div className="text-[15px] font-semibold truncate">{t.descricao}</div>
+                <div className="text-[13px] text-muted-foreground truncate">{t.clienteNome} · {new Date(t.dataReal + 'T12:00:00').toLocaleDateString('pt-BR')}</div>
               </div>
-              <div className={cn('font-mono-hbs text-[13px] flex-none', t.isIncome ? 'text-success' : 'text-destructive')}>
+              <div className={cn('font-mono-hbs text-[15px] font-semibold flex-none', t.isIncome ? 'text-tone-green-fg' : 'text-tone-red-fg')}>
                 {t.isIncome ? '+' : '−'} <ValorMonetario value={fmt(t.valor)} />
               </div>
-            </div>
+            </button>
           ))
         )}
       </section>
 
       {lucroTrabalhos.length > 0 && (
         <section className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
+          <div className="px-5 py-3.5 border-b border-3 flex items-center justify-between">
             <div>
-              <div className="text-[13.5px] font-semibold">Lucro líquido por trabalho</div>
-              <div className="text-[12.5px] text-mute-2 mt-0.5">a receber − repasse pendente, por trabalho</div>
+              <h2 className="text-[17px] font-bold">Lucro líquido por trabalho</h2>
+              <div className="text-[13px] text-muted-foreground mt-0.5">a receber − repasse pendente, por trabalho</div>
             </div>
             <div className="text-right">
-              <div className="text-[12px] text-mute-2">até agora</div>
+              <div className="text-[13px] text-muted-foreground">até agora</div>
               <div className="font-mono-hbs text-[15px]"><ValorMonetario value={fmt(lucroLiquidoRealizadoTotal)} /></div>
             </div>
           </div>
           {lucroTrabalhos.map(t => (
-            <div key={t.id} onClick={() => navigate(`/trabalhos/${t.id}`)} className="flex items-center gap-[13px] px-[18px] py-[11px] border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
+            <button key={t.id} onClick={() => navigate(`/trabalhos/${t.id}`)} className="w-full text-left flex items-center gap-4 px-5 py-3 border-b border-3 last:border-b-0 hover:bg-bg-header transition-colors">
               <div className="min-w-0 flex-1">
-                <div className="text-[12.5px] font-medium truncate">{t.nome}</div>
-                <div className="text-[12.5px] text-mute-2 mt-0.5 truncate">{t.clienteNome}</div>
+                <div className="text-[15px] font-semibold truncate">{t.nome}</div>
+                <div className="text-[13px] text-muted-foreground mt-0.5 truncate">{t.clienteNome}</div>
               </div>
               <div className="text-right flex-none">
-                <div className="text-[12px] text-mute-2">previsto</div>
-                <div className="font-mono-hbs text-[13.5px]"><ValorMonetario value={fmt(t.previsto)} /></div>
+                <div className="text-[13px] text-muted-foreground">previsto</div>
+                <div className="font-mono-hbs text-[15px]"><ValorMonetario value={fmt(t.previsto)} /></div>
               </div>
               <div className="text-right flex-none">
-                <div className="text-[12px] text-mute-2">até agora</div>
-                <div className="font-mono-hbs text-[13.5px] text-success"><ValorMonetario value={fmt(t.realizado)} /></div>
+                <div className="text-[13px] text-muted-foreground">até agora</div>
+                <div className="font-mono-hbs text-[15px] font-semibold text-tone-green-fg"><ValorMonetario value={fmt(t.realizado)} /></div>
               </div>
-            </div>
+            </button>
           ))}
         </section>
       )}
@@ -339,34 +316,34 @@ function BlocoProximos({ titulo, grupos, nomeLinha, verTodosLabel, onVerTodos, o
   const hoje = new Date().toISOString().slice(0, 10);
   return (
     <section className="bg-card border border-border rounded-xl overflow-hidden">
-      <div className="px-[18px] py-[15px] border-b border-3 flex items-center justify-between">
-        <div className="text-[13.5px] font-semibold">{titulo}</div>
+      <div className="px-5 py-3.5 border-b border-3 flex items-center justify-between">
+        <h2 className="text-[17px] font-bold">{titulo}</h2>
         <button onClick={onVerTodos} className="flex items-center gap-1 min-h-10 text-[14px] text-primary font-semibold">
-          {verTodosLabel} <ArrowRight className="w-3 h-3" />
+          {verTodosLabel} <ArrowRight className="w-4 h-4" />
         </button>
       </div>
       {grupos.length === 0 ? (
-        <div className="px-[18px] py-4 text-xs text-muted-foreground">Nada pendente.</div>
+        <div className="px-5 py-4 text-[14px] text-muted-foreground">Nada pendente.</div>
       ) : (
         grupos.map(g => {
           const v = g.proximoVencimento;
           const vencido = v ? v < hoje : false;
           const hojeVenc = v === hoje;
           return (
-            <div key={g.chave} onClick={() => onAbrirDetalhe(g)} className="flex items-center gap-3 px-[18px] py-[10px] border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
+            <button key={g.chave} onClick={() => onAbrirDetalhe(g)} className="w-full text-left flex items-center gap-3 px-5 py-3 border-b border-3 last:border-b-0 hover:bg-bg-header transition-colors">
               <div className="flex-1 min-w-0">
-                <div className="text-[12.5px] font-medium truncate">{nomeLinha(g)}</div>
-                <div className="text-[12.5px] text-mute-2 truncate">{g.itens[0].descricao.replace(/\s*\(Restante\)\s*$/i, '')}</div>
+                <div className="text-[15px] font-semibold truncate">{nomeLinha(g)}</div>
+                <div className="text-[13px] text-muted-foreground truncate">{g.itens[0].descricao.replace(/\s*\(Restante\)\s*$/i, '')}</div>
               </div>
               <div className="text-right flex-none">
-                <div className="font-mono-hbs text-[13px]"><ValorMonetario value={fmt(g.valorRestante)} /></div>
+                <div className="font-mono-hbs text-[15px] font-semibold"><ValorMonetario value={fmt(g.valorRestante)} /></div>
                 {v && (
-                  <StatusBadge tone={vencido ? 'destructive' : hojeVenc ? 'warning' : 'neutral'} uppercase size="sm" className="mt-1">
+                  <StatusBadge tone={vencido ? 'destructive' : hojeVenc ? 'warning' : 'neutral'} className="mt-1">
                     {vencido ? 'Vencido' : hojeVenc ? 'Hoje' : new Date(v + 'T12:00:00').toLocaleDateString('pt-BR')}
                   </StatusBadge>
                 )}
               </div>
-            </div>
+            </button>
           );
         })
       )}

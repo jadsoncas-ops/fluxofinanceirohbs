@@ -38,6 +38,8 @@ export default function TrabalhosListaPage() {
   const navigate = useNavigate();
   const [filtro, setFiltro] = useState<FiltroLista>('ativos');
   const [busca, setBusca] = useState('');
+  // 20 por vez: a lista longa não empurra o resto da tela; "Mostrar mais" traz os próximos.
+  const [limite, setLimite] = useState(20);
   const [key, setKey] = useState(0);
   const hoje = new Date().toISOString().slice(0, 10);
 
@@ -51,7 +53,8 @@ export default function TrabalhosListaPage() {
 
   const contagem = (f: FiltroLista) => linhas.filter(l => l.filtros.has(f)).length;
   const q = semAcento(busca.trim());
-  const visiveis = linhas.filter(l => l.filtros.has(filtro)).filter(l => !q || [l.trabalho.tipoTrabalho, l.trabalho.objeto, l.trabalho.endereco, l.cliente?.nome].some(v => semAcento(v || '').includes(q)));
+  const filtradas = linhas.filter(l => l.filtros.has(filtro)).filter(l => !q || [l.trabalho.tipoTrabalho, l.trabalho.objeto, l.trabalho.endereco, l.cliente?.nome].some(v => semAcento(v || '').includes(q)));
+  const visiveis = filtradas.slice(0, limite);
   const ativos = contagem('ativos');
 
   function executar(l: LinhaTrabalho) {
@@ -91,14 +94,14 @@ export default function TrabalhosListaPage() {
         <label className="flex-[1_1_280px] max-w-[380px] flex items-center gap-2.5 min-h-11 px-3.5 border border-input-border rounded-[10px] bg-card text-muted-foreground focus-within:ring-2 focus-within:ring-blue">
           <Search className="w-[18px] h-[18px] flex-none" />
           <span className="sr-only">Buscar trabalho</span>
-          <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Cliente, tipo ou endereço" className="flex-1 min-w-0 border-0 outline-none bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground" />
+          <input type="search" value={busca} onChange={e => { setBusca(e.target.value); setLimite(20); }} placeholder="Cliente, tipo ou endereço" className="flex-1 min-w-0 border-0 outline-none bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground" />
         </label>
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrar trabalhos">
           {FILTROS.map(f => {
             const on = filtro === f.id;
             const n = contagem(f.id);
             return (
-              <button key={f.id} role="tab" aria-selected={on} onClick={() => setFiltro(f.id)}
+              <button key={f.id} role="tab" aria-selected={on} onClick={() => { setFiltro(f.id); setLimite(20); }}
                 className={cn('inline-flex items-center gap-2 min-h-9 px-3.5 rounded-full text-[14px] border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue',
                   on ? 'bg-navy border-navy text-white font-semibold' : 'bg-card border-input-border text-foreground font-medium hover:border-muted-foreground-2')}>
                 {f.ponto && n > 0 && <span className={cn('w-2 h-2 rounded-full', f.ponto)} />}
@@ -179,7 +182,10 @@ export default function TrabalhosListaPage() {
         )}
       </div>
       {visiveis.length > 0 && (
-        <p className="text-[14px] text-muted-foreground">Mostrando {visiveis.length} de {contagem(filtro)} · clique no trabalho para ver tudo dele: etapas, documentos, tarefas e valores.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[14px] text-muted-foreground">Mostrando {visiveis.length} de {filtradas.length} · clique no trabalho para ver tudo dele: etapas, documentos, tarefas e valores.</p>
+          {filtradas.length > visiveis.length && <Botao pequeno onClick={() => setLimite(n => n + 20)}>Mostrar mais</Botao>}
+        </div>
       )}
     </div>
   );

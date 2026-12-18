@@ -21,7 +21,7 @@ const FILTROS: { id: FiltroClientes; label: string; ponto?: string }[] = [
   { id: 'ativos', label: 'Com trabalho ativo' },
   { id: 'inativos', label: 'Inativos' },
 ];
-const POR_PAGINA = 40;
+const POR_PAGINA = 20;
 
 const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 

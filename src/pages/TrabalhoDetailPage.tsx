@@ -641,7 +641,7 @@ export default function TrabalhoDetailPage() {
       <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
         <div className="flex flex-col gap-2 min-w-0">
           <span className={ROTULO_CABECALHO}>
-            <Link to="/trabalhos" className="hover:text-foreground">Trabalhos</Link> / {trabalho.objeto}
+            <Link to="/trabalhos" className="inline-flex items-center min-h-8 hover:text-foreground">Trabalhos</Link> / {trabalho.objeto}
           </span>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className={TITULO_CABECALHO}>{trabalho.tipoTrabalho || trabalho.objeto}</h1>
@@ -649,7 +649,7 @@ export default function TrabalhoDetailPage() {
             {chipDoPrazo && <StatusChip tone={chipDoPrazo.tone}>{chipDoPrazo.texto}</StatusChip>}
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[14px]">
-            <span><span className="text-muted-foreground">Cliente </span><Link to={`/clientes/${trabalho.clienteId}`} className="font-semibold text-blue hover:underline">{cliente?.nome || 'Cliente'}</Link></span>
+            <span><span className="text-muted-foreground">Cliente </span><Link to={`/clientes/${trabalho.clienteId}`} className="inline-flex items-center min-h-8 font-semibold text-blue hover:underline">{cliente?.nome || 'Cliente'}</Link></span>
             {trabalho.endereco && <span><span className="text-muted-foreground">Imóvel </span><span className="font-medium">{trabalho.endereco}</span></span>}
             {trabalho.prazo && <span><span className="text-muted-foreground">Prazo final </span><span className="font-medium font-mono-hbs">{dataBR(trabalho.prazo)}</span></span>}
           </div>
@@ -863,7 +863,7 @@ export default function TrabalhoDetailPage() {
               return (
                 <div key={item.template.slug} className="group flex items-center gap-x-3 px-5 max-md:px-4 py-[13px] border-t border-divider">
                   <div className="flex-1 flex flex-col gap-[3px] min-w-0">
-                    <button onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)} className="text-left text-[15px] font-semibold text-foreground hover:text-blue truncate">{item.template.label}</button>
+                    <button onClick={() => navigate(`/producao/${trabalho.id}/${item.template.slug}`)} className="min-h-8 max-w-full text-left text-[15px] font-semibold text-foreground hover:text-blue truncate">{item.template.label}</button>
                     <span className={cn('text-[13px] truncate', !doc && item.faltando.length > 0 ? 'text-tone-yellow-fg' : 'text-muted-foreground')}>
                       <span className="sm:hidden font-semibold">{doc ? doc.situacao : 'A gerar'} · </span>{doc ? `Versão ${doc.versao || '1'} · atualizado ${new Date(doc.updatedAt).toLocaleDateString('pt-BR')}` : item.faltando.length > 0 ? `Falta: ${item.faltando.join(', ').toLowerCase()}` : 'Ainda não gerado'}
                     </span>

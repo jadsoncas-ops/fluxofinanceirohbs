@@ -111,16 +111,16 @@ export default function FinanceiroPage() {
           </div>
         ) : visiveis.map(l => (
           <div key={l.t.id} className="flex flex-wrap items-center gap-x-[18px] gap-y-2.5 px-5 py-3.5 border-t border-divider">
-            <div className="flex-[1_1_260px] min-w-0 flex flex-col gap-[3px]">
+            <div className="flex-[1_1_260px] min-w-0 flex flex-col items-start">
               {l.cliente
-                ? <Link to={`/clientes/${l.cliente.id}`} className="text-[15px] font-semibold text-foreground hover:text-blue truncate">{l.cliente.nome}</Link>
+                ? <Link to={`/clientes/${l.cliente.id}`} className="min-h-8 inline-flex items-center max-w-full text-[15px] font-semibold text-foreground hover:text-blue"><span className="truncate">{l.cliente.nome}</span></Link>
                 : <span className="text-[15px] font-semibold truncate">{l.t.descricao}</span>}
               {l.trabalho
-                ? <Link to={`/trabalhos/${l.trabalho.id}`} className="text-[13px] text-muted-foreground hover:text-blue truncate">{l.detalhe}</Link>
+                ? <Link to={`/trabalhos/${l.trabalho.id}`} className="min-h-8 inline-flex items-center max-w-full text-[13px] text-muted-foreground hover:text-blue"><span className="truncate">{l.detalhe}</span></Link>
                 : <span className="text-[13px] text-muted-foreground truncate">{l.cliente ? l.detalhe : 'Sem cliente vinculado'}</span>}
             </div>
             <StatusChip tone={l.chip.tone}>{l.chip.texto}</StatusChip>
-            <button onClick={() => shell.openEditTransaction(l.t)} title="Editar cobrança" className="flex-[0_0_130px] text-right font-bold text-[15px] font-mono-hbs hover:text-blue">{reais(l.t.valor, 2)}</button>
+            <button onClick={() => shell.openEditTransaction(l.t)} title="Editar cobrança" className="flex-[0_0_130px] min-h-10 text-right font-bold text-[15px] font-mono-hbs hover:text-blue">{reais(l.t.valor, 2)}</button>
             <div className="flex flex-none gap-2">
               {l.aberta ? (
                 <>

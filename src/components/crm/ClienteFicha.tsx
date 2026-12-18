@@ -304,7 +304,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
         </div>
         <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-1.5">
           <span className={ROTULO_CABECALHO}>
-            {showBackLink || !onLeave ? <button onClick={() => irPara('/clientes')} className="uppercase hover:text-foreground">Clientes</button> : 'Clientes'} / ficha
+            {showBackLink || !onLeave ? <button onClick={() => irPara('/clientes')} className="min-h-8 hover:text-foreground">Clientes</button> : 'Clientes'} / ficha
           </span>
           <h1 className={TITULO_CABECALHO}>{client.nome}</h1>
           <span className="text-[14px] text-muted-foreground">
@@ -352,7 +352,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
           <section id="trabalhos" className={cn(cartao, 'overflow-hidden scroll-mt-20')}>
             <div className="flex items-center justify-between gap-3 px-5 py-4">
               <h2 className="text-[17px] font-bold">Trabalhos</h2>
-              <button onClick={() => { onLeave?.(); shell.openNovoTrabalho({ clienteId: client.id }); }} className="text-[14px] font-semibold text-blue hover:text-blue-hover">+ Novo trabalho</button>
+              <button onClick={() => { onLeave?.(); shell.openNovoTrabalho({ clienteId: client.id }); }} className="min-h-8 px-1 text-[14px] font-semibold text-blue hover:text-blue-hover">+ Novo trabalho</button>
             </div>
             {linhasDoCliente.length === 0 && arquivados.length === 0 ? (
               <div className="border-t border-divider"><EmptyState texto="Nenhum trabalho deste cliente ainda." acao={<Botao pequeno onClick={() => { onLeave?.(); shell.openNovoTrabalho({ clienteId: client.id }); }}>Novo trabalho</Botao>} /></div>
@@ -363,7 +363,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                   return (
                     <div key={l.trabalho.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
                       <div className="flex-[1_1_260px] min-w-0 flex flex-col gap-[3px]">
-                        <button onClick={() => irPara(`/trabalhos/${l.trabalho.id}`)} className="text-left text-[15px] font-semibold text-foreground hover:text-blue truncate">{l.trabalho.tipoTrabalho || l.trabalho.objeto}</button>
+                        <button onClick={() => irPara(`/trabalhos/${l.trabalho.id}`)} className="min-h-8 max-w-full text-left text-[15px] font-semibold text-foreground hover:text-blue truncate">{l.trabalho.tipoTrabalho || l.trabalho.objeto}</button>
                         <span className="text-[13px] text-muted-foreground truncate">{[l.trabalho.tipoTrabalho ? l.trabalho.objeto : null, feito ? 'concluído' : `etapa ${l.etapaTexto}`].filter(Boolean).join(' · ')}</span>
                       </div>
                       <StatusChip tone={l.situacao.tone}>{l.situacao.texto}</StatusChip>
@@ -569,7 +569,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
           <section id="dados" className={cn(cartao, 'px-5 py-[18px] flex flex-col scroll-mt-20')}>
             <div className="flex items-center justify-between gap-3 mb-2">
               <h2 className="text-[17px] font-bold">Dados cadastrais</h2>
-              <button onClick={() => setEditOpen(true)} className="text-[14px] font-semibold text-blue hover:text-blue-hover">Editar</button>
+              <button onClick={() => setEditOpen(true)} className="min-h-8 px-1 text-[14px] font-semibold text-blue hover:text-blue-hover">Editar</button>
             </div>
             {[
               [client.tipo === 'Pessoa jurídica' ? 'CNPJ' : 'CPF', client.documento],

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { clicavel } from '@/lib/clicavel';
 import { CabecalhoPagina } from '@/components/hbs/PageHeader';
 import { CAMPO } from '@/components/hbs/SideDrawer';
 import { Botao } from '@/components/hbs/Botao';
@@ -286,7 +287,7 @@ function LinhaMovimentacao({ tx, clienteNome, trabalho, onAbrirDetalhe, onVerTra
   const Icon = income ? ArrowDownCircle : ArrowUpCircle;
 
   return (
-    <div className={cn('flex items-start gap-3 px-[16px] py-[12px] hover:bg-surface-3/60 transition-colors cursor-pointer', atrasado && 'bg-destructive-soft/25')} onClick={onAbrirDetalhe}>
+    <div className={cn('flex items-start gap-3 px-[16px] py-[12px] hover:bg-surface-3/60 transition-colors cursor-pointer', atrasado && 'bg-destructive-soft/25')} {...clicavel(onAbrirDetalhe)}>
       <Icon className={cn('w-4 h-4 mt-[2px] flex-none', income ? 'text-success' : 'text-destructive')} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
@@ -361,7 +362,7 @@ function CartaoParcelado({ grupo, expandido, onToggle, onAbrirDetalhe, onRegistr
 
   return (
     <div>
-      <div className="flex items-start gap-3 px-[16px] py-[12px] hover:bg-surface-3/60 transition-colors cursor-pointer" onClick={onToggle}>
+      <div className="flex items-start gap-3 px-[16px] py-[12px] hover:bg-surface-3/60 transition-colors cursor-pointer" {...clicavel(onToggle)}>
         <Icon className={cn('w-4 h-4 mt-[2px] flex-none', income ? 'text-success' : 'text-destructive')} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
@@ -383,7 +384,7 @@ function CartaoParcelado({ grupo, expandido, onToggle, onAbrirDetalhe, onRegistr
       {expandido && (
         <div className="bg-surface-2 px-[16px] py-[12px] space-y-1.5 border-t border-3">
           {grupo.itens.map(t => (
-            <div key={t.id} onClick={() => onAbrirDetalhe(t)} className="flex items-center justify-between gap-2 text-[12.5px] py-1 cursor-pointer hover:opacity-70">
+            <div key={t.id} {...clicavel(() => onAbrirDetalhe(t))} className="flex items-center justify-between gap-2 text-[12.5px] py-1 cursor-pointer hover:opacity-70">
               <span className="text-mute-2">{t.status === 'Concluído' ? `${income ? 'Recebido' : 'Pago'} em ${new Date(dataEfetiva(t) + 'T12:00:00').toLocaleDateString('pt-BR')}` : `Vencimento ${new Date(t.data + 'T12:00:00').toLocaleDateString('pt-BR')}`}</span>
               <span className="font-mono-hbs">{fmt(t.valor)}</span>
             </div>

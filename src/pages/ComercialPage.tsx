@@ -1,4 +1,5 @@
 import { CLIENTES_TABS } from '@/lib/navigation';
+import { clicavel } from '@/lib/clicavel';
 import { SubTabs } from '@/components/SubTabs';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -366,7 +367,7 @@ export default function ComercialPage() {
               <button onClick={() => toggleSort('data')} className="w-[84px] flex-none flex items-center justify-end gap-1 hover:text-foreground">Criada <SortIcon active={sortKey === 'data'} dir={sortDir} /></button>
             </div>
             {visiveis.map(p => (
-              <div key={p.id} onClick={() => abrirProposta(p)} className="flex flex-col sm:flex-row gap-1.5 sm:gap-3.5 sm:items-center px-[18px] py-3 border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
+              <div key={p.id} {...clicavel(() => abrirProposta(p))} className="flex flex-col sm:flex-row gap-1.5 sm:gap-3.5 sm:items-center px-[18px] py-3 border-b border-3 last:border-b-0 cursor-pointer hover:bg-surface-3 transition-colors">
                 <span className="flex-[1.6] min-w-0 text-[12.5px] font-medium sm:truncate">{nomeProposta(p)}</span>
                 <span className="flex-[1.6] min-w-0 text-[12px] text-muted-foreground sm:truncate">{p.codigo} · {p.titulo}</span>
                 <span className="sm:w-[130px] flex-none flex flex-wrap items-center gap-1">
@@ -393,36 +394,30 @@ export default function ComercialPage() {
 
       {/* Contratos — mesma lista de sempre, só reposicionada abaixo do quadro */}
       <section className="bg-card border border-border rounded-xl overflow-hidden">
-        <div className="px-[18px] py-[15px] border-b border-3 text-[13.5px] font-semibold">Contratos</div>
+        <h2 className="px-5 py-4 border-b border-3 text-[17px] font-bold">Contratos</h2>
         {contratos.length === 0 ? (
-          <div className="px-[18px] py-8 text-center text-xs text-muted-foreground">Nenhum contrato ainda. Aprove uma proposta para gerar o primeiro.</div>
+          <div className="px-5 py-8 text-center text-[14px] text-muted-foreground">Nenhum contrato ainda. Aprove uma proposta para gerar o primeiro.</div>
         ) : (
           contratos.map(c => {
             const extras = c.contratantesAdicionais?.length || 0;
             return (
-              <div key={c.id} className="flex items-center gap-x-3 gap-y-2 flex-wrap px-[18px] py-[12px] border-b border-3 last:border-b-0">
+              <div key={c.id} className="flex items-center gap-x-3 gap-y-2 flex-wrap px-5 py-3.5 border-b border-3 last:border-b-0">
                 <div className="flex-1 min-w-[200px]">
-                  <div className="text-[12.5px] font-medium truncate">{c.codigo} · {clienteNome(c.clienteId)}{extras > 0 && <span className="text-mute-2 font-normal"> +{extras} contratante{extras > 1 ? 's' : ''}</span>}</div>
-                  <div className="text-[12.5px] text-mute-2 mt-0.5 font-mono-hbs"><ValorMonetario value={formatBRL(c.valor)} /> · {new Date(c.createdAt).toLocaleDateString('pt-BR')}</div>
+                  <div className="text-[15px] font-semibold truncate">{c.codigo} · {clienteNome(c.clienteId)}{extras > 0 && <span className="text-mute-2 font-normal"> +{extras} contratante{extras > 1 ? 's' : ''}</span>}</div>
+                  <div className="text-[13px] text-mute-2 mt-0.5 font-mono-hbs"><ValorMonetario value={formatBRL(c.valor)} /> · {new Date(c.createdAt).toLocaleDateString('pt-BR')}</div>
                 </div>
                 <span className="flex items-center gap-1 flex-none">
                   <StatusBadge tone={CONTRATO_TONE[c.status]} className="flex-none">{c.status}</StatusBadge>
                   <OrigemBadges item={c} />
                 </span>
-                <div className="flex items-center gap-3 flex-none">
-                  <button onClick={() => navigate(`/comercial/contratos/${c.id}/imprimir`)} className="text-[12.5px] font-medium text-muted-foreground hover:text-accent transition-colors flex items-center gap-1">
-                    <Printer className="w-3 h-3" /> Imprimir
-                  </button>
-                  <button onClick={() => setContratoEditando(c)} className="text-[12.5px] font-medium text-muted-foreground hover:text-accent transition-colors flex items-center gap-1" title="Valor, parcelas e contratantes">
-                    <Pencil className="w-3 h-3" /> Editar
-                  </button>
-                  {c.trabalhoId ? (
-                    <button onClick={() => navigate(`/trabalhos/${c.trabalhoId}`)} className="text-[12.5px] font-medium text-accent flex items-center gap-1">Ver trabalho <ArrowRight className="w-3 h-3" /></button>
-                  ) : (
-                    <button onClick={() => setPropostaAberta(c.propostaId)} className="text-[12.5px] font-medium text-accent">Criar trabalho</button>
-                  )}
-                  <button onClick={() => setContratoExcluindo(c)} className="min-h-10 px-1 text-[12.5px] font-medium text-muted-foreground hover:text-destructive transition-colors flex items-center gap-1" aria-label="Excluir contrato">
-                    <Trash2 className="w-3.5 h-3.5" /> Excluir
+                <div className="flex flex-wrap items-center gap-2 flex-none">
+                  {c.trabalhoId
+                    ? <Botao pequeno onClick={() => navigate(`/trabalhos/${c.trabalhoId}`)}>Ver trabalho <ArrowRight className="w-4 h-4" /></Botao>
+                    : <Botao pequeno variante="primario" onClick={() => setPropostaAberta(c.propostaId)}>Criar trabalho</Botao>}
+                  <Botao pequeno onClick={() => setContratoEditando(c)} title="Valor, parcelas e contratantes"><Pencil className="w-4 h-4" /> Editar</Botao>
+                  <Botao pequeno onClick={() => navigate(`/comercial/contratos/${c.id}/imprimir`)}><Printer className="w-4 h-4" /> Imprimir</Botao>
+                  <button onClick={() => setContratoExcluindo(c)} className="min-h-[34px] px-2 rounded-[8px] text-[14px] font-medium text-muted-foreground hover:text-destructive hover:bg-tone-red-bg transition-colors flex items-center gap-1" aria-label="Excluir contrato">
+                    <Trash2 className="w-4 h-4" /> Excluir
                   </button>
                 </div>
               </div>

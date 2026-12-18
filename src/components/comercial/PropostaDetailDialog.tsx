@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SideDrawer, BlocoPainel } from '@/components/hbs/SideDrawer';
+import { Botao } from '@/components/hbs/Botao';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { CheckCircle2, XCircle, Send, ArrowRight, Printer, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -140,130 +140,112 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
 
   return (
     <>
-      <Dialog open={!!propostaId && !editOpen} onOpenChange={v => !v && onClose()}>
-        <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <div className="flex items-center gap-2.5">
-              <DialogTitle>{proposta.codigo} · {proposta.titulo}</DialogTitle>
-              <StatusBadge tone={PROPOSTA_TONE[proposta.status]}>{proposta.status}</StatusBadge>
-            </div>
-          </DialogHeader>
-
-          <div className="flex gap-2">
-            <button
-              onClick={() => { onClose(); navigate(`/comercial/propostas/${proposta.id}/imprimir`); }}
-              className="flex-1 h-9 rounded-lg border-2 text-[12.5px] font-medium hover:border-hover transition-colors flex items-center justify-center gap-1.5"
-            >
-              <Printer className="w-3.5 h-3.5" /> Imprimir / PDF
-            </button>
-            <button onClick={() => setEditOpen(true)} className="h-9 px-3 rounded-lg border-2 text-[12.5px] font-medium hover:border-hover transition-colors flex items-center justify-center gap-1.5">
-              <Pencil className="w-3.5 h-3.5" /> Editar
-            </button>
+      <SideDrawer open={!!propostaId && !editOpen} onClose={onClose} rotulo={`Proposta ${proposta.codigo}`} titulo={proposta.titulo} largura={600}
+        descricao={<span className="inline-flex items-center gap-2"><StatusBadge tone={PROPOSTA_TONE[proposta.status]}>{proposta.status}</StatusBadge>{nome}</span>}
+        rodape={contrato ? (
+          contrato.trabalhoId
+            ? <Botao onClick={() => { onClose(); navigate(`/trabalhos/${contrato.trabalhoId}`); }}>Ver trabalho <ArrowRight className="w-4 h-4" /></Botao>
+            : <Botao variante="primario" onClick={() => setNovoTrabalhoOpen(true)}>Criar trabalho</Botao>
+        ) : (proposta.status === 'Rascunho' || proposta.status === 'Enviada' || proposta.status === 'Em aprovação') ? (
+          <>
+            {proposta.status === 'Rascunho' && <Botao onClick={() => setStatus('Enviada')}><Send className="w-4 h-4" /> Marcar como enviada</Botao>}
+            <Botao variante="primario" onClick={pedirAprovacao}><CheckCircle2 className="w-4 h-4" /> Aprovar e gerar contrato</Botao>
+          </>
+        ) : <Botao onClick={onClose}>Fechar</Botao>}>
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-wrap gap-2">
+            <Botao pequeno onClick={() => { onClose(); navigate(`/comercial/propostas/${proposta.id}/imprimir`); }}><Printer className="w-4 h-4" /> Imprimir ou PDF</Botao>
+            <Botao pequeno onClick={() => setEditOpen(true)}><Pencil className="w-4 h-4" /> Editar</Botao>
+            {!contrato && (proposta.status === 'Rascunho' || proposta.status === 'Enviada' || proposta.status === 'Em aprovação') && (
+              <button onClick={pedirPerda} className="min-h-[34px] px-2 rounded-[8px] text-[14px] font-medium text-muted-foreground hover:text-destructive hover:bg-tone-red-bg flex items-center gap-1.5"><XCircle className="w-4 h-4" /> Marcar como perdida</button>
+            )}
             {!contrato && (
-              <button onClick={() => setDeleteConfirm('proposta')} className="h-9 px-3 rounded-lg border-2 text-[12.5px] font-medium text-destructive hover:border-destructive transition-colors flex items-center justify-center gap-1.5">
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+              <button onClick={() => setDeleteConfirm('proposta')} className="min-h-[34px] px-2 rounded-[8px] text-[14px] font-medium text-muted-foreground hover:text-destructive hover:bg-tone-red-bg flex items-center gap-1.5"><Trash2 className="w-4 h-4" /> Excluir</button>
             )}
           </div>
 
           {contrato && (
-            <div className="text-[12.5px] text-warning bg-warning-soft rounded-lg px-3 py-2.5 leading-[1.4]">
-              Esta proposta já gerou o contrato {contrato.codigo}. Alterações aqui não atualizam o valor/parcelas já registrados no contrato — revise o contrato separadamente se o valor mudar.
-            </div>
+            <p className="text-[14px] text-tone-yellow-fg bg-tone-yellow-bg rounded-[10px] px-3.5 py-3 leading-relaxed">
+              Esta proposta já gerou o contrato {contrato.codigo}. Mudar a proposta não muda o valor nem as parcelas do contrato: se o valor mudar, edite o contrato também.
+            </p>
           )}
 
-          <div className="rounded-xl border border-border bg-surface-2 p-3">
-            <div className="text-[12px] text-accent font-semibold mb-2">Caminho deste negócio</div>
-            <div className="grid grid-cols-4 gap-1.5">
-              {[['Proposta', true], ['Contrato', !!contrato], ['Trabalho', !!contrato?.trabalhoId], ['Financeiro', !!contrato?.trabalhoId && contrato.parcelas.length > 0]].map(([label, done]) => <div key={String(label)} className="flex items-center gap-1.5 min-w-0"><span className={done ? 'w-5 h-5 rounded-full bg-success text-success-foreground grid place-items-center text-[12px]' : 'w-5 h-5 rounded-full border border-border text-mute-2 grid place-items-center text-[12px]'}>{done ? '✓' : '·'}</span><span className={done ? 'text-[12px] font-semibold truncate' : 'text-[12px] text-mute-2 truncate'}>{label}</span></div>)}
-            </div>
-            <div className="text-[12.5px] text-mute-2 mt-2">{!contrato ? 'A próxima ação é aprovar a proposta para gerar o contrato automaticamente.' : !contrato.trabalhoId ? 'Contrato criado. Agora transforme-o em trabalho e defina as parcelas.' : contrato.parcelas.length === 0 ? 'Trabalho criado. Defina as parcelas para alimentar o financeiro.' : 'Fluxo conectado: execução e recebimentos já estão vinculados.'}</div>
-          </div>
-
-          <div className="space-y-4">
-            {proposta.clienteId ? (
-              <div className="text-[13px] text-muted-foreground">
-                Cliente: <button onClick={() => { onClose(); navigate(`/clientes/${proposta.clienteId}`); }} className="text-accent font-medium hover:underline">{nome}</button>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between gap-3 rounded-lg bg-surface-2 border border-3 px-3 py-2.5">
-                <div className="min-w-0">
-                  <div className="text-[13px] text-muted-foreground">Para: <span className="text-foreground font-medium">{nome}</span> <span className="text-[12.5px] text-mute-2">· sem cadastro</span></div>
-                  {(proposta.prospect?.documento || proposta.prospect?.contato) && (
-                    <div className="text-[12.5px] text-mute-2 mt-0.5 truncate">{[proposta.prospect?.documento, proposta.prospect?.contato].filter(Boolean).join(' · ')}</div>
-                  )}
-                </div>
-                <button onClick={() => { setAprovarAposCadastro(false); setClienteFormOpen(true); }} className="flex-none text-[12.5px] font-medium text-accent flex items-center gap-1">
-                  <UserPlus className="w-3.5 h-3.5" /> Cadastrar cliente
-                </button>
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              {proposta.itens.map(item => (
-                <div key={item.etapaId} className="flex justify-between text-[12.5px]">
-                  <span>{item.nome}</span>
-                  <span className="text-mute-2 font-mono-hbs">{item.visitas}v + {item.horas}h</span>
+          <BlocoPainel titulo="Caminho deste negócio">
+            <div className="grid grid-cols-4 gap-2">
+              {[['Proposta', true], ['Contrato', !!contrato], ['Trabalho', !!contrato?.trabalhoId], ['Financeiro', !!contrato?.trabalhoId && contrato.parcelas.length > 0]].map(([label, done]) => (
+                <div key={String(label)} className="flex items-center gap-1.5 min-w-0">
+                  <span className={done ? 'w-6 h-6 flex-none rounded-full bg-ok text-white grid place-items-center text-[13px]' : 'w-6 h-6 flex-none rounded-full border border-border text-muted-foreground grid place-items-center text-[13px]'}>{done ? '✓' : '·'}</span>
+                  <span className={done ? 'text-[14px] font-semibold truncate' : 'text-[14px] text-muted-foreground truncate'}>{label}</span>
                 </div>
               ))}
             </div>
+            <p className="text-[14px] text-muted-foreground">{!contrato ? 'Próximo passo: aprovar a proposta. O contrato sai pronto.' : !contrato.trabalhoId ? 'Contrato criado. Agora crie o trabalho e as parcelas.' : contrato.parcelas.length === 0 ? 'Trabalho criado. Falta definir as parcelas para o financeiro.' : 'Tudo ligado: trabalho e recebimentos já estão no sistema.'}</p>
+          </BlocoPainel>
 
-            <div className="rounded-xl border border-border p-4 bg-surface-2 space-y-1.5">
-              {!proposta.resultado.valorFechado && <><div className="flex justify-between text-xs text-muted-foreground"><span>Custo total</span><span className="font-mono-hbs">{formatBRL(proposta.resultado.custoTotal)}</span></div>
-              <div className="flex justify-between text-xs text-muted-foreground"><span>Margem ({proposta.lucroPercent}%)</span><span className="font-mono-hbs">{formatBRL(proposta.resultado.lucro)}</span></div></>}
-              <div className="flex justify-between text-sm font-semibold pt-1.5 border-t border-3"><span>Valor da proposta</span><span className="font-mono-hbs text-success">{formatBRL(proposta.resultado.precoVenda)}</span></div>
+          {proposta.clienteId ? (
+            <div className="text-[14px] text-muted-foreground">
+              Cliente: <button onClick={() => { onClose(); navigate(`/clientes/${proposta.clienteId}`); }} className="min-h-8 font-semibold text-action hover:underline">{nome}</button>
             </div>
-
-            {proposta.parcelasPagamento && proposta.parcelasPagamento.length > 0 && (
-              <div className="rounded-xl border border-border p-4 space-y-1.5">
-                <div className="text-[12.5px] text-mute-2 mb-1">Condições de pagamento</div>
-                {proposta.parcelasPagamento.map((p, i) => (
-                  <div key={i} className="flex justify-between text-[12.5px]">
-                    <span>{p.descricao}</span>
-                    <span className="font-mono-hbs">{formatBRL(p.valor)}</span>
-                  </div>
-                ))}
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border px-4 py-3">
+              <div className="min-w-0">
+                <div className="text-[14px] text-muted-foreground">Para: <span className="text-foreground font-semibold">{nome}</span> · sem cadastro</div>
+                {(proposta.prospect?.documento || proposta.prospect?.contato) && (
+                  <div className="text-[13px] text-muted-foreground mt-0.5 truncate">{[proposta.prospect?.documento, proposta.prospect?.contato].filter(Boolean).join(' · ')}</div>
+                )}
               </div>
-            )}
+              <Botao pequeno onClick={() => { setAprovarAposCadastro(false); setClienteFormOpen(true); }}><UserPlus className="w-4 h-4" /> Cadastrar cliente</Botao>
+            </div>
+          )}
 
-            {contrato ? (
-              <div className="rounded-xl border border-border p-4 space-y-2.5">
-                <div className="text-[13px] font-semibold flex items-center gap-2">Contrato {contrato.codigo} <StatusBadge tone="success">{contrato.status}</StatusBadge></div>
-                <div className="flex items-center justify-between">
-                  <div className="text-[12px] text-muted-foreground">Valor: <span className="font-mono-hbs text-foreground">{formatBRL(contrato.valor)}</span></div>
-                  <button onClick={() => setEditContratoOpen(true)} className="text-[12.5px] font-medium text-accent flex items-center gap-1"><Pencil className="w-3 h-3" /> Editar</button>
+          {proposta.itens.length > 0 && (
+            <BlocoPainel titulo="Etapas">
+              {proposta.itens.map(item => (
+                <div key={item.etapaId} className="flex justify-between gap-3 text-[14px]">
+                  <span>{item.nome}</span>
+                  <span className="text-muted-foreground font-mono-hbs whitespace-nowrap">{item.visitas} visitas · {item.horas} h</span>
                 </div>
-                {(contrato.contratantesAdicionais?.length ?? 0) > 0 && (
-                  <div className="text-[12.5px] text-muted-foreground">
-                    Contratantes: <span className="text-foreground">{[nome, ...contrato.contratantesAdicionais!.map(a => a.nome)].join(', ')}</span>
-                  </div>
-                )}
-                <Button size="sm" variant="outline" className="w-full gap-1.5" onClick={() => { onClose(); navigate(`/comercial/contratos/${contrato.id}/imprimir`); }}>
-                  <Printer className="w-3.5 h-3.5" /> Imprimir contrato
-                </Button>
-                {contrato.trabalhoId ? (
-                  <Button size="sm" variant="outline" className="w-full" onClick={() => { onClose(); navigate(`/trabalhos/${contrato.trabalhoId}`); }}>Ver trabalho <ArrowRight className="w-3.5 h-3.5 ml-1.5" /></Button>
-                ) : (
-                  <Button size="sm" className="w-full" onClick={() => setNovoTrabalhoOpen(true)}>Criar Trabalho</Button>
-                )}
-                <Button size="sm" variant="ghost" className="w-full gap-1.5 text-destructive hover:text-destructive" onClick={() => setExcluirContratoOpen(true)}><Trash2 className="w-3.5 h-3.5" /> Excluir contrato</Button>
+              ))}
+            </BlocoPainel>
+          )}
+
+          <BlocoPainel titulo="Valor">
+            {!proposta.resultado.valorFechado && <>
+              <div className="flex justify-between text-[14px] text-muted-foreground"><span>Custo total</span><span className="font-mono-hbs">{formatBRL(proposta.resultado.custoTotal)}</span></div>
+              <div className="flex justify-between text-[14px] text-muted-foreground"><span>Margem ({proposta.lucroPercent}%)</span><span className="font-mono-hbs">{formatBRL(proposta.resultado.lucro)}</span></div>
+            </>}
+            <div className="flex justify-between text-[16px] font-bold pt-2 border-t border-divider"><span>Valor da proposta</span><span className="font-mono-hbs text-tone-green-fg">{formatBRL(proposta.resultado.precoVenda)}</span></div>
+          </BlocoPainel>
+
+          {proposta.parcelasPagamento && proposta.parcelasPagamento.length > 0 && (
+            <BlocoPainel titulo="Condições de pagamento">
+              {proposta.parcelasPagamento.map((p, i) => (
+                <div key={i} className="flex justify-between gap-3 text-[14px]">
+                  <span>{p.descricao}</span>
+                  <span className="font-mono-hbs">{formatBRL(p.valor)}</span>
+                </div>
+              ))}
+            </BlocoPainel>
+          )}
+
+          {contrato && (
+            <BlocoPainel titulo={`Contrato ${contrato.codigo}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
+                <span className="text-muted-foreground">Valor <span className="font-mono-hbs text-foreground font-semibold">{formatBRL(contrato.valor)}</span></span>
+                <StatusBadge tone="success">{contrato.status}</StatusBadge>
               </div>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {proposta.status === 'Rascunho' && (
-                  <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setStatus('Enviada')}><Send className="w-3.5 h-3.5" /> Marcar como enviada</Button>
-                )}
-                {(proposta.status === 'Rascunho' || proposta.status === 'Enviada' || proposta.status === 'Em aprovação') && (
-                  <>
-                    <Button size="sm" className="gap-1.5" onClick={pedirAprovacao}><CheckCircle2 className="w-3.5 h-3.5" /> Aprovar e gerar contrato</Button>
-                    <Button size="sm" variant="ghost" className="gap-1.5 text-destructive hover:text-destructive" onClick={pedirPerda}><XCircle className="w-3.5 h-3.5" /> Marcar como perdida</Button>
-                  </>
-                )}
+              {(contrato.contratantesAdicionais?.length ?? 0) > 0 && (
+                <div className="text-[14px] text-muted-foreground">Contratantes: <span className="text-foreground">{[nome, ...contrato.contratantesAdicionais!.map(a => a.nome)].join(', ')}</span></div>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <Botao pequeno onClick={() => setEditContratoOpen(true)}><Pencil className="w-4 h-4" /> Editar contrato</Botao>
+                <Botao pequeno onClick={() => { onClose(); navigate(`/comercial/contratos/${contrato.id}/imprimir`); }}><Printer className="w-4 h-4" /> Imprimir contrato</Botao>
+                <button onClick={() => setExcluirContratoOpen(true)} className="min-h-[34px] px-2 rounded-[8px] text-[14px] font-medium text-muted-foreground hover:text-destructive hover:bg-tone-red-bg flex items-center gap-1.5"><Trash2 className="w-4 h-4" /> Excluir contrato</button>
               </div>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+            </BlocoPainel>
+          )}
+        </div>
+      </SideDrawer>
 
       <PropostaPainel
         open={editOpen}
