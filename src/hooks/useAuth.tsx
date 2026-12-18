@@ -29,6 +29,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (mounted) setState({ session: null, profile: null, loading: false });
         return;
       }
+      // Enquanto o perfil não chega, a tela espera ("Carregando…") em vez de concluir que não há
+      // ninguém logado: era isso que mandava de volta para o login logo depois de entrar. Na troca
+      // de token do mesmo usuário o perfil já está aí e nada pisca.
+      if (mounted) setState(s => s.profile && s.session?.user.id === session.user.id ? { ...s, session } : { ...s, loading: true });
       try {
         // O perfil é criado pelo banco no cadastro; aqui só lemos. Sem perfil = sem acesso.
         const { data } = await supabase.from('hbs_profiles').select('id, nome, role, pode_aprovar_documentos, empresa_id').eq('id', session.user.id).maybeSingle();
@@ -40,8 +44,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     supabase.auth.getSession().then(({ data }) => loadProfile(data.session));
 
+    // Fora do callback: consultar o banco de dentro dele pode travar o cliente de autenticação.
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      loadProfile(session);
+      if (session) setState(s => s.profile && s.session?.user.id === session.user.id ? { ...s, session } : { ...s, loading: true });
+      setTimeout(() => loadProfile(session), 0);
     });
 
     return () => {

@@ -1,5 +1,6 @@
 import { useState, FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 import { Input } from '@/components/ui/input';
 import { TelaAcesso, CAMPO_ACESSO, BOTAO_ACESSO, TITULO_ACESSO } from '@/components/hbs/TelaAcesso';
 import { Button } from '@/components/ui/button';
@@ -10,8 +11,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
   const location = useLocation();
+  const auth = useAuth();
   const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname || '/';
 
   async function handleSubmit(e: FormEvent) {
@@ -20,15 +21,17 @@ export default function LoginPage() {
     try {
       const session = await signIn(email.trim(), password);
       if (!session) throw new Error('Sessão não foi criada.');
-      await new Promise(resolve => setTimeout(resolve, 150));
-      navigate(from, { replace: true });
+      // Não navega daqui: quando o perfil carregar, o <Navigate> abaixo leva para a tela certa.
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
       toast.error(msg.includes('Invalid login credentials') ? 'E-mail ou senha incorretos.' : 'Não foi possível entrar. Tente novamente.');
-    } finally {
       setLoading(false);
     }
   }
+
+  // Já logado (acabou de entrar ou abriu /login com a sessão guardada): segue direto. Conta sem
+  // empresa também segue: a guarda das telas mostra o aviso "ainda não tem acesso".
+  if (auth.session && !auth.loading) return <Navigate to={from} replace />;
 
   return (
     <TelaAcesso>
