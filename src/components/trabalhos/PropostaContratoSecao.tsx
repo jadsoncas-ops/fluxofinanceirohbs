@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Botao } from '@/components/hbs/Botao';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { PropostaDoTrabalhoPainel } from '@/components/comercial/PropostaDoTrabalhoPainel';
+import { PropostaPainel } from '@/components/comercial/PropostaPainel';
 import { EditarContratoDialog } from '@/components/comercial/EditarContratoDialog';
 import { getPropostas } from '@/lib/storage';
 import { aprovarPropostaEGerarContrato } from '@/lib/comercial/fluxo';
@@ -32,9 +32,7 @@ export function PropostaContratoSecao({ trabalho, cliente, contrato, className, 
   const voltar = { state: { trabalhoId: trabalho.id } };
 
   function editarProposta() {
-    // Proposta calculada por horas e margem continua sendo editada na tela dela.
-    if (proposta && !proposta.resultado.valorFechado) navigate('/comercial', { state: { abrirPropostaId: proposta.id } });
-    else setPainel(true);
+    setPainel(true);
   }
 
   function aprovar() {
@@ -75,7 +73,7 @@ export function PropostaContratoSecao({ trabalho, cliente, contrato, className, 
         </>
       )}
 
-      <PropostaDoTrabalhoPainel open={painel} onClose={() => setPainel(false)} onSaved={onMudou} trabalho={trabalho} proposta={contrato ? null : proposta} />
+      <PropostaPainel open={painel} onClose={() => setPainel(false)} onSaved={onMudou} trabalho={trabalho} proposta={contrato ? null : proposta} />
       <EditarContratoDialog open={editarContrato} onClose={() => setEditarContrato(false)} onSaved={onMudou} contrato={contrato} />
 
       <AlertDialog open={confirmar} onOpenChange={setConfirmar}>

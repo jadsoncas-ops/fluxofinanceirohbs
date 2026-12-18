@@ -11,8 +11,7 @@ import { getClients, getContratos, getPropostas, updateProposta, deleteProposta,
 import { aprovarPropostaEGerarContrato, moverStatusProposta, nomeDaProposta } from '@/lib/comercial/fluxo';
 import { formatBRL } from '@/lib/comercial/precificacao';
 import { NovoTrabalhoDialog } from './NovoTrabalhoDialog';
-import { NovaPropostaDialog } from './NovaPropostaDialog';
-import { PropostaDoTrabalhoPainel } from './PropostaDoTrabalhoPainel';
+import { PropostaPainel } from './PropostaPainel';
 import { EditarContratoDialog } from './EditarContratoDialog';
 import { ExcluirContratoDialog } from './ExcluirContratoDialog';
 import { ClientForm } from '@/components/ClientForm';
@@ -266,16 +265,8 @@ export function PropostaDetailDialog({ propostaId, onClose, onChanged, autoActio
         </DialogContent>
       </Dialog>
 
-      <NovaPropostaDialog
-        open={editOpen && !proposta.resultado.valorFechado}
-        onClose={() => setEditOpen(false)}
-        onSaved={() => { setKey(k => k + 1); onChanged(); }}
-        editItem={proposta}
-      />
-
-      {/* Valor fechado com o cliente: editar pelo cálculo de horas trocaria o preço combinado. */}
-      <PropostaDoTrabalhoPainel
-        open={editOpen && !!proposta.resultado.valorFechado}
+      <PropostaPainel
+        open={editOpen}
         onClose={() => setEditOpen(false)}
         onSaved={() => { setKey(k => k + 1); onChanged(); }}
         proposta={proposta}

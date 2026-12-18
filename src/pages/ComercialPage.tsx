@@ -11,7 +11,7 @@ import { getPropostas, getContratos, getClients } from '@/lib/storage';
 import { formatBRL } from '@/lib/comercial/precificacao';
 import { nomeDaProposta, moverStatusProposta } from '@/lib/comercial/fluxo';
 import { Contrato, Proposta, PropostaStatus, ContratoStatus } from '@/lib/types';
-import { NovaPropostaDialog } from '@/components/comercial/NovaPropostaDialog';
+import { PropostaPainel } from '@/components/comercial/PropostaPainel';
 import { PropostaDetailDialog } from '@/components/comercial/PropostaDetailDialog';
 import { EditarContratoDialog } from '@/components/comercial/EditarContratoDialog';
 import { ExcluirContratoDialog } from '@/components/comercial/ExcluirContratoDialog';
@@ -491,7 +491,7 @@ export default function ComercialPage() {
         )}
       </section>
 
-      <NovaPropostaDialog open={novaPropostaOpen} onClose={() => { setNovaPropostaOpen(false); setRascunhoProposta(null); }} onSaved={() => setKey(k => k + 1)} rascunhoInicial={rascunhoProposta ?? undefined} />
+      <PropostaPainel open={novaPropostaOpen} onClose={() => { setNovaPropostaOpen(false); setRascunhoProposta(null); }} onSaved={() => setKey(k => k + 1)} rascunho={rascunhoProposta ?? undefined} />
       <PropostaDetailDialog propostaId={propostaAberta} autoAction={autoAction} onClose={() => { setPropostaAberta(null); setAutoAction(null); }} onChanged={() => setKey(k => k + 1)} />
       <EditarContratoDialog open={!!contratoEditando} onClose={() => setContratoEditando(null)} onSaved={() => setKey(k => k + 1)} contrato={contratoEditando} />
       <ExcluirContratoDialog contrato={contratoExcluindo} onClose={() => setContratoExcluindo(null)} onDeleted={() => setKey(k => k + 1)} />
