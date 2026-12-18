@@ -34,6 +34,8 @@ interface Props {
   clients: Client[];
   onNovo: (data?: string) => void;
   onEditar: (c: Compromisso) => void;
+  /** Clique numa tarefa: abre ela para editar. Sem isso, vai para a página de Tarefas. */
+  onEditarTarefa?: (t: Task) => void;
 }
 
 /** Widget único de agenda — alterna entre visão Semana (compromissos com horário, tarefas,
@@ -41,7 +43,7 @@ interface Props {
  *  Clicar na data abre um popup com o dia completo (sem limite de itens); arrastar um
  *  compromisso pra outra coluna do dia move ele (mesmo padrão de drag-and-drop do kanban de
  *  Trabalhos). */
-export function CalendarioAgenda({ compromissos, tasks, transactions, clients, onNovo, onEditar }: Props) {
+export function CalendarioAgenda({ compromissos, tasks, transactions, clients, onNovo, onEditar, onEditarTarefa }: Props) {
   const navigate = useNavigate();
   const [modo, setModo] = useState<'semana' | 'mes'>('semana');
   const [dragId, setDragId] = useState<string | null>(null);
@@ -231,7 +233,7 @@ export function CalendarioAgenda({ compromissos, tasks, transactions, clients, o
                     }
                     if (item.tipo === 'tarefa') {
                       return (
-                        <div key={i} onClick={() => navigate('/tarefas')} className="flex items-center gap-1 px-1 text-[10px] cursor-pointer hover:text-accent transition-colors">
+                        <div key={i} onClick={() => (onEditarTarefa ? onEditarTarefa(item.t) : navigate('/tarefas'))} className="flex items-center gap-1 px-1 text-[10px] cursor-pointer hover:text-accent transition-colors">
                           <span className={cn('w-1 h-1 rounded-full flex-none', key < todayStr ? 'bg-destructive' : 'bg-warning')} />
                           <span className="truncate">{item.t.titulo}</span>
                         </div>
@@ -335,7 +337,7 @@ export function CalendarioAgenda({ compromissos, tasks, transactions, clients, o
             <div className="space-y-1.5">
               <div className="text-[10.5px] uppercase tracking-[.06em] text-mute-2">Tarefas</div>
               {detalhe.tarefasDia.map(t => (
-                <div key={t.id} onClick={() => navigate('/tarefas')} className="flex items-center gap-2 px-1 text-[12.5px] cursor-pointer hover:text-accent transition-colors">
+                <div key={t.id} onClick={() => { if (onEditarTarefa) { setDiaDetalhe(null); onEditarTarefa(t); } else navigate('/tarefas'); }} className="flex items-center gap-2 px-1 text-[12.5px] cursor-pointer hover:text-accent transition-colors">
                   <span className={cn('w-1.5 h-1.5 rounded-full flex-none', diaDetalhe! < todayStr ? 'bg-destructive' : 'bg-warning')} />
                   <span>{t.titulo}</span>
                 </div>

@@ -1,12 +1,10 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { TarefaPainel } from '@/components/agenda/TarefaPainel';
+import { Botao } from '@/components/hbs/Botao';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Task, TaskStatus, TaskPriority, Client, Process } from '@/lib/types';
-import { getTasks, addTask, updateTask, deleteTask, getClients, getProcesses } from '@/lib/storage';
-import { toast } from 'sonner';
+import { getTasks, updateTask, deleteTask, getClients, getProcesses } from '@/lib/storage';
 import { Plus, CheckCircle2, Clock3, AlertTriangle, Trash2, Pencil, CalendarDays, Briefcase, Circle, PlayCircle } from 'lucide-react';
 import { KpiCard, type KpiTone } from '@/components/KpiCard';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
@@ -41,23 +39,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
   const [editing, setEditing] = useState<Task | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Task | null>(null);
 
-  const [form, setForm] = useState<{
-    titulo: string;
-    descricao: string;
-    status: TaskStatus;
-    prioridade: TaskPriority;
-    prazo: string;
-    processId: string;
-    clienteId: string;
-  }>({
-    titulo: '',
-    descricao: '',
-    status: 'Pendente',
-    prioridade: 'Média',
-    prazo: '',
-    processId: 'none',
-    clienteId: 'none',
-  });
+  const [semente, setSemente] = useState<Partial<Task> | null>(null);
 
   const [clientes, setClientes] = useState<Client[]>([]);
   const [processes, setProcesses] = useState<Process[]>([]);
@@ -94,59 +76,13 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
 
   function openCreate(seed?: Partial<Task>) {
     setEditing(null);
-    setForm({
-      titulo: seed?.titulo || '',
-      descricao: seed?.descricao || '',
-      status: (seed?.status as TaskStatus) || 'Pendente',
-      prioridade: (seed?.prioridade as TaskPriority) || 'Média',
-      prazo: seed?.prazo || '',
-      processId: seed?.processId || 'none',
-      clienteId: seed?.clienteId || 'none',
-    });
+    setSemente(seed || null);
     setFormOpen(true);
   }
 
   function openEdit(t: Task) {
     setEditing(t);
-    setForm({
-      titulo: t.titulo,
-      descricao: t.descricao || '',
-      status: t.status,
-      prioridade: t.prioridade,
-      prazo: t.prazo || '',
-      processId: t.processId || 'none',
-      clienteId: t.clienteId || 'none',
-    });
     setFormOpen(true);
-  }
-
-  function handleSave() {
-    if (!form.titulo.trim()) {
-      toast.error('Título é obrigatório.');
-      return;
-    }
-    const payload: Task = {
-      id: editing?.id || crypto.randomUUID(),
-      titulo: form.titulo.trim(),
-      descricao: form.descricao.trim() || undefined,
-      status: form.status,
-      prioridade: form.prioridade,
-      prazo: form.prazo || undefined,
-      processId: form.processId === 'none' ? null : form.processId,
-      clienteId: form.clienteId === 'none' ? null : form.clienteId,
-      createdAt: editing?.createdAt || Date.now(),
-      updatedAt: Date.now(),
-      completedAt: form.status === 'Concluída' ? (editing?.completedAt || Date.now()) : undefined,
-    };
-    if (editing) {
-      updateTask(payload);
-      toast.success('Tarefa atualizada.');
-    } else {
-      addTask(payload);
-      toast.success('Tarefa criada.');
-    }
-    setFormOpen(false);
-    refresh();
   }
 
   function toggleComplete(t: Task) {
@@ -236,7 +172,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
             <button onClick={() => setViewMode('fluxo')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium', viewMode === 'fluxo' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>Fluxo</button>
             <button onClick={() => setViewMode('lista')} className={cn('h-8 px-2.5 rounded-md text-[11.5px] font-medium', viewMode === 'lista' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>Lista</button>
           </div>
-          <button onClick={() => openCreate()} className="h-[34px] px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] hover:bg-primary-hover transition-colors flex items-center gap-1.5"><Plus className="w-3.5 h-3.5" /> Nova tarefa</button>
+          <Botao variante="primario" onClick={() => openCreate()}><Plus className="w-4 h-4" /> Nova tarefa</Botao>
         </div>
       </div>
 
@@ -343,81 +279,8 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
         </div>
       )}
 
-      <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{editing ? 'Editar tarefa' : 'Nova tarefa'}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-2.5">
-            <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Título *</label>
-              <Input value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} placeholder="Ex: Enviar ART para cliente" className="h-9 text-[12.5px] mt-1" autoFocus />
-            </div>
-            <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Descrição (opcional)</label>
-              <Textarea value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} placeholder="Detalhes, links, contexto…" rows={3} className="text-[12.5px] mt-1" />
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Prazo</label>
-                <Input type="date" value={form.prazo} onChange={e => setForm({ ...form, prazo: e.target.value })} className="h-9 text-[12.5px] mt-1 font-mono-hbs" />
-              </div>
-              <div>
-                <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Prioridade</label>
-                <Select value={form.prioridade} onValueChange={v => setForm({ ...form, prioridade: v as TaskPriority })}>
-                  <SelectTrigger className="h-9 text-[12.5px] mt-1"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Baixa">Baixa</SelectItem>
-                    <SelectItem value="Média">Média</SelectItem>
-                    <SelectItem value="Alta">Alta</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Status</label>
-              <Select value={form.status} onValueChange={v => setForm({ ...form, status: v as TaskStatus })}>
-                <SelectTrigger className="h-9 text-[12.5px] mt-1"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Pendente">Pendente</SelectItem>
-                  <SelectItem value="Em Andamento">Em Andamento</SelectItem>
-                  <SelectItem value="Concluída">Concluída</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Vincular a trabalho</label>
-              <Select value={form.processId} onValueChange={v => {
-                const proc = processes.find(p => p.id === v);
-                setForm({ ...form, processId: v, clienteId: proc ? proc.clienteId : form.clienteId });
-              }}>
-                <SelectTrigger className="h-9 text-[12.5px] mt-1"><SelectValue placeholder="Sem vínculo" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none"><span className="italic text-muted-foreground">Sem vínculo</span></SelectItem>
-                  {processes.filter(p => !p.isArchived).map(p => {
-                    const c = clientes.find(c => c.id === p.clienteId);
-                    return <SelectItem key={p.id} value={p.id}>{c?.nome || '?'} — {p.objeto || 'Serviço'}</SelectItem>;
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-[11px] text-mute-2 uppercase tracking-[.06em]">Vincular a cliente (opcional)</label>
-              <Select value={form.clienteId} onValueChange={v => setForm({ ...form, clienteId: v })}>
-                <SelectTrigger className="h-9 text-[12.5px] mt-1"><SelectValue placeholder="Sem vínculo" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none"><span className="italic text-muted-foreground">Sem vínculo</span></SelectItem>
-                  {clientes.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={() => setFormOpen(false)} className="h-9 px-3.5 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors">Cancelar</button>
-            <button onClick={handleSave} className="h-9 px-3.5 bg-primary text-primary-foreground rounded-lg text-[12.5px] font-medium hover:bg-primary-hover transition-colors">{editing ? 'Salvar' : 'Criar tarefa'}</button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <TarefaPainel open={formOpen} onClose={() => setFormOpen(false)} tarefa={editing} semente={semente} onSaved={refresh}
+        onExcluir={t => { setFormOpen(false); setDeleteTarget(t); }} />
 
       <AlertDialog open={!!deleteTarget} onOpenChange={v => !v && setDeleteTarget(null)}>
         <AlertDialogContent>

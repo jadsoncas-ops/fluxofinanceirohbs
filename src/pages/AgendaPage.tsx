@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle, CalendarDays, CheckCircle2, Clock3 } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import { getCompromissos, getClients, getTasks } from '@/lib/storage';
-import { Compromisso } from '@/lib/types';
+import { Compromisso, Task } from '@/lib/types';
 import { CalendarioAgenda } from '@/components/CalendarioAgenda';
 import { NovoCompromissoDialog } from '@/components/dashboard/NovoCompromissoDialog';
+import { TarefaPainel } from '@/components/agenda/TarefaPainel';
 import { SubTabs } from '@/components/SubTabs';
 import { EQUIPE_TABS } from '@/lib/navigation';
 
@@ -17,6 +18,7 @@ export default function AgendaPage() {
   const [compromissoDialogOpen, setCompromissoDialogOpen] = useState(false);
   const [compromissoEditando, setCompromissoEditando] = useState<Compromisso | undefined>(undefined);
   const [novoCompromissoData, setNovoCompromissoData] = useState<string | undefined>(undefined);
+  const [tarefaEditando, setTarefaEditando] = useState<Task | null>(null);
 
   const { compromissos, tasks, clients } = useMemo(() => {
     void shell.refreshKey;
@@ -65,7 +67,10 @@ export default function AgendaPage() {
         clients={clients}
         onNovo={abrirNovoCompromisso}
         onEditar={abrirEditarCompromisso}
+        onEditarTarefa={setTarefaEditando}
       />
+
+      <TarefaPainel open={!!tarefaEditando} onClose={() => setTarefaEditando(null)} tarefa={tarefaEditando} onSaved={() => shell.refresh()} />
 
       <NovoCompromissoDialog
         open={compromissoDialogOpen}
