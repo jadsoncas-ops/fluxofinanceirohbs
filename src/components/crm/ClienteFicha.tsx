@@ -296,7 +296,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
             {fotoEnviando ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Camera className="w-4 h-4 text-white" />}
           </label>
           {client.foto && !fotoEnviando && (
-            <button onClick={removerFoto} title="Remover foto" aria-label="Remover foto" className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <button onClick={removerFoto} title="Remover foto" aria-label="Remover foto" className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground grid place-items-center acao-hover">
               <X className="w-3 h-3" />
             </button>
           )}
@@ -441,14 +441,14 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
               const atrasada = !feita && !!t.prazo && t.prazo < hoje;
               return (
                 <div key={t.id} className="group flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
-                  <button type="button" onClick={() => toggleTarefa(t.id, !feita)} aria-label={feita ? `Reabrir ${t.titulo}` : `Concluir ${t.titulo}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue">
+                  <button type="button" onClick={() => toggleTarefa(t.id, !feita)} aria-label={feita ? `Reabrir ${t.titulo}` : `Concluir ${t.titulo}`} className="alvo-toque rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue">
                     {feita
                       ? <span className="w-[22px] h-[22px] rounded-full bg-ok text-white grid place-items-center"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
                       : <span className={cn('block w-[22px] h-[22px] rounded-full border-2 bg-white', atrasada ? 'border-late' : 'border-warn-bar')} />}
                   </button>
                   <span className={cn('flex-[1_1_240px] min-w-0 text-[15px]', feita ? 'line-through text-muted-foreground' : 'font-semibold')}>{t.titulo}</span>
                   {t.prazo && <StatusChip tone={feita ? 'green' : atrasada ? 'red' : t.prazo === hoje ? 'yellow' : 'gray'}>{t.prazo === hoje ? 'Hoje' : dataCurta(t.prazo)}</StatusChip>}
-                  <button onClick={() => removerTarefa(t.id)} aria-label={`Excluir ${t.titulo}`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-tone-red-bg hover:text-tone-red-fg"><Trash2 className="w-4 h-4" /></button>
+                  <button onClick={() => removerTarefa(t.id)} aria-label={`Excluir ${t.titulo}`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground acao-hover hover:bg-tone-red-bg hover:text-tone-red-fg"><Trash2 className="w-4 h-4" /></button>
                 </div>
               );
             })}

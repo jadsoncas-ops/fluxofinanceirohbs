@@ -288,7 +288,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
                   {items.map(t => {
                     const isLate = t.status !== 'Concluída' && !!t.prazo && t.prazo < today;
                     return <div key={t.id} className={cn('bg-card border border-border rounded-lg p-3 group', isLate && 'border-destructive/40')}>
-                      <div className="flex items-start gap-2"><button onClick={() => toggleComplete(t)} className="mt-0.5 shrink-0" aria-label="Alternar conclusão">{statusIcon(t.status)}</button><div className="min-w-0 flex-1"><p className="text-[12.5px] font-medium leading-[1.35] line-clamp-2">{t.titulo}</p><div className="flex items-center gap-1.5 mt-2 flex-wrap">{t.prioridade && <StatusBadge tone={PRIORIDADE_TONE[t.prioridade]}>{t.prioridade}</StatusBadge>}{t.prazo && <StatusBadge tone={isLate ? 'destructive' : t.prazo === today ? 'accent' : 'neutral'}>{new Date(t.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}</StatusBadge>}</div></div><div className="flex gap-1 opacity-0 group-hover:opacity-100"><button onClick={() => openEdit(t)} className="text-mute-2"><Pencil className="w-3.5 h-3.5" /></button><button onClick={() => setDeleteTarget(t)} className="text-destructive"><Trash2 className="w-3.5 h-3.5" /></button></div></div>
+                      <div className="flex items-start gap-2"><button onClick={() => toggleComplete(t)} className="alvo-toque mt-0.5 shrink-0" aria-label="Alternar conclusão">{statusIcon(t.status)}</button><div className="min-w-0 flex-1"><p className="text-[12.5px] font-medium leading-[1.35] line-clamp-2">{t.titulo}</p><div className="flex items-center gap-1.5 mt-2 flex-wrap">{t.prioridade && <StatusBadge tone={PRIORIDADE_TONE[t.prioridade]}>{t.prioridade}</StatusBadge>}{t.prazo && <StatusBadge tone={isLate ? 'destructive' : t.prazo === today ? 'accent' : 'neutral'}>{new Date(t.prazo + 'T12:00:00').toLocaleDateString('pt-BR')}</StatusBadge>}</div></div><div className="flex gap-1 acao-hover"><button onClick={() => openEdit(t)} aria-label="Editar tarefa" title="Editar" className="w-7 h-7 grid place-items-center rounded-md hover:bg-surface-3 text-mute-2"><Pencil className="w-3.5 h-3.5" /></button><button onClick={() => setDeleteTarget(t)} aria-label="Excluir tarefa" title="Excluir" className="w-7 h-7 grid place-items-center rounded-md hover:bg-destructive-soft text-destructive"><Trash2 className="w-3.5 h-3.5" /></button></div></div>
                     </div>;
                   })}
                   {items.length === 0 && <div className="border border-dash border-2 rounded-lg py-6 text-center text-[11px] text-mute-2">Nenhuma tarefa aqui.</div>}
@@ -306,7 +306,7 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
             const cliName = procName ? null : getClientName(t.clienteId);
             return (
               <div key={t.id} className={cn('group flex items-start gap-[11px] px-[18px] py-[11px] hover:bg-surface-3 transition-colors', i > 0 && 'border-t border-3', isLate && 'bg-destructive-soft')}>
-                <button onClick={() => toggleComplete(t)} className="mt-0.5 shrink-0 hover:scale-110 transition-transform" aria-label="Alternar conclusão">
+                <button onClick={() => toggleComplete(t)} className="alvo-toque mt-0.5 shrink-0 hover:scale-110 transition-transform" aria-label="Alternar conclusão">
                   {statusIcon(t.status)}
                 </button>
                 <div className="flex-1 min-w-0">
@@ -329,11 +329,11 @@ export function TasksPage({ initialTask, onConsumed }: Props) {
                     {cliName && <StatusBadge tone="neutral">{cliName}</StatusBadge>}
                   </div>
                 </div>
-                <div className="flex-none flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button onClick={() => openEdit(t)} className="h-6 w-6 grid place-items-center rounded-md hover:bg-surface-3 text-mute-2" title="Editar">
+                <div className="flex-none flex items-center gap-1 acao-hover">
+                  <button onClick={() => openEdit(t)} className="h-7 w-7 grid place-items-center rounded-md hover:bg-surface-3 text-mute-2" title="Editar" aria-label="Editar tarefa">
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
-                  <button onClick={() => setDeleteTarget(t)} className="h-6 w-6 grid place-items-center rounded-md hover:bg-destructive-soft text-mute-2 hover:text-destructive" title="Excluir">
+                  <button onClick={() => setDeleteTarget(t)} className="h-7 w-7 grid place-items-center rounded-md hover:bg-destructive-soft text-mute-2 hover:text-destructive" title="Excluir" aria-label="Excluir tarefa">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>

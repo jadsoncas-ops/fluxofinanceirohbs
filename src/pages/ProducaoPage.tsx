@@ -239,7 +239,7 @@ export default function ProducaoPage() {
                 {tipoLabel(d) && <StatusBadge tone="neutral">{tipoLabel(d)}</StatusBadge>}
                 <StatusBadge tone={SITUACAO_TONE[d.situacao]}>{d.situacao}</StatusBadge>
               </span>
-              <button onClick={e => removerDocumento(e, d.id, d.nome)} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-destructive flex-none">
+              <button onClick={e => removerDocumento(e, d.id, d.nome)} aria-label="Excluir documento" title="Excluir" className="acao-hover w-8 h-8 grid place-items-center rounded-[8px] text-mute-3 hover:bg-tone-red-bg hover:text-destructive flex-none">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>

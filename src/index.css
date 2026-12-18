@@ -366,3 +366,19 @@
 @media (prefers-reduced-motion: reduce) {
   .hbs-agent-float, .animate-hbs-route, .hbs-dashboard-card, .hbs-cerebro-pulse, .hbs-connector-line, .hbs-core-ring, .hbs-core-halo { animation: none; transition: none; }
 }
+
+/* Ações de linha (excluir, editar, tirar da lista): só no computador com mouse elas aparecem ao
+   passar por cima. No celular e no tablet, onde não existe "passar o mouse", ficam sempre à vista. */
+@media (hover: hover) and (pointer: fine) {
+  .acao-hover { opacity: 0; transition: opacity .15s; }
+  .group:hover .acao-hover, .group:focus-within .acao-hover, .acao-hover:focus, .acao-hover:focus-within { opacity: 1; }
+}
+
+/* Botões de ícone pequenos (20 a 32 px) são fáceis de errar com o dedo: em tela de toque, pelo menos
+   40 px. No computador ficam como estão. */
+@media (pointer: coarse) {
+  button:is(.h-5, .h-6, .h-7, .h-8):is(.w-5, .w-6, .w-7, .w-8):not(.absolute) { min-width: 40px; min-height: 40px; }
+  /* Marcadores pequenos (caixinha de feito, círculo de concluir): o desenho fica igual, a área de toque cresce. */
+  .alvo-toque { position: relative; }
+  .alvo-toque::after { content: ""; position: absolute; inset: -10px; }
+}

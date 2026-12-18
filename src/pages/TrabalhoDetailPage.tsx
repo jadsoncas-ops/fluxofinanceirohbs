@@ -777,7 +777,7 @@ export default function TrabalhoDetailPage() {
                         onClick={() => marcar(i.chave, i.item.label, !i.feito)}
                         aria-label={i.feito ? `Desmarcar ${i.item.label}` : `Marcar ${i.item.label} como feito`}
                         title={i.feito && i.automatico ? 'Marcado pelo sistema' : i.feito ? 'Desmarcar' : 'Marcar como feito'}
-                        className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue disabled:cursor-default"
+                        className="alvo-toque rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue disabled:cursor-default"
                       >
                         {i.feito ? <Ok /> : <Pd />}
                       </button>
@@ -844,7 +844,7 @@ export default function TrabalhoDetailPage() {
                   </div>
                   <StatusChip tone={tom}>{doc ? doc.situacao : 'A gerar'}</StatusChip>
                   {!doc && (
-                    <button onClick={() => alterarChecklist(item.template.slug, 'remover')} title="Este trabalho não precisa deste documento" aria-label={`Tirar ${item.template.label} da lista`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-muted">
+                    <button onClick={() => alterarChecklist(item.template.slug, 'remover')} title="Este trabalho não precisa deste documento" aria-label={`Tirar ${item.template.label} da lista`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground acao-hover hover:bg-muted">
                       <X className="w-4 h-4" />
                     </button>
                   )}
@@ -876,7 +876,7 @@ export default function TrabalhoDetailPage() {
                   <span className="text-[13px] text-muted-foreground">Atualizado {new Date(d.updatedAt).toLocaleDateString('pt-BR')}</span>
                 </div>
                 <StatusChip tone={toneDe('documento', d.situacao)}>{d.situacao}</StatusChip>
-                <button onClick={() => removerDocumento(d.id, d.nome)} aria-label={`Remover ${d.nome}`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-tone-red-bg hover:text-tone-red-fg">
+                <button onClick={() => removerDocumento(d.id, d.nome)} aria-label={`Remover ${d.nome}`} className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground acao-hover hover:bg-tone-red-bg hover:text-tone-red-fg">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -901,12 +901,12 @@ export default function TrabalhoDetailPage() {
                 </div>
               ) : (
                 <div key={t.id} className="group flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
-                  <button type="button" onClick={() => toggleTarefa(t.id, t.status !== 'Concluída')} aria-label={t.status === 'Concluída' ? `Reabrir ${t.titulo}` : `Concluir ${t.titulo}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue">
+                  <button type="button" onClick={() => toggleTarefa(t.id, t.status !== 'Concluída')} aria-label={t.status === 'Concluída' ? `Reabrir ${t.titulo}` : `Concluir ${t.titulo}`} className="alvo-toque rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue">
                     {t.status === 'Concluída' ? <Ok /> : t.prazo && t.prazo <= hoje ? <Pd /> : <Wt />}
                   </button>
                   <span className={cn('flex-[1_1_260px] text-[15px] min-w-0', t.status === 'Concluída' ? 'text-muted-foreground line-through' : 'font-semibold')}>{t.titulo}</span>
                   <StatusChip tone={chip.tone}>{chip.texto}</StatusChip>
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
+                  <div className="flex gap-1 acao-hover">
                     <button onClick={() => iniciarEdicaoTarefa(t)} aria-label="Editar tarefa" className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground hover:bg-muted"><Pencil className="w-4 h-4" /></button>
                     <button onClick={() => removerTarefa(t.id)} aria-label="Excluir tarefa" className="w-8 h-8 grid place-items-center rounded-[8px] text-muted-foreground hover:bg-tone-red-bg hover:text-tone-red-fg"><Trash2 className="w-4 h-4" /></button>
                   </div>

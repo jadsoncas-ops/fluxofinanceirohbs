@@ -107,7 +107,7 @@ export default function AvaliacoesPage() {
                   <span className="text-[11px] font-mono-hbs text-mute-2 flex-none">{resumo.valorMedio ? fmtMoney(resumo.valorMedio) : '—'}</span>
                   <span className="text-[11px] font-mono-hbs text-mute-2 flex-none">{new Date(a.updatedAt).toLocaleDateString('pt-BR')}</span>
                   <StatusBadge tone={a.status === 'Concluído' ? 'success' : 'neutral'} className="flex-none">{a.status}</StatusBadge>
-                  <button onClick={e => remover(e, a.id, a.enderecoImovel || '')} className="opacity-0 group-hover:opacity-100 transition-opacity text-mute-3 hover:text-destructive flex-none">
+                  <button onClick={e => remover(e, a.id, a.enderecoImovel || '')} aria-label="Excluir avaliação" title="Excluir" className="acao-hover w-8 h-8 grid place-items-center rounded-[8px] text-mute-3 hover:bg-tone-red-bg hover:text-destructive flex-none">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
