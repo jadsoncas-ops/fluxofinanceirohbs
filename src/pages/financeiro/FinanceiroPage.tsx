@@ -2,18 +2,17 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SubTabs } from '@/components/SubTabs';
 import { FINANCEIRO_TABS } from '@/lib/navigation';
-import { Plus, Search } from 'lucide-react';
-import { toast } from 'sonner';
+import { MessageCircle, Plus, Search } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
-import { getClients, getProcesses, updateClient, registrarEvento } from '@/lib/storage';
+import { getClients, getProcesses } from '@/lib/storage';
 import { montarCobrancas, type AbaCobranca, type LinhaCobranca } from '@/lib/financeiro/cobrancas';
-import { montarMensagemLembreteVencimento, linkWhatsApp } from '@/lib/mensagens';
+import { filaDeCobranca, type ClienteNaFila } from '@/lib/financeiro/filaCobranca';
+import { CobrarAtrasadosPainel } from '@/components/financeiro/CobrarAtrasadosPainel';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { Botao } from '@/components/hbs/Botao';
 import { EmptyState } from '@/components/hbs/EmptyState';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import type { Client } from '@/lib/types';
 import { FAIXA_CABECALHO, ROTULO_CABECALHO, TITULO_CABECALHO } from '@/components/hbs/PageHeader';
 
 const reais = (v: number, casas = 0) => `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}`;
@@ -28,8 +27,7 @@ export default function FinanceiroPage() {
   const [aba, setAba] = useState<AbaCobranca>('atraso');
   const [limite, setLimite] = useState(MOSTRAR);
   const [key, setKey] = useState(0);
-  const [lembretesOpen, setLembretesOpen] = useState(false);
-  const [enviados, setEnviados] = useState<Set<string>>(new Set());
+  const [filaAberta, setFilaAberta] = useState<ClienteNaFila[] | null>(null);
   const [pagamentoOpen, setPagamentoOpen] = useState(false);
   const [buscaPagamento, setBuscaPagamento] = useState('');
   const hoje = new Date().toISOString().slice(0, 10);
@@ -51,29 +49,9 @@ export default function FinanceiroPage() {
   const def = defs.find(d => d.id === aba)!;
   const visiveis = atual.linhas.slice(0, limite);
 
-  function marcarLembrete(c: Client) {
-    const jaHoje = (c.lembretesCobranca || []).some(ts => new Date(ts).toISOString().slice(0, 10) === hoje);
-    if (!jaHoje) updateClient({ ...c, lembretesCobranca: [...(c.lembretesCobranca || []), Date.now()] });
-  }
-
-  function enviarLembrete(linhas: LinhaCobranca[]): boolean {
-    const c = linhas[0]?.cliente;
-    if (!c) { toast.error('Esta cobrança não tem cliente vinculado.'); return false; }
-    if (!c.telefone?.ddd || !c.telefone.numero) { toast.error(`${c.nome} não tem WhatsApp cadastrado.`); return false; }
-    const itens = linhas.map(l => ({ descricao: l.t.descricao, valor: l.t.valor, data: l.t.data, trabalho: l.trabalho?.objeto }));
-    window.open(linkWhatsApp(c.telefone.ddd, c.telefone.numero, montarMensagemLembreteVencimento({ clienteNome: c.nome, itens })), '_blank', 'noreferrer');
-    marcarLembrete(c);
-    registrarEvento({ modulo: 'Financeiro', texto: `Lembrete de cobrança enviado: ${linhas.map(l => l.t.descricao).join(', ')}`, clienteId: c.id, trabalhoId: linhas.length === 1 ? linhas[0].t.processId || null : null });
-    setKey(k => k + 1);
-    return true;
-  }
-
-  // Atrasos agrupados por cliente, para "Enviar lembrete para todos" (um WhatsApp por cliente).
-  const atrasoPorCliente = useMemo(() => {
-    const m = new Map<string, LinhaCobranca[]>();
-    abas.atraso.linhas.forEach(l => { const id = l.cliente?.id || `sem-${l.t.id}`; m.set(id, [...(m.get(id) || []), l]); });
-    return [...m.entries()].map(([id, linhas]) => ({ id, linhas, total: linhas.reduce((s, l) => s + l.t.valor, 0) }));
-  }, [abas]);
+  // "Cobrar os atrasados": um cliente por vez, com todas as parcelas vencidas dele.
+  const filaAtraso = useMemo(() => filaDeCobranca(abas.atraso.linhas, hoje), [abas, hoje]);
+  function cobrarUm(l: LinhaCobranca) { setFilaAberta(filaDeCobranca([l], hoje).fila); }
 
   const qPag = semAcento(buscaPagamento.trim());
   const paraPagamento = abas.receber.linhas.filter(l => !qPag || [l.cliente?.nome, l.detalhe, l.t.descricao].some(v => semAcento(v || '').includes(qPag))).slice(0, 12);
@@ -110,7 +88,7 @@ export default function FinanceiroPage() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-bg-header">
           <span className="text-[14px] font-medium">{def.legenda}{atual.quantidade > visiveis.length && ` Mostrando ${visiveis.length} de ${atual.quantidade}.`}</span>
-          {aba === 'atraso' && atrasoPorCliente.length > 0 && <Botao pequeno onClick={() => { setEnviados(new Set()); setLembretesOpen(true); }}>Enviar lembrete para todos</Botao>}
+          {aba === 'atraso' && filaAtraso.fila.length > 0 && <Botao pequeno variante="primario" onClick={() => setFilaAberta(filaAtraso.fila)}><MessageCircle className="w-4 h-4" /> Cobrar os atrasados ({plural(filaAtraso.fila.length, 'cliente', 'clientes')})</Botao>}
         </div>
         {visiveis.length === 0 ? (
           <div className="border-t border-divider">
@@ -131,7 +109,7 @@ export default function FinanceiroPage() {
             <div className="flex flex-none gap-2">
               {l.aberta ? (
                 <>
-                  {l.cliente?.telefone?.numero && <Botao pequeno onClick={() => enviarLembrete([l])}>Enviar lembrete</Botao>}
+                  {l.cliente && <Botao pequeno onClick={() => cobrarUm(l)}>Enviar lembrete</Botao>}
                   <Botao pequeno onClick={() => shell.openCompleteTransaction(l.t)}>Registrar pagamento</Botao>
                 </>
               ) : l.cliente && (
@@ -145,29 +123,8 @@ export default function FinanceiroPage() {
         )}
       </section>
 
-      <Dialog open={lembretesOpen} onOpenChange={setLembretesOpen}>
-        <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Lembretes de cobrança</DialogTitle></DialogHeader>
-          <p className="text-[13.5px] text-muted-foreground -mt-2">Um WhatsApp por cliente, com todas as parcelas vencidas dele.</p>
-          <div className="flex flex-col">
-            {atrasoPorCliente.map(g => {
-              const c = g.linhas[0].cliente;
-              const feito = enviados.has(g.id);
-              return (
-                <div key={g.id} className="flex flex-wrap items-center gap-3 py-3 border-t border-divider">
-                  <div className="flex-[1_1_200px] min-w-0 flex flex-col gap-0.5">
-                    <span className="text-[15px] font-semibold truncate">{c?.nome || g.linhas[0].t.descricao}</span>
-                    <span className="text-[13px] text-muted-foreground">{plural(g.linhas.length, 'parcela', 'parcelas')} · {reais(g.total, 2)}</span>
-                  </div>
-                  {feito ? <StatusChip tone="green">Enviado</StatusChip>
-                    : !c?.telefone?.numero ? <StatusChip tone="gray">Sem WhatsApp</StatusChip>
-                    : <Botao pequeno variante="primario" onClick={() => { if (enviarLembrete(g.linhas)) setEnviados(s => new Set(s).add(g.id)); }}>Enviar</Botao>}
-                </div>
-              );
-            })}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <CobrarAtrasadosPainel open={!!filaAberta} onClose={() => setFilaAberta(null)} fila={filaAberta || []} onMudou={() => setKey(k => k + 1)}
+        titulo={filaAberta && filaAberta.length === 1 && filaAberta !== filaAtraso.fila ? 'Enviar lembrete' : 'Cobrar os atrasados'} />
 
       <Dialog open={pagamentoOpen} onOpenChange={setPagamentoOpen}>
         <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">

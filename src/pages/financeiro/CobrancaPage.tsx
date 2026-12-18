@@ -1,22 +1,21 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MessageCircle, CheckCircle2, ArrowRight, Phone, SlidersHorizontal, FileUp } from 'lucide-react';
+import { montarCobrancas } from '@/lib/financeiro/cobrancas';
+import { filaDeCobranca, type ClienteNaFila } from '@/lib/financeiro/filaCobranca';
+import { CobrarAtrasadosPainel } from '@/components/financeiro/CobrarAtrasadosPainel';
+import { Botao } from '@/components/hbs/Botao';
 import { ImportarExtratoDialog } from '@/components/financeiro/ImportarExtratoDialog';
 import { useShell } from '@/hooks/use-shell';
 import { getClients, getProcesses, updateClient } from '@/lib/storage';
 import { isReceivableFromClient, toggleLembreteCobranca } from '@/lib/attention';
 import { agruparLancamentos, LancamentoGrupo } from '@/lib/lancamentos';
-import { montarMensagemLembreteVencimento, linkWhatsApp, ItemVencimento, pixParaCobranca } from '@/lib/mensagens';
-import { PixQrCode } from '@/components/financeiro/PixQrCode';
 import { DetalheLancamentoDialog } from '@/components/financeiro/DetalheLancamentoDialog';
 import { ValorMonetario } from '@/components/ValorMonetario';
 import { KpiCard } from '@/components/KpiCard';
 import { StatusBadge, type BadgeTone } from '@/components/StatusBadge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Transaction } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -55,8 +54,7 @@ export default function FinanceiroCobrancaPage() {
   const [filtroCliente, setFiltroCliente] = useState<string | null>(null);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [detalhe, setDetalhe] = useState<Transaction | null>(null);
-  const [lembrete, setLembrete] = useState<{ clienteId: string; clienteNome: string; telefone: { ddd: string; numero: string }; mensagem: string; pix: string | null; total: number } | null>(null);
-  const [mensagemEditada, setMensagemEditada] = useState('');
+  const [filaAberta, setFilaAberta] = useState<ClienteNaFila[] | null>(null);
   // ?importar=1 (atalho do Início) já abre a importação do extrato.
   const [importando, setImportando] = useState(() => new URLSearchParams(window.location.search).get('importar') === '1');
 
@@ -142,17 +140,16 @@ export default function FinanceiroCobrancaPage() {
     return new Date(ultimo).toLocaleDateString('pt-BR');
   }
 
+  // Mesma fila do Financeiro: cobranças abertas agrupadas por cliente, mensagem conferida antes.
+  const cobrancasAbertas = useMemo(() => {
+    void key;
+    const hoje = new Date().toISOString().slice(0, 10);
+    const c = montarCobrancas({ hoje, transacoes: shell.allTransactions, clientes: getClients(), trabalhos: processes });
+    return { hoje, receber: c.receber.linhas, atrasados: filaDeCobranca(c.atraso.linhas, hoje).fila };
+  }, [shell.allTransactions, processes, key]);
+
   function abrirLembrete(clienteId: string) {
-    const cliente = clientesMap.get(clienteId);
-    if (!cliente?.telefone?.ddd || !cliente?.telefone?.numero) return;
-    const itens: ItemVencimento[] = shell.allTransactions
-      .filter(t => t.clienteId === clienteId && isReceivableFromClient(t) && t.status !== 'Concluído')
-      .map(t => ({ descricao: t.descricao, valor: t.valor, trabalho: processes.find(p => p.id === t.processId)?.objeto, data: t.data }));
-    const mensagem = montarMensagemLembreteVencimento({ clienteNome: cliente.nome, itens });
-    const total = itens.reduce((s, i) => s + i.valor, 0);
-    const pix = pixParaCobranca(total, `COB${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`);
-    setLembrete({ clienteId, clienteNome: cliente.nome, telefone: { ddd: cliente.telefone.ddd, numero: cliente.telefone.numero }, mensagem, pix, total });
-    setMensagemEditada(mensagem);
+    setFilaAberta(filaDeCobranca(cobrancasAbertas.receber.filter(l => l.cliente?.id === clienteId), cobrancasAbertas.hoje).fila);
   }
 
   function registrarContato(clienteId?: string | null) {
@@ -161,15 +158,6 @@ export default function FinanceiroCobrancaPage() {
     if (!cliente) return;
     updateClient(toggleLembreteCobranca(cliente));
     toast.success('Contato registrado.');
-    refresh();
-  }
-
-  function enviarWhatsApp() {
-    if (!lembrete) return;
-    window.open(linkWhatsApp(lembrete.telefone.ddd, lembrete.telefone.numero, mensagemEditada), '_blank', 'noreferrer');
-    const cliente = clientesMap.get(lembrete.clienteId);
-    if (cliente) updateClient(toggleLembreteCobranca(cliente));
-    setLembrete(null);
     refresh();
   }
 
@@ -197,6 +185,10 @@ export default function FinanceiroCobrancaPage() {
         <KpiCard label="Total a receber" value={fmt(totalGeral)} size="hero" />
         <KpiCard label="Total vencido" value={fmt(totalPorBucket.vencido)} size="hero" tone={totalPorBucket.vencido > 0 ? 'destructive' : 'default'} />
       </div>
+
+      {cobrancasAbertas.atrasados.length > 0 && (
+        <div><Botao variante="primario" onClick={() => setFilaAberta(cobrancasAbertas.atrasados)}><MessageCircle className="w-4 h-4" /> Cobrar os atrasados ({cobrancasAbertas.atrasados.length} {cobrancasAbertas.atrasados.length === 1 ? 'cliente' : 'clientes'})</Botao></div>
+      )}
 
       <div className="flex items-center gap-2">
         <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar cliente ou descrição..." className="flex-1 h-9 text-[13px] border-2" />
@@ -262,17 +254,8 @@ export default function FinanceiroCobrancaPage() {
 
       <DetalheLancamentoDialog transaction={detalhe} onClose={() => setDetalhe(null)} />
 
-      <Dialog open={!!lembrete} onOpenChange={v => !v && setLembrete(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Cobrar {lembrete?.clienteNome}</DialogTitle></DialogHeader>
-          <Textarea value={mensagemEditada} onChange={e => setMensagemEditada(e.target.value)} rows={10} className="text-[13px]" />
-          {lembrete?.pix ? <PixQrCode codigo={lembrete.pix} valor={fmt(lembrete.total)} /> : <p className="text-[12.5px] text-muted-foreground">Sem chave Pix cadastrada, a cobrança vai sem o código Pix. <button type="button" onClick={() => navigate('/configuracoes?secao=empresa')} className="font-semibold text-blue">Cadastrar agora</button></p>}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setLembrete(null)}>Cancelar</Button>
-            <Button onClick={enviarWhatsApp} className="flex items-center gap-1.5"><MessageCircle className="w-4 h-4" /> Abrir no WhatsApp</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <CobrarAtrasadosPainel open={!!filaAberta} onClose={() => setFilaAberta(null)} fila={filaAberta || []} onMudou={refresh}
+        titulo={filaAberta === cobrancasAbertas.atrasados ? 'Cobrar os atrasados' : 'Enviar lembrete'} />
     </div>
   );
 }
