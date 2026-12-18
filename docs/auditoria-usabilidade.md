@@ -24,6 +24,51 @@ Limite: a análise foi feita lendo o código. As telas não foram vistas logadas
 | 14. Telas sob demanda | Feito em 20/12: 33 telas carregam só quando abertas; no primeiro acesso vêm o login e o Início. O arquivo principal caiu de 2,1 MB para 0,9 MB. Enquanto uma tela chega aparece "Carregando…" dentro do app, sem sumir o menu |
 | 15. Passada no celular | Feito em 20/12 com o sistema aberto em 375 px: 22 telas conferidas, nenhuma passa da largura. A lista de Clientes (tabela de 7 colunas) ganhou cartões no celular, como a de Trabalhos. As abas dos módulos rolam até a aba atual e têm 44 px de altura para o dedo |
 
+## Rodada 2 (18/12/2026): depois dos 15 itens
+
+Base: código em `main` (commit eee8d38) e as telas vistas abertas nesta semana (clientes, trabalho, financeiro, pagamento, 22 telas no celular). Proposta, documentos técnicos, agenda e configurações foram avaliados pelo código.
+
+### Notas novas
+
+| Área | Antes | Agora | O que mudou ou ainda pesa |
+|------|------:|------:|---------------------------|
+| Navegação geral | 7,0 | **8,5** | Financeiro num nível, Relatórios num lugar, nenhuma tela escondida. |
+| Novo trabalho | 7,5 | **8,5** | Um caminho só (assistente em 3 passos). |
+| Cadastro de cliente | 6,5 | **8,5** | Rápido em dois níveis, WhatsApp num campo, CNPJ automático, pessoas envolvidas numa lista. |
+| Registrar pagamento | 6,5 | **8,5** | Padrão novo, restante com data livre, conta e repasse no mesmo lugar. |
+| Segurança das ações | 5,0 | **8,5** | Desfazer em toda exclusão e lixeira de 30 dias. |
+| Ficha do trabalho | 6,5 | **8,0** | Valores à vista. Pesa: ações dos documentos só aparecem com o mouse por cima (somem no celular). |
+| Documentos técnicos | 8,0 | **8,0** | Fluxo bom. Pesa: o que falta (RG, estado civil) só aparece como aviso; é preciso sair para o cadastro e voltar. O formulário de dados técnicos é o maior no padrão antigo (29 campos). |
+| Lançar no financeiro | 4,5 | **7,5** | Porta única, conta no recebimento, saldo calculado. Pesa: 12 telas ainda dizem "lançamento". |
+| Desempenho percebido | 6,0 | **7,5** | Telas sob demanda, arquivo principal de 2,1 para 0,9 MB. |
+| Início | 7,5 | **7,5** | Sem mudança. |
+| Repasse a parceiro | 3,5 | **7,0** | Regra no trabalho, pago junto com a parcela. Pesa: repasses antigos, lançados à mão, não viram regra, e a ficha diz "Adicionar parceiro" mesmo com repasse. |
+| Cobrança pelo WhatsApp | 7,0 | **7,0** | Mensagem pronta com Pix. Pesa: um cliente por vez, e o botão de cobrar é um ícone de 28 px. |
+| Configurações | 7,0 | **7,0** | Organizada. Pesa: formulário antigo (25 campos), letras de 10 a 11 px. |
+| Consistência visual | 6,0 | **6,5** | Melhorou nas telas mexidas. Ainda 32 arquivos no formulário antigo e 403 textos com 11 px ou menos. |
+| **Propostas** (nova) | — | **6,0** | Dois jeitos de fazer proposta: a "Nova proposta" do Comercial (cálculo por etapas, visitas, horas, margem, impostos e comissão, no formulário antigo) e a "Proposta do trabalho" (valor direto, padrão novo). Quem só quer mandar um valor cai no formulário de cálculo. |
+| **Agenda e tarefas** (nova) | — | **6,0** | Formulário antigo; editar e excluir tarefa só aparecem com o mouse por cima, então no celular não existem. |
+
+**Média: 6,4 → 7,5.** O dinheiro deixou de ser o problema. O que segura a nota agora é o que ficou no padrão antigo (propostas, agenda, configurações) e alguns detalhes de celular.
+
+### O que vale a pena melhorar, em ordem
+
+| # | Melhoria | Por que | Esforço |
+|---|----------|---------|---------|
+| 1 | **O documento pede na hora o que falta.** Onde hoje aparece "Falta: RG, estado civil", abrir os campos ali mesmo e gravar no cadastro da pessoa. | É o que trava a entrega do documento, o ponto mais forte do app. Fecha o que ficou pendente do item 9. | 1 dia |
+| 2 | **Proposta num caminho só.** "Nova proposta" começa por valor direto (como a do trabalho), com "Calcular pelo custo" (etapas, horas, margem) como opção. Formulário no padrão novo. | Quem só quer mandar um valor não precisa passar pelo cálculo. Some a segunda porta. | 1 a 2 dias |
+| 3 | **Nada escondido atrás do mouse.** Editar e excluir tarefa, tirar documento da lista, excluir documento e avaliação: sempre visíveis no celular. Botões de 24 a 28 px (cobrar, contas, parceiros, movimentações) passam para 40 px. | No celular essas ações hoje não existem ou são difíceis de acertar. São 5 telas com ações ocultas e cerca de 10 com botões pequenos. | 1 dia |
+| 4 | **Agenda e tarefas no padrão novo.** Criar e editar tarefa e compromisso com o mesmo formulário dos outros. | Tarefa é uso diário; hoje é a tela mais antiga do dia a dia. | 1 dia |
+| 5 | **Cobrar vários de uma vez.** Em A receber, "Cobrar os atrasados": passa cliente por cliente com a mensagem pronta, abre o WhatsApp e já registra o contato. | Hoje é um por um, procurando o ícone. Cobrança é dinheiro entrando. | 1 dia |
+| 6 | **Repasses antigos.** Mostrar "Parceiros" quando o trabalho já tem repasse lançado e oferecer transformar em regra. | Tira a contradição da ficha ("Adicionar parceiro" com repasse na lista). | meio dia |
+| 7 | **Vocabulário que sobrou.** Trocar "lançamento" por "cobrança", "conta a pagar" ou "movimentação" nas 12 telas restantes (categorias, importação, edição). | Fecha o item 4 da primeira rodada. | meio dia |
+| 8 | **Letra mínima de 12 px.** Os 403 textos de 9 a 11 px (concentrados no Comercial, Agenda, Trabalhos e Configurações) sobem para 12 a 13 px. | Leitura no celular e para quem usa óculos. | 1 dia |
+| 9 | **Formulários antigos restantes.** Dados técnicos, Configurações, Avaliação, Contas e Parceiros passam para o padrão novo. | Fecha a consistência visual. Fazer junto com o que já for mexer (itens 2 e 4). | 2 a 3 dias |
+
+Sugestão de ordem: 1, 3 e 6 são rápidos e de efeito imediato. Depois 2 e 4, que trazem junto parte do 9. Os itens 5, 7 e 8 a qualquer momento.
+
+Limite: proposta, documentos, agenda e configurações não foram vistos abertos nesta rodada (o navegador pedia login de novo). Valem uma olhada com o sistema aberto antes de começar o item 2.
+
 ## 1. Notas por área (0 a 10)
 
 | # | Área | Nota | Em uma frase |

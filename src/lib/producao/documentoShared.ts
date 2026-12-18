@@ -145,7 +145,7 @@ function normalizarCpf(v: string) {
   return v.replace(/\D/g, '');
 }
 
-function clienteByCpf(cpf: string | undefined, clientes: Client[]): Client | undefined {
+export function clienteByCpf(cpf: string | undefined, clientes: Client[]): Client | undefined {
   if (!cpf) return undefined;
   return clientes.find(c => c.documento && normalizarCpf(c.documento) === normalizarCpf(cpf));
 }

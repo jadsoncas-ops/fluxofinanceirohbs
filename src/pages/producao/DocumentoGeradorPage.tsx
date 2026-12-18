@@ -36,6 +36,7 @@ import { revisarDocumento } from '@/lib/producao/revisao';
 import { toast } from 'sonner';
 import { IdentificacaoDocumento } from '@/components/documento/FolhaPadrao';
 import { PainelCiclo } from '@/components/documento/PainelCiclo';
+import { CompletarQualificacao } from '@/components/documento/CompletarQualificacao';
 import { SITUACOES_APROVADAS } from '@/lib/documentos/ciclo';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -220,6 +221,7 @@ export default function DocumentoGeradorPage() {
             />
           )}
           <div className={cn('flex flex-col gap-3 min-w-0 px-7 py-6 print:p-0', etapa === 'dados' && 'hidden print:flex')}>
+          {etapa === 'revisar' && <CompletarQualificacao trabalho={trabalho} cliente={cliente} clientes={clientes} tipo={tipo!} onSalvo={() => setKey(k => k + 1)} />}
           {/* Revisão automática: o que costuma voltar como exigência, conferido antes de imprimir. */}
           <div className={cn('no-print rounded-[10px] px-4 py-3 text-[14px]', etapa !== 'revisar' && 'hidden',
             revisao.length === 0 ? 'bg-tone-green-bg text-tone-green-fg' : errosRevisao > 0 ? 'bg-tone-red-bg text-tone-red-fg' : 'bg-tone-yellow-bg text-tone-yellow-fg')}>
