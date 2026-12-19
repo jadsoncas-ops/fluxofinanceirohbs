@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { SubTabs } from '@/components/SubTabs';
-import { FINANCEIRO_TABS } from '@/lib/navigation';
+import { BarraFinanceiro } from '@/components/financeiro/BarraFinanceiro';
 import { FileUp, MessageCircle, Plus, Search } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import { getClients, getProcesses } from '@/lib/storage';
@@ -67,7 +66,7 @@ export default function FinanceiroPage() {
 
   return (
     <div className="max-w-[1160px] mx-auto flex flex-col gap-5 pb-14 animate-hbs-in">
-      <SubTabs items={FINANCEIRO_TABS} />
+      <BarraFinanceiro />
       <header className={cn(FAIXA_CABECALHO, 'flex flex-wrap items-end justify-between gap-4')}>
         <div className="flex flex-col gap-1.5">
           <span className={ROTULO_CABECALHO}>Financeiro · {mesNome}</span>

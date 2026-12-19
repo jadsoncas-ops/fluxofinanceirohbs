@@ -1,5 +1,6 @@
 import { somarPorCategoria } from '@/lib/financeiro/categorias';
 import { CabecalhoPagina } from '@/components/hbs/PageHeader';
+import { AnaliseCaixa } from '@/components/financeiro/AnaliseCaixa';
 import { useMemo } from 'react';
 import { getTransactions, getClients, getProcesses, getTasks } from '@/lib/storage';
 
@@ -12,11 +13,11 @@ function Bars({ items, max, format }: { items: { label: string; val: number }[];
     <div className="flex flex-col gap-[7px] mt-3.5">
       {items.map(b => (
         <div key={b.label} className="flex items-center gap-2.5">
-          <span className="text-[12.5px] text-muted-foreground w-[108px] flex-none truncate">{b.label}</span>
+          <span className="text-[13px] text-muted-foreground w-[120px] flex-none truncate">{b.label}</span>
           <span className="flex-1 h-1.5 bg-bar-track rounded-[3px] overflow-hidden">
             <span className="block h-full bg-accent rounded-[3px]" style={{ width: `${max > 0 ? (b.val / max) * 100 : 0}%` }} />
           </span>
-          <span className="text-[12.5px] font-mono-hbs text-mute-2 w-[62px] flex-none text-right">{format(b.val)}</span>
+          <span className="text-[13px] font-mono-hbs text-muted-foreground w-[72px] flex-none text-right">{format(b.val)}</span>
         </div>
       ))}
     </div>
@@ -26,13 +27,13 @@ function Bars({ items, max, format }: { items: { label: string; val: number }[];
 function ReportCard({ titulo, periodo, valor, leitura, bars, format = fmtMoney }: { titulo: string; periodo: string; valor: string; leitura: string; bars: { label: string; val: number }[]; format?: (v: number) => string }) {
   const max = Math.max(1, ...bars.map(b => b.val));
   return (
-    <section className="bg-card border border-border rounded-xl p-[17px_18px]">
+    <section className="bg-card border border-border rounded-xl px-5 py-[18px]">
       <div className="flex items-baseline justify-between gap-2.5">
-        <span className="text-[13.5px] font-semibold">{titulo}</span>
-        <span className="text-[12.5px] font-mono-hbs text-mute-2">{periodo}</span>
+        <h2 className="text-[17px] font-bold">{titulo}</h2>
+        <span className="text-[13px] text-muted-foreground">{periodo}</span>
       </div>
       <div className="font-mono-hbs text-[26px] -tracking-[.03em] mt-3">{valor}</div>
-      <div className="text-[12.5px] text-muted-foreground mt-2 leading-[1.5]">{leitura}</div>
+      <div className="text-[14px] text-muted-foreground mt-2 leading-[1.5]">{leitura}</div>
       <Bars items={bars} max={max} format={format} />
     </section>
   );
@@ -79,10 +80,10 @@ export default function RelatoriosPage() {
   }, []);
 
   return (
-    <div className="space-y-[18px] pb-8">
-      <CabecalhoPagina rotulo="Empresa" titulo="Relatórios" contexto="A saúde da empresa sem precisar montar planilha." />
+    <div className="max-w-[1160px] mx-auto w-full flex flex-col gap-5 pb-14">
+      <CabecalhoPagina rotulo="Empresa" titulo="Relatórios" contexto="A saúde da empresa sem precisar montar planilha: faturamento, despesas, caixa projetado e lucro por trabalho." />
       <section className="bg-sidebar text-white rounded-xl p-[22px]">
-        <div className="text-[12.5px] text-white/45 font-mono-hbs">Leitura do período</div>
+        <div className="text-[13px] font-semibold text-white/60">Leitura do período</div>
         <div className="text-[17px] font-semibold -tracking-[.02em] mt-2.5 max-w-[720px] leading-[1.45]">{leitura}</div>
       </section>
 
@@ -92,6 +93,8 @@ export default function RelatoriosPage() {
         <ReportCard titulo="Despesas" periodo="acumulado" valor={fmtMoney(despesas)} leitura="Para onde o dinheiro da empresa está indo." bars={despesasPorCategoria} />
         <ReportCard titulo="Prazos" periodo="tarefas abertas" valor={`${prazos.pct}% em dia`} leitura="Situação das tarefas com prazo definido." bars={prazos.bars} format={v => String(v)} />
       </div>
+
+      <AnaliseCaixa />
     </div>
   );
 }

@@ -1,11 +1,9 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { SubTabs } from '@/components/SubTabs';
+import { BarraFinanceiro } from '@/components/financeiro/BarraFinanceiro';
 import { useShell } from '@/hooks/use-shell';
-import { FINANCEIRO_TABS } from '@/lib/navigation';
 
-/** A sidebar agora tem um único item "Financeiro" (/caixa) — as 6 sub-telas viraram abas aqui
- *  dentro, visíveis em qualquer tamanho de tela (antes só apareciam no mobile, porque a sidebar
- *  desktop listava as 6 direto). */
+/** Financeiro: as abas do topo (A receber, A pagar, Extrato) e o conteúdo da aba. A tela de
+ *  A receber desenha a própria barra dentro do seu layout. */
 export default function FinanceiroLayout() {
   const shell = useShell();
   const { pathname } = useLocation();
@@ -14,7 +12,7 @@ export default function FinanceiroLayout() {
 
   return (
     <div className="max-w-[1160px] mx-auto w-full flex flex-col gap-5 animate-hbs-in pb-14">
-      <SubTabs items={FINANCEIRO_TABS} />
+      <BarraFinanceiro />
       <Outlet context={shell} />
     </div>
   );

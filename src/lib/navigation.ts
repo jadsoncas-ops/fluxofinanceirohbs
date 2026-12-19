@@ -1,6 +1,6 @@
 import {
   Home, Users, Layers, FileStack, Handshake, ScrollText, CalendarDays, ListTodo,
-  LayoutDashboard, ArrowLeftRight, ArrowDownCircle, ArrowUpCircle, Wallet, UserCog,
+  LayoutDashboard, ArrowLeftRight, ArrowDownCircle, ArrowUpCircle, Wallet,
   BarChart3, Scale, Settings as SettingsIcon, List, Columns3, type LucideIcon,
 } from 'lucide-react';
 
@@ -98,15 +98,12 @@ export const TRABALHOS_VISOES: NavItem[] = [
 /** Nome antigo, mantido pra quem ainda importa. */
 export const PROJETOS_TABS = TRABALHOS_TABS;
 
-/** Abas do Financeiro num nível só (item 13 da auditoria): cada tela é uma aba, sem seletor
- *  dentro da aba. Relatórios mora só no rodapé do menu (/relatorios). */
+/** Abas do Financeiro: só as 3 do dia a dia. Contas e Parceiros (cadastro) ficam no botão do
+ *  canto da barra (BarraFinanceiro); a análise do caixa mora em Relatórios. */
 export const FINANCEIRO_TABS: NavItem[] = [
-  { to: '/caixa', label: 'Cobranças', icon: ArrowDownCircle, exact: true },
-  { to: '/caixa/visao-geral', label: 'Resumo', icon: LayoutDashboard },
+  { to: '/caixa', label: 'A receber', icon: ArrowDownCircle, exact: true },
   { to: '/caixa/apagar', label: 'A pagar', icon: ArrowUpCircle },
-  { to: '/caixa/receitas', label: 'Movimentações', icon: ArrowLeftRight },
-  { to: '/caixa/contas', label: 'Contas', icon: Wallet },
-  { to: '/caixa/parceiros', label: 'Parceiros', icon: UserCog },
+  { to: '/caixa/receitas', label: 'Extrato', icon: ArrowLeftRight },
 ];
 
 /** Abas da Agenda (tela cheia) — Tarefas e Calendário continuam rotas próprias. */

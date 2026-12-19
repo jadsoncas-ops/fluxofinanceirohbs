@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { NavItem } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -10,7 +10,7 @@ function estaAtivo(item: NavItem, pathname: string) {
 
 /** Abas horizontais dos módulos (Clientes, Trabalhos, Financeiro, Agenda). Cada aba é uma rota
  *  própria; `activePrefixes` deixa uma aba acesa também nas telas irmãs que ela agrupa. */
-export function SubTabs({ items }: { items: NavItem[] }) {
+export function SubTabs({ items, direita }: { items: NavItem[]; direita?: ReactNode }) {
   const { pathname } = useLocation();
   const barra = useRef<HTMLDivElement>(null);
   // No celular as abas rolam de lado: traz a aba atual para dentro da tela.
@@ -20,7 +20,8 @@ export function SubTabs({ items }: { items: NavItem[] }) {
     if (ativa && b) b.scrollLeft += ativa.getBoundingClientRect().left - b.getBoundingClientRect().left - 16;
   }, [pathname]);
   return (
-    <div ref={barra} className="flex flex-nowrap gap-1 border-b border-border overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mt-1 mb-1">
+    <div className="flex items-end gap-2 border-b border-border -mt-1 mb-1">
+    <div ref={barra} className="flex-1 min-w-0 flex flex-nowrap gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {items.map(item => (
         <Link
           key={item.to}
@@ -34,6 +35,8 @@ export function SubTabs({ items }: { items: NavItem[] }) {
           {item.label}
         </Link>
       ))}
+    </div>
+    {direita && <div className="flex-none">{direita}</div>}
     </div>
   );
 }

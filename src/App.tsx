@@ -41,7 +41,6 @@ const RelatoriosPage = carregarTela(() => import("./pages/RelatoriosPage"));
 const AvaliacoesPage = carregarTela(() => import("./pages/AvaliacoesPage"));
 const AvaliacaoDetailPage = carregarTela(() => import("./pages/AvaliacaoDetailPage"));
 const CartorioPage = carregarTela(() => import("./pages/CartorioPage"));
-const CaixaVisaoGeralPage = carregarTela(() => import("./pages/financeiro/VisaoGeralPage"));
 const FinanceiroPage = carregarTela(() => import("./pages/financeiro/FinanceiroPage"));
 const CaixaMovimentacoesPage = carregarTela(() => import("./pages/financeiro/MovimentacoesPage"));
 const CaixaContasPage = carregarTela(() => import("./pages/financeiro/ContasPage"));
@@ -99,10 +98,10 @@ const App = () => (
 
             <Route path="/caixa" element={<CaixaLayout />}>
               <Route index element={<FinanceiroPage />} />
-              <Route path="visao-geral" element={<CaixaVisaoGeralPage />} />
+              <Route path="visao-geral" element={<Navigate to="/relatorios" replace />} />
               <Route path="cobranca" element={<CobrancaAntiga />} />
               <Route path="apagar" element={<CaixaAPagarPage />} />
-              <Route path="fluxo-de-caixa" element={<Navigate to="/caixa/visao-geral" replace />} />
+              <Route path="fluxo-de-caixa" element={<Navigate to="/relatorios" replace />} />
               <Route path="receitas" element={<CaixaMovimentacoesPage />} />
               <Route path="despesas" element={<Navigate to="/caixa/receitas" replace />} />
               <Route path="contas" element={<CaixaContasPage />} />

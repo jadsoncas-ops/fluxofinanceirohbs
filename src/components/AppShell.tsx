@@ -61,8 +61,7 @@ function useRouteMeta(pathname: string, clientCount: number, trabalhosAtivos: nu
   // é a atual, independente da sidebar.
   if (pathname.startsWith('/caixa')) {
     const CAIXA_TITLES: Record<string, string> = {
-      '/caixa/visao-geral': 'Visão geral',
-      '/caixa/receitas': 'Movimentações',
+      '/caixa/receitas': 'Extrato',
       '/caixa/apagar': 'A pagar',
       '/caixa/contas': 'Contas',
       '/caixa/parceiros': 'Parceiros',

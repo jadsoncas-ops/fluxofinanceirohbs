@@ -142,7 +142,7 @@ export default function FinanceiroMovimentacoesPage() {
 
   return (
     <div className="space-y-[16px] pb-10">
-      <CabecalhoPagina rotulo="Financeiro" titulo="Movimentações" contexto="Seu extrato: tudo o que entrou e saiu." acoes={
+      <CabecalhoPagina rotulo="Financeiro" titulo="Extrato" contexto="Tudo o que entrou e saiu, mês a mês." acoes={
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Botao variante="primario"><Plus className="w-4 h-4" /> Nova movimentação</Botao>

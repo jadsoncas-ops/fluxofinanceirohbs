@@ -1,4 +1,5 @@
 import { TRABALHOS_TABS } from '@/lib/navigation';
+import { Botao } from '@/components/hbs/Botao';
 import { CabecalhoPagina } from '@/components/hbs/PageHeader';
 import { SubTabs } from '@/components/SubTabs';
 import { useMemo, useState } from 'react';
@@ -117,6 +118,8 @@ export default function ProducaoPage() {
   });
 
   const grupos = Array.from(new Set(DOCUMENT_REGISTRY.map(f => f.grupo)));
+  // Os modelos em sequência, agrupados na ordem dos grupos.
+  const modelosOrdenados = grupos.flatMap(g => DOCUMENT_REGISTRY.filter(f => f.grupo === g));
 
   return (
     <div className="space-y-[22px] pb-10 animate-hbs-in">
@@ -129,27 +132,31 @@ export default function ProducaoPage() {
         <p className="text-[14px] text-muted-foreground mt-1"><strong className="text-foreground font-semibold">{DOCUMENT_REGISTRY.filter(f => f.disponivel).length}</strong> modelos disponíveis</p>
       </CabecalhoPagina>
 
-      <section id="modelos-hbs">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <div><div className="text-[16px] font-semibold">Escolha um modelo</div><div className="text-[12px] text-mute-2 mt-0.5">Organizados do jeito que você pensa no trabalho.</div></div>
-          <span className="text-[12.5px] text-mute-2">{DOCUMENT_REGISTRY.length} modelos</span>
+      <section id="modelos-hbs" className="flex flex-col gap-5">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <h2 className="text-[17px] font-bold">Escolha um modelo</h2>
+            <p className="text-[14px] text-muted-foreground mt-0.5">Organizados do jeito que você pensa no trabalho.</p>
+          </div>
+          <span className="text-[14px] text-muted-foreground">{DOCUMENT_REGISTRY.length} modelos</span>
         </div>
-        <div className="space-y-5">
-          {grupos.map(grupo => (
-            <div key={grupo}>
-              <div className="flex items-center gap-2 mb-2"><span className="text-[12px] font-semibold text-mute-2">{grupo}</span><span className="h-px bg-border flex-1" /></div>
-              <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))' }}>
-                {DOCUMENT_REGISTRY.filter(f => f.grupo === grupo).map(f => (
-                  <div key={f.slug} className={cn('group bg-card border border-border rounded-xl p-4 flex flex-col hover:border-accent/50 hover:shadow-card-hover transition-all', !f.disponivel && 'opacity-60')}>
-                    <div className="flex items-start justify-between gap-3"><span className="w-9 h-9 rounded-lg bg-accent-soft grid place-items-center text-lg">{f.icon}</span><span className={cn('text-[12px] px-2 py-1 rounded-full', f.disponivel ? 'bg-success-soft text-success' : 'bg-surface-2 text-mute-2')}>{f.disponivel ? 'Pronto' : 'Em breve'}</span></div>
-                    <div className="text-[13.5px] font-semibold mt-3">{f.label}</div>
-                    <p className="text-[12px] text-muted-foreground mt-1.5 leading-[1.45] flex-1">{f.descricao}</p>
-                    <button onClick={() => f.disponivel && setEscolhendoTipo(f.slug)} disabled={!f.disponivel} className="mt-4 h-9 w-full rounded-lg bg-primary text-primary-foreground text-[12px] font-medium hover:bg-primary-hover transition-colors disabled:bg-surface-2 disabled:text-mute-2 disabled:pointer-events-none">{f.disponivel ? 'Criar documento' : 'Indisponível'}</button>
-                  </div>
-                ))}
+        {/* Uma grade só, com o grupo no cartão: 4 a 5 por linha no computador, e cada modelo novo
+            só ocupa a próxima vaga. */}
+        <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(175px,1fr))]">
+            {modelosOrdenados.map(f => (
+              <div key={f.slug} className={cn('bg-card border border-border rounded-xl p-4 flex flex-col hover:border-action/50 hover:shadow-card-hover transition-all', !f.disponivel && 'opacity-60')}>
+                <div className="flex items-start justify-between gap-2">
+                  <span className="w-9 h-9 rounded-lg bg-accent-soft grid place-items-center text-lg">{f.icon}</span>
+                  {!f.disponivel && <span className="text-[12px] px-2 py-1 rounded-full bg-surface-2 text-muted-foreground">Em breve</span>}
+                </div>
+                <div className="text-[12px] font-medium text-muted-foreground mt-3 truncate" title={f.grupo}>{f.grupo}</div>
+                <div className="text-[15px] font-semibold mt-0.5 leading-snug">{f.label}</div>
+                <div className="flex-1 mt-1"><p className="text-[13px] text-muted-foreground leading-[1.45] line-clamp-3" title={f.descricao}>{f.descricao}</p></div>
+                <Botao pequeno variante={f.disponivel ? 'primario' : 'secundario'} className="mt-3 w-full" onClick={() => f.disponivel && setEscolhendoTipo(f.slug)} disabled={!f.disponivel}>
+                  {f.disponivel ? 'Criar documento' : 'Indisponível'}
+                </Botao>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
       </section>
 
