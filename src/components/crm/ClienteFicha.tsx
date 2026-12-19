@@ -518,7 +518,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                 </div>
                 <div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-ok" style={{ width: `${pctFin}%` }} /></div>
               </>
-            ) : <p className="text-[14px] text-muted-foreground">Nenhum valor contratado ainda.</p>}
+            ) : <p className="text-[14px] text-muted-foreground">Nenhum valor cobrado ainda.</p>}
             {abertas.length > 0 && (
               <div className="flex flex-col">
                 {abertas.slice(0, 3).map(t => {

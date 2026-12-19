@@ -1,4 +1,5 @@
 import { CLIENTES_TABS } from '@/lib/navigation';
+import { taxaConversao } from '@/lib/comercial/conversao';
 import { clicavel } from '@/lib/clicavel';
 import { SubTabs } from '@/components/SubTabs';
 import { useEffect, useMemo, useState } from 'react';
@@ -10,7 +11,7 @@ import { Campo, CAMPO } from '@/components/hbs/SideDrawer';
 import { Opcoes } from '@/components/hbs/Opcoes';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { getPropostas, getContratos, getClients } from '@/lib/storage';
+import { getPropostas, getContratos, getClients, getCompanyConfig } from '@/lib/storage';
 import { formatBRL } from '@/lib/comercial/precificacao';
 import { nomeDaProposta, moverStatusProposta } from '@/lib/comercial/fluxo';
 import { Contrato, Proposta, PropostaStatus, ContratoStatus } from '@/lib/types';
@@ -142,14 +143,14 @@ export default function ComercialPage() {
     const aguardandoAprovacao = filtradas.filter(p => p.status === 'Em aprovação').length;
     const contratosFechados = filtradas.filter(p => p.status === 'Aprovada').length;
     const perdidas = filtradas.filter(p => p.status === 'Perdida').length;
-    const decididas = filtradas.filter(p => p.status === 'Aprovada' || p.status === 'Perdida');
-    const conversao = decididas.length > 0 ? Math.round((contratosFechados / decididas.length) * 100) : null;
+    const conv = taxaConversao(filtradas, Date.now(), getCompanyConfig().validadePropostaDias || 30);
+    const conversao = conv.pct;
     return [
       { label: 'Propostas abertas', value: String(abertas.length) },
       { label: 'Valor em negociação', value: formatBRL(valorNegociacao) },
       { label: 'Aguardando aprovação', value: String(aguardandoAprovacao) },
       { label: 'Contratos fechados', value: String(contratosFechados), tone: 'success' as const },
-      { label: 'Taxa de conversão', value: conversao === null ? '—' : `${conversao}%` },
+      { label: 'Taxa de conversão', value: conversao === null ? '—' : `${conversao}% (${conv.aprovadas} de ${conv.base} com resposta)` },
       { label: 'Propostas perdidas', value: String(perdidas), tone: perdidas > 0 ? 'destructive' as const : undefined },
     ];
   }, [filtradas]);

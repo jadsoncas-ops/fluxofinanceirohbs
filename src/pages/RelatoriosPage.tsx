@@ -40,7 +40,7 @@ function ReportCard({ titulo, periodo, valor, leitura, bars, format = fmtMoney }
 }
 
 export default function RelatoriosPage() {
-  const { faturamento, faturamentoPorCategoria, clientesPorReceita, despesas, despesasPorCategoria, prazos, leitura } = useMemo(() => {
+  const { faturamento, faturamentoPorCategoria, clientesPorReceita, clientesComReceita, despesas, despesasPorCategoria, prazos, leitura } = useMemo(() => {
     const transactions = getTransactions();
     const clients = getClients();
     const tasks = getTasks();
@@ -59,6 +59,7 @@ export default function RelatoriosPage() {
 
     const clienteMap = new Map<string, number>();
     receitas.forEach(t => { if (t.clienteId) clienteMap.set(t.clienteId, (clienteMap.get(t.clienteId) || 0) + t.valor); });
+    const clientesComReceita = clienteMap.size;
     const clientesPorReceita = Array.from(clienteMap.entries())
       .map(([id, val]) => ({ label: clients.find(c => c.id === id)?.nome || 'Cliente', val }))
       .sort((a, b) => b.val - a.val).slice(0, 4);
@@ -73,10 +74,10 @@ export default function RelatoriosPage() {
     const aReceber = transactions.filter(t => (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status !== 'Concluído').reduce((s, t) => s + t.valor, 0);
     const pctPendente = faturamento + aReceber > 0 ? Math.round((aReceber / (faturamento + aReceber)) * 100) : 0;
     const leitura = faturamento > 0
-      ? `Faturamento acumulado de ${fmtMoney(faturamento)}, com ${fmtMoney(aReceber)} ainda pendente de recebimento (${pctPendente}% do total contratado).`
+      ? `Faturamento acumulado de ${fmtMoney(faturamento)}, com ${fmtMoney(aReceber)} ainda pendente de recebimento (${pctPendente}% de tudo o que já foi cobrado).`
       : 'Ainda não há receitas concluídas registradas para gerar uma leitura do período.';
 
-    return { faturamento, faturamentoPorCategoria, clientesPorReceita, despesas, despesasPorCategoria, prazos, leitura };
+    return { faturamento, faturamentoPorCategoria, clientesPorReceita, clientesComReceita, despesas, despesasPorCategoria, prazos, leitura };
   }, []);
 
   return (
@@ -89,7 +90,7 @@ export default function RelatoriosPage() {
 
       <div className="grid gap-[18px] items-start" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
         <ReportCard titulo="Faturamento" periodo="acumulado" valor={fmtMoney(faturamento)} leitura="O que já foi recebido, somado por categoria de serviço." bars={faturamentoPorCategoria} />
-        <ReportCard titulo="Clientes por receita" periodo={`${clientesPorReceita.length} ativos`} valor={String(clientesPorReceita.length)} leitura="Quem mais contribuiu para a receita concluída." bars={clientesPorReceita} />
+        <ReportCard titulo="Clientes por receita" periodo="acumulado" valor={`${clientesComReceita} ${clientesComReceita === 1 ? 'cliente' : 'clientes'}`} leitura={clientesComReceita > 4 ? 'Já pagaram alguma coisa. Abaixo, os 4 que mais contribuíram.' : 'Já pagaram alguma coisa, do que mais contribuiu para o que menos.'} bars={clientesPorReceita} />
         <ReportCard titulo="Despesas" periodo="acumulado" valor={fmtMoney(despesas)} leitura="Para onde o dinheiro da empresa está indo." bars={despesasPorCategoria} />
         <ReportCard titulo="Prazos" periodo="tarefas abertas" valor={`${prazos.pct}% em dia`} leitura="Situação das tarefas com prazo definido." bars={prazos.bars} format={v => String(v)} />
       </div>

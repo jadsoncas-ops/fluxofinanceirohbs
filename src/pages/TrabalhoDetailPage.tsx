@@ -610,7 +610,7 @@ export default function TrabalhoDetailPage() {
   const proximaParcela = parcelasReceber.find(t => t.status !== 'Concluído');
   const repassesLista = repassesPorParceiro.flatMap(g => g.itens.map(t => ({ t, nome: g.partnerNome })));
   const outrosLancamentos = lancamentosDiretos.filter(t => !(t.tipo === 'A Receber' || t.tipo === 'Entrada'));
-  const pctRecebido = fin.contratado > 0 ? Math.min(100, Math.round((fin.recebido / fin.contratado) * 100)) : 0;
+  const pctRecebido = fin.total > 0 ? Math.min(100, Math.round((fin.recebido / fin.total) * 100)) : 0;
   const dataCurta = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/');
   const quandoFoi = (ms: number) => { const d = new Date(ms).toISOString().slice(0, 10); return d === hoje ? 'Hoje' : dataCurta(d); };
   const historicoVisivel = linhaCompleta ? historico : historico.slice(0, 4);
@@ -1027,12 +1027,15 @@ export default function TrabalhoDetailPage() {
           {/* Valores e pagamentos */}
           <section id="valores" className={cn(cartao, 'px-5 py-[18px] flex flex-col gap-3 scroll-mt-20')}>
             <h2 className="text-[17px] font-bold">Valores e pagamentos</h2>
-            {fin.contratado > 0 ? (
+            {fin.total > 0 ? (
               <>
                 <div className="flex justify-between gap-3 text-[14px]">
                   <span className="text-muted-foreground">Recebido</span>
-                  <span className="font-bold font-mono-hbs">{fmt(fin.recebido)} de {fmt(fin.contratado)}</span>
+                  <span className="font-bold font-mono-hbs">{fmt(fin.recebido)} de {fmt(fin.total)}</span>
                 </div>
+                {fin.total > fin.contratado && (
+                  <span className="text-[13px] text-muted-foreground">{fin.contratado > 0 ? `Contrato de ${fmt(fin.contratado)} + ${fmt(fin.total - fin.contratado)} cobrados à parte.` : 'Sem valor de contrato: o total é o que já foi cobrado.'}</span>
+                )}
                 <div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-ok" style={{ width: `${pctRecebido}%` }} /></div>
               </>
             ) : (
@@ -1082,7 +1085,7 @@ export default function TrabalhoDetailPage() {
                 ))}
               </div>
             )}
-            {(repassesLista.length > 0 || outrosLancamentos.length > 0) && fin.contratado > 0 && (
+            {(repassesLista.length > 0 || outrosLancamentos.length > 0) && fin.total > 0 && (
               <div className="flex justify-between gap-3 text-[14px] pt-1">
                 <span className="text-muted-foreground">Fica para você, descontados repasses e custos</span>
                 <span className="font-bold font-mono-hbs">{fmt(fin.resultadoPrevisto)}</span>

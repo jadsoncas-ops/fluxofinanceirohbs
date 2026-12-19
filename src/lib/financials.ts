@@ -59,6 +59,7 @@ export function totalAPagar(transactions: Transaction[]): number {
 }
 
 export interface ClientFinancials {
+  /** Valor total: soma do valor de cada trabalho (ver TrabalhoFinancials.total) + cobranças avulsas. */
   totalContratado: number;
   recebido: number;
   aReceber: number;
@@ -67,7 +68,7 @@ export interface ClientFinancials {
   aPagar: number;
   /** Repasses a parceiros (pagos + a pagar) vinculados a este cliente. */
   repasses: number;
-  /** Lucro líquido previsto = contratado - repasses (pagos + a pagar). Mesma lógica de TrabalhoFinancials.resultadoPrevisto, agregada pra todos os trabalhos do cliente. */
+  /** Lucro líquido previsto = valor total - repasses (pagos + a pagar). Mesma lógica de TrabalhoFinancials.resultadoPrevisto, agregada pra todos os trabalhos do cliente. */
   resultadoPrevisto: number;
 }
 
@@ -78,22 +79,29 @@ export function computeClientFinancials(
   processes: Process[]
 ): ClientFinancials {
   const today = new Date().toISOString().slice(0, 10);
-  const totalContratado = processes
-    .filter(p => p.clienteId === clienteId)
-    .reduce((s, p) => s + (p.valorContrato || 0), 0);
+  const doCliente = processes.filter(p => p.clienteId === clienteId);
+  const idsTrabalhos = new Set(doCliente.map(p => p.id));
+  // Lançamentos do cliente: os que apontam para ele e os dos trabalhos dele.
+  const clientTxs = transactions.filter(t => t.clienteId === clienteId || (!!t.processId && idsTrabalhos.has(t.processId)));
 
-  const clientTxs = transactions.filter(t => t.clienteId === clienteId);
+  // Valor total do cliente = valor de cada trabalho (contrato ou, se maior, o que já foi cobrado)
+  // + cobranças avulsas, sem trabalho. Assim "recebido de total" nunca passa de 100% e
+  // recebido + a receber + o que falta lançar fecha com o total.
+  const avulsas = clientTxs
+    .filter(t => !t.processId && !t.isRepasse && (t.tipo === 'Entrada' || t.tipo === 'A Receber'))
+    .reduce((s, t) => s + t.valor, 0);
+  const totalContratado = doCliente.reduce((s, p) => s + computeTrabalhoFinancials(p, transactions).total, 0) + avulsas;
 
   const recebido = clientTxs
-    .filter(t => (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status === 'Concluído')
+    .filter(t => !t.isRepasse && (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status === 'Concluído')
     .reduce((s, t) => s + t.valor, 0);
 
   const aReceber = clientTxs
-    .filter(t => (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status !== 'Concluído')
+    .filter(t => !t.isRepasse && (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status !== 'Concluído')
     .reduce((s, t) => s + t.valor, 0);
 
   const atrasado = clientTxs
-    .filter(t => (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status !== 'Concluído' && t.data < today)
+    .filter(t => !t.isRepasse && (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status !== 'Concluído' && t.data < today)
     .reduce((s, t) => s + t.valor, 0);
 
   const pago = clientTxs
@@ -113,7 +121,11 @@ export function computeClientFinancials(
 }
 
 export interface TrabalhoFinancials {
+  /** Valor do contrato, como gravado no trabalho. */
   contratado: number;
+  /** Valor do trabalho: o contrato ou, se já se cobrou mais (taxas, extras), o total cobrado. É a
+   *  base de "recebido de total" e do resultado previsto. */
+  total: number;
   recebido: number;
   aReceber: number;
   atrasado: number;
@@ -123,7 +135,7 @@ export interface TrabalhoFinancials {
   repassado: number;
   /** Repasses a parceiros ainda pendentes, vinculados a este trabalho. */
   repasseAPagar: number;
-  /** Resultado previsto = contratado - repasses (pagos + a pagar). */
+  /** Resultado previsto = valor total - repasses (pagos + a pagar). */
   resultadoPrevisto: number;
   /** Resultado realizado = recebido - repasses já pagos. */
   resultadoRealizado: number;
@@ -137,10 +149,10 @@ export function computeTrabalhoFinancials(trabalho: Process, transactions: Trans
   const txs = transactions.filter(t => t.processId === trabalho.id);
 
   const recebido = txs
-    .filter(t => (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status === 'Concluído')
+    .filter(t => !t.isRepasse && (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status === 'Concluído')
     .reduce((s, t) => s + t.valor, 0);
 
-  const pendentes = txs.filter(t => (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status !== 'Concluído');
+  const pendentes = txs.filter(t => !t.isRepasse && (t.tipo === 'Entrada' || t.tipo === 'A Receber') && t.status !== 'Concluído');
   const aReceber = pendentes.reduce((s, t) => s + t.valor, 0);
   const atrasado = pendentes.filter(t => t.data < today).reduce((s, t) => s + t.valor, 0);
 
@@ -151,16 +163,19 @@ export function computeTrabalhoFinancials(trabalho: Process, transactions: Trans
   const repasseAPagar = repasses.filter(t => t.status !== 'Concluído').reduce((s, t) => s + t.valor, 0);
 
   const contratado = trabalho.valorContrato || 0;
+  const cobrado = Math.round((recebido + aReceber) * 100) / 100;
+  const total = Math.max(contratado, cobrado);
 
   return {
     contratado,
+    total,
     recebido,
     aReceber,
     atrasado,
     proximoVencimento: proximo ? { valor: proximo.valor, data: proximo.data } : null,
     repassado,
     repasseAPagar,
-    resultadoPrevisto: contratado - (repassado + repasseAPagar),
+    resultadoPrevisto: total - (repassado + repasseAPagar),
     resultadoRealizado: recebido - repassado,
     semParcelaRegistrada: Math.max(0, Math.round((contratado - recebido - aReceber) * 100) / 100),
   };

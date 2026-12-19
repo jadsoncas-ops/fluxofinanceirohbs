@@ -55,7 +55,7 @@ export function AnaliseCaixa() {
       .filter(p => !p.isArchived)
       .map(p => {
         const fin = computeTrabalhoFinancials(p, allTransactions);
-        return { id: p.id, nome: p.objeto || 'Trabalho', cliente: clientes.get(p.clienteId || '') || 'Sem cliente', previsto: fin.aReceber - fin.repasseAPagar, realizado: fin.resultadoRealizado };
+        return { id: p.id, nome: p.objeto || 'Trabalho', cliente: clientes.get(p.clienteId || '') || 'Sem cliente', previsto: fin.resultadoPrevisto, realizado: fin.resultadoRealizado };
       })
       .filter(t => t.previsto !== 0 || t.realizado !== 0)
       .sort((a, b) => b.previsto - a.previsto);
@@ -90,7 +90,7 @@ export function AnaliseCaixa() {
           <div className="px-5 py-3.5 border-b border-3 flex items-center justify-between gap-3">
             <div>
               <h2 className="text-[17px] font-bold">Lucro por trabalho</h2>
-              <p className="text-[13px] text-muted-foreground mt-0.5">Previsto: a receber menos repasse pendente. Até agora: o que já ficou com você.</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Previsto: valor do trabalho menos os repasses. Até agora: o que já recebeu menos o que já repassou.</p>
             </div>
             <div className="text-right flex-none">
               <div className="text-[13px] text-muted-foreground">até agora</div>
