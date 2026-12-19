@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Client, Process, Transaction } from '@/lib/types';
-import { computeClientFinancials, computeTrabalhoFinancials, totalAReceber, totalAPagar, entradasNoMes } from '@/lib/financials';
+import { computeClientFinancials, computeTrabalhoFinancials, totalAReceber, totalAPagar, entradasNoMes, saidasNoMes } from '@/lib/financials';
 import { montarCobrancas } from '@/lib/financeiro/cobrancas';
 
 /** Os números do app têm que fechar entre si: cada total com as linhas que ele soma, e o mesmo
@@ -67,6 +67,12 @@ describe('consistência dos números', () => {
   it('recebido no mês usa a data em que o dinheiro entrou, igual nas duas contas', () => {
     expect(cob.pago.total).toBe(600);
     expect(entradasNoMes(transacoes, 2026, 11)).toBe(600);
+  });
+
+  it('sobrou no mês = recebido no mês − pago no mês, pela data do pagamento', () => {
+    // A saída de R$ 80 foi paga em 03/12: conta em dezembro.
+    expect(saidasNoMes(transacoes, 2026, 11)).toBe(80);
+    expect(cob.pago.total - saidasNoMes(transacoes, 2026, 11)).toBe(520);
   });
 
   it('a pagar inclui repasse; a receber não', () => {

@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
 /** Topo do Financeiro: as 3 abas do dia a dia (A receber, A pagar, Extrato), a linha do saldo do
- *  mês e, no canto, Contas e Parceiros, que são cadastro e se mexe pouco. */
+ *  mês (entrou − saiu = sobrou, pela data em que o dinheiro entrou ou saiu) e, no canto, Contas e Parceiros, que são cadastro e se mexe pouco. */
 export function BarraFinanceiro() {
   const { allTransactions } = useShell();
   const { pathname } = useLocation();
@@ -20,6 +20,7 @@ export function BarraFinanceiro() {
   const saldo = saldoAtual(allTransactions);
   const entrou = entradasNoMes(allTransactions, hoje.getFullYear(), hoje.getMonth());
   const saiu = saidasNoMes(allTransactions, hoje.getFullYear(), hoje.getMonth());
+  const sobrou = Math.round((entrou - saiu) * 100) / 100;
   const mes = hoje.toLocaleDateString('pt-BR', { month: 'long' });
   const emCadastro = pathname.startsWith('/caixa/contas') || pathname.startsWith('/caixa/parceiros');
 
@@ -45,6 +46,8 @@ export function BarraFinanceiro() {
         Entrou em {mes} <ValorMonetario className="font-mono-hbs font-semibold text-tone-green-fg" value={reais(entrou)} />
         <span className="mx-2 text-border">·</span>
         Saiu <ValorMonetario className="font-mono-hbs font-semibold text-tone-red-fg" value={reais(saiu)} />
+        <span className="mx-2 text-border">·</span>
+        {sobrou >= 0 ? 'Sobrou' : 'Faltou'} <ValorMonetario className={cn('font-mono-hbs font-semibold', sobrou >= 0 ? 'text-foreground' : 'text-tone-red-fg')} value={reais(Math.abs(sobrou))} />
       </p>
     </div>
   );

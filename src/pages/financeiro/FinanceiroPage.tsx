@@ -4,6 +4,7 @@ import { BarraFinanceiro } from '@/components/financeiro/BarraFinanceiro';
 import { FileUp, MessageCircle, Plus, Search } from 'lucide-react';
 import { useShell } from '@/hooks/use-shell';
 import { getClients, getProcesses } from '@/lib/storage';
+import { saidasNoMes } from '@/lib/financials';
 import { montarCobrancas, type AbaCobranca, type LinhaCobranca } from '@/lib/financeiro/cobrancas';
 import { filaDeCobranca, type ClienteNaFila } from '@/lib/financeiro/filaCobranca';
 import { CobrarAtrasadosPainel } from '@/components/financeiro/CobrarAtrasadosPainel';
@@ -44,12 +45,16 @@ export default function FinanceiroPage() {
     return montarCobrancas({ hoje, transacoes: shell.allTransactions, clientes: getClients(), trabalhos: getProcesses() });
   }, [hoje, key, shell.refreshKey, shell.allTransactions]);
 
+  // O que sobrou no mês: recebido − pago, os dois pela data em que o dinheiro entrou ou saiu.
+  const saiuNoMes = useMemo(() => saidasNoMes(shell.allTransactions, Number(hoje.slice(0, 4)), Number(hoje.slice(5, 7)) - 1), [shell.allTransactions, hoje]);
+  const sobrouNoMes = Math.round((abas.pago.total - saiuNoMes) * 100) / 100;
+  const textoSobrou = `${sobrouNoMes >= 0 ? 'sobrou' : 'faltou'} ${reais(Math.abs(sobrouNoMes))}`;
   const plural = (n: number, s: string, p: string) => `${n} ${n === 1 ? s : p}`;
   const defs: { id: AbaCobranca; label: string; cor: string; hint: string; legenda: string }[] = [
     { id: 'atraso', label: 'Em atraso', cor: 'text-tone-red-fg', hint: plural(abas.atraso.quantidade, 'cobrança', 'cobranças'), legenda: abas.atraso.quantidade === 0 ? 'Nenhuma cobrança vencida.' : `${plural(abas.atraso.quantidade, 'cobrança vencida', 'cobranças vencidas')}, da mais antiga para a mais recente.` },
     { id: 'prox', label: 'Próximas cobranças', cor: 'text-blue', hint: `${abas.prox.quantidade} nos próximos 7 dias`, legenda: abas.prox.quantidade === 0 ? 'Nenhuma cobrança vence nos próximos 7 dias.' : `${plural(abas.prox.quantidade, 'cobrança vence', 'cobranças vencem')} nos próximos 7 dias.` },
     { id: 'receber', label: 'A receber', cor: 'text-neutral', hint: plural(abas.receber.quantidade, 'cobrança aberta', 'cobranças abertas'), legenda: 'Tudo o que está em aberto, incluindo atrasadas.' },
-    { id: 'pago', label: 'Recebido no mês', cor: 'text-tone-green-fg', hint: plural(abas.pago.quantidade, 'pagamento', 'pagamentos'), legenda: `Pagamentos de ${new Date().toLocaleDateString('pt-BR', { month: 'long' })}.` },
+    { id: 'pago', label: 'Recebido no mês', cor: 'text-tone-green-fg', hint: `${plural(abas.pago.quantidade, 'pagamento', 'pagamentos')} · ${textoSobrou}`, legenda: `Pagamentos de ${new Date().toLocaleDateString('pt-BR', { month: 'long' })}. Saíram ${reais(saiuNoMes)} em pagamentos e ${textoSobrou}.` },
   ];
   const atual = abas[aba];
   const def = defs.find(d => d.id === aba)!;
