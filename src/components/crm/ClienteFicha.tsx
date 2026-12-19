@@ -12,6 +12,8 @@ import { EmptyState } from '@/components/hbs/EmptyState';
 import { AnchorNav, type Ancora } from '@/components/hbs/AnchorNav';
 import { toneDe } from '@/lib/statusTone';
 import { linhasTrabalhos } from '@/lib/trabalhos/situacao';
+import { resumoTrabalho, diasSemMovimento } from '@/lib/trabalhos/fluxo';
+import { lerTrabalho } from '@/lib/trabalhos/leitura';
 import {
   getClients, getProcesses, getDocuments, getPropostas, getContratos, getHistorico, deleteClient, getCompanyConfig,
   getTasks, addTask, updateTask, deleteTask, registrarEvento, updateClient,
@@ -81,7 +83,7 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
   const [dadosAbertos, setDadosAbertos] = useState(false);
   const [docsCompletos, setDocsCompletos] = useState(false);
 
-  const { client, processes, financials, txs, documents, propostas, contratos, eventos, trabalhoPendente, tasks, participantes, linhasDoCliente } = useMemo(() => {
+  const { leituras, client, processes, financials, txs, documents, propostas, contratos, eventos, trabalhoPendente, tasks, participantes, linhasDoCliente } = useMemo(() => {
     void shell.refreshKey;
     void localKey;
     const clients = getClients();
@@ -105,12 +107,24 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
       .filter(x => x.fin.atrasado > 0 || x.fin.aReceber > 0)
       .sort((a, b) => (b.fin.atrasado - a.fin.atrasado) || (b.fin.aReceber - a.fin.aReceber))[0] || null;
 
+    const hoje = new Date().toISOString().slice(0, 10);
+    const todosDocs = getDocuments();
+    const todasTarefas = getTasks();
+    const todosEventos = getHistorico();
     const linhasDoCliente = client ? linhasTrabalhos({
-      hoje: new Date().toISOString().slice(0, 10), processes, clients: [client], documentos: getDocuments(),
-      transacoes: shell.allTransactions, tarefas: getTasks(), eventos: getHistorico(),
+      hoje, processes, clients: [client], documentos: todosDocs,
+      transacoes: shell.allTransactions, tarefas: todasTarefas, eventos: todosEventos,
     }) : [];
+    // A leitura de cada trabalho (etapa, o que falta, parado, parcela), a mesma da página do trabalho.
+    const leituras = new Map(linhasDoCliente.filter(l => l.situacao.chave !== 'concluido').map(l => {
+      const t = l.trabalho;
+      const documentos = todosDocs.filter(x => x.processId === t.id);
+      const transacoes = shell.allTransactions.filter(x => x.processId === t.id);
+      const resumo = resumoTrabalho({ trabalho: t, documentos, transacoes, tarefas: todasTarefas.filter(x => x.processId === t.id), hoje });
+      return [t.id, lerTrabalho({ resumo, transacoes, hoje, prazo: t.prazo, diasParado: diasSemMovimento(t, todosEventos, hoje) })];
+    }));
 
-    return { client, processes, financials, txs, documents, propostas, contratos, eventos, trabalhoPendente, tasks, participantes, linhasDoCliente };
+    return { leituras, client, processes, financials, txs, documents, propostas, contratos, eventos, trabalhoPendente, tasks, participantes, linhasDoCliente };
   }, [clienteId, shell.allTransactions, shell.refreshKey, localKey]);
 
   function irPara(to: string) {
@@ -364,7 +378,12 @@ export function ClienteFicha({ clienteId, onLeave, showBackLink = false }: Props
                     <div key={l.trabalho.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-[13px] border-t border-divider">
                       <div className="flex-[1_1_260px] min-w-0 flex flex-col gap-[3px]">
                         <button onClick={() => irPara(`/trabalhos/${l.trabalho.id}`)} className="min-h-8 max-w-full text-left text-[15px] font-semibold text-foreground hover:text-blue truncate">{l.trabalho.tipoTrabalho || l.trabalho.objeto}</button>
-                        <span className="text-[13px] text-muted-foreground truncate">{[l.trabalho.tipoTrabalho ? l.trabalho.objeto : null, feito ? 'concluído' : `etapa ${l.etapaTexto}`].filter(Boolean).join(' · ')}</span>
+                        {leituras.get(l.trabalho.id)
+                          ? <>
+                              {l.trabalho.tipoTrabalho && <span className="text-[13px] text-muted-foreground truncate">{l.trabalho.objeto}</span>}
+                              <span className="text-[14px] text-foreground/80 leading-snug">{leituras.get(l.trabalho.id)!.frase}</span>
+                            </>
+                          : <span className="text-[13px] text-muted-foreground truncate">{[l.trabalho.tipoTrabalho ? l.trabalho.objeto : null, feito ? 'concluído' : `etapa ${l.etapaTexto}`].filter(Boolean).join(' · ')}</span>}
                       </div>
                       <StatusChip tone={l.situacao.tone}>{l.situacao.texto}</StatusChip>
                       <Botao pequeno onClick={() => irPara(`/trabalhos/${l.trabalho.id}`)}>{feito ? 'Ver' : 'Abrir'}</Botao>

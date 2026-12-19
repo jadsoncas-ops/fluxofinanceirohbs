@@ -11,7 +11,8 @@ import { EmptyState } from '@/components/hbs/EmptyState';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { toneDe, tonePrazo, type StatusTone } from '@/lib/statusTone';
 import { situacaoTrabalho, chipPrazo } from '@/lib/trabalhos/situacao';
-import { resumoTrabalho, avancarEtapa, marcarItem, definirEtapaDoFluxo, CONCLUIDO, type AcaoFluxo } from '@/lib/trabalhos/fluxo';
+import { resumoTrabalho, avancarEtapa, marcarItem, definirEtapaDoFluxo, diasSemMovimento, CONCLUIDO, type AcaoFluxo } from '@/lib/trabalhos/fluxo';
+import { lerTrabalho, type AcaoLeitura } from '@/lib/trabalhos/leitura';
 import { categoriaDoTrabalho } from '@/lib/financeiro/categorias';
 import { descreverRegra } from '@/lib/financeiro/repasseRegra';
 import { ArrowLeft, Plus, FileText, Trash2, Pencil, Check, MessageCircle, Link2, ExternalLink, ScrollText, ShieldAlert, ChevronDown, Circle, X, ArrowRight, MoreHorizontal, ChevronRight } from 'lucide-react';
@@ -581,10 +582,6 @@ export default function TrabalhoDetailPage() {
   const outrasPendencias = resumo.pendentes.filter(p => p.acao.tipo !== 'lembrete');
   const juntarPedidos = (l: string[]) => l.length <= 1 ? (l[0] || '') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
   function pedirAoCliente() { enviarLembrete(juntarPedidos(pedidosAoCliente).toLowerCase()); }
-  function executarProximo() {
-    if (resumo.proximo?.acao.tipo === 'lembrete' && pedidosAoCliente.length > 1) pedirAoCliente();
-    else if (resumo.proximo) executar(resumo.proximo.acao, resumo.proximo.texto);
-  }
 
   function handleDeleteTrabalho() {
     excluirComDesfazer('Trabalho', trabalho.objeto || 'Trabalho', l => {
@@ -595,7 +592,18 @@ export default function TrabalhoDetailPage() {
   }
 
   // ---------- HBS v2: página do trabalho no layout do molde (docs/design/TrabalhoFicha.dc.html)
-  const situacao = situacaoTrabalho(trabalho, { hoje, eventos: getHistorico({ trabalhoId: trabalho.id }), documentos });
+  const eventosDoTrabalho = getHistorico({ trabalhoId: trabalho.id });
+  const situacao = situacaoTrabalho(trabalho, { hoje, eventos: eventosDoTrabalho, documentos });
+  // A leitura do trabalho numa frase (etapa, o que falta, parado, parcela) e os botões que resolvem.
+  const leitura = lerTrabalho({
+    resumo, transacoes: transacoesDoTrabalho, hoje, prazo: trabalho.prazo, diasParado: diasSemMovimento(trabalho, eventosDoTrabalho, hoje),
+    documentoComecado: slug => documentos.some(d => d.tipoTecnico === slug),
+  });
+  function executarLeitura(a: AcaoLeitura) {
+    if (a.tipo === 'pedirTudo') pedirAoCliente();
+    else if (a.acao.tipo === 'lembrete' && pedidosAoCliente.length > 1) pedirAoCliente();
+    else executar(a.acao, a.texto);
+  }
   const chipDoPrazo = chipPrazo(trabalho, hoje, situacao);
   const mostrarCartorio = temRegistro || exigenciasAbertas.length > 0 || resumo.etapaAtual?.kanban === 'Tramitando cartório' || trabalho.etapa === 'Pendência/Exigência';
   const parcelasReceber = lancamentosDiretos.filter(t => t.tipo === 'A Receber' || t.tipo === 'Entrada');
@@ -725,7 +733,7 @@ export default function TrabalhoDetailPage() {
                   <Pd />
                   <div className="flex flex-col gap-1.5 items-start min-w-0">
                     <span>Do cliente: {juntarPedidos(pedidosAoCliente).toLowerCase()}</span>
-                    {resumo.proximo?.acao.tipo !== 'lembrete' && <Botao pequeno onClick={pedirAoCliente}>{pedidosAoCliente.length > 1 ? 'Pedir tudo ao cliente' : 'Pedir ao cliente'}</Botao>}
+                    {!leitura.acoes.some(a => a.tipo === 'pedirTudo' || a.acao.tipo === 'lembrete') && <Botao pequeno onClick={pedirAoCliente}>{pedidosAoCliente.length > 1 ? 'Pedir tudo ao cliente' : 'Pedir ao cliente'}</Botao>}
                   </div>
                 </div>
               )}
@@ -745,14 +753,13 @@ export default function TrabalhoDetailPage() {
         <div className="flex-[1.2_1_300px] flex flex-col gap-2.5 px-5 py-[18px] grade-escura text-white">
           <span className="font-mono-hbs text-[12px] font-semibold text-brand">Próximo passo</span>
           <span className="text-[17px] font-semibold leading-snug">{resumo.proximo?.texto || (concluido ? 'Trabalho concluído' : 'Sem próximo passo definido')}</span>
-          <span className="text-[14px] text-menu-text">
-            {resumo.proximo
-              ? [resumo.proximo.quando, resumo.proximo.libera].filter(Boolean).join('. ') || 'Resolva para seguir o trabalho.'
-              : concluido ? 'Todas as etapas foram feitas.' : 'Adicione uma tarefa ou marque os itens do checklist.'}
-          </span>
-          {resumo.proximo && (
+          <p className="text-[14px] leading-[1.5] text-on-dark-2">{leitura.frase}{!concluido && !resumo.proximo && ' Adicione uma tarefa ou marque os itens do checklist.'}</p>
+          {resumo.proximo?.libera && <span className="text-[13px] text-menu-text">{[resumo.proximo.quando, resumo.proximo.libera].filter(Boolean).join(' · ')}</span>}
+          {leitura.acoes.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-1">
-              <Botao pequeno variante="claro" onClick={executarProximo}>{resumo.proximo.acao.tipo === 'lembrete' ? (pedidosAoCliente.length > 1 ? 'Pedir tudo ao cliente' : 'Pedir ao cliente') : rotuloAcao(resumo.proximo.acao)}</Botao>
+              {leitura.acoes.map((a, i) => (
+                <Botao key={a.rotulo} pequeno variante={i === 0 ? 'claro' : 'secundario'} className={i > 0 ? 'bg-transparent text-white border-white/30 hover:bg-white/10' : undefined} onClick={() => executarLeitura(a)}>{a.rotulo}</Botao>
+              ))}
             </div>
           )}
         </div>
