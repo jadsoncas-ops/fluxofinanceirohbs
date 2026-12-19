@@ -60,3 +60,30 @@ describe('Repasse como regra do trabalho', () => {
     expect(descreverRegra({ modo: 'valor', valor: 500 })).toMatch(/R\$\s?500,00 no total/);
   });
 });
+
+describe('Mudar o valor do parceiro (sem tirar a regra)', () => {
+  // Caso real: R$ 250 no total já pagos na 1ª parcela; o combinado sobe para R$ 500.
+  const pago = { ...parcela('r1', 250, '2026-09-30', { status: 'Concluído', tipo: 'Saída' }), isRepasse: true, partnerId: 'pa', parentId: 'a' };
+  const base = [
+    parcela('a', 1600, '2026-09-24', { status: 'Concluído', tipo: 'Entrada' }),
+    parcela('c', 800, '2026-12-14', { status: 'Concluído', tipo: 'Entrada' }),
+    parcela('b', 800, '2026-10-30'),
+    pago,
+  ];
+
+  it('a diferença vira um repasse só, preso à parcela que falta receber', () => {
+    const p = planejarRepasses(trab([{ id: 'r', partnerId: 'pa', modo: 'valor', valor: 500 }]), base, [fulano], novoId);
+    expect(p.criar).toHaveLength(1);
+    expect(p.criar[0]).toMatchObject({ parentId: 'b', valor: 250, partnerId: 'pa', status: 'Pendente' });
+    expect(p.atualizar).toHaveLength(0);
+    expect(p.remover).toHaveLength(0);
+  });
+
+  it('depois de pago antes da parcela, não cria outro repasse', () => {
+    const pagoAgora = { ...parcela('r2', 250, '2026-10-30', { status: 'Concluído', tipo: 'Saída' }), isRepasse: true, partnerId: 'pa', parentId: 'b' };
+    const p = planejarRepasses(trab([{ id: 'r', partnerId: 'pa', modo: 'valor', valor: 500 }]), [...base, pagoAgora], [fulano], novoId);
+    expect(p.criar).toHaveLength(0);
+    expect(p.atualizar).toHaveLength(0);
+    expect(p.remover).toHaveLength(0);
+  });
+});

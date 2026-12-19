@@ -42,11 +42,13 @@ export function NovoRepasseDialog({ open, onClose, processId, trabalhos, onCreat
     const nome = (id: string) => getPartners().find(p => p.id === id)?.nome ?? 'Parceiro';
     const entrou = novas.find(n => !regras.some(r => r.id === n.id));
     const saiu = regras.find(r => !novas.some(n => n.id === r.id));
+    const mudou = novas.find(n => regras.some(r => r.id === n.id && (r.valor !== n.valor || r.modo !== n.modo)));
     updateProcess({ ...trabalho, repasses: novas, updatedAt: Date.now() });
     sincronizarRepasses(trabalho.id);
     if (entrou) registrarEvento({ modulo: 'Financeiro', texto: `Repasse: ${nome(entrou.partnerId)} recebe ${descreverRegra(entrou)}`, clienteId: trabalho.clienteId, trabalhoId: trabalho.id });
+    if (mudou) registrarEvento({ modulo: 'Financeiro', texto: `Repasse de ${nome(mudou.partnerId)} mudou para ${descreverRegra(mudou)}`, clienteId: trabalho.clienteId, trabalhoId: trabalho.id });
     if (saiu) registrarEvento({ modulo: 'Financeiro', texto: `Repasse para ${nome(saiu.partnerId)} retirado do trabalho`, clienteId: trabalho.clienteId, trabalhoId: trabalho.id });
-    toast.success(entrou ? 'Parceiro adicionado. O repasse de cada parcela já está nas contas a pagar.' : 'Parceiro retirado.');
+    toast.success(entrou ? 'Parceiro adicionado. O repasse de cada parcela já está nas contas a pagar.' : mudou ? 'Valor do parceiro atualizado. As contas a pagar já foram ajustadas.' : 'Parceiro retirado.');
     setVersao(v => v + 1);
     onCreated();
   }
@@ -73,7 +75,8 @@ export function NovoRepasseDialog({ open, onClose, processId, trabalhos, onCreat
                   <RepassesAvulsos trabalho={trabalho} onConvertido={() => { setVersao(v => v + 1); onCreated(); }} />
                 </>
               ) : (
-                <EditorRegrasRepasse key={`${trabalho.id}-${versao}`} regras={regras} onRegras={salvar} totalTrabalho={total || undefined} />
+                <EditorRegrasRepasse key={`${trabalho.id}-${versao}`} regras={regras} onRegras={salvar} totalTrabalho={total || undefined}
+                  temParcelaAReceber={parcelas.some(p => p.tipo === 'A Receber' && p.status !== 'Concluído')} />
               )}
               {parcelas.length === 0 && (
                 <p className="text-[13px] text-muted-foreground">Este trabalho ainda não tem parcelas. Quando você criar as cobranças, o repasse de cada uma aparece sozinho.</p>
