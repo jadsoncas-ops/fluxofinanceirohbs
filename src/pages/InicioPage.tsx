@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useShell } from '@/hooks/use-shell';
 import {
+  getCompanyConfig,
   getProcesses, getClients, getTasks, getCompromissos, getPropostas, getDocuments, getHistorico,
   registrarEvento, updateClient,
 } from '@/lib/storage';
@@ -16,6 +17,8 @@ import { Botao } from '@/components/hbs/Botao';
 import { EmptyState } from '@/components/hbs/EmptyState';
 import { SideDrawer, Campo, CAMPO } from '@/components/hbs/SideDrawer';
 import { cn } from '@/lib/utils';
+import { PrimeirosPassos, CHAVE_PASSOS_OCULTO } from '@/components/inicio/PrimeirosPassos';
+import { montarPrimeirosPassos, type IdPasso } from '@/lib/primeirosPassos';
 
 /** Quantas linhas cada cartão mostra fechado; "Mostrar mais" abre até MAX_ABERTO. Assim o Início
  *  cabe em poucas telas no celular e o mais urgente (primeiro da lista) fica sempre à vista. */
@@ -105,6 +108,17 @@ export default function InicioPage() {
       propostas: getPropostas(), documentos: getDocuments(), eventos: getHistorico(), transacoes: shell.allTransactions,
     };
   }, [key, shell.refreshKey, shell.allTransactions]);
+  const passos = useMemo(() => montarPrimeirosPassos({ config: getCompanyConfig(), clientes: dados.clients, trabalhos: dados.processes, documentos: dados.documentos, transacoes: dados.transacoes }), [dados]);
+  const [passosOcultos, setPassosOcultos] = useState(() => localStorage.getItem(CHAVE_PASSOS_OCULTO) === '1');
+  const emPrimeirosPassos = !passosOcultos && passos.some(p => !p.feito);
+  function irPasso(id: IdPasso) {
+    if (id === 'empresa' || id === 'logo') navigate('/configuracoes?secao=empresa');
+    else if (id === 'responsavel') navigate('/configuracoes?secao=responsavel');
+    else if (id === 'cliente') shell.openNovoCliente();
+    else if (id === 'trabalho') shell.openNovoServico();
+    else if (id === 'documento') { if (dados.processes.length) { setBuscaTrabalho(''); setEscolherTrabalho(true); } else navigate('/producao'); }
+    else shell.openNovoRecebimento();
+  }
   const inicio = useMemo(() => montarInicio({ hoje, ...dados }), [hoje, dados]);
 
   // Painel de números: mesmas contas do Financeiro (montarCobrancas) e das listas do Início.
@@ -239,7 +253,7 @@ export default function InicioPage() {
         <FaixaComece frase={inicio.comece.frase} detalhe={inicio.comece.detalhe}>
           <Botao variante="claro" className="min-h-12 px-5 text-[15px]" onClick={() => executar(inicio.comece!.acao)}>Resolver agora</Botao>
         </FaixaComece>
-      ) : dados.clients.length === 0 ? (
+      ) : emPrimeirosPassos ? null : dados.clients.length === 0 ? (
         // Empresa nova: o primeiro passo é o primeiro cliente; depois o trabalho dele.
         <FaixaComece frase="Cadastre seu primeiro cliente." detalhe="Depois crie o trabalho dele: o sistema monta as etapas, o checklist e os documentos do serviço. As cobranças saem do trabalho.">
           <Botao variante="claro" className="min-h-12 px-5 text-[15px]" onClick={() => shell.openNovoCliente()}>+ Cliente</Botao>
@@ -248,6 +262,11 @@ export default function InicioPage() {
         <FaixaComece frase="Nada atrasado pedindo ação agora.">
           <Botao variante="claro" className="min-h-12 px-5 text-[15px]" onClick={() => shell.openNovoServico()}>+ Trabalho</Botao>
         </FaixaComece>
+      )}
+
+      {emPrimeirosPassos && (
+        <PrimeirosPassos passos={passos} onPasso={irPasso} principal={!inicio.comece}
+          onEsconder={() => { localStorage.setItem(CHAVE_PASSOS_OCULTO, '1'); setPassosOcultos(true); }} />
       )}
 
       <section className="bg-card border border-border rounded-[12px] overflow-hidden grid grid-cols-2 lg:grid-cols-4" aria-label="Painel do escritório">
