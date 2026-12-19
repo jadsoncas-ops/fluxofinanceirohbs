@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { MODELOS } from '@/lib/documentos/modelos';
-import { ArrowRight, Check, Printer, Save, ShieldCheck, AlertTriangle, XCircle } from 'lucide-react';
+import { ArrowRight, Check, Printer, Save } from 'lucide-react';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { Botao } from '@/components/hbs/Botao';
 import { EmptyState } from '@/components/hbs/EmptyState';
@@ -32,7 +32,10 @@ import { RequerimentoAverbacaoWizard } from './RequerimentoAverbacaoWizard';
 import { usePrintTitle } from '@/hooks/use-print-title';
 import { montarChecklist, proximoDocumento } from '@/lib/producao/checklist';
 import { cn } from '@/lib/utils';
-import { revisarDocumento } from '@/lib/producao/revisao';
+import { conferirDocumento, type OndeCorrigir } from '@/lib/producao/conferencia';
+import { cidadePadrao } from '@/lib/empresa';
+import { ConferenciaDocumento } from '@/components/documento/ConferenciaDocumento';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import { IdentificacaoDocumento } from '@/components/documento/FolhaPadrao';
 import { PainelCiclo } from '@/components/documento/PainelCiclo';
@@ -64,6 +67,7 @@ export default function DocumentoGeradorPage() {
   const [key, setKey] = useState(0);
   const [gerado, setGerado] = useState<string | null>(null);
   const [passo, setPasso] = useState<'dados' | 'revisar' | 'aprovar' | 'enviar'>('dados');
+  const [confirmar, setConfirmar] = useState<null | (() => void)>(null);
   const { profile } = useAuth();
 
   const { trabalho, cliente, clientes, config, template } = useMemo(() => {
@@ -138,8 +142,19 @@ export default function DocumentoGeradorPage() {
   // Depois de salvar, sugere o próximo documento que falta neste trabalho (lista do tipo de serviço).
   const proximo = proximoDocumento(montarChecklist(trabalho, getDocuments()), tipo);
   const temFormulario = !TIPOS_SEM_DADOS_TECNICOS.includes(tipo!);
-  const revisao = revisarDocumento(trabalho, tipo!);
-  const errosRevisao = revisao.filter(p => p.nivel === 'erro').length;
+  // Conferência do que falta: empresa, responsável, quem assina e a revisão técnica, numa lista só.
+  const conferencia = conferirDocumento({ trabalho, tipo: tipo!, cliente, clientes, config, cidade: config.cidade || cidadePadrao() });
+  const errosRevisao = conferencia.filter(p => p.nivel === 'erro').length;
+  function corrigir(onde: OndeCorrigir) {
+    if (onde === 'empresa') navigate('/configuracoes?secao=empresa');
+    else if (onde === 'responsavel') navigate('/configuracoes?secao=responsavel');
+    else if (onde === 'pessoas') irPara('revisar');
+    else irPara('dados');
+  }
+  // Com erro na conferência, salvar e imprimir (ou aprovar) pede confirmação antes.
+  function comConferencia(acao: () => void) {
+    if (errosRevisao > 0) setConfirmar(() => acao); else acao();
+  }
 
   const docSalvo = getDocuments().find(d => d.processId === trabalho.id && d.tipoTecnico === tipo);
   const passos = [...(temFormulario ? [{ id: 'dados' as const, label: 'Dados' }] : []), { id: 'revisar' as const, label: 'Revisar' }, { id: 'aprovar' as const, label: 'Aprovar' }, { id: 'enviar' as const, label: 'Enviar' }];
@@ -201,6 +216,9 @@ export default function DocumentoGeradorPage() {
                 <h2 className="text-[18px] font-bold">Dados do documento</h2>
                 <span className="text-[14px] text-muted-foreground">O que já está no cliente e no trabalho vem preenchido. Complete o que falta.</span>
               </div>
+              <ConferenciaDocumento itens={conferencia}
+                rotuloDe={o => o === 'empresa' ? 'Abrir dados da empresa' : o === 'responsavel' ? 'Abrir responsável técnico' : o === 'pessoas' ? 'Completar' : null}
+                onCorrigir={corrigir} />
               <PreencherDeArquivo trabalho={trabalho} onApplied={() => setKey(k => k + 1)} />
               <DadosTecnicosForm trabalho={trabalho} onChange={() => setKey(k => k + 1)} />
             </div>
@@ -222,25 +240,13 @@ export default function DocumentoGeradorPage() {
           )}
           <div className={cn('flex flex-col gap-3 min-w-0 px-7 py-6 print:p-0', etapa === 'dados' && 'hidden print:flex')}>
           {etapa === 'revisar' && <CompletarQualificacao trabalho={trabalho} cliente={cliente} clientes={clientes} tipo={tipo!} onSalvo={() => setKey(k => k + 1)} />}
-          {/* Revisão automática: o que costuma voltar como exigência, conferido antes de imprimir. */}
-          <div className={cn('no-print rounded-[10px] px-4 py-3 text-[14px]', etapa !== 'revisar' && 'hidden',
-            revisao.length === 0 ? 'bg-tone-green-bg text-tone-green-fg' : errosRevisao > 0 ? 'bg-tone-red-bg text-tone-red-fg' : 'bg-tone-yellow-bg text-tone-yellow-fg')}>
-            {revisao.length === 0 ? (
-              <div className="flex items-center gap-2 font-semibold"><ShieldCheck className="w-4 h-4" /> Revisão automática: nada a corrigir.</div>
-            ) : (
-              <>
-                <div className="flex items-center gap-2 font-semibold">
-                  {errosRevisao > 0 ? <XCircle className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
-                  Revise {revisao.length === 1 ? '1 ponto' : `${revisao.length} pontos`} antes de imprimir
-                </div>
-                <ul className="mt-1.5 flex flex-col gap-0.5 pl-6">
-                  {revisao.map((p, i) => (
-                    <li key={i} className={cn('list-disc', p.nivel === 'erro' ? 'font-semibold' : 'text-foreground/80')}>{p.texto}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
+          {/* Conferência: o que costuma voltar como exigência, conferido antes de imprimir. A qualificação
+              de quem assina se completa logo acima (CompletarQualificacao), por isso fica de fora aqui. */}
+          {etapa === 'revisar' && (
+            <ConferenciaDocumento itens={conferencia.filter(i => i.onde !== 'pessoas')}
+              rotuloDe={o => o === 'empresa' ? 'Abrir dados da empresa' : o === 'responsavel' ? 'Abrir responsável técnico' : o === 'dados' && temFormulario ? 'Corrigir nos dados' : null}
+              onCorrigir={corrigir} />
+          )}
           {profile?.role === 'admin' && MODELOS.some(m => m.slug === tipo) && (
             <div className="no-print text-[13px] text-muted-foreground">
               Quer outro texto neste documento? <Link to={`/configuracoes?secao=modelos&modelo=${tipo}`} className="font-semibold text-blue">Editar o texto para os próximos</Link>
@@ -304,15 +310,29 @@ export default function DocumentoGeradorPage() {
               ) : (
                 <>
                   {salvo && proximo && <Botao onClick={() => navigate(`/producao/${trabalho.id}/${proximo.template.slug}`)}>Próximo: {proximo.template.label} <ArrowRight className="w-4 h-4" /></Botao>}
-                  {etapa === 'revisar' && <Botao onClick={async () => { await salvarDocumento({ silencioso: true }); irPara('aprovar'); }}>Salvar e aprovar <ArrowRight className="w-4 h-4" /></Botao>}
+                  {etapa === 'revisar' && <Botao onClick={() => comConferencia(async () => { await salvarDocumento({ silencioso: true }); irPara('aprovar'); })}>Salvar e aprovar <ArrowRight className="w-4 h-4" /></Botao>}
                   <Botao onClick={() => salvarDocumento()}><Save className="w-4 h-4" /> Salvar</Botao>
-                  <Botao variante="primario" onClick={async () => { await salvarDocumento({ silencioso: true }); setTimeout(() => window.print(), 50); }}><Printer className="w-4 h-4" /> Salvar e imprimir / PDF</Botao>
+                  <Botao variante="primario" onClick={() => comConferencia(async () => { await salvarDocumento({ silencioso: true }); setTimeout(() => window.print(), 50); })}><Printer className="w-4 h-4" /> Salvar e imprimir / PDF</Botao>
                 </>
               )}
             </div>
           </div>
         </div>
       )}
+      <AlertDialog open={!!confirmar} onOpenChange={o => { if (!o) setConfirmar(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>O documento tem {errosRevisao === 1 ? '1 erro' : `${errosRevisao} erros`}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {conferencia.filter(i => i.nivel === 'erro').slice(0, 3).map(i => i.texto).join(' ')} Corrija antes de entregar, ou siga se já conferiu.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Corrigir primeiro</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { const a = confirmar; setConfirmar(null); a?.(); }}>Seguir mesmo assim</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
