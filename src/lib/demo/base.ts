@@ -76,6 +76,11 @@ export function montarBaseDemo(agora: Date): BaseDemo {
     return { id, clienteId, objeto, status: 'Levantamento', notas: [], createdAt: ts(-criadoHa), updatedAt: ts(-mexidoHa), ...resto };
   };
   const tec = (fluxo: NonNullable<Process['tecnico']>['fluxo'], extra: Partial<NonNullable<Process['tecnico']>> = {}): Process['tecnico'] => ({ units: [], fluxo, ...extra });
+  /** Casa térrea com lote regular: o que o memorial e o laudo precisam para sair completos. */
+  const casa = (id: string, frente: number, fundo: number, area: number, comodos: string) => ({
+    formatoTerreno: 'regular' as const, frente, fundo, lateralDireita: fundo, lateralEsquerda: fundo, terreno: frente * fundo,
+    units: [{ id, pavimento: 'Térreo', nome: 'Casa', tipo: 'Casa', banheiros: 2, areaPrivativa: area, areaGaragem: 0, areaComum: 0, comodos }],
+  });
   const contratacaoOk = (h: number) => ({ 'contratacao.contrato': d(-h), 'contratacao.docs_pessoais': d(-h + 2), 'contratacao.matricula_escritura': d(-h + 3), 'contratacao.iptu': d(-h + 3) });
 
   const processes: Process[] = [
@@ -83,7 +88,7 @@ export function montarBaseDemo(agora: Date): BaseDemo {
       tipoTrabalho: REG, etapa: 'Tramitando prefeitura', status: 'Protocolo', valorContrato: 6800, contratoId: 'demo-ct1',
       endereco: 'Rua das Palmeiras, 214, Candeias', protocolo: '2026/004812', dataProtocolo: d(-18), prazo: d(40), criadoHa: 62, mexidoHa: 4,
       tecnico: tec({ etapaAtual: 'prefeitura', concluidas: { contratacao: d(-58), levantamento: d(-45), documentos: d(-20) },
-        marcados: { ...contratacaoOk(60), 'levantamento.visita': d(-50), 'levantamento.fotos': d(-50), 'documentos.art': d(-21) } }, { matricula: '45.871', art: 'BA20260012345', terreno: 360 }),
+        marcados: { ...contratacaoOk(60), 'levantamento.visita': d(-50), 'levantamento.fotos': d(-50), 'documentos.art': d(-21) } }, { matricula: '45.871', art: 'BA20260012345', ...casa('demo-u-t1', 12, 30, 142.6, 'varanda, sala de estar e jantar, cozinha, área de serviço, 3 quartos sendo 1 suíte e 2 banheiros') }),
       notas: [{ id: 'demo-n1', data: ts(-4), texto: 'Liguei na prefeitura: processo está com o fiscal para vistoria.' }],
     }),
     trab('demo-t2', 'demo-c2', 'Regularização de ampliação — Rua Sete de Setembro, 88', {
@@ -98,7 +103,7 @@ export function montarBaseDemo(agora: Date): BaseDemo {
         exigencias: [{ id: 'demo-ex1', descricao: 'Apresentar certidão negativa de débitos municipais do imóvel e ART com assinatura reconhecida.', prazo: d(6), status: 'Aberta',
           documentosFaltantes: ['Certidão negativa de débitos municipais'], criadaEm: ts(-3) }] },
       tecnico: tec({ etapaAtual: 'cartorio', concluidas: { contratacao: d(-100), levantamento: d(-90), documentos: d(-75), prefeitura: d(-30) },
-        marcados: { ...contratacaoOk(102), 'levantamento.visita': d(-95), 'documentos.art': d(-76), 'prefeitura.taxas': d(-60), 'prefeitura.habitese': d(-31) } }, { matricula: '21.993', art: 'BA20260009876', terreno: 420 }),
+        marcados: { ...contratacaoOk(102), 'levantamento.visita': d(-95), 'documentos.art': d(-76), 'prefeitura.taxas': d(-60), 'prefeitura.habitese': d(-31) } }, { matricula: '21.993', art: 'BA20260009876', ...casa('demo-u-t3', 14, 30, 168.3, 'garagem coberta, sala, cozinha, área de serviço, 3 quartos sendo 1 suíte e 2 banheiros') }),
     }),
     trab('demo-t4', 'demo-c4', 'Instituição de condomínio — Residencial Jardim das Acácias', {
       tipoTrabalho: 'Instituição de condomínio', etapa: 'Elaboração', status: 'Levantamento', valorContrato: 18000, contratoId: 'demo-ct3',
@@ -127,7 +132,7 @@ export function montarBaseDemo(agora: Date): BaseDemo {
       endereco: 'Rua Pernambuco, 77, Centro', protocolo: '2026/003377', dataProtocolo: d(-48), prazo: d(35), criadoHa: 82, mexidoHa: 9,
       registro: { oficio: '2º Ofício', protocolo: '88.412', dataPrenotacao: d(-9), prazoPrenotacaoDias: 30 },
       tecnico: tec({ etapaAtual: 'cartorio', concluidas: { contratacao: d(-78), levantamento: d(-70), documentos: d(-52), prefeitura: d(-12) },
-        marcados: { ...contratacaoOk(80), 'levantamento.visita': d(-72), 'documentos.art': d(-53), 'prefeitura.taxas': d(-40), 'prefeitura.habitese': d(-13) } }, { matricula: '33.718', art: 'BA20260011122', terreno: 300 }),
+        marcados: { ...contratacaoOk(80), 'levantamento.visita': d(-72), 'documentos.art': d(-53), 'prefeitura.taxas': d(-40), 'prefeitura.habitese': d(-13) } }, { matricula: '33.718', art: 'BA20260011122', ...casa('demo-u-t8', 10, 30, 118.9, 'sala, cozinha, área de serviço, 2 quartos e 2 banheiros') }),
     }),
     trab('demo-t9', 'demo-c9', 'Projeto arquitetônico de reforma — Rua Goiás, 12', {
       tipoTrabalho: 'Projeto arquitetônico', etapa: 'Concluído', status: 'Finalizado', valorContrato: 8000, endereco: 'Rua Goiás, 12, Alto Maron', criadoHa: 195, mexidoHa: 75,
