@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { emDemonstracao } from '@/lib/demo/modo';
 
 interface Profile {
   id: string;
@@ -22,6 +23,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ session: null, profile: null, loading: true });
 
   useEffect(() => {
+    if (emDemonstracao()) {
+      // Visitante da demonstração: administrador de um escritório fictício, sem conta de verdade.
+      setState({ session: { user: { id: 'demo' } } as Session, profile: { id: 'demo', nome: 'Visitante', role: 'admin', pode_aprovar_documentos: true, empresa_id: 'demo' }, loading: false });
+      return;
+    }
     let mounted = true;
 
     async function loadProfile(session: Session | null) {

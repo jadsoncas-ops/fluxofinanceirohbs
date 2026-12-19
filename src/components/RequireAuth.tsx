@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { bootstrapStorage, isStorageReady } from '@/lib/storage';
 import { signOut, minhaEmpresa } from '@/lib/auth';
 import { ADIAR_PRIMEIRO_ACESSO } from '@/lib/empresa';
+import { emDemonstracao } from '@/lib/demo/modo';
 
 export function RequireAuth() {
   const { session, profile, loading } = useAuth();
@@ -14,7 +15,7 @@ export function RequireAuth() {
 
   useEffect(() => {
     if (!profile) return;
-    if (profile.role !== 'admin' || sessionStorage.getItem(ADIAR_PRIMEIRO_ACESSO)) { setFaltaPrimeiroAcesso(false); return; }
+    if (profile.role !== 'admin' || emDemonstracao() || sessionStorage.getItem(ADIAR_PRIMEIRO_ACESSO)) { setFaltaPrimeiroAcesso(false); return; }
     minhaEmpresa().then(e => setFaltaPrimeiroAcesso(e?.primeiro_acesso_concluido === false)).catch(() => setFaltaPrimeiroAcesso(false));
   }, [profile]);
 

@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo, useEffect, useRef, Suspense } from 'react';
+import { FaixaDemonstracao } from '@/components/FaixaDemonstracao';
 import { CarregandoTela } from '@/components/CarregandoTela';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -297,6 +298,7 @@ export function AppShell() {
           Início); o botão dele não aparece mais — a IA fica no ponto de uso e no Ctrl+K. */}
       <div className="hidden no-print"><AssistenteHbs shell={ctx} /></div>
       <div className="app-shell-column flex-1 min-w-0 flex flex-col overflow-hidden">
+      <FaixaDemonstracao />
       {showInstallBanner && (
         <div className="no-print bg-primary p-2 text-primary-foreground flex justify-between items-center px-4">
           <span className="text-[12px] font-semiboldst">Instale o Croquio no seu celular</span>

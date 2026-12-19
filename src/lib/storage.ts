@@ -3,6 +3,7 @@ import { definirFormasDaEmpresa, formasGravadas, type FormasDaEmpresa } from '@/
 import { definirCategoriasDaEmpresa, categoriasDaEmpresa, type CategoriasDaEmpresa } from '@/lib/financeiro/categorias';
 import { definirModelosDaEmpresa, modelosDaEmpresa, type ModelosDaEmpresa } from '@/lib/documentos/modelos';
 import { definirEmpresaAtual, definirConfigDaEmpresa } from '@/lib/empresa';
+import { emDemonstracao } from '@/lib/demo/modo';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
@@ -464,6 +465,7 @@ function defaultPrecificacaoConfig(): PrecificacaoConfig {
 export function bootstrapStorage(): Promise<void> {
   if (bootstrapPromise) return bootstrapPromise;
   bootstrapPromise = (async () => {
+    if (emDemonstracao()) { await carregarDemonstracao(); return; }
     const [tx, cl, pr, tk, ac, pa, doc, prop, con, hist, settings, comp, aval, pes, part] = await Promise.all([
       supabase.from('hbs_transactions').select('*'),
       supabase.from('hbs_clients').select('*'),
@@ -513,6 +515,21 @@ export function bootstrapStorage(): Promise<void> {
     notify();
   })();
   return bootstrapPromise;
+}
+
+/** Demonstração: o escritório fictício entra no lugar dos dados do banco (que está travado). */
+async function carregarDemonstracao() {
+  const { montarBaseDemo } = await import('@/lib/demo/base');
+  const base = montarBaseDemo(new Date());
+  Object.assign(cache, base, { precificacaoConfig: defaultPrecificacaoConfig() });
+  definirServicosDaEmpresa(undefined);
+  definirCategoriasDaEmpresa(undefined);
+  definirFormasDaEmpresa(undefined);
+  definirModelosDaEmpresa(undefined);
+  definirEmpresaAtual('demo');
+  definirConfigDaEmpresa(cache.companyConfig);
+  ready = true;
+  notify();
 }
 
 function applyChange<T extends { id: string }>(arr: T[], eventType: string, row: T): T[] {

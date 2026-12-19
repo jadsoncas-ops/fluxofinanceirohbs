@@ -3,12 +3,16 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { iniciarMonitoramento, registrarErro } from "./lib/monitoramento";
+import { ligarDemonstracaoSePedida, travarBancoNaDemonstracao } from "./lib/demo/modo";
 // Mantém o repasse de cada parcela igual à regra do trabalho (escuta as mudanças de parcela).
 import "./lib/financeiro/repasseSync";
 import "./index.css";
 import "./styles/documento-print.css";
 import "./styles/documento-base.css";
 import "./styles/print-fix.css";
+
+// Demonstração (/demo): trava o banco antes de qualquer tela começar a ler ou gravar.
+if (ligarDemonstracaoSePedida()) travarBancoNaDemonstracao();
 
 // Aplica o tema antes do render pra evitar flash — o claro (azul institucional + dourado) é o
 // padrão do HBS Portal 2.0; o escuro é opt-in (a escolha fica em localStorage 'theme').

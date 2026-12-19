@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { emDemonstracao, sairDaDemonstracao } from '@/lib/demo/modo';
 import type { Database } from '@/integrations/supabase/types';
 import { dadosDoAceite, LEGAL } from '@/lib/legal';
 
@@ -97,6 +98,7 @@ export async function cancelarConvite(id: string) {
 }
 
 export async function signOut() {
+  if (emDemonstracao()) return sairDaDemonstracao();
   // Só este aparelho: o padrão (global) desconectava também o celular e os outros computadores.
   await supabase.auth.signOut({ scope: 'local' });
   // Recarrega a página: os dados ficam em memória e não podem passar para quem entrar depois

@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { emDemonstracao } from '@/lib/demo/modo';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useShell } from '@/hooks/use-shell';
@@ -110,7 +111,8 @@ export default function InicioPage() {
   }, [key, shell.refreshKey, shell.allTransactions]);
   const passos = useMemo(() => montarPrimeirosPassos({ config: getCompanyConfig(), clientes: dados.clients, trabalhos: dados.processes, documentos: dados.documentos, transacoes: dados.transacoes }), [dados]);
   const [passosOcultos, setPassosOcultos] = useState(() => localStorage.getItem(CHAVE_PASSOS_OCULTO) === '1');
-  const emPrimeirosPassos = !passosOcultos && passos.some(p => !p.feito);
+  // Na demonstração o escritório já está montado: o guia de primeiros passos só atrapalharia.
+  const emPrimeirosPassos = !passosOcultos && !emDemonstracao() && passos.some(p => !p.feito);
   function irPasso(id: IdPasso) {
     if (id === 'empresa' || id === 'logo') navigate('/configuracoes?secao=empresa');
     else if (id === 'responsavel') navigate('/configuracoes?secao=responsavel');

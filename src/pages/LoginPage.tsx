@@ -50,6 +50,7 @@ export default function LoginPage() {
         </label>
         <Botao type="submit" variante="primario" className={BOTAO_ACESSO} disabled={loading}>{loading ? 'Entrando…' : 'Entrar'}</Botao>
         <p className="text-[14px] text-muted-foreground text-center">Ainda não usa? <Link to="/cadastro" className="font-bold text-action hover:text-action-hover">Criar conta do escritório</Link></p>
+        <p className="text-[14px] text-muted-foreground text-center">Quer conhecer antes? <a href="/demo" className="font-bold text-action hover:text-action-hover">Ver demonstração</a></p>
         <p className="text-[13px] text-muted-foreground text-center"><Link to="/termos" className="hover:text-foreground">Termos de uso</Link> · <Link to="/privacidade" className="hover:text-foreground">Privacidade</Link></p>
       </form>
     </TelaAcesso>
